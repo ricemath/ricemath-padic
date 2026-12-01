@@ -37,7 +37,7 @@
 
 use crate::Padic;
 use crate::error::{Error, invalid, no_value};
-use crate::modular::{check_prime, inv_mod, mul_mod, prime_power, residue};
+use crate::modular::{check_prime, inv_mod, mul_mod, prime_power, residue, split_valuation};
 
 const MAX_TRIAL_PRIME: u64 = 1 << 20;
 const MAX_COEFFICIENTS: usize = 33;
@@ -231,15 +231,9 @@ pub fn newton_polygon(p: u64, coeffs: &[i64], out: &mut [(u32, u32)]) -> Result<
     }
     let mut count = 0;
     for (index, coefficient) in coeffs.iter().enumerate().filter(|(_, c)| **c != 0) {
-        let mut unit = coefficient.unsigned_abs();
-        let mut valuation = 0;
-        while unit % p == 0 {
-            unit /= p;
-            valuation += 1;
-        }
         let point = (
             u32::try_from(index).map_err(|_| no_value("index overflow"))?,
-            valuation,
+            split_valuation(p, u128::from(coefficient.unsigned_abs())).0,
         );
         while count >= 2 {
             let a = *out

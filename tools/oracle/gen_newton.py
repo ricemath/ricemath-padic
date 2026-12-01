@@ -21,15 +21,7 @@ SPEC.loader.exec_module(F)
 
 def points(p: int, coeffs: list[int]) -> list[tuple[int, int]]:
     """Return the finite coefficient valuations."""
-    result = []
-    for i, coefficient in enumerate(coeffs):
-        if coefficient:
-            n, v = abs(coefficient), 0
-            while n % p == 0:
-                n //= p
-                v += 1
-            result.append((i, v))
-    return result
+    return [(i, F.val_int(p, c)) for i, c in enumerate(coeffs) if c]
 
 
 def hull_o(pts: list[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -76,7 +68,7 @@ def cases() -> list[tuple[int, list[int], int]]:
         powers = [p**k for k in range(64) if p**k < 2**63]
         polys.extend([[powers[-1], 0, -1], [-(2**63), 0, 1], [0, 0, 1, 0],
                       [1, 0, p], [p, 0, 0, 1], [1, 1, 1, 1]])
-        for exponents in [[0, 0, 0], [0, 1], [1, 1]]:
+        for exponents in ((0, 0, 0), (0, 1), (1, 1)):
             c = [1]
             for k in exponents:
                 new = [0] * (len(c) + 1)
@@ -112,7 +104,7 @@ def main() -> None:
         hull = [] if error != "-" else hull_o(points(p, c))
         if error == "-":
             assert hull == hull_s(points(p, c)), (p, c, hull)
-        for name, value in [("newton_polygon", hull), ("root_valuations", roots(hull))]:
+        for name, value in (("newton_polygon", hull), ("root_valuations", roots(hull))):
             encoded = ";".join(":".join(map(str, point)) for point in value)
             coefficients = ";".join(map(str, c)) or "-"
             rows.append(f"{name}\t{number}\t{p}\t{coefficients}\t{capacity}\t{error}\t{encoded}")
