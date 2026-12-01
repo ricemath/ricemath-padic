@@ -8,15 +8,30 @@ use crate::modular::{check_prime, split_valuation};
 
 /// The p-adic valuation `v_p(n)` of a nonzero integer: the exponent of `p` in `n`.
 ///
+/// # Usage
+///
+/// Use this function to count factors of a prime in a nonzero `i128` integer `n`.
+/// `p` may be any prime in `u64`; the sign of `n` does not affect the count.
+/// The result is an exponent, not the absolute value; use [`padic_abs`] for that.
+/// Use [`rational_valuation`] for a fraction. Do not pass zero: its valuation is infinite.
+///
 /// # Errors
 ///
-/// `InvalidInput` `p` when `p` is not a prime; `NoValue` when `n = 0` (`v_p(0)` is infinite).
+/// [`Error::InvalidInput`] for `p` when it is not prime;
+/// [`Error::NoValue`] when `n = 0` (`v_p(0)` is infinite).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_padic::valuation::valuation(2, -96), Ok(5));
+/// use ricemath_padic::valuation;
+/// assert_eq!(valuation(2, -96), Ok(5));
 /// ```
+///
+/// # See also
+///
+/// [`rational_valuation`] handles fractions and negative exponents;
+/// [`factorial_valuation`] counts factors in a factorial without forming it;
+/// [`padic_abs`] returns an exact absolute value.
 pub fn valuation(p: u64, n: i128) -> Result<u32, Error> {
     check_prime("p", p)?;
     if n == 0 {
@@ -27,16 +42,31 @@ pub fn valuation(p: u64, n: i128) -> Result<u32, Error> {
 
 /// The valuation `v_p(num / den) = v_p(num) - v_p(den)`.
 ///
+/// # Usage
+///
+/// Use this function for the exponent of `p` in a fraction, without constructing a [`crate::Padic`].
+/// `p` may be any prime in `u64`; `num` and `den` are nonzero `i128` integers.
+/// Either sign is allowed, and the fraction need not be reduced.
+/// The result may be negative when the denominator has more factors of `p`.
+/// Use [`valuation`] for integers; use [`padic_abs`] if the numerator may be zero.
+///
 /// # Errors
 ///
-/// `InvalidInput` `p` (not a prime), `InvalidInput` `den` (`den = 0`), in this order;
-/// `NoValue` when `num = 0`.
+/// [`Error::InvalidInput`] for nonprime `p`, then for `den = 0`, in that order;
+/// [`Error::NoValue`] when `num = 0`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_padic::valuation::rational_valuation(3, 2, 27), Ok(-3));
+/// use ricemath_padic::rational_valuation;
+/// assert_eq!(rational_valuation(3, 2, 27), Ok(-3));
 /// ```
+///
+/// # See also
+///
+/// [`valuation`] handles a single integer;
+/// [`padic_abs`] converts the exponent to an exact norm;
+/// [`crate::from_rational`] constructs a finite-precision p-adic value.
 pub fn rational_valuation(p: u64, num: i128, den: i128) -> Result<i32, Error> {
     check_prime("p", p)?;
     if den == 0 {
@@ -49,15 +79,28 @@ pub fn rational_valuation(p: u64, num: i128, den: i128) -> Result<i32, Error> {
 
 /// `v_p(n!)` by Legendre's formula `sum_{i >= 1} floor(n / p^i)`.
 ///
+/// # Usage
+///
+/// Use this function to count factors of `p` in `n!` without constructing the factorial.
+/// `p` may be any prime in `u64`; `n` may be any `u64`, including 0 (`0! = 1`).
+/// Pass the factorial argument `n`, not `n!`; the result is an exponent.
+/// Use [`valuation`] for a stored integer or [`binomial_valuation`] for `C(n, k)`.
+///
 /// # Errors
 ///
-/// `InvalidInput` `p` when `p` is not a prime.
+/// [`Error::InvalidInput`] for `p` when it is not prime.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_padic::valuation::factorial_valuation(5, 100), Ok(24));
+/// use ricemath_padic::factorial_valuation;
+/// assert_eq!(factorial_valuation(5, 100), Ok(24));
 /// ```
+///
+/// # See also
+///
+/// [`valuation`] counts factors in an integer;
+/// [`binomial_valuation`] computes the corresponding exponent for a binomial coefficient.
 pub fn factorial_valuation(p: u64, n: u64) -> Result<u64, Error> {
     check_prime("p", p)?;
     Ok(legendre(p, n))
@@ -76,15 +119,29 @@ fn legendre(p: u64, n: u64) -> u64 {
 
 /// `v_p(C(n, k))` for `0 <= k <= n`, as `v_p(n!) - v_p(k!) - v_p((n - k)!)`.
 ///
+/// # Usage
+///
+/// Use this function to count factors of `p` in a binomial coefficient without forming it.
+/// `p` may be any prime in `u64`; `n` and `k` are `u64` with `0 <= k <= n`.
+/// Both `k = 0` and `k = n` give exponent 0. Do not pass `k > n`: the
+/// coefficient is zero and its valuation is infinite. Use [`factorial_valuation`] for `n!`.
+///
 /// # Errors
 ///
-/// `InvalidInput` `p` when `p` is not a prime; `NoValue` when `k > n` (`C(n, k) = 0`).
+/// [`Error::InvalidInput`] for `p` when it is not prime;
+/// [`Error::NoValue`] when `k > n` (`C(n, k) = 0`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_padic::valuation::binomial_valuation(2, 10, 3), Ok(3));
+/// use ricemath_padic::binomial_valuation;
+/// assert_eq!(binomial_valuation(2, 10, 3), Ok(3));
 /// ```
+///
+/// # See also
+///
+/// [`factorial_valuation`] computes the exponents of the constituent factorials;
+/// [`valuation`] counts factors when the integer is already available.
 pub fn binomial_valuation(p: u64, n: u64, k: u64) -> Result<u64, Error> {
     check_prime("p", p)?;
     if k > n {
@@ -96,16 +153,31 @@ pub fn binomial_valuation(p: u64, n: u64, k: u64) -> Result<u64, Error> {
 /// The p-adic absolute value `|num / den|_p = p^(-v)` as an exact fraction
 /// `(numerator, denominator)`; `num = 0` gives `(0, 1)`.
 ///
+/// # Usage
+///
+/// Use this function for an exact norm, with no floating-point approximation.
+/// `p` may be any prime in `u64`; `num` and nonzero `den` are `i128` integers.
+/// Either sign is allowed and reduction is unnecessary. Zero has norm `(0, 1)`.
+/// More factors of `p` make the norm smaller, not larger; a negative valuation gives
+/// an integer norm. Use [`rational_valuation`] for the exponent instead of the fraction.
+///
 /// # Errors
 ///
-/// `InvalidInput` `p` (not a prime), `InvalidInput` `den` (`den = 0`), in this order.
+/// [`Error::InvalidInput`] for nonprime `p`, then for `den = 0`, in that order.
+/// [`Error::NoValue`] if `p^|v|` does not fit `u128`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_padic::valuation::padic_abs(3, 2, 27), Ok((27, 1)));
-/// assert_eq!(ricemath_padic::valuation::padic_abs(3, 18, 1), Ok((1, 9)));
+/// use ricemath_padic::padic_abs;
+/// assert_eq!(padic_abs(3, 2, 27), Ok((27, 1)));
+/// assert_eq!(padic_abs(3, 18, 1), Ok((1, 9)));
 /// ```
+///
+/// # See also
+///
+/// [`rational_valuation`] returns the signed exponent of a fraction;
+/// [`valuation`] returns the exponent of a nonzero integer.
 pub fn padic_abs(p: u64, num: i128, den: i128) -> Result<(u128, u128), Error> {
     check_prime("p", p)?;
     if den == 0 {

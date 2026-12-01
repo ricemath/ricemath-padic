@@ -45,14 +45,33 @@ use crate::modular::{check_prime, inv_mod, mul_mod, pow_mod, prime_power};
 /// precision; at 2 one digit is lost. A zero has absolute precision `ceil(a/2)`.
 /// Inputs are valid normal form values of [`Padic`].
 ///
-/// # Errors
-/// `NoValue` for odd valuation, a nonsquare unit, or binary precision below 3.
+/// # Usage
 ///
-/// # Example
+/// Use this function to construct a root; use [`is_square`] if you only need a test.
+/// Any valid `Padic` is accepted, including negative valuations and zeros.
+/// A nonzero input needs even valuation and a square unit; at `p = 2`, at least
+/// 3 relative binary digits and `unit = 1 mod 8` are required.
+/// For odd `p`, the root has residue at most `(p - 1) / 2`; at 2 it is `1 mod 4`.
+/// Do not expect both roots or unchanged binary precision: one binary digit is lost.
+///
+/// # Errors
+///
+/// [`Error::NoValue`] for a nonzero input with odd valuation, a nonsquare unit,
+/// or, at `p = 2` with even valuation, relative precision below 3.
+///
+/// # Examples
+///
 /// ```
-/// let x = ricemath_padic::Padic::new(5, 0, 4, 3).unwrap();
-/// assert_eq!(ricemath_padic::roots::sqrt(&x).unwrap().unit(), 2);
+/// use ricemath_padic::{Padic, sqrt};
+/// let x = Padic::new(5, 0, 4, 3).unwrap();
+/// let root = sqrt(&x).unwrap();
+/// assert_eq!((root.valuation(), root.unit(), root.precision()), (0, 2, 3));
 /// ```
+///
+/// # See also
+///
+/// [`is_square`] tests existence without constructing a root;
+/// [`crate::hensel_lift`] lifts a simple root of an integer polynomial.
 pub fn sqrt(x: &Padic) -> Result<Padic, Error> {
     let p = x.prime();
     if x.is_zero() {
@@ -121,14 +140,31 @@ fn tonelli(u: u64, p: u64) -> u64 {
 /// Whether a normal form value is a square in `Q_p`. Zeros give `true`;
 /// nonzero values need even valuation and a square unit. No precision is changed.
 ///
-/// # Errors
-/// `NoValue` for a binary unit of relative precision below 3 and even valuation.
+/// # Usage
 ///
-/// # Example
+/// Use this predicate for any valid [`Padic`]; use [`sqrt`] to construct a root.
+/// Zeros return `true`, including zeros with negative absolute precision.
+/// Nonzero odd valuations return `false`; even valuations require a square unit.
+/// At `p = 2`, an even valuation needs at least 3 relative binary digits to decide
+/// whether `unit = 1 mod 8`. Insufficient precision is an error, not `false`.
+///
+/// # Errors
+///
+/// [`Error::NoValue`] for a nonzero binary input with even valuation and
+/// relative precision below 3.
+///
+/// # Examples
+///
 /// ```
-/// let x = ricemath_padic::Padic::new(3, 1, 1, 4).unwrap();
-/// assert_eq!(ricemath_padic::roots::is_square(&x), Ok(false));
+/// use ricemath_padic::{Padic, is_square};
+/// let x = Padic::new(3, 1, 1, 4).unwrap();
+/// assert_eq!(is_square(&x), Ok(false)); // Odd valuation.
 /// ```
+///
+/// # See also
+///
+/// [`sqrt`] constructs the chosen root when it exists;
+/// [`crate::Padic::valuation`] reads the exponent whose parity is tested.
 pub fn is_square(x: &Padic) -> Result<bool, Error> {
     if x.is_zero() {
         return Ok(true);
@@ -148,14 +184,31 @@ pub fn is_square(x: &Padic) -> Result<bool, Error> {
 /// The Teichmuller representative congruent to `a` modulo `p`, with relative
 /// precision `prec`. For `a = 0` returns the zero `O(p^prec)`.
 ///
-/// # Errors
-/// `InvalidInput`, in order: `p` is not prime; `a >= p`; `prec` is zero or
-/// `p^prec > 2^62`.
+/// # Usage
 ///
-/// # Example
+/// Use this function for the canonical lift of a residue, a `(p - 1)`-th root of
+/// unity when `a != 0`. Use [`crate::from_integer`] for the integer itself instead.
+/// `p` is a prime in `u64`, `0 <= a < p`, and `prec >= 1` counts relative base-`p`
+/// digits with `p^prec <= 2^62`. Reduce `a` modulo `p` before calling;
+/// it is not reduced automatically. For `a = 0`, `prec` becomes absolute precision.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in order: `p` is not prime; `a >= p`;
+/// `prec` is zero or `p^prec > 2^62`.
+///
+/// # Examples
+///
 /// ```
-/// assert_eq!(ricemath_padic::roots::teichmuller(5, 4, 3).unwrap().unit(), 124);
+/// use ricemath_padic::teichmuller;
+/// let omega = teichmuller(5, 4, 3).unwrap(); // The lift of -1 modulo 5.
+/// assert_eq!((omega.valuation(), omega.unit(), omega.precision()), (0, 124, 3));
 /// ```
+///
+/// # See also
+///
+/// [`crate::from_integer`] embeds an integer without choosing a root of unity;
+/// [`crate::pow`] raises the representative to an integer power.
 pub fn teichmuller(p: u64, a: u64, prec: u32) -> Result<Padic, Error> {
     check_prime("p", p)?;
     if a >= p {
