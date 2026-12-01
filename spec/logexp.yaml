@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: logexp
+module: logexp
+status: planned
+row: LOGARITHM-AND-EXPONENTIAL
+functions: [log, exp]
+signatures: |
+  pub fn log(x: &Padic) -> Result<Padic, Error>
+  pub fn exp(x: &Padic) -> Result<Padic, Error>
+summary: "the Iwasawa p-adic logarithm (log p = 0) and the p-adic exponential on its disc of convergence"
+fixture: exact.tsv log
+formula: "log(1 + t) = sum (-1)^(k+1) t^k / k; log(u) = log(u^(p-1)) / (p - 1) (p odd), log(+-u) with +-u = 1 mod 4 (p = 2); exp(x) = sum x^k / k! for v(x) > 1/(p-1)"
+range_note: "log: every nonzero value; exp: v(x) >= 1 (p odd), v(x) >= 2 (p = 2)"
+citations:
+  - source: "Gouvea, F. Q., p-adic Numbers: An Introduction (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Robert, A. M., A Course in p-adic Analysis (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 and mpmath 1.3.0 (BSD-3-Clause), value sources of the generator"
+    locator: "routes S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the series term by term with the powers of p moved out, modulo p^r; route S: exact fractions of the partial sums (p = 2: log(u^2) / 2 at one more digit), reduced at the end, exact.tsv"
+    test: tests/logexp.rs
+  - route: X
+    what: "none: no library on the machine has the p-adic logarithm or exponential; route S and P take its place"
+    test: tests/logexp.rs
+  - route: P
+    what: "log(ab) = log(a) + log(b); exp(a + b) = exp(a) exp(b); log(exp(x)) = x; log of a Teichmuller value is 0"
+    test: tests/logexp.rs
+types: [Padic]

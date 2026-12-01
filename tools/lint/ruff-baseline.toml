@@ -1,0 +1,7 @@
+extend = "ruff.toml"
+
+# Lint standard v1 baseline of the Python files (it only shrinks).
+[lint.extend-per-file-ignores]
+"tools/lint/check_lints.py" = ["S603"]
+"tools/oracle/formulas.py" = ["D205", "D401", "D402", "EM101", "ERA001", "FBT001", "N818", "PT018", "RUF059"]
+"tools/oracle/gen_fixtures.py" = ["D401", "E731", "EM101", "PLR0913", "PLR0917", "PLW0108", "PT017", "RUF005", "S311"]

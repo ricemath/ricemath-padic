@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: hensel
+module: hensel
+status: planned
+row: HENSEL-LIFTING
+functions: [roots_mod_p, hensel_lift, simple_roots]
+signatures: |
+  pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Error>
+  pub fn hensel_lift(p: u64, coeffs: &[i64], a0: u64, prec: u32) -> Result<Padic, Error>
+  pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error>
+summary: "roots of an integer polynomial modulo p and their Hensel lifts to Z_p"
+fixture: exact.tsv hensel_lift
+formula: "Hensel: f(a0) = 0 mod p and f'(a0) != 0 mod p give one root a = a0 mod p in Z_p; Newton t <- t - f(t)/f'(t) mod p^prec"
+range_note: "degree <= 32, i64 coefficients; roots_mod_p and simple_roots: p <= 2^20 (trial over residues)"
+citations:
+  - source: "Gouvea, F. Q., p-adic Numbers: An Introduction (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Cohen, H., A Course in Computational Algebraic Number Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 and mpmath 1.3.0 (BSD-3-Clause), value sources of the generator"
+    locator: "routes S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: Horner modulo p by trial, Newton modulo p^prec; route S: power sums of each residue, the root digit by digit from the linear congruence, exact.tsv"
+    test: tests/hensel.rs
+  - route: X
+    what: "sympy polynomial_congruence modulo p and modulo p^prec (p^prec <= 10^6)"
+    test: tests/hensel.rs
+  - route: P
+    what: "f(root) = 0 mod p^prec; the roots of x^(p-1) - 1 are the Teichmuller values; a double root gives NoValue; the lift at a lower precision is the truncation of the lift at a higher one"
+    test: tests/hensel.rs
+types: [u64, Padic]
