@@ -714,7 +714,9 @@ def options() -> tuple:
     if args.density > 1 and args.out is None:
         ap.error("--out is required with --density > 1")
     out = args.out.resolve() if args.out else FIX
-    if args.density > 1 and (out == FIX.resolve() or FIX.resolve() in out.parents):
+    targets = (out, out / "exact.tsv", out / "MANIFEST")
+    if args.density > 1 and any(
+            t.resolve() == FIX.resolve() or FIX.resolve() in t.resolve().parents for t in targets):
         ap.error("dense output must be outside tests/fixtures")
     return args, out
 
@@ -762,7 +764,8 @@ def main() -> int:
     manifest = [("# sha256 of each fixture file and of the generator sources; rows = data rows "
                  "(0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by "
                  "tools/check_fixtures.py.")]
-    manifest.append(f"{sha(path)}  {len(ROWS)}  tests/fixtures/{path.name}")
+    fixture_name = str(path) if args.density > 1 else f"tests/fixtures/{path.name}"
+    manifest.append(f"{sha(path)}  {len(ROWS)}  {fixture_name}")
     manifest += [f"{sha(ROOT / s)}  0  {s}" for s in SOURCES]
     (out / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     by_fn: dict[str, int] = {}

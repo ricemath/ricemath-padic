@@ -27,6 +27,7 @@ import io
 import pathlib
 import random
 import sys
+import tempfile
 from itertools import pairwise
 from types import SimpleNamespace
 
@@ -75,6 +76,21 @@ for extra in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
 sys.argv = ['generator', '--date', '2026-12-01', '--density', '10', '--out', 'target/dense']
 args, out = options()
 assert args.density == 10 and out == pathlib.Path('target/dense').resolve()
+with tempfile.TemporaryDirectory() as temporary:
+    destination = pathlib.Path(temporary)
+    for name in ('exact.tsv', 'MANIFEST'):
+        link = destination / name
+        link.symlink_to(FIX / name)
+        sys.argv = ['generator', '--date', '2026-12-01', '--density', '10', '--out', temporary]
+        with contextlib.redirect_stderr(io.StringIO()):
+            try:
+                options()
+            except SystemExit as error:
+                assert error.code == 2
+            else:
+                raise AssertionError('protected file symlink accepted')
+        link.unlink()
+
 
 RNG = random.Random(20261201)
 ROWS = [SimpleNamespace(fn='example', p=3, args='1', case='base')]
