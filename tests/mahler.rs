@@ -109,7 +109,7 @@ fn degree_bounds_coefficients() {
         ] {
             let ys: Vec<i128> = (0..20).map(|j| poly(&coef, j)).collect();
             for (k, x) in coeffs_of(p, &ys).iter().enumerate() {
-                assert!(k <= coef.len() - 1 || x.is_zero(), "p={p} k={k}");
+                assert!(k < coef.len() || x.is_zero(), "p={p} k={k}");
             }
         }
     }
