@@ -1,10 +1,9 @@
 # PLAN: ricemath-padic
 
-Status 2026-12-01: repository seeded (shared API: the `Padic` type in normal form, the error type,
-the crate-internal modular arithmetic; the modules `valuation` and `convert` with tests; oracle and
-fixtures of every planned function; stubs and specs; lint standard v1; gate). The rows below are
-drafted for the SkyBuild project of this repository; a row key is written here by its tail (the
-service adds the project prefix `PADIC-`). Nothing is published. Plan source: the owner's
+Status 2026-12-01: 0.1.0 ready for the owner's publish (`docs/release-checklist-0.1.md`). All
+rows below are done; they were drafted for the SkyBuild project of this repository; a row key is
+written here by its tail (the service adds the project prefix `PADIC-`). Nothing is published.
+Plan source: the owner's
 `ricemathplan` directory (domains/disc-discrete-esoteric.md row DISC-7; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
