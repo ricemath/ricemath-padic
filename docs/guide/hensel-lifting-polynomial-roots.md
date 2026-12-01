@@ -18,7 +18,10 @@ let count = roots_mod_p(p, &coeffs, &mut residues).unwrap();
 let root = hensel_lift(p, &coeffs, residues[0], 4).unwrap();
 let mut lifted = [Padic::zero(p, 4).unwrap(); 2];
 let lifted_count = simple_roots(p, &coeffs, 4, &mut lifted).unwrap();
-println!("roots modulo p: {:?}; chosen lift: {root:?}", &residues[..count]);
+println!(
+    "roots modulo p: {:?}; chosen lift: {root:?}",
+    &residues[..count]
+);
 println!("all simple lifts: {:?}", &lifted[..lifted_count]);
 assert_eq!(root.absolute_precision(), 4);
 assert_eq!(lifted_count, count);
