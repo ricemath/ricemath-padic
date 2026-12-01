@@ -24,19 +24,16 @@ fn split(p: u64, n: i128, m: u64) -> (u32, u64) {
 /// `O(p^prec)`.
 ///
 /// # Usage
-///
 /// Use it to enter an integer `n` (any `i128`); use [`from_rational`] for a fraction.
 /// `p` must be a prime; `prec >= 1` is a number of base-`p` digits with `p^prec <= 2^62`.
 /// A common mistake is to read `prec` as an absolute precision: it is relative, so a
 /// multiple of `p^v` is known modulo `p^(v + prec)`.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `p`: `p` is not a prime (checked first).
 /// - `InvalidInput` named `prec`: `prec` is 0, or `p^prec > 2^62`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::from_integer;
 ///
@@ -48,7 +45,6 @@ fn split(p: u64, n: i128, m: u64) -> (u32, u64) {
 /// ```
 ///
 /// # See also
-///
 /// - [`from_rational`]: the same conversion for `num / den`.
 /// - [`from_digits`](crate::from_digits): a value from its base-`p` digits.
 /// - [`digits`](crate::digits): the digits of the unit of the result.
@@ -60,20 +56,17 @@ pub fn from_integer(p: u64, n: i128, prec: u32) -> Result<Padic, Error> {
 /// the zero `O(p^prec)`.
 ///
 /// # Usage
-///
 /// Use it to enter `num / den` (each an `i128`); use [`from_integer`] when `den` is 1.
 /// `p` must be a prime; `prec >= 1` is a relative precision with `p^prec <= 2^62`.
 /// `den` may be a multiple of `p`: the valuation is then negative when `num` has fewer
 /// factors `p`. A common mistake is to swap `num` and `den`, or to pass `den = 0`.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `p`: `p` is not a prime (checked first).
 /// - `InvalidInput` named `den`: `den` is 0.
 /// - `InvalidInput` named `prec`: `prec` is 0, or `p^prec > 2^62`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::from_rational;
 ///
@@ -85,7 +78,6 @@ pub fn from_integer(p: u64, n: i128, prec: u32) -> Result<Padic, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`from_integer`]: the case `den = 1`.
 /// - [`to_rational`](crate::to_rational): the inverse, for small fractions.
 /// - [`div`](crate::div): the quotient of two p-adic values.

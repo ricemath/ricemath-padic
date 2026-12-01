@@ -123,21 +123,18 @@ fn lift(
 /// Coefficients run from constant term upward. Results have one digit of precision.
 ///
 /// # Usage
-///
 /// Use it for the roots modulo `p` only; use [`simple_roots`] for lifts to more digits.
 /// `p` is a prime `<= 2^20`; `coeffs` has 1 to 33 entries, constant term first; `out` needs
 /// at least `coeffs.len() - 1` entries. Double roots are listed once.
 /// A common mistake is to give the leading coefficient first.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `p`: not a prime, or above `2^20`.
 /// - `InvalidInput` named `coeffs`: empty, or more than 33 entries.
 /// - `InvalidInput` named `out`: shorter than `coeffs.len() - 1`.
 /// - `NoValue`: every coefficient is `0 mod p`, so every residue is a root.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::roots_mod_p;
 ///
@@ -150,7 +147,6 @@ fn lift(
 /// ```
 ///
 /// # See also
-///
 /// - [`simple_roots`]: lifts every simple root to a chosen precision.
 /// - [`hensel_lift`]: lifts one chosen root.
 pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Error> {
@@ -174,14 +170,12 @@ pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Err
 /// A zero residue is returned as `O(p^prec)`; other results are normalized.
 ///
 /// # Usage
-///
 /// Use it to lift one known simple root; use [`simple_roots`] to find and lift all of them.
 /// `p` is a prime; `coeffs` has 1 to 33 entries, constant term first; `a0 < p`; `prec >= 1`
 /// with `p^prec <= 2^62`. `prec` is the absolute precision.
 /// A common mistake is to pass a double root (`f'(a0) = 0 mod p`), which is not lifted.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `p`: not a prime (checked first).
 /// - `InvalidInput` named `coeffs`: empty, or more than 33 entries.
 /// - `InvalidInput` named `a0`: `a0 >= p`.
@@ -189,7 +183,6 @@ pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Err
 /// - `NoValue`: `a0` is not a root modulo `p`, or not a simple one.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::hensel_lift;
 ///
@@ -201,7 +194,6 @@ pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Err
 /// ```
 ///
 /// # See also
-///
 /// - [`roots_mod_p`]: finds the starting values `a0`.
 /// - [`simple_roots`]: the batch form for all simple roots.
 /// - [`sqrt`](crate::sqrt): square roots of a p-adic value.
@@ -219,14 +211,12 @@ pub fn hensel_lift(p: u64, coeffs: &[i64], a0: u64, prec: u32) -> Result<Padic, 
 /// Coefficients run from constant term upward; results use the normal form of `Padic`.
 ///
 /// # Usage
-///
 /// Use it to get all simple roots in `Z_p`; use [`hensel_lift`] for one known root.
 /// `p` is a prime `<= 2^20`; `coeffs` has 1 to 33 entries, constant term first; `prec >= 1`
 /// with `p^prec <= 2^62`; `out` needs at least `coeffs.len() - 1` entries.
 /// A common mistake is to expect double roots: they are skipped without an error.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `p`: not a prime, or above `2^20`.
 /// - `InvalidInput` named `coeffs`: empty, or more than 33 entries.
 /// - `InvalidInput` named `prec`: `prec` is 0, or `p^prec > 2^62`.
@@ -234,7 +224,6 @@ pub fn hensel_lift(p: u64, coeffs: &[i64], a0: u64, prec: u32) -> Result<Padic, 
 /// - `NoValue`: every coefficient is `0 mod p`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{Padic, simple_roots};
 ///
@@ -248,7 +237,6 @@ pub fn hensel_lift(p: u64, coeffs: &[i64], a0: u64, prec: u32) -> Result<Padic, 
 /// ```
 ///
 /// # See also
-///
 /// - [`hensel_lift`]: lifts one chosen root.
 /// - [`roots_mod_p`]: the roots modulo `p` only, double roots included.
 pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error> {
