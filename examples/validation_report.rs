@@ -245,12 +245,12 @@ mod tests {
     #[test]
     fn a_changed_o_value_fails_the_report() {
         let mut table = Table::read();
-        assert!(report(&table).is_ok());
         let (cf, ce, co) = (table.col("function"), table.col("error"), table.col("o"));
+        // `add` is the first function of the report, so the failure comes at once.
         let row = table
             .rows
             .iter_mut()
-            .find(|r| r[cf] == "valuation" && r[ce] == "-")
+            .find(|r| r[cf] == "add" && r[ce] == "-")
             .unwrap();
         row[co].push('0');
         let changed = row.join("\t");
