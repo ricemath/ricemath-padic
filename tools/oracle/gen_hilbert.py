@@ -9,7 +9,6 @@ Nothing here imports the crate. Usage: python3 -I tools/oracle/gen_hilbert.py --
 import argparse
 import math
 import platform
-import random
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -30,6 +29,38 @@ RULE = (
 )
 
 
+class SplitMix64:
+    """Deterministic integer generator (SplitMix64) with the four methods the script uses."""
+
+    MASK = (1 << 64) - 1
+
+    def __init__(self, seed: int) -> None:
+        """Start the sequence at the given seed."""
+        self.state = seed & self.MASK
+
+    def next64(self) -> int:
+        """Return the next 64-bit output."""
+        self.state = (self.state + 0x9E3779B97F4A7C15) & self.MASK
+        z = self.state
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & self.MASK
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & self.MASK
+        return z ^ (z >> 31)
+
+    def randrange(self, start: int, stop: int) -> int:
+        """Return an integer in [start, stop)."""
+        if stop <= start:
+            raise ValueError
+        return start + self.next64() % (stop - start)
+
+    def randint(self, a: int, b: int) -> int:
+        """Return an integer in [a, b]."""
+        return self.randrange(a, b + 1)
+
+    def choice(self, seq: list) -> object:
+        """Return an element of the non-empty sequence seq."""
+        return seq[self.randrange(0, len(seq))]
+
+
 def sgn(e: int) -> int:
     """(-1)^e for any integer e (negative included)."""
     return -1 if e % 2 else 1
@@ -44,8 +75,12 @@ def hilbert_o(p: int, a: tuple, b: tuple) -> int:
     """Route O: the formula on (v, u, r) values."""
     (al, u, _), (be, v, _) = a, b
     if p == 2:
-        eps = lambda t: ((t - 1) // 2) % 2  # noqa: E731
-        om = lambda t: ((t * t - 1) // 8) % 2  # noqa: E731
+        def eps(t: int) -> int:
+            return ((t - 1) // 2) % 2
+
+        def om(t: int) -> int:
+            return ((t * t - 1) // 8) % 2
+
         return sgn(eps(u) * eps(v) + al * om(v) + be * om(u))
     sign = sgn(al * be * ((p - 1) // 2))
     return sign * euler(u, p) ** (be % 2) * euler(v, p) ** (al % 2)
@@ -193,7 +228,7 @@ def fmt(t: tuple, q: int | None = None) -> str:
     return f"{t[0]}:{t[1]}:{t[2]}" + (f"@{q}" if q else "")
 
 
-def make_unit(rng: random.Random, p: int, r: int) -> int:
+def make_unit(rng: SplitMix64, p: int, r: int) -> int:
     """Return a unit below p^r, small enough to factor for the big primes."""
     cap = min(2**40, p**r)
     while True:
@@ -207,7 +242,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
-    rng = random.Random(20261201)  # noqa: S311
+    rng = SplitMix64(20261201)
     rows, checks = [], {"S": 0, "X": 0}
     for p in PRIMES:
         rs = [1, 2, 3, 4, 5] if p == 2 else ([1] if p > 2**32 else [1, 2, 3])
@@ -219,7 +254,7 @@ def main() -> None:
         n_sym = 30 if p < 100 else 20
         for i in range(n_sym):
             a, b = val(rng.choice(good)), val(rng.choice(good))
-            neg = rng.random() < 0.5, rng.random() < 0.5
+            neg = rng.randint(0, 1) == 1, rng.randint(0, 1) == 1
             o = hilbert_o(p, a, b)
             s = hilbert_s(
                 p,
