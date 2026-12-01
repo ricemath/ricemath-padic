@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: hensel
 module: hensel
-status: planned
+status: implemented
 row: HENSEL-LIFTING
 functions: [roots_mod_p, hensel_lift, simple_roots]
 signatures: |
