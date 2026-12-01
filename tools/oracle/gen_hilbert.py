@@ -11,7 +11,6 @@ import math
 import platform
 import sys
 from fractions import Fraction
-from random import Random
 from pathlib import Path
 
 try:
@@ -28,6 +27,37 @@ RULE = (
     "eps(t) = (t-1)/2, om(t) = (t^2-1)/8 mod 2; square class: p odd one of 1, n, p, n p "
     "(n the least non-residue), p = 2 one of +-1, +-5, +-2, +-10"
 )
+
+
+class SplitMix64:
+    """Deterministic integer generator (SplitMix64) with the four methods the script uses."""
+
+    MASK = (1 << 64) - 1
+
+    def __init__(self, seed: int) -> None:
+        self.state = seed & self.MASK
+
+    def next64(self) -> int:
+        """Return the next 64-bit output."""
+        self.state = (self.state + 0x9E3779B97F4A7C15) & self.MASK
+        z = self.state
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & self.MASK
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & self.MASK
+        return z ^ (z >> 31)
+
+    def randrange(self, start: int, stop: int) -> int:
+        """Return an integer in [start, stop)."""
+        if stop <= start:
+            raise ValueError("empty range")
+        return start + self.next64() % (stop - start)
+
+    def randint(self, a: int, b: int) -> int:
+        """Return an integer in [a, b]."""
+        return self.randrange(a, b + 1)
+
+    def choice(self, seq: list) -> object:
+        """Return an element of the non-empty sequence seq."""
+        return seq[self.randrange(0, len(seq))]
 
 
 def sgn(e: int) -> int:
@@ -197,7 +227,7 @@ def fmt(t: tuple, q: int | None = None) -> str:
     return f"{t[0]}:{t[1]}:{t[2]}" + (f"@{q}" if q else "")
 
 
-def make_unit(rng: random.Random, p: int, r: int) -> int:
+def make_unit(rng: SplitMix64, p: int, r: int) -> int:
     """Return a unit below p^r, small enough to factor for the big primes."""
     cap = min(2**40, p**r)
     while True:
