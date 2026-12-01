@@ -39,18 +39,31 @@ use crate::modular::{mul_mod, prime_power};
 /// `p^cap <= 2^20`. For `p = 2`, `B = 2` is reduced to 1.
 /// Inputs must have `p <= 2^20`, nonnegative valuation, and `A >= 1`.
 ///
+/// # Usage
+/// Use it for Morita's `Gamma_p` on `Z_p`; it is not the real gamma function.
+/// `p <= 2^20`; `x` needs valuation `>= 0` and absolute precision `>= 1`. The cost grows
+/// with `p^B` (at most `2^20` steps).
+/// A common mistake is to expect the input precision back: it is capped at `B`.
+///
 /// # Errors
+/// - `InvalidInput` named `x`: the prime of `x` is above `2^20` (checked first).
+/// - `NoValue`: `x` has a negative valuation or an absolute precision below 1.
 ///
-/// `InvalidInput` named `x` when `p > 2^20` (checked first).
-/// `NoValue` when the valuation is negative or the absolute precision is below 1.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_padic::{Padic, gamma::morita_gamma};
-/// let x = Padic::new(5, 0, 1, 4).unwrap();
-/// assert_eq!(morita_gamma(&x).unwrap(), Padic::new(5, 0, 624, 4).unwrap());
+/// use ricemath_padic::{from_integer, morita_gamma};
+///
+/// fn main() -> Result<(), ricemath_padic::Error> {
+///     // Gamma_5(6) = (-1)^6 * 1 * 2 * 3 * 4.
+///     let g = morita_gamma(&from_integer(5, 6, 4)?)?;
+///     assert_eq!((g.valuation(), g.unit(), g.precision()), (0, 24, 4));
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`factorial_valuation`](crate::factorial_valuation): the power of `p` in `n!`.
+/// - [`teichmuller`](crate::teichmuller): another function of a p-adic argument.
 pub fn morita_gamma(x: &Padic) -> Result<Padic, Error> {
     let p = x.prime();
     if p > 1 << 20 {

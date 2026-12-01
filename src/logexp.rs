@@ -91,17 +91,30 @@ fn log1p(p: u64, t: u64, r: u32) -> Result<u64, Error> {
 /// Only the unit part is used. The result is known modulo `p^r`, where `r` is
 /// the input relative precision, and is returned in normal form.
 ///
+/// # Usage
+/// Use it for the p-adic logarithm of a nonzero value; use [`exp`] for the other direction.
+/// Only the unit counts, so `x`, `p x` and `-x` have the same logarithm digits when their
+/// units have the same precision. A common mistake is to expect `exp(log(x)) = x` for every
+/// `x`: the factors that `log` sends to 0 (such as `p` and `-1`) are lost.
+///
 /// # Errors
+/// - `NoValue`: `x` is a zero `O(p^a)`.
 ///
-/// Returns `Error::NoValue` for a zero input. Every nonzero `Padic` is accepted.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_padic::{Padic, logexp::log};
-/// let p = Padic::new(5, 1, 1, 4).unwrap();
-/// assert_eq!(ricemath_padic::logexp::log(&p), Ok(Padic::zero(5, 4).unwrap()));
+/// use ricemath_padic::{add, from_integer, log, mul};
+///
+/// fn main() -> Result<(), ricemath_padic::Error> {
+///     let a = from_integer(5, 2, 6)?;
+///     // log(a^2) = log(a) + log(a)
+///     assert_eq!(log(&mul(&a, &a)?)?, add(&log(&a)?, &log(&a)?)?);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`exp`]: the inverse on the disc of convergence.
+/// - [`teichmuller`](crate::teichmuller): roots of unity, whose logarithm is 0.
 pub fn log(x: &Padic) -> Result<Padic, Error> {
     if x.is_zero() {
         return Err(no_value("the logarithm of zero is not defined"));
@@ -133,17 +146,30 @@ pub fn log(x: &Padic) -> Result<Padic, Error> {
 /// zero and relative precision `min(A, top)`, where `A` is the input absolute
 /// precision and `top` is the largest exponent with `p^top <= 2^62`.
 ///
+/// # Usage
+/// Use it for the p-adic exponential; use [`pow`](crate::pow) for an integer power.
+/// The series converges only for `v >= 1` (`p` odd) or `v >= 2` (`p = 2`); a zero `O(p^a)`
+/// needs the same bound on `a`.
+/// A common mistake is `exp(1)`: 1 is a unit, outside the disc, so there is no p-adic `e`
+/// from this call.
+///
 /// # Errors
+/// - `NoValue`: `x` is outside the disc of convergence.
 ///
-/// Returns `Error::NoValue` when the input is outside the convergence disc.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_padic::Padic;
-/// let zero = Padic::zero(5, 4).unwrap();
-/// assert_eq!(ricemath_padic::logexp::exp(&zero), Ok(Padic::new(5, 0, 1, 4).unwrap()));
+/// use ricemath_padic::{exp, from_integer, log};
+///
+/// fn main() -> Result<(), ricemath_padic::Error> {
+///     let x = from_integer(5, 5, 4)?;
+///     assert_eq!(log(&exp(&x)?)?, x);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`log`]: the inverse on this disc.
+/// - [`pow`](crate::pow): an integer power, not the exponential function.
 pub fn exp(x: &Padic) -> Result<Padic, Error> {
     let p = x.prime();
     let lowest = if p == 2 { 2 } else { 1 };
