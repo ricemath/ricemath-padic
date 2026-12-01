@@ -44,8 +44,12 @@ def hilbert_o(p: int, a: tuple, b: tuple) -> int:
     """Route O: the formula on (v, u, r) values."""
     (al, u, _), (be, v, _) = a, b
     if p == 2:
-        eps = lambda t: ((t - 1) // 2) % 2  # noqa: E731
-        om = lambda t: ((t * t - 1) // 8) % 2  # noqa: E731
+        def eps(t: int) -> int:
+            return ((t - 1) // 2) % 2
+
+        def om(t: int) -> int:
+            return ((t * t - 1) // 8) % 2
+
         return sgn(eps(u) * eps(v) + al * om(v) + be * om(u))
     sign = sgn(al * be * ((p - 1) // 2))
     return sign * euler(u, p) ** (be % 2) * euler(v, p) ** (al % 2)
@@ -207,7 +211,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
-    rng = random.Random(20261201)  # noqa: S311
+    rng = random.Random(20261201)
     rows, checks = [], {"S": 0, "X": 0}
     for p in PRIMES:
         rs = [1, 2, 3, 4, 5] if p == 2 else ([1] if p > 2**32 else [1, 2, 3])
