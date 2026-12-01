@@ -31,6 +31,7 @@
 //! `(a p^v, b)` for `v >= 0`, `(a, b p^(-v))` for `v < 0`, with checked `i128` arithmetic
 //! (`NoValue` on overflow). Use the integer square root (no float).
 
+use crate::arith;
 use crate::error::{Error, invalid, no_value};
 use crate::modular::{check_prime, prime_power};
 use crate::padic::{MAX_VALUATION, Padic};
@@ -150,6 +151,111 @@ pub fn to_rational(x: &Padic) -> Result<(i128, i128), Error> {
             .ok_or_else(|| no_value("denominator does not fit i128"))?;
     }
     Ok((r, t))
+}
+
+/// Checks the shared input rules and copies the first `n` entries into `out`; returns `n`.
+fn load(input: &[Padic], out: &mut [Padic], what: &'static str) -> Result<usize, Error> {
+    let n = input.len();
+    let first = input
+        .first()
+        .ok_or_else(|| invalid(what, "needs 1 to 64 values"))?;
+    if n > 64 || input.iter().any(|x| x.prime() != first.prime()) {
+        return Err(invalid(what, "needs 1 to 64 values of one prime"));
+    }
+    if out.len() < n {
+        return Err(invalid("out", "must hold one entry per input value"));
+    }
+    for (slot, x) in out.iter_mut().zip(input) {
+        *slot = *x;
+    }
+    Ok(n)
+}
+
+/// One step of a difference table: `out[j] = out[j] op out[j - 1]`.
+fn step(out: &mut [Padic], j: usize, subtract: bool) -> Result<(), Error> {
+    let below = j
+        .checked_sub(1)
+        .and_then(|i| out.get(i))
+        .copied()
+        .ok_or_else(|| invalid("out", "index outside the table"))?;
+    let slot = out
+        .get_mut(j)
+        .ok_or_else(|| invalid("out", "index outside the table"))?;
+    *slot = if subtract {
+        arith::sub(slot, &below)?
+    } else {
+        arith::add(slot, &below)?
+    };
+    Ok(())
+}
+
+/// Mahler coefficients `a_k = Delta^k f(0)` of the values `f(0), ..., f(n - 1)`, for `k < n`.
+///
+/// Copies `values` into `out` and takes forward differences in place: for `k = 1..n-1`,
+/// `j` from `n-1` down to `k`, `out[j] = out[j] - out[j-1]` with the capped precision model of
+/// `arith`. Returns `n`; entries of `out` past `n` stay unchanged.
+///
+/// # Errors
+///
+/// Checks in order: `values` must hold 1 to 64 values of one prime (`InvalidInput` named
+/// `values`); `out.len() >= n` (`InvalidInput` named `out`). An arithmetic overflow gives
+/// `NoValue`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_padic::{Padic, expansion::mahler_coefficients};
+/// // f(j) = j^2 at j = 0, 1, 2 modulo 5^3: a = 0, 1, 2
+/// let f: Vec<Padic> = [0u64, 1, 4]
+///     .iter()
+///     .map(|&n| ricemath_padic::convert::from_integer(5, i128::from(n), 3).unwrap())
+///     .collect();
+/// let mut a = f.clone();
+/// assert_eq!(mahler_coefficients(&f, &mut a), Ok(3));
+/// assert_eq!(a.get(2).map(Padic::unit), Some(2));
+/// ```
+pub fn mahler_coefficients(values: &[Padic], out: &mut [Padic]) -> Result<usize, Error> {
+    let n = load(values, out, "values")?;
+    for k in 1..n {
+        for j in (k..n).rev() {
+            step(out, j, true)?;
+        }
+    }
+    Ok(n)
+}
+
+/// The values `f(j) = sum_k C(j, k) a_k`, `j < n`, from Mahler coefficients (the inverse).
+///
+/// Copies `coeffs` into `out` and sums in place: for `k = n-1` down to `1`, `j = k..n-1`,
+/// `out[j] = out[j] + out[j-1]` with the capped precision model of `arith`. Returns `n`.
+///
+/// # Errors
+///
+/// Checks in order: `coeffs` must hold 1 to 64 values of one prime (`InvalidInput` named
+/// `coeffs`); `out.len() >= n` (`InvalidInput` named `out`). An arithmetic overflow gives
+/// `NoValue`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_padic::{Padic, expansion::mahler_values};
+/// // a = 0, 1, 2 gives f(j) = j + 2 C(j, 2) = j^2
+/// let a: Vec<Padic> = [0u64, 1, 2]
+///     .iter()
+///     .map(|&n| ricemath_padic::convert::from_integer(5, i128::from(n), 3).unwrap())
+///     .collect();
+/// let mut f = a.clone();
+/// assert_eq!(mahler_values(&a, &mut f), Ok(3));
+/// assert_eq!(f.get(2).map(Padic::unit), Some(4));
+/// ```
+pub fn mahler_values(coeffs: &[Padic], out: &mut [Padic]) -> Result<usize, Error> {
+    let n = load(coeffs, out, "coeffs")?;
+    for k in (1..n).rev() {
+        for j in k..n {
+            step(out, j, false)?;
+        }
+    }
+    Ok(n)
 }
 
 /// Integer Newton iteration, starting above the square root.
