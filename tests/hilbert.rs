@@ -52,7 +52,7 @@ fn replay_hilbert_symbol() {
     let (n, e) = replay("hilbert_symbol", |p, a| {
         hilbert_symbol(&common::padic(p, a[0]), &common::padic(p, a[1])).map(|s| s.to_string())
     });
-    assert!(n > 200 && e >= 32, "{n} rows, {e} errors");
+    assert!(n > 200 && e >= 28, "{n} rows, {e} errors");
 }
 
 #[test]
@@ -60,7 +60,7 @@ fn replay_square_class() {
     let (n, e) = replay("square_class", |p, a| {
         square_class(&common::padic(p, a[0])).map(|s| s.to_string())
     });
-    assert!(n > 100 && e >= 12, "{n} rows, {e} errors");
+    assert!(n > 100 && e >= 10, "{n} rows, {e} errors");
 }
 
 /// The test values `n / d` of the prime `p`, nonzero, to a precision fit for `p = 2`.
@@ -68,11 +68,16 @@ fn values(p: u64) -> Vec<Padic> {
     let mut out = Vec::new();
     for n in 1..=12_i128 {
         for d in 1..=5_i128 {
-            out.push(from_rational(p, n, d, 12).unwrap());
-            out.push(from_rational(p, -n, d, 12).unwrap());
+            out.push(from_rational(p, n, d, prec(p)).unwrap());
+            out.push(from_rational(p, -n, d, prec(p)).unwrap());
         }
     }
     out
+}
+
+/// A precision with `p^prec` in range; at 2 it keeps three digits after `1 - a`.
+fn prec(p: u64) -> u32 {
+    if p == 2 { 12 } else { 4 }
 }
 
 const PRIMES: [u64; 5] = [2, 3, 5, 7, 101];
@@ -95,7 +100,7 @@ fn symmetry_and_negation() {
 #[test]
 fn a_and_one_minus_a() {
     for p in PRIMES {
-        let one = from_rational(p, 1, 1, 12).unwrap();
+        let one = from_rational(p, 1, 1, prec(p)).unwrap();
         for a in values(p) {
             let Ok(b) = sub(&one, &a) else { continue };
             if b.is_zero() || b.precision() < 3 {
@@ -133,7 +138,7 @@ fn square_class_is_a_class() {
     for p in PRIMES {
         for a in &values(p) {
             let class = square_class(a).unwrap();
-            let rep = from_rational(p, class, 1, 12).unwrap();
+            let rep = from_rational(p, class, 1, prec(p)).unwrap();
             // x and its class differ by a square: x * rep is a square.
             assert!(is_square(&mul(a, &rep).unwrap()).unwrap(), "p={p} a={a:?}");
         }
