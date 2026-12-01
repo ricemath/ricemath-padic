@@ -157,24 +157,85 @@ impl Padic {
     }
 
     /// The prime `p`.
+    ///
+    /// # Usage
+    ///
+    /// Use this method to read the base of any valid [`Padic`], zero or not.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// let x = ricemath_padic::Padic::new(7, 1, 3, 2).unwrap();
+    /// assert_eq!(x.prime(), 7);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::valuation`], [`Self::unit`] and [`Self::precision`] read the other parts.
     #[must_use]
     pub const fn prime(&self) -> u64 {
         self.p
     }
 
     /// The valuation `v` (for a zero `O(p^a)`: `a`).
+    ///
+    /// # Usage
+    ///
+    /// Use this method to read the exponent of `p`. Check [`Self::is_zero`] first when the
+    /// difference matters: for a zero the result is the exponent of the error term.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// let x = ricemath_padic::Padic::new(7, -1, 3, 2).unwrap();
+    /// assert_eq!(x.valuation(), -1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::absolute_precision`] reads `v + r`; [`crate::valuation()`] takes an integer.
     #[must_use]
     pub const fn valuation(&self) -> i32 {
         self.val
     }
 
     /// The unit `u` (0 for a zero).
+    ///
+    /// # Usage
+    ///
+    /// Use this method to read the unit residue modulo `p^r`; the power `p^v` is not in it.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// let x = ricemath_padic::Padic::new(7, 1, 3, 2).unwrap();
+    /// assert_eq!(x.unit(), 3);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::valuation`] reads the exponent; [`Self::precision`] reads `r`.
     #[must_use]
     pub const fn unit(&self) -> u64 {
         self.unit
     }
 
     /// The relative precision `r` (0 for a zero).
+    ///
+    /// # Usage
+    ///
+    /// Use this method to read how many base-`p` digits of the unit are known.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// let x = ricemath_padic::Padic::new(7, 1, 3, 2).unwrap();
+    /// assert_eq!(x.precision(), 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::absolute_precision`] reads the exponent of the error term.
     #[must_use]
     pub const fn precision(&self) -> u32 {
         self.prec
@@ -210,6 +271,21 @@ impl Padic {
     }
 
     /// Whether the value is a zero `O(p^a)`.
+    ///
+    /// # Usage
+    ///
+    /// Use this method before an operation that has no result for a zero. A `true` result
+    /// means zero to the stored precision, not an exact zero.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// assert!(ricemath_padic::Padic::zero(7, 3).unwrap().is_zero());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::zero`] constructs a zero.
     #[must_use]
     pub const fn is_zero(&self) -> bool {
         self.unit == 0

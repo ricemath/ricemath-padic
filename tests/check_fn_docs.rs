@@ -1,0 +1,99 @@
+//! Tests of the gate script `tools/lint/check_fn_docs.py` (needs `python3`, as the gate does).
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+use std::{fs, io};
+
+/// Runs the script on the crate root `root`.
+fn check(root: &Path) -> io::Result<Output> {
+    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py");
+    Command::new("python3")
+        .arg("-I")
+        .arg(script)
+        .arg(root)
+        .output()
+}
+
+/// Writes `source` as `src/deep/a.rs` of a scratch crate root and returns the root.
+fn scratch(name: &str, source: &str) -> io::Result<PathBuf> {
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    fs::create_dir_all(root.join("src/deep"))?;
+    fs::write(root.join("src/deep/a.rs"), source)?;
+    Ok(root)
+}
+
+#[test]
+fn the_crate_passes() -> io::Result<()> {
+    let out = check(Path::new(env!("CARGO_MANIFEST_DIR")))?;
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    Ok(())
+}
+
+#[test]
+fn missing_sections_are_reported() -> io::Result<()> {
+    let source = "\
+/// A.
+///
+/// ```
+/// # Usage
+/// ```
+/// # Examples
+#[must_use]
+pub const fn a() -> u8 {
+    0
+}
+
+/// B.
+/// # Usage
+/// # Examples
+/// # See also
+pub fn b(
+    x: [u8; 2],
+) -> Result<u8, ()> {
+    Err(())
+}
+";
+    let out = check(&scratch("fn_docs_bad", source)?)?;
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{err}");
+    assert!(
+        err.contains("src/deep/a.rs:8: pub fn a: missing # Usage, # See also\n"),
+        "{err}"
+    );
+    assert!(
+        err.contains("src/deep/a.rs:16: pub fn b: missing # Errors\n"),
+        "{err}"
+    );
+    Ok(())
+}
+
+#[test]
+fn complete_sections_pass() -> io::Result<()> {
+    let source = "\
+/// A.
+/// # Usage
+/// # Examples
+/// # See also
+// A plain comment and a long attribute do not end the block.
+#[cfg_attr(
+    test,
+    must_use
+)]
+pub fn a(f: fn() -> Result<u8, ()>) -> u8 {
+    0
+}
+
+pub(crate) fn private() {}
+";
+    let out = check(&scratch("fn_docs_good", source)?)?;
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    Ok(())
+}
