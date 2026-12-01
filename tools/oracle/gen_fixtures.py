@@ -453,7 +453,8 @@ def polynomial_grid(polys: dict) -> dict:
     """Densify the constant coefficients of the polynomial grid."""
     if DENSITY[0] > 1:
         for name, c in list(polys.items()):
-            for i, constant in enumerate(grid([min(c) - 1, c[0], max(c) + 1])):
+            anchors = [max(-(2**63), min(c) - 1), c[0], min(2**63 - 1, max(c) + 1)]
+            for i, constant in enumerate(grid(anchors)):
                 polys[f"{name}_dense{i}"] = [constant, *c[1:]]
     return polys
 
