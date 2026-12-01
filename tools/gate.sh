@@ -50,6 +50,7 @@ cargo test --offline --locked $J --workspace
 
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json
+cargo test --offline --locked $J --example validation_report
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
