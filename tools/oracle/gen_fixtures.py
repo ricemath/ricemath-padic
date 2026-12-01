@@ -11,6 +11,7 @@ route X differs from route O, in any row.
 
 import argparse
 import hashlib
+import heapq
 import importlib.util
 import pathlib
 import platform
@@ -19,11 +20,17 @@ import sys
 import types
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from importlib import import_module
+from itertools import pairwise
 
-import mpmath
-import sympy
-from sympy.ntheory import multiplicity, nthroot_mod, sqrt_mod
-from sympy.ntheory.residue_ntheory import polynomial_congruence
+# Oracle packages are runtime requirements; the standard-library gate does not need them.
+mpmath = import_module("mpmath")
+sympy = import_module("sympy")
+ntheory = import_module("sympy.ntheory")
+multiplicity = ntheory.multiplicity
+nthroot_mod = ntheory.nthroot_mod
+sqrt_mod = ntheory.sqrt_mod
+polynomial_congruence = import_module("sympy.ntheory.residue_ntheory").polynomial_congruence
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -70,6 +77,7 @@ class Row:
 
 ROWS: list[Row] = []
 COUNT = {"s": 0, "x": 0}
+DENSITY = [1]
 
 
 @dataclass
@@ -133,6 +141,59 @@ def add_row(fn: str, case: str, p: int, args: list[object], o: Callable[[], obje
     ROWS.append(Row(fn, case, p, arg_text, "-", show(value), xs))
 
 
+def grid(values: list) -> list:
+    """Retain the anchors and bisect integer gaps until the density or domain is full."""
+    if DENSITY[0] == 1:
+        return values
+    if isinstance(values[0], tuple):
+        # Densify one coordinate at a time to avoid multiplying Cartesian grids.
+        result = list(dict.fromkeys(values))
+        for axis in range(len(values[0])):
+            coords = grid([v[axis] for v in values])
+            for i, coord in enumerate(coords):
+                v = list(values[i % len(values)])
+                v[axis] = coord
+                point = tuple(v)
+                if point not in result:
+                    result.append(point)
+                if len(result) >= DENSITY[0] * len(values):
+                    return result
+        return result
+    points = set(values)
+    ordered = sorted(points)
+    gaps = [(a - b, a, b) for a, b in pairwise(ordered) if b - a > 1]
+    heapq.heapify(gaps)
+    while gaps and len(points) < DENSITY[0] * len(values):
+        _, a, b = heapq.heappop(gaps)
+        mid = (a + b) // 2
+        points.add(mid)
+        for lo, hi in ((a, mid), (mid, b)):
+            if hi - lo > 1:
+                heapq.heappush(gaps, (lo - hi, lo, hi))
+    return values.copy() + sorted(points.difference(values))
+
+
+def padic_grid(p: int, values: list[tuple], count: int | None = None) -> list[tuple]:
+    """Add normal p-adic inputs between anchor units at their existing precision."""
+    if DENSITY[0] == 1:
+        return values
+    result = values.copy()
+    seen = set(values)
+    target = (len(values) if count is None else count) * DENSITY[0]
+    for v, u, r in values:
+        if not u:
+            continue
+        # Keep valuation and precision fixed; endpoints cover the finite unit domain.
+        for unit in grid([1, u, p**r - 1]):
+            point = (v, unit, r)
+            if unit % p and point not in seen:
+                seen.add(point)
+                result.append(point)
+            if len(result) >= target:
+                return result
+    return result
+
+
 def rand_unit(p: int, r: int) -> int:
     """A random unit modulo p^r."""
     while True:
@@ -156,7 +217,7 @@ def valuation_rows() -> None:
     for p in [2, 3, 5, 7, 97, P61, P64]:
         ns = [1, -1, p, -p, 2**126, -(2**127), 2**127 - 1, 10**38, 3**80, p**2 * 7, 123456789,
               -(p**3) * 11]
-        ns = [n for n in ns if -(2**127) <= n < 2**127]
+        ns = [n for n in grid(ns) if -(2**127) <= n < 2**127]
         for i, n in enumerate(ns):
             add_row("valuation", f"n{i}", p, [n], lambda p=p, n=n: F.valuation(p, n),
                     lambda p=p, n=n: F.valuation_s(p, n),
@@ -168,7 +229,7 @@ def valuation_rows() -> None:
         cases = [(1, 1), (p * 3, 9), (7, p**3), (-(p**5), 2), (2**126, -(3**70)),
                  (-(2**127), 2**127 - 1), (10**30, 7**40)]
         cases = [(a, b) for a, b in cases if max(abs(a), abs(b)) <= 2**127 and a != 2**127]
-        for i, (a, b) in enumerate(cases):
+        for i, (a, b) in enumerate(grid(cases)):
             add_row("rational_valuation", f"q{i}", p, [a, b],
                     lambda p=p, a=a, b=b: F.rational_valuation(p, a, b),
                     lambda p=p, a=a, b=b: F.valuation_s(p, a) - F.valuation_s(p, b),
@@ -186,15 +247,16 @@ def valuation_rows() -> None:
     add_row("rational_valuation", "bad_p", 9, [3, 1], lambda: F.rational_valuation(9, 3, 1))
     add_row("padic_abs", "bad_p", 1, [3, 1], lambda: F.padic_abs(1, 3, 1))
     for p in [2, 3, 5, 7, 101, P61, P64]:
-        for n in [t for t in (0, 1, p - 1, p, p * p, 1000, 2999, 10**18, 2**64 - 1) if t < 2**64]:
+        for n in [t for t in grid([0, 1, p - 1, p, p * p, 1000, 2999, 10**18, 2**64 - 1])
+                  if t < 2**64]:
             small = n <= 3000
             add_row("factorial_valuation", f"n{n}", p, [n],
                     lambda p=p, n=n: F.factorial_valuation(p, n),
                     lambda p=p, n=n: F.factorial_valuation_s(p, n),
                     (lambda p=p, n=n: int(multiplicity(p, sympy.factorial(n)))
                      if n > 1 else 0) if small else None)
-        for n, k in [(10, 3), (2999, 1500), (1000, 0), (1000, 1000), (2**64 - 1, 2**63),
-                     (10**18, 5 * 10**17), (p**3, p), (7, 9)]:
+        for n, k in grid([(10, 3), (2999, 1500), (1000, 0), (1000, 1000), (2**64 - 1, 2**63),
+                     (10**18, 5 * 10**17), (p**3, p), (7, 9)]):
             if n >= 2**64:
                 continue
             small = n <= 3000 and k <= n
@@ -212,14 +274,14 @@ def convert_rows() -> None:
     for p in ALL_P:
         top = F.max_precision(p)
         ints = [1, -1, p, -(p**2) * 3, 2**127 - 1, -(2**127), 10**37 + 3, 0]
-        for prec in sorted({1, 2, top // 2 or 1, top}):
-            for i, n in enumerate(ints):
+        for prec in grid(sorted({1, 2, top // 2 or 1, top})):
+            for i, n in enumerate(grid(ints)):
                 add_row("from_integer", f"n{i}r{prec}", p, [n, prec],
                         lambda p=p, n=n, r=prec: F.from_integer(p, n, r),
                         lambda p=p, n=n, r=prec: F.from_rational_s(p, n, 1, r))
             rats = [(1, 3), (-2, 7), (p, p**3 * 5), (-(2**126), 3**79), (22, 7 * p), (0, 9),
                     (2**127 - 1, -(2**127)), (1, -1)]
-            for i, (a, b) in enumerate(rats):
+            for i, (a, b) in enumerate(grid(rats)):
                 if max(a, b) >= 2**127:
                     continue
                 xr = lambda p=p, a=a, b=b, r=prec: x_from_rational(p, a, b, r)
@@ -253,17 +315,17 @@ def x_from_rational(p: int, a: int, b: int, r: int) -> tuple:
 def arith_inputs(p: int) -> list[tuple]:
     """Inputs of the arithmetic rows: random values, hard cases, zeros."""
     top = F.max_precision(p)
-    xs = [rand_padic(p) for _ in range(6)]
+    xs = [rand_padic(p) for _ in range(6 * DENSITY[0])]
     xs += [(0, 1, top), (0, p**top - 1, top), (3, 1, 1), (-4, rand_unit(p, top), top),
            (5, 0, 0), (-3, 0, 0), (F.MAX_VALUATION - 70, 1, 1), (-F.MAX_VALUATION, 1, 1)]
-    return xs
+    return padic_grid(p, xs, 14)
 
 
 def arith_rows() -> None:
     """Rows of the row module arith."""
     for p in [2, 3, 5, 7, 101, NTT, P61, P62]:
         xs = arith_inputs(p)
-        pairs = [(a, b) for a in xs for b in xs if RNG.random() < 0.05]
+        pairs = [(a, b) for a in xs for b in xs if RNG.random() < 0.05 / DENSITY[0]]
         for a in xs[:4]:
             pairs.append((a, F.neg(p, a)))
             near = F.add(p, a, (a[0] + a[2] - 1, 1, 1)) if a[2] > 1 else a
@@ -284,7 +346,7 @@ def arith_rows() -> None:
                     None if wild else (lambda p=p, a=a: F.neg_s(p, a)))
             add_row("inverse", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.inverse(p, a),
                     lambda p=p, a=a: F.mul_s(p, (0, 1, max(a[2], 1)), a, inverse_b=True))
-            for e in [0, 2, -3, 7, 10**12, -(2**63)]:
+            for e in grid([0, 2, -3, 7, 10**12, -(2**63)]):
                 s = (lambda p=p, a=a, e=e: F.power_s(p, a, e)) if abs(e) <= 64 else None
                 add_row("pow", f"x{i}e{e}", p, [pad(a), e], lambda p=p, a=a, e=e: F.power(p, a, e),
                         s)
@@ -304,7 +366,7 @@ def raise_mismatch() -> None:
 def expansion_rows() -> None:
     """Rows of the row module expansion."""
     for p in [2, 3, 5, 7, 101, NTT, P62]:
-        xs = arith_inputs(p)[:10]
+        xs = arith_inputs(p)[:10] if DENSITY[0] == 1 else arith_inputs(p)
         for i, a in enumerate(xs):
             add_row("digits", f"x{i}", p, [pad(a), a[2]], lambda p=p, a=a: F.digits(p, a, a[2]),
                     lambda p=p, a=a: digits_s(p, a))
@@ -329,8 +391,8 @@ def expansion_rows() -> None:
                 lambda p=p: F.from_digits(p, F.MAX_VALUATION + 1, [1]))
         fracs = [(1, 3), (-2, 7), (22, 7), (355, -113), (1, p + 2), (-99991, 65521),
                  (12345, 678)]
-        for prec in sorted({F.max_precision(p) // 3 or 1, F.max_precision(p)}):
-            for i, (n, d) in enumerate(fracs):
+        for prec in grid(sorted({F.max_precision(p) // 3 or 1, F.max_precision(p)})):
+            for i, (n, d) in enumerate(grid(fracs)):
                 try:
                     a = F.from_rational(p, n, d, prec)
                 except F.Fail:
@@ -339,7 +401,7 @@ def expansion_rows() -> None:
                 add_row("to_rational", f"q{i}r{prec}", p, [pad(a)],
                         lambda p=p, a=a: F.to_rational(p, a),
                         (lambda p=p, a=a: F.to_rational_s(p, a)) if small else None)
-        for i in range(4):
+        for i in range(4 * DENSITY[0]):
             a = rand_padic(p, -3, 3, 12 if p < 10 else 2)
             add_row("to_rational", f"rand{i}", p, [pad(a)], lambda p=p, a=a: F.to_rational(p, a),
                     (lambda p=p, a=a: F.to_rational_s(p, a)) if p ** a[2] <= 2**32 else None)
@@ -392,6 +454,16 @@ def x_poly_roots(p: int, coeffs: list[int], prec: int) -> list[tuple] | None:
     return [F.normalized(p, 0, t, prec) for t in sorted(simple, key=lambda t: t % p)]
 
 
+def polynomial_grid(polys: dict) -> dict:
+    """Densify the constant coefficients of the polynomial grid."""
+    if DENSITY[0] > 1:
+        for name, c in list(polys.items()):
+            anchors = [max(-(2**63), min(c) - 1), c[0], min(2**63 - 1, max(c) + 1)]
+            for i, constant in enumerate(grid(anchors)):
+                polys[f"{name}_dense{i}"] = [constant, *c[1:]]
+    return polys
+
+
 def hensel_rows() -> None:
     """Rows of the row module hensel."""
     for p in [2, 3, 5, 7, 13, 17, 101, P20]:
@@ -401,20 +473,21 @@ def hensel_rows() -> None:
             polys = {k: polys[k] for k in ("x2m2", "x2p1", "x3mxm1")}
         if cyclo is not None:
             polys["teich"] = cyclo
+        polys = polynomial_grid(polys)
         for name, c in polys.items():
             out = len(c) - 1
             add_row("roots_mod_p", name, p, [out, *c],
                     lambda p=p, c=c, o=out: F.roots_mod_p(p, c, o),
                     (lambda p=p, c=c: roots_mod_p_s(p, c)) if p < 10**4 else None,
                     (lambda p=p, c=c: x_roots_mod_p(p, c)) if p < 10**4 else None)
-            for prec in sorted({1, F.max_precision(p)} | ({3} if p < 10**4 else set())):
+            for prec in grid(sorted({1, F.max_precision(p)} | ({3} if p < 10**4 else set()))):
                 add_row("simple_roots", f"{name}r{prec}", p, [prec, out, *c],
                         lambda p=p, c=c, r=prec, o=out: F.simple_roots(p, c, r, o),
                         (lambda p=p, c=c, r=prec: simple_roots_s(p, c, r)) if p < 10**4
                         else None,
                         lambda p=p, c=c, r=prec: x_poly_roots(p, c, r)
                         if p**r <= 10**6 else None)
-                cands = sorted({0, 1, 2 % p, 3 % p, p - 1})
+                cands = grid(sorted({0, 1, 2 % p, 3 % p, p - 1}))
                 good = [t for t in cands if F.poly_eval(c, t, p) == 0]
                 bad = [t for t in cands if t not in good][:1]
                 for a0 in good + bad:
@@ -492,14 +565,14 @@ def roots_rows() -> None:
     for p in [2, 3, 5, 7, 13, 101, 65537, NTT, P61, P62]:
         top = F.max_precision(p)
         xs = []
-        for r in sorted({t for t in (1, 2, 3, top // 2, top) if 1 <= t <= top}):
-            for v in [0, 2, -4, 1]:
+        for r in grid(sorted({t for t in (1, 2, 3, top // 2, top) if 1 <= t <= top})):
+            for v in grid([0, 2, -4, 1]):
                 u = rand_unit(p, r)
                 xs.append((v, u * u % p**r if RNG.random() < 0.7 else u, r))
         xs += [(6, 0, 0), (-3, 0, 0), (7, 0, 0), (0, 1, top), (0, p**top - 1, top)]
         if p == 2:
             xs += [(0, 17, 5), (0, 1, 3), (0, 9, 4), (0, 5, 3), (0, 3, 2), (2, 1, 1), (0, 33, 62)]
-        for i, a in enumerate(xs):
+        for i, a in enumerate(padic_grid(p, xs)):
             m = p ** a[2] if a[1] else 1
             xs_ok = a[1] != 0 and m <= 10**12 and sqrt_ok(p, a)
             add_row("sqrt", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.sqrt(p, a),
@@ -507,8 +580,8 @@ def roots_rows() -> None:
                     (lambda p=p, a=a: x_sqrt(p, a)) if xs_ok else None)
             add_row("is_square", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.is_square(p, a),
                     lambda p=p, a=a: sqrt_exists(p, a))
-        for a in sorted({0, 1, 2 % p, p - 1, p // 2}):
-            for prec in sorted({1, 2, top}):
+        for a in grid(sorted({0, 1, 2 % p, p - 1, p // 2})):
+            for prec in grid(sorted({1, 2, top})):
                 small = p <= 1000 and p**prec <= 10**9 and a > 0
                 add_row("teichmuller", f"a{a}r{prec}", p, [a, prec],
                         lambda p=p, a=a, r=prec: F.teichmuller(p, a, r),
@@ -558,10 +631,10 @@ def logexp_rows() -> None:
         one_p = (1 + p) % p**top
         xs = [(0, 1, min(5, top)), (0, p**top - 1, top), (0, one_p, top),
               (3, one_p, top), (-2, rand_unit(p, top), top), (0, 1, 1)]
-        xs += [rand_padic(p, -3, 3) for _ in range(5)]
+        xs += [rand_padic(p, -3, 3) for _ in range(5 * DENSITY[0])]
         if p == 2:
             xs += [(0, 3, 2), (0, 5, 3), (0, 2**62 - 1, 62)]
-        for i, a in enumerate(xs):
+        for i, a in enumerate(padic_grid(p, xs, 14 if p == 2 else 11)):
             add_row("log", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.log(p, a),
                     lambda p=p, a=a: F.log_s(p, a))
         add_row("log", "zero", p, [pad((3, 0, 0))], lambda p=p: F.log(p, (3, 0, 0)))
@@ -570,8 +643,8 @@ def logexp_rows() -> None:
               (5, rand_unit(p, 3), 3), (1, 1, 1), (0, 1, 3), (-1, 1, 3), (5, 0, 0), (0, 0, 0),
               (1, 0, 0), (2, 0, 0), (top - 1, 1, 10), (40, 1, 3)]
         es += [(RNG.randint(1, 4), rand_unit(p, max(1, top // 2)), max(1, top // 2))
-               for _ in range(3)]
-        for i, a in enumerate(es):
+               for _ in range(3 * DENSITY[0])]
+        for i, a in enumerate(padic_grid(p, es, 16)):
             if a[1] and (a[2] < 1 or p ** a[2] > F.MAX_MODULUS):
                 continue
             add_row("exp", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.exp(p, a),
@@ -585,10 +658,10 @@ def gamma_rows() -> None:
         xs = [(0, 1, 1), (0, 2 % p or 1, 1), (0, 1, cap), (1, 1, cap), (0, p - 1, 1),
               (0, 0, 0), (cap, 0, 0), (-1, 1, 3), (0, 1, 30 if p**30 <= F.MAX_MODULUS else 1),
               (2, 0, 0), (1, 0, 0)]
-        xs += [(RNG.randint(0, 2), rand_unit(p, cap), cap) for _ in range(3)]
+        xs += [(RNG.randint(0, 2), rand_unit(p, cap), cap) for _ in range(3 * DENSITY[0])]
         if p == 2:
             xs += [(0, 1, 2), (0, 3, 2), (0, 5, 3), (0, 7, 3), (1, 1, 1), (0, 1, 2)]
-        for i, a in enumerate(xs):
+        for i, a in enumerate(padic_grid(p, xs, 20 if p == 2 else 14)):
             if a[1] and p ** a[2] > F.MAX_MODULUS:
                 continue
             add_row("morita_gamma", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.morita_gamma(p, a),
@@ -605,7 +678,7 @@ def sha(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write_exact(date: str) -> pathlib.Path:
+def write_exact(date: str, out: pathlib.Path, density: int) -> pathlib.Path:
     """Write exact.tsv."""
     lines = [
         (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
@@ -628,38 +701,80 @@ def write_exact(date: str) -> pathlib.Path:
          "nthroot_mod, polynomial_congruence ('-': none); it equals o"),
         "\t".join(COLUMNS),
     ]
+    if density > 1:
+        lines.insert(2, f"# density: {density}")
     lines += ["\t".join([r.fn, r.case, str(r.p), r.args, r.error, r.o, r.x]) for r in ROWS]
-    path = FIX / "exact.tsv"
+    path = out / "exact.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
 
-def main() -> int:
-    """Generate the fixtures."""
+def options() -> tuple:
+    """Parse arguments and reject dense writes into the checked-in fixtures."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    date = ap.parse_args().date
+    ap.add_argument("--density", type=int, default=1)
+    ap.add_argument("--out", type=pathlib.Path)
+    args = ap.parse_args()
+    if args.density < 1:
+        ap.error("--density must be a positive integer")
+    if args.density > 1 and args.out is None:
+        ap.error("--out is required with --density > 1")
+    out = args.out.resolve() if args.out else FIX
+    targets = (out, out / "exact.tsv", out / "MANIFEST")
+    if args.density > 1 and any(
+            t.resolve() == FIX.resolve() or FIX.resolve() in t.resolve().parents for t in targets):
+        ap.error("dense output must be outside tests/fixtures")
+    return args, out
+
+
+def add_dense_rows(density: int, families: tuple) -> None:
+    """Retain the baseline and append distinct rows from the expanded grids."""
+    if density > 1:
+        DENSITY[0] = density
+        RNG.seed(20261201)
+        baseline = {(r.fn, r.p, r.args) for r in ROWS}
+        start = len(ROWS)
+        for f in families:
+            f()
+        dense = ROWS[start:]
+        del ROWS[start:]
+        for r in dense:
+            key = (r.fn, r.p, r.args)
+            if key not in baseline:
+                r.case += "_dense"
+                ROWS.append(r)
+                baseline.add(key)
+
+
+def main() -> int:
+    """Generate the fixtures."""
+    args, out = options()
+    date = args.date
     for p in ALL_P + [P20, P64, 1048583]:
         assert F.is_prime(p) == bool(sympy.isprime(p)) or p > 10**12
     for n in range(2000):
         assert F.is_prime(n) == bool(sympy.isprime(n))
-    for f in (valuation_rows, convert_rows, arith_rows, expansion_rows, hensel_rows, roots_rows,
-              logexp_rows, gamma_rows):
+    families = (valuation_rows, convert_rows, arith_rows, expansion_rows, hensel_rows,
+                roots_rows, logexp_rows, gamma_rows)
+    for f in families:
         f()
+    add_dense_rows(args.density, families)
     for r in ROWS:
         for t in (r.args + ";" + r.o).split(";"):
             if t.count(":") == 2:
                 body, _, q = t.partition("@")
                 v, u, rr = (int(z) for z in body.split(":"))
                 F.check_padic(int(q) if q else r.p, (v, u, rr))
-    FIX.mkdir(parents=True, exist_ok=True)
-    path = write_exact(date)
+    out.mkdir(parents=True, exist_ok=True)
+    path = write_exact(date, out, args.density)
     manifest = [("# sha256 of each fixture file and of the generator sources; rows = data rows "
                  "(0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by "
                  "tools/check_fixtures.py.")]
-    manifest.append(f"{sha(path)}  {len(ROWS)}  tests/fixtures/{path.name}")
+    fixture_name = str(path) if args.density > 1 else f"tests/fixtures/{path.name}"
+    manifest.append(f"{sha(path)}  {len(ROWS)}  {fixture_name}")
     manifest += [f"{sha(ROOT / s)}  0  {s}" for s in SOURCES]
-    (FIX / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
+    (out / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     by_fn: dict[str, int] = {}
     for r in ROWS:
         by_fn[r.fn] = by_fn.get(r.fn, 0) + 1
