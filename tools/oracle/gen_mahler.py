@@ -10,12 +10,10 @@ The generator stops (exit 1) when route S differs from route O in any row.
 """
 
 import argparse
-import importlib.util
 import pathlib
 import platform
 import random
 import sys
-import types
 from fractions import Fraction
 from math import comb
 
@@ -23,22 +21,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "tests" / "data" / "mahler.tsv"
 VERSION = "1.0"
-RNG = random.Random(20261201)  # noqa: S311 - fixed seed, not cryptography
+RNG = random.Random(20261201)  # fixed seed
 PRIMES = [2, 3, 5, 7, 101]
 Value = tuple[int, int, int]
 
 
-def _load(name: str) -> types.ModuleType:
-    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
-    if spec is None or spec.loader is None:
-        msg = f"cannot load {name}.py"
-        raise SystemExit(msg)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-F = _load("formulas")
+sys.path.insert(0, str(HERE))
+import formulas as F  # noqa: E402
 
 
 def checked_add(p: int, a: Value, b: Value) -> Value:
@@ -52,7 +41,7 @@ def checked_add(p: int, a: Value, b: Value) -> Value:
 
 def route_o(p: int, xs: list[Value], *, forward: bool) -> list[Value]:
     """Run the in-place loops of the crate with Python integers."""
-    out = list(xs)
+    out = xs.copy()
     n = len(out)
     if forward:
         for k in range(1, n):
@@ -107,24 +96,34 @@ def cases() -> list[tuple[str, int, list[Value], int, str | None]]:
             coef = [RNG.randint(-9, 9) for _ in range(deg + 1)]
             ys = [sum(c * j**i for i, c in enumerate(coef)) for j in range(n)]
             rows.append((f"poly{deg}", p, [integer(p, y, prec) for y in ys], n, None))
-        rows.extend(("zeros", p, [integer(p, 0, prec)] * n, n, None) for n in [1, 4, 10, 40])
+        rows.extend(
+            ("zeros", p, [integer(p, 0, prec)] * n, n, None) for n in (1, 4, 10, 40)
+        )
         rows.extend(
             ("binomial", p, [integer(p, comb(j, 2), prec) for j in range(n)], n, None)
-            for n in [2, 6, 16]
+            for n in (2, 6, 16)
         )
         rows.extend(
-            ("mixed", p, [random_value(p) for _ in range(n)], n + 2, None) for n in [1, 3, 7, 20]
+            ("mixed", p, [random_value(p) for _ in range(n)], n + 2, None)
+            for n in (1, 3, 7, 20)
         )
-        rows.append(("wide", p, [random_value(p) for _ in range(64)], 64, None))
-        rows.append(("short-out", p, [integer(p, j, 3) for j in range(4)], 3, "InvalidInput:out"))
-        rows.append(("too-many", p, [integer(p, 1, 3)] * 65, 65, "InvalidInput:values"))
-        rows.append(("empty", p, [], 4, "InvalidInput:values"))
-        rows.append(("both", p, [], 0, "InvalidInput:values"))
+        short = [integer(p, j, 3) for j in range(4)]
+        big = [integer(p, 1, 3)] * 65
         other = 3 if p != 3 else 5
         mixed_primes = [integer(p, 1, 2), integer(p, 2, 2)]
-        rows.append(("two-primes", p, mixed_primes, 2, "InvalidInput:values"))
-        rows.append(("two-primes-short", p, mixed_primes, 1, "InvalidInput:values"))
-        rows.append(("other-prime", other, [integer(other, 1, 2)], 1, None))
+        bad = "InvalidInput:values"
+        rows.extend(
+            (
+                ("wide", p, [random_value(p) for _ in range(64)], 64, None),
+                ("short-out", p, short, 3, "InvalidInput:out"),
+                ("too-many", p, big, 65, bad),
+                ("empty", p, [], 4, bad),
+                ("both", p, [], 0, bad),
+                ("two-primes", p, mixed_primes, 2, bad),
+                ("two-primes-short", p, mixed_primes, 1, bad),
+                ("other-prime", other, [integer(other, 1, 2)], 1, None),
+            )
+        )
     return rows
 
 
@@ -163,7 +162,7 @@ def main() -> int:
         ),
         "function\tcase\tp\tout_len\targs\terror\to",
     ]
-    for name, forward in [("mahler_coefficients", True), ("mahler_values", False)]:
+    for name, forward in (("mahler_coefficients", True), ("mahler_values", False)):
         for case, p, xs, out_len, error in cases():
             err = error
             if err and name == "mahler_values" and err == "InvalidInput:values":
