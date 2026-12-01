@@ -18,7 +18,7 @@ fn density_controls_and_grids() {
     );
 }
 
-const CHECK: &str = r#"
+const CHECK: &str = r"
 import argparse
 import ast
 import contextlib
@@ -84,4 +84,4 @@ def family():
 add_dense_rows(10, (family,))
 assert [row.args for row in ROWS] == ['1', '2', '3']
 assert ROWS[0].case == 'base' and ROWS[1].case == 'sample_dense'
-"#;
+";
