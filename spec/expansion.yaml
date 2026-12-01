@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: expansion
+module: expansion
+status: planned
+row: DIGITS-AND-RATIONAL-RECONSTRUCTION
+functions: [digits, from_digits, to_rational]
+signatures: |
+  pub fn digits(x: &Padic, out: &mut [u64]) -> Result<usize, Error>
+  pub fn from_digits(p: u64, val: i32, digits: &[u64]) -> Result<Padic, Error>
+  pub fn to_rational(x: &Padic) -> Result<(i128, i128), Error>
+summary: "base-p digits of a value, a value from digits, and rational reconstruction"
+fixture: exact.tsv digits
+formula: "u = sum d_i p^i; to_rational: the unique a/b with a = u b mod p^r, |a|, b <= floor(sqrt((p^r - 1)/2)), gcd(a, b) = 1, times p^v"
+range_note: "every value; to_rational results in i128"
+citations:
+  - source: "Wang, P. S., A p-adic algorithm for univariate partial fractions (1981 paper, rational reconstruction; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Cohen, H., A Course in Computational Algebraic Number Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 and mpmath 1.3.0 (BSD-3-Clause), value sources of the generator"
+    locator: "routes S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: divmod digits; the extended Euclidean method stopped at the first remainder <= N; route S: sympy digits; a search over b = 1, 2, ... (p^r <= 2^32), exact.tsv"
+    test: tests/expansion.rs
+  - route: X
+    what: "none for to_rational and from_digits; digits: sympy.ntheory.digits is route S"
+    test: tests/expansion.rs
+  - route: P
+    what: "from_digits(digits(x)) = x; from_rational(to_rational(x)) = x; to_rational of from_rational(a/b) for small a, b gives a/b"
+    test: tests/expansion.rs
+types: [u64, Padic, i128]

@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: arith
+module: arith
+status: planned
+row: ARITHMETIC
+functions: [add, sub, neg, mul, div, inverse, pow]
+signatures: |
+  pub fn add(a: &Padic, b: &Padic) -> Result<Padic, Error>
+  pub fn sub(a: &Padic, b: &Padic) -> Result<Padic, Error>
+  pub fn neg(x: &Padic) -> Padic
+  pub fn mul(a: &Padic, b: &Padic) -> Result<Padic, Error>
+  pub fn div(a: &Padic, b: &Padic) -> Result<Padic, Error>
+  pub fn inverse(x: &Padic) -> Result<Padic, Error>
+  pub fn pow(x: &Padic, e: i64) -> Result<Padic, Error>
+summary: "field operations of Q_p with capped relative precision tracking"
+fixture: exact.tsv add
+formula: "the rules of the module doc of src/arith.rs: a sum is known to the smaller absolute precision; a product or quotient to the smaller relative precision; a power keeps the relative precision"
+range_note: "values of one prime p; result valuations within +-2^30"
+citations:
+  - source: "Gouvea, F. Q., p-adic Numbers: An Introduction (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 and mpmath 1.3.0 (BSD-3-Clause), value sources of the generator"
+    locator: "routes S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers by the rules of the module doc; route S: exact fractions of the representatives, reduced to the stated precision at the end; powers by repeated products, exact.tsv"
+    test: tests/arith.rs
+  - route: X
+    what: "none: no library on the machine has p-adic values (sympy has none, PARI is GPL and not installed); route S and P take its place"
+    test: tests/arith.rs
+  - route: P
+    what: "a + (-a) is a zero of the absolute precision of a; (a b) / b = a to the smaller relative precision; x^m x^n = x^(m+n); add is commutative; inverse(inverse(x)) = x"
+    test: tests/arith.rs
+types: [Padic]

@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: convert
+module: convert
+status: implemented
+row: seed
+functions: [from_integer, from_rational]
+signatures: |
+  pub fn from_integer(p: u64, n: i128, prec: u32) -> Result<Padic, Error>
+  pub fn from_rational(p: u64, num: i128, den: i128, prec: u32) -> Result<Padic, Error>
+summary: "integers and rationals as p-adic values of a stated relative precision"
+fixture: exact.tsv from_integer
+formula: "num/den = p^(a-b) * (num/p^a) * (den/p^b)^(-1) mod p^prec; 0 gives the zero O(p^prec)"
+range_note: "p a prime with p^prec <= 2^62, prec >= 1; num, den in i128"
+citations:
+  - source: "Gouvea, F. Q., p-adic Numbers: An Introduction (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 and mpmath 1.3.0 (BSD-3-Clause), value sources of the generator"
+    locator: "routes S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: pow(den', -1, p^prec); route S: the digits one by one (the next digit solves den' d = num' mod p), exact.tsv"
+    test: tests/convert.rs
+  - route: X
+    what: "sympy multiplicity and mod_inverse (from_rational)"
+    test: tests/convert.rs
+  - route: P
+    what: "num / p^a = (den / p^b) u modulo p^r with v = a - b; a positive integer below p^r is its own unit; -1 is p^r - 1"
+    test: tests/convert.rs
+types: [Padic]

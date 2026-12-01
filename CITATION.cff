@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-padic"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "p-adic numbers at a fixed precision: valuations, conversions, arithmetic with precision tracking, digit expansions, rational reconstruction, Hensel lifting, square roots, Teichmuller representatives, the p-adic logarithm, exponential and Morita gamma function, all exact."

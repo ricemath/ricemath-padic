@@ -1,0 +1,157 @@
+//! Crate-internal modular arithmetic on `u64` with `u128` products (design point C5).
+//!
+//! Every modulus here is at most `2^64 - 1`; the products go through `u128`, so nothing
+//! overflows. Rows may call these helpers: `mul_mod`, `pow_mod`, `inv_mod`, `is_prime`,
+//! `check_prime`, `prime_power`, `residue`, `split_valuation`.
+
+use crate::error::{Error, invalid};
+use crate::padic::MAX_MODULUS;
+
+/// The low 64 bits of a value that is known to be below `2^64` (a remainder modulo a `u64`).
+fn low(x: u128) -> u64 {
+    u64::try_from(x).unwrap_or(u64::MAX)
+}
+
+/// `a * b mod m` (`m >= 1`).
+pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {
+    low(u128::from(a) * u128::from(b) % u128::from(m))
+}
+
+/// `b^e mod m` (`m >= 1`; `b^0 = 1 mod m`).
+pub(crate) fn pow_mod(b: u64, e: u64, m: u64) -> u64 {
+    let mut base = b % m;
+    let mut e = e;
+    let mut acc = 1 % m;
+    while e > 0 {
+        if e & 1 == 1 {
+            acc = mul_mod(acc, base, m);
+        }
+        base = mul_mod(base, base, m);
+        e >>= 1;
+    }
+    acc
+}
+
+/// The inverse of `a` modulo `m` (`m >= 1`), or `None` when `gcd(a, m) > 1`.
+pub(crate) fn inv_mod(a: u64, m: u64) -> Option<u64> {
+    let (mut r0, mut r1) = (i128::from(m), i128::from(a % m));
+    let (mut t0, mut t1) = (0_i128, 1_i128);
+    while r1 != 0 {
+        let q = r0 / r1;
+        (r0, r1) = (r1, r0 - q * r1);
+        (t0, t1) = (t1, t0 - q * t1);
+    }
+    if r0 != 1 {
+        return if m == 1 { Some(0) } else { None };
+    }
+    u64::try_from(t0.rem_euclid(i128::from(m))).ok()
+}
+
+/// Whether `n` is a prime: deterministic Miller-Rabin with the 12 prime bases 2 to 37
+/// (exact for every `u64`).
+pub(crate) fn is_prime(n: u64) -> bool {
+    const BASES: [u64; 12] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
+    if n < 2 {
+        return false;
+    }
+    for b in BASES {
+        if n % b == 0 {
+            return n == b;
+        }
+    }
+    let s = (n - 1).trailing_zeros();
+    let d = (n - 1) >> s;
+    'bases: for b in BASES {
+        let mut y = pow_mod(b, d, n);
+        if y == 1 || y == n - 1 {
+            continue;
+        }
+        for _ in 1..s {
+            y = mul_mod(y, y, n);
+            if y == n - 1 {
+                continue 'bases;
+            }
+        }
+        return false;
+    }
+    true
+}
+
+/// `Ok(())` when `p` is a prime, else the error `InvalidInput` of the argument `name`.
+pub(crate) fn check_prime(name: &'static str, p: u64) -> Result<(), Error> {
+    if is_prime(p) {
+        Ok(())
+    } else {
+        Err(invalid(name, "must be a prime"))
+    }
+}
+
+/// `p^n` when it is at most [`MAX_MODULUS`], else `None` (`p >= 2`).
+pub(crate) fn prime_power(p: u64, n: u32) -> Option<u64> {
+    let mut acc: u64 = 1;
+    for _ in 0..n {
+        acc = acc.checked_mul(p).filter(|&v| v <= MAX_MODULUS)?;
+    }
+    Some(acc)
+}
+
+/// `n mod m` in `0..m` (`m >= 1`), also for a negative `n`.
+pub(crate) fn residue(n: i128, m: u64) -> u64 {
+    low(n.rem_euclid(i128::from(m)).unsigned_abs())
+}
+
+/// `(v, n / p^v)` with `v` the count of factors `p` in `n` (`n >= 1`, `p >= 2`).
+pub(crate) fn split_valuation(p: u64, n: u128) -> (u32, u128) {
+    let (mut v, mut n) = (0, n);
+    let q = u128::from(p);
+    while n != 0 && n % q == 0 {
+        n /= q;
+        v += 1;
+    }
+    (v, n)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        check_prime, inv_mod, is_prime, mul_mod, pow_mod, prime_power, residue, split_valuation,
+    };
+
+    #[test]
+    fn primes() {
+        let small: [u64; 10] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
+        let mut found = 0;
+        for n in 0..30_u64 {
+            if is_prime(n) {
+                assert_eq!(small.get(found), Some(&n));
+                found += 1;
+            }
+        }
+        assert_eq!(found, 10);
+        assert!(is_prime((1 << 61) - 1));
+        assert!(is_prime(18_446_744_073_709_551_557));
+        assert!(!is_prime(u64::MAX));
+        // Strong pseudoprimes to several small bases.
+        assert!(!is_prime(3_215_031_751));
+        assert!(!is_prime(3_825_123_056_546_413_051));
+        assert!(check_prime("p", 4).is_err() && check_prime("p", 7).is_ok());
+    }
+
+    #[test]
+    fn modular() {
+        let m = (1_u64 << 61) - 1;
+        assert_eq!(mul_mod(m - 1, m - 1, m), 1);
+        assert_eq!(pow_mod(3, 0, 1), 0);
+        assert_eq!(pow_mod(2, 10, 1000), 24);
+        assert_eq!(inv_mod(3, 625), Some(417));
+        assert_eq!(inv_mod(5, 625), None);
+        assert_eq!(inv_mod(4, 1), Some(0));
+        assert_eq!(prime_power(2, 62), Some(1 << 62));
+        assert_eq!(prime_power(2, 63), None);
+        assert_eq!(prime_power(3, 0), Some(1));
+        assert_eq!(residue(-1, 9), 8);
+        assert_eq!(residue(i128::MIN, 7), 5);
+        assert_eq!(split_valuation(2, 96), (5, 3));
+        assert_eq!(split_valuation(3, 1 << 100), (0, 1 << 100));
+    }
+}
