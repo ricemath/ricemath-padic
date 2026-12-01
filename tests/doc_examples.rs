@@ -125,6 +125,14 @@ fn guide_examples_match_tests() {
             include_str!("../docs/guide/hensel-lifting-polynomial-roots.md"),
             "hensel_lifting_polynomial_roots_block_1",
         ),
+        (
+            include_str!("../docs/guide/p-adic-square-roots-and-teichmuller.md"),
+            "p_adic_square_roots_and_teichmuller_block_1",
+        ),
+        (
+            include_str!("../docs/guide/p-adic-logarithm-exponential-and-morita-gamma.md"),
+            "p_adic_logarithm_exponential_and_morita_gamma_block_1",
+        ),
     ];
     let tests = include_str!("doc_examples.rs");
     for (page, name) in cases {
@@ -193,4 +201,42 @@ fn guide_index_covers_readme_task_groups() {
             assert!(index.contains(target), "missing task group: {line}");
         }
     }
+}
+
+#[test]
+fn p_adic_square_roots_and_teichmuller_block_1() {
+    use ricemath_padic::{Error, Padic, from_integer, is_square, pow, sqrt, teichmuller};
+
+    let x = from_integer(5, 4, 4).unwrap();
+    let root = sqrt(&x).unwrap(); // Tonelli-Shanks, then Newton lifting.
+    assert_eq!(is_square(&x), Ok(true));
+    assert_eq!(pow(&root, 2).unwrap(), x);
+    let binary = from_integer(2, 9, 5).unwrap();
+    assert_eq!(sqrt(&binary).unwrap().precision(), binary.precision() - 1);
+    let uncertain = from_integer(2, 1, 2).unwrap();
+    assert!(matches!(is_square(&uncertain), Err(Error::NoValue { .. })));
+    assert_eq!(is_square(&Padic::zero(5, 4).unwrap()), Ok(true));
+    assert_eq!(is_square(&from_integer(5, 5, 4).unwrap()), Ok(false));
+    let omega = teichmuller(5, 2, 4).unwrap();
+    let one = from_integer(5, 1, 4).unwrap();
+    assert_eq!(omega.unit() % 5, 2);
+    assert_eq!(pow(&omega, 4).unwrap(), one);
+}
+
+#[test]
+fn p_adic_logarithm_exponential_and_morita_gamma_block_1() {
+    use ricemath_padic::{Error, Padic, exp, from_integer, log, morita_gamma, neg};
+
+    let x = from_integer(5, 5, 4).unwrap(); // Inside the exponential's disc.
+    let exponential = exp(&x).unwrap();
+    assert_eq!(log(&exponential).unwrap(), x);
+    assert!(log(&from_integer(5, 5, 4).unwrap()).unwrap().is_zero());
+    let outside = from_integer(2, 2, 4).unwrap(); // Binary valuation must be at least 2.
+    assert!(matches!(exp(&outside), Err(Error::NoValue { .. })));
+    let one = from_integer(5, 1, 4).unwrap();
+    let zero = Padic::zero(5, 4).unwrap();
+    assert_eq!(morita_gamma(&zero).unwrap(), one);
+    assert_eq!(morita_gamma(&one).unwrap(), neg(&one));
+    let binary = from_integer(2, 1, 2).unwrap();
+    assert_eq!(morita_gamma(&binary).unwrap().precision(), 1);
 }
