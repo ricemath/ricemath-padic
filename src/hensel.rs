@@ -37,7 +37,7 @@
 
 use crate::Padic;
 use crate::error::{Error, invalid, no_value};
-use crate::modular::{check_prime, inv_mod, mul_mod, prime_power, residue};
+use crate::modular::{check_prime, inv_mod, mul_mod, prime_power, residue, split_valuation};
 
 const MAX_TRIAL_PRIME: u64 = 1 << 20;
 const MAX_COEFFICIENTS: usize = 33;
@@ -254,6 +254,111 @@ pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Res
                 .ok_or_else(|| invalid("out", "too short"))? = lift(p, &reduced, t, prec, m)?;
             count += 1;
         }
+    }
+    Ok(count)
+}
+
+/// Returns the lower Newton polygon vertices, in increasing coefficient index.
+/// Coefficients run from the constant term upward; zero coefficients are omitted.
+/// Collinear interior points are omitted. All valuations are exact.
+///
+/// # Errors
+/// Checks, in order: `p` is prime; `coeffs` contains 1 to 33 entries and is not
+/// identically zero; `out` has at least `coeffs.len()` entries. Failures are
+/// `Error::InvalidInput` naming the argument.
+///
+/// # Examples
+/// ```
+/// let mut out = [(0, 0); 3];
+/// assert_eq!(ricemath_padic::hensel::newton_polygon(2, &[4, 0, 1], &mut out), Ok(2));
+/// assert_eq!(&out[..2], &[(0, 2), (2, 0)]);
+/// ```
+pub fn newton_polygon(p: u64, coeffs: &[i64], out: &mut [(u32, u32)]) -> Result<usize, Error> {
+    check_prime("p", p)?;
+    check_coeffs(coeffs)?;
+    if coeffs.iter().all(|c| *c == 0) {
+        return Err(invalid("coeffs", "must not be identically zero"));
+    }
+    if out.len() < coeffs.len() {
+        return Err(invalid("out", "must have room for every coefficient"));
+    }
+    let mut count = 0;
+    for (index, coefficient) in coeffs.iter().enumerate().filter(|(_, c)| **c != 0) {
+        let point = (
+            u32::try_from(index).map_err(|_| no_value("index overflow"))?,
+            split_valuation(p, u128::from(coefficient.unsigned_abs())).0,
+        );
+        while count >= 2 {
+            let a = *out
+                .get(count - 2)
+                .ok_or_else(|| invalid("out", "too short"))?;
+            let b = *out
+                .get(count - 1)
+                .ok_or_else(|| invalid("out", "too short"))?;
+            if turn(a, b, point) > 0 {
+                break;
+            }
+            count -= 1;
+        }
+        *out.get_mut(count)
+            .ok_or_else(|| invalid("out", "too short"))? = point;
+        count += 1;
+    }
+    Ok(count)
+}
+
+fn turn(a: (u32, u32), b: (u32, u32), c: (u32, u32)) -> i128 {
+    (i128::from(b.0) - i128::from(a.0)) * (i128::from(c.1) - i128::from(a.1))
+        - (i128::from(b.1) - i128::from(a.1)) * (i128::from(c.0) - i128::from(a.0))
+}
+
+/// Returns distinct root valuations as reduced `(numerator, denominator, count)`
+/// triples, in ascending order. Each lower hull segment gives minus its slope,
+/// with multiplicity its horizontal length. Roots at zero are omitted.
+///
+/// # Errors
+/// Checks, in order: prime `p`; 1 to 33 coefficients, not all zero; output capacity
+/// at least `coeffs.len()`. Returns `Error::InvalidInput` naming a failed argument.
+///
+/// # Examples
+/// ```
+/// let mut out = [(0, 0, 0); 3];
+/// assert_eq!(ricemath_padic::hensel::root_valuations(2, &[4, 0, 1], &mut out), Ok(1));
+/// assert_eq!(out[0], (1, 1, 2));
+/// ```
+pub fn root_valuations(
+    p: u64,
+    coeffs: &[i64],
+    out: &mut [(i64, u64, u32)],
+) -> Result<usize, Error> {
+    let mut vertices = [(0, 0); MAX_COEFFICIENTS];
+    // A bounded prefix propagates the caller's capacity check in argument order.
+    let capacity = out.len().min(MAX_COEFFICIENTS);
+    let hull = vertices
+        .get_mut(..capacity)
+        .ok_or_else(|| invalid("out", "too short"))?;
+    let size = newton_polygon(p, coeffs, hull)?;
+    let mut count = 0;
+    for segment in hull
+        .get(..size)
+        .ok_or_else(|| invalid("out", "too short"))?
+        .windows(2)
+        .rev()
+    {
+        let a = segment.first().ok_or_else(|| no_value("missing vertex"))?;
+        let b = segment.last().ok_or_else(|| no_value("missing vertex"))?;
+        let numerator = i64::from(a.1) - i64::from(b.1);
+        let width = b.0 - a.0;
+        let mut divisor = numerator.unsigned_abs();
+        let mut remainder = u64::from(width);
+        while remainder != 0 {
+            (divisor, remainder) = (remainder, divisor % remainder);
+        }
+        let signed = i64::try_from(divisor).map_err(|_| no_value("divisor overflow"))?;
+        *out.get_mut(count)
+            .ok_or_else(|| invalid("out", "too short"))? =
+            (numerator / signed, u64::from(width) / divisor, width);
+        count += 1;
     }
     Ok(count)
 }
