@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: hilbert_symbol
+module: roots
+status: implemented
+row: PADIC-HILBERT-SYMBOL-AND-SQUARE-CLASS
+functions: [hilbert_symbol, square_class]
+signatures: |
+  pub fn hilbert_symbol(a: &Padic, b: &Padic) -> Result<i8, Error>
+  pub fn square_class(x: &Padic) -> Result<i128, Error>
+summary: "the Hilbert symbol (a, b)_p of two nonzero values of Q_p and the representative of the square class of a value"
+fixture: ../data/hilbert.tsv hilbert_symbol
+formula: "a = p^al u, b = p^be v; p odd: (-1)^(al be (p-1)/2) (u/p)^be (v/p)^al; p = 2: (-1)^(eps(u) eps(v) + al om(v) + be om(u)), eps(t) = (t-1)/2, om(t) = (t^2-1)/8 mod 2"
+range_note: "nonzero values of one prime; p = 2 needs relative precision at least 3"
+citations:
+  - source: "Serre, J.-P., A Course in Arithmetic (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the formula on (v, u, r) values; the class representative from Euler's criterion or the residue mod 8"
+    test: tests/hilbert.rs
+  - route: X
+    what: "sympy legendre_symbol (p odd); the generator runs it where sympy is installed and the header of the data file says how many checks ran"
+    test: tests/hilbert.rs
+  - route: P
+    what: "symmetry, (a, -a) = 1, (a, 1 - a) = 1, bilinearity, (a, b) = 1 when b is a square; a times its class representative is a square"
+    test: tests/hilbert.rs
+types: [Padic, i8, i128]

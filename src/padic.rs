@@ -30,13 +30,23 @@ impl Padic {
     /// The value `p^val * unit + O(p^(val + prec))`, or the zero `O(p^val)` when `unit` and
     /// `prec` are both 0.
     ///
+    /// # Usage
+    ///
+    /// Use this constructor when you already have a normalized unit and valuation.
+    /// For an integer or fraction, use [`crate::from_integer`] or [`crate::from_rational`].
+    /// `p` is any prime in `u64`; `val` is an exponent with `|val| <= MAX_VALUATION`.
+    /// For nonzero values, `prec >= 1` counts relative base-`p` digits, `p^prec <= 2^62`,
+    /// and `0 < unit < p^prec` with `unit` not divisible by `p`.
+    /// Do not pass an unnormalized residue or confuse `prec` with absolute precision
+    /// `val + prec`. For a zero, use [`Self::zero`] or set both `unit` and `prec` to 0.
+    ///
     /// # Errors
     ///
-    /// `InvalidInput` (checked in this order): `p` is not a prime; `|val| > MAX_VALUATION`;
-    /// `prec` is 0 with a nonzero `unit`, not 0 with `unit` 0, or `p^prec > MAX_MODULUS`;
-    /// `unit >= p^prec` or `p` divides `unit`.
+    /// [`Error::InvalidInput`] (checked in this order): `p` is not a prime;
+    /// `|val| > MAX_VALUATION`; `prec` is 0 with a nonzero `unit`, not 0 with `unit` 0,
+    /// or `p^prec > MAX_MODULUS`; `unit >= p^prec` or `p` divides a nonzero `unit`.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
     /// use ricemath_padic::Padic;
@@ -44,6 +54,12 @@ impl Padic {
     /// assert_eq!((x.valuation(), x.unit(), x.precision()), (-1, 417, 4));
     /// assert!(Padic::new(5, 0, 10, 4).is_err()); // 5 divides 10
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::zero`] constructs a zero with an absolute precision;
+    /// [`crate::from_rational`] normalizes a fraction;
+    /// [`Self::absolute_precision`] reports the exponent of the error term.
     pub fn new(p: u64, val: i32, unit: u64, prec: u32) -> Result<Self, Error> {
         check_prime("p", p)?;
         if val.unsigned_abs() > MAX_VALUATION.unsigned_abs() {
@@ -73,9 +89,34 @@ impl Padic {
 
     /// The zero `O(p^absolute_precision)`.
     ///
+    /// # Usage
+    ///
+    /// Use this constructor for a value known to vanish modulo `p^absolute_precision`.
+    /// `p` is any prime in `u64`; `absolute_precision` is a base-`p` exponent in
+    /// `-MAX_VALUATION..=MAX_VALUATION`, including negative exponents.
+    /// This is a finite-precision zero, not a claim of exact zero. Its relative precision
+    /// is 0; do not pass a relative digit count here. Use [`Self::new`] for nonzero units.
+    ///
     /// # Errors
     ///
-    /// `InvalidInput`: `p` is not a prime, or `|absolute_precision| > MAX_VALUATION`.
+    /// [`Error::InvalidInput`]: `p` is not a prime, or
+    /// `|absolute_precision| > MAX_VALUATION`, checked in that order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_padic::Padic;
+    /// let z = Padic::zero(7, -3).unwrap(); // O(7^-3)
+    /// assert!(z.is_zero());
+    /// assert_eq!(z.absolute_precision(), -3);
+    /// assert_eq!(z.precision(), 0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`] constructs a normalized nonzero value or zero;
+    /// [`Self::absolute_precision`] reads the error exponent;
+    /// [`Self::is_zero`] tests the stored zero representation.
     pub fn zero(p: u64, absolute_precision: i32) -> Result<Self, Error> {
         Self::new(p, absolute_precision, 0, 0).map_err(|e| match e {
             Error::InvalidInput {
@@ -140,6 +181,29 @@ impl Padic {
     }
 
     /// The absolute precision `v + r`: the value is known modulo `p^(v + r)`.
+    ///
+    /// # Usage
+    ///
+    /// Use this method to read the base-`p` exponent of the error term of any valid [`Padic`].
+    /// Use [`Self::precision`] for the relative digit count instead.
+    /// For nonzero values, `|v| <= MAX_VALUATION`, `r >= 1`, and `p^r <= 2^62`;
+    /// for a zero, `r = 0` and this method returns its stored exponent `v`.
+    /// A negative exponent is valid. Do not interpret this result as a count of unit digits.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_padic::Padic;
+    /// let x = Padic::new(7, -2, 48, 2).unwrap(); // 48 / 7^2 + O(7^0)
+    /// assert_eq!(x.absolute_precision(), 0);
+    /// assert_eq!(x.precision(), 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::precision`] reads relative precision;
+    /// [`Self::valuation`] reads the valuation or zero exponent;
+    /// [`Self::zero`] constructs a zero at a chosen absolute precision.
     #[must_use]
     pub fn absolute_precision(&self) -> i64 {
         i64::from(self.val) + i64::from(self.prec)

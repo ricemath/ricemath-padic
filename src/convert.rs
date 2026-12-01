@@ -23,16 +23,31 @@ fn split(p: u64, n: i128, m: u64) -> (u32, u64) {
 /// The integer `n` as a p-adic value of relative precision `prec`; `n = 0` gives the zero
 /// `O(p^prec)`.
 ///
+/// # Usage
+/// Use it to enter an integer `n` (any `i128`); use [`from_rational`] for a fraction.
+/// `p` must be a prime; `prec >= 1` is a number of base-`p` digits with `p^prec <= 2^62`.
+/// A common mistake is to read `prec` as an absolute precision: it is relative, so a
+/// multiple of `p^v` is known modulo `p^(v + prec)`.
+///
 /// # Errors
+/// - `InvalidInput` named `p`: `p` is not a prime (checked first).
+/// - `InvalidInput` named `prec`: `prec` is 0, or `p^prec > 2^62`.
 ///
-/// `InvalidInput` `p` (not a prime), then `InvalidInput` `prec` (0, or `p^prec > 2^62`).
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// let x = ricemath_padic::convert::from_integer(3, -18, 4).unwrap();
-/// assert_eq!((x.valuation(), x.unit(), x.precision()), (2, 79, 4)); // -2 = 79 mod 81
+/// use ricemath_padic::from_integer;
+///
+/// fn main() -> Result<(), ricemath_padic::Error> {
+///     let x = from_integer(3, -18, 4)?; // -18 = 3^2 * (-2), and -2 = 79 mod 81
+///     assert_eq!((x.valuation(), x.unit(), x.precision()), (2, 79, 4));
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`from_rational`]: the same conversion for `num / den`.
+/// - [`from_digits`](crate::from_digits): a value from its base-`p` digits.
+/// - [`digits`](crate::digits): the digits of the unit of the result.
 pub fn from_integer(p: u64, n: i128, prec: u32) -> Result<Padic, Error> {
     from_rational(p, n, 1, prec)
 }
@@ -40,17 +55,32 @@ pub fn from_integer(p: u64, n: i128, prec: u32) -> Result<Padic, Error> {
 /// The rational `num / den` as a p-adic value of relative precision `prec`; `num = 0` gives
 /// the zero `O(p^prec)`.
 ///
+/// # Usage
+/// Use it to enter `num / den` (each an `i128`); use [`from_integer`] when `den` is 1.
+/// `p` must be a prime; `prec >= 1` is a relative precision with `p^prec <= 2^62`.
+/// `den` may be a multiple of `p`: the valuation is then negative when `num` has fewer
+/// factors `p`. A common mistake is to swap `num` and `den`, or to pass `den = 0`.
+///
 /// # Errors
+/// - `InvalidInput` named `p`: `p` is not a prime (checked first).
+/// - `InvalidInput` named `den`: `den` is 0.
+/// - `InvalidInput` named `prec`: `prec` is 0, or `p^prec > 2^62`.
 ///
-/// `InvalidInput` `p` (not a prime), `InvalidInput` `den` (`den = 0`), `InvalidInput`
-/// `prec` (0, or `p^prec > 2^62`), in this order.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// let x = ricemath_padic::convert::from_rational(5, 1, 3, 4).unwrap();
-/// assert_eq!((x.valuation(), x.unit(), x.precision()), (0, 417, 4)); // 3 * 417 = 1 mod 625
+/// use ricemath_padic::from_rational;
+///
+/// fn main() -> Result<(), ricemath_padic::Error> {
+///     let third = from_rational(5, 1, 3, 4)?; // 3 * 417 = 1 mod 625
+///     assert_eq!((third.valuation(), third.unit(), third.precision()), (0, 417, 4));
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`from_integer`]: the case `den = 1`.
+/// - [`to_rational`](crate::to_rational): the inverse, for small fractions.
+/// - [`div`](crate::div): the quotient of two p-adic values.
 pub fn from_rational(p: u64, num: i128, den: i128, prec: u32) -> Result<Padic, Error> {
     check_prime("p", p)?;
     if den == 0 {
