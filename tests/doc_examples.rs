@@ -42,7 +42,10 @@ fn compute_p_adic_valuation_of_integer_factorial_binomial_block_1() {
     let absolute_value = padic_abs(p, 1, 25).unwrap();
     println!("v={v}, rational={rational_v}, factorial={factorial_v}");
     println!("binomial={binomial_v}, absolute value={absolute_value:?}");
-    assert_eq!(rational_v, -i32::try_from(valuation(p, 25).unwrap()).unwrap());
+    assert_eq!(
+        rational_v,
+        -i32::try_from(valuation(p, 25).unwrap()).unwrap()
+    );
 }
 
 #[test]
@@ -74,7 +77,10 @@ fn p_adic_arithmetic_with_precision_tracking_block_1() {
     let zero = sub(&a, &a).unwrap();
     println!("sum={sum:?}, product={product:?}, quotient={quotient:?}");
     println!("inverse={reciprocal:?}, square={squared:?}, cancellation={zero:?}");
-    assert_eq!(sum.absolute_precision(), a.absolute_precision().min(b.absolute_precision()));
+    assert_eq!(
+        sum.absolute_precision(),
+        a.absolute_precision().min(b.absolute_precision())
+    );
     assert_eq!(product.precision(), a.precision().min(b.precision()));
     assert_eq!(add(&a, &neg(&a)).unwrap(), zero);
 }
@@ -90,7 +96,10 @@ fn hensel_lifting_polynomial_roots_block_1() {
     let root = hensel_lift(p, &coeffs, residues[0], 4).unwrap();
     let mut lifted = [Padic::zero(p, 4).unwrap(); 2];
     let lifted_count = simple_roots(p, &coeffs, 4, &mut lifted).unwrap();
-    println!("roots modulo p: {:?}; chosen lift: {root:?}", &residues[..count]);
+    println!(
+        "roots modulo p: {:?}; chosen lift: {root:?}",
+        &residues[..count]
+    );
     println!("all simple lifts: {:?}", &lifted[..lifted_count]);
     assert_eq!(root.absolute_precision(), 4);
     assert_eq!(lifted_count, count);
@@ -100,10 +109,22 @@ fn hensel_lifting_polynomial_roots_block_1() {
 #[test]
 fn guide_examples_match_tests() {
     let cases = [
-        (include_str!("../docs/guide/compute-p-adic-valuation-of-integer-factorial-binomial.md"), "compute_p_adic_valuation_of_integer_factorial_binomial_block_1"),
-        (include_str!("../docs/guide/convert-rational-to-p-adic-digits-and-back.md"), "convert_rational_to_p_adic_digits_and_back_block_1"),
-        (include_str!("../docs/guide/p-adic-arithmetic-with-precision-tracking.md"), "p_adic_arithmetic_with_precision_tracking_block_1"),
-        (include_str!("../docs/guide/hensel-lifting-polynomial-roots.md"), "hensel_lifting_polynomial_roots_block_1"),
+        (
+            include_str!("../docs/guide/compute-p-adic-valuation-of-integer-factorial-binomial.md"),
+            "compute_p_adic_valuation_of_integer_factorial_binomial_block_1",
+        ),
+        (
+            include_str!("../docs/guide/convert-rational-to-p-adic-digits-and-back.md"),
+            "convert_rational_to_p_adic_digits_and_back_block_1",
+        ),
+        (
+            include_str!("../docs/guide/p-adic-arithmetic-with-precision-tracking.md"),
+            "p_adic_arithmetic_with_precision_tracking_block_1",
+        ),
+        (
+            include_str!("../docs/guide/hensel-lifting-polynomial-roots.md"),
+            "hensel_lifting_polynomial_roots_block_1",
+        ),
     ];
     let tests = include_str!("doc_examples.rs");
     for (page, name) in cases {
@@ -111,8 +132,18 @@ fn guide_examples_match_tests() {
         assert_eq!(blocks.len(), 1, "one tested Rust block per page");
         let code = blocks[0].split("```").next().unwrap();
         let marker = format!("fn {name}() {{\n");
-        let body = tests.split_once(&marker).unwrap().1.split("\n}").next().unwrap();
-        let unindented = body.lines().map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
+        let body = tests
+            .split_once(&marker)
+            .unwrap()
+            .1
+            .split("\n}")
+            .next()
+            .unwrap();
+        let unindented = body
+            .lines()
+            .map(|line| line.strip_prefix("    ").unwrap_or(line))
+            .collect::<Vec<_>>()
+            .join("\n");
         assert_eq!(code.trim(), unindented.trim(), "example differs: {name}");
     }
 }
