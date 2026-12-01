@@ -237,6 +237,15 @@ fn step(out: &mut [Padic], j: usize, subtract: bool) -> Result<(), Error> {
 /// `j` from `n-1` down to `k`, `out[j] = out[j] - out[j-1]` with the capped precision model of
 /// `arith`. Returns `n`; entries of `out` past `n` stay unchanged.
 ///
+/// # Usage
+///
+/// Use this function on samples `f(0), f(1), ...` taken in order, with an `out` buffer of at
+/// least the same length.
+///
+/// # See also
+///
+/// [`mahler_values`] is the inverse; [`crate::arith::sub`] gives the precision of each step.
+///
 /// # Errors
 ///
 /// Checks in order: `values` must hold 1 to 64 values of one prime (`InvalidInput` named
@@ -270,6 +279,16 @@ pub fn mahler_coefficients(values: &[Padic], out: &mut [Padic]) -> Result<usize,
 ///
 /// Copies `coeffs` into `out` and sums in place: for `k = n-1` down to `1`, `j = k..n-1`,
 /// `out[j] = out[j] + out[j-1]` with the capped precision model of `arith`. Returns `n`.
+///
+/// # Usage
+///
+/// Use this function to get the samples back from coefficients `a_0, a_1, ...`, with an `out`
+/// buffer of at least the same length.
+///
+/// # See also
+///
+/// [`mahler_coefficients`] is the inverse; [`crate::arith::add`] gives the precision of each
+/// step.
 ///
 /// # Errors
 ///

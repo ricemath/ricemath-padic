@@ -245,11 +245,18 @@ fn is_non_residue(t: u64, p: u64) -> bool {
 /// `(-1)^(eps(u) eps(v) + al om(v) + be om(u))` with `eps(t) = (t-1)/2` and
 /// `om(t) = (t^2-1)/8`, both taken mod 2.
 ///
+/// # Usage
+/// Use this function for two nonzero values of the same prime; for `p = 2` both need a
+/// relative precision of at least 3.
+///
 /// # Errors
 /// `InvalidInput` (`b`) when the primes differ; `NoValue` when a value is zero, or
 /// when `p = 2` and a relative precision is below 3.
 ///
-/// # Example
+/// # See also
+/// [`square_class`] gives the class of each argument; [`is_square`] tests for a square.
+///
+/// # Examples
 /// ```
 /// let a = ricemath_padic::Padic::new(3, 0, 2, 1).unwrap();
 /// let b = ricemath_padic::Padic::new(3, 1, 1, 1).unwrap();
@@ -292,10 +299,16 @@ pub fn hilbert_symbol(a: &Padic, b: &Padic) -> Result<i8, Error> {
 /// For odd `p`: one of `1`, `n`, `p`, `n p`, with `n` the least non-residue. For `p = 2`:
 /// one of `1`, `-1`, `5`, `-5`, `2`, `-2`, `10`, `-10`.
 ///
+/// # Usage
+/// Use this function to find which nonzero values differ only by a square factor.
+///
 /// # Errors
 /// `NoValue` for a zero, or for `p = 2` with relative precision below 3.
 ///
-/// # Example
+/// # See also
+/// [`is_square`] tests for the class of 1; [`hilbert_symbol`] depends only on the classes.
+///
+/// # Examples
 /// ```
 /// let x = ricemath_padic::Padic::new(7, 1, 3, 2).unwrap();
 /// assert_eq!(ricemath_padic::roots::square_class(&x), Ok(21));
