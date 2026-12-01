@@ -1,8 +1,8 @@
 //! Digit expansions and rational reconstruction of p-adic values.
 //!
-//! Status: planned. Row `DIGITS-AND-RATIONAL-RECONSTRUCTION` writes this module and its
+//! Status: implemented. Row `DIGITS-AND-RATIONAL-RECONSTRUCTION` writes this module and its
 //! test file `tests/expansion.rs`, and sets `status: implemented` in
-//! `spec/expansion.yaml`. Nothing else is in this file yet.
+//! `spec/expansion.yaml`.
 //!
 //! Functions to write (keep the signatures exactly):
 //!
@@ -30,3 +30,139 @@
 //! `b < 0`. `NoValue` when `b = 0`, `b > N` or `gcd(a, b) > 1`. Then multiply by `p^v`:
 //! `(a p^v, b)` for `v >= 0`, `(a, b p^(-v))` for `v < 0`, with checked `i128` arithmetic
 //! (`NoValue` on overflow). Use the integer square root (no float).
+
+use crate::error::{Error, invalid, no_value};
+use crate::modular::{check_prime, prime_power};
+use crate::padic::{MAX_VALUATION, Padic};
+
+/// Writes the unit's base-p digits, lowest first, including all known trailing zeros.
+/// Returns the relative precision; a zero writes nothing. Other output entries stay unchanged.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` named `out` if the slice cannot hold all known digits.
+///
+/// # Example
+///
+/// ```
+/// let x = ricemath_padic::Padic::new(5, 0, 7, 3).unwrap();
+/// let mut out = [0; 3];
+/// assert_eq!(ricemath_padic::expansion::digits(&x, &mut out), Ok(3));
+/// assert_eq!(out, [2, 1, 0]);
+/// ```
+pub fn digits(x: &Padic, out: &mut [u64]) -> Result<usize, Error> {
+    let count = usize::try_from(x.precision())
+        .map_err(|_| invalid("out", "cannot hold the relative precision"))?;
+    if out.len() < count {
+        return Err(invalid("out", "must hold all known digits"));
+    }
+    let mut unit = x.unit();
+    for digit in out.iter_mut().take(count) {
+        *digit = unit % x.prime();
+        unit /= x.prime();
+    }
+    Ok(count)
+}
+
+/// Constructs `p^val * sum digits[i] p^i`, known modulo `p^(val + digits.len())`.
+/// Initial zero digits increase the valuation; an all-zero slice gives a precision zero.
+///
+/// # Errors
+///
+/// Checks in order: `p` must be prime; `|val| <= MAX_VALUATION`; `digits` must be
+/// nonempty, each entry below `p`, with `p^len <= 2^62`. These give `InvalidInput`
+/// named for the argument. Returns `NoValue` if normalization exceeds the valuation range.
+///
+/// # Example
+///
+/// ```
+/// let x = ricemath_padic::expansion::from_digits(5, -1, &[0, 2, 1]).unwrap();
+/// assert_eq!((x.valuation(), x.unit(), x.precision()), (0, 7, 2));
+/// ```
+pub fn from_digits(p: u64, val: i32, digits: &[u64]) -> Result<Padic, Error> {
+    check_prime("p", p)?;
+    if val.unsigned_abs() > MAX_VALUATION.unsigned_abs() {
+        return Err(invalid("val", "must be within +-MAX_VALUATION"));
+    }
+    let prec = u32::try_from(digits.len()).map_err(|_| invalid("digits", "too many digits"))?;
+    if digits.is_empty() || digits.iter().any(|&d| d >= p) || prime_power(p, prec).is_none() {
+        return Err(invalid(
+            "digits",
+            "must be nonempty, below p, with p^len <= 2^62",
+        ));
+    }
+    let residue = digits.iter().rev().fold(0, |acc, &d| acc * p + d);
+    Padic::normalized(p, i64::from(val), residue, prec)
+}
+
+/// Reconstructs the unique reduced fraction of the unit with numerator magnitude and
+/// positive denominator at most `floor(sqrt((p^r - 1)/2))`, then multiplies by `p^v`.
+/// Uses all known relative precision; a zero of any precision returns `(0, 1)`.
+///
+/// # Errors
+///
+/// Returns `NoValue` if the bounded fraction does not exist or either scaled integer
+/// exceeds `i128`. The input is an already validated `Padic`.
+///
+/// # Example
+///
+/// ```
+/// let x = ricemath_padic::convert::from_rational(7, -2, 3, 5).unwrap();
+/// assert_eq!(ricemath_padic::expansion::to_rational(&x), Ok((-2, 3)));
+/// ```
+pub fn to_rational(x: &Padic) -> Result<(i128, i128), Error> {
+    if x.is_zero() {
+        return Ok((0, 1));
+    }
+    let m = prime_power(x.prime(), x.precision())
+        .ok_or_else(|| no_value("modulus exceeds the supported range"))?;
+    let bound = i128::from(integer_sqrt((m - 1) / 2));
+    let (mut old_r, mut r) = (i128::from(m), i128::from(x.unit()));
+    let (mut old_t, mut t) = (0, 1);
+    while r > bound {
+        let q = old_r / r;
+        (old_r, r) = (r, old_r - q * r);
+        (old_t, t) = (t, old_t - q * t);
+    }
+    if t < 0 {
+        r = -r;
+        t = -t;
+    }
+    let (mut a, mut b) = (r.abs(), t);
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    if t == 0 || t > bound || a != 1 {
+        return Err(no_value(
+            "no reduced fraction within the reconstruction bound",
+        ));
+    }
+    let factor = i128::from(x.prime())
+        .checked_pow(x.valuation().unsigned_abs())
+        .ok_or_else(|| no_value("prime power does not fit i128"))?;
+    if x.valuation() >= 0 {
+        r = r
+            .checked_mul(factor)
+            .ok_or_else(|| no_value("numerator does not fit i128"))?;
+    } else {
+        t = t
+            .checked_mul(factor)
+            .ok_or_else(|| no_value("denominator does not fit i128"))?;
+    }
+    Ok((r, t))
+}
+
+/// Integer Newton iteration, starting above the square root.
+fn integer_sqrt(n: u64) -> u64 {
+    if n == 0 {
+        return 0;
+    }
+    let mut root = n;
+    loop {
+        let next = root.midpoint(n / root);
+        if next >= root {
+            return root;
+        }
+        root = next;
+    }
+}

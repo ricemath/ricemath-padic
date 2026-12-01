@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: expansion
 module: expansion
-status: planned
+status: implemented
 row: DIGITS-AND-RATIONAL-RECONSTRUCTION
 functions: [digits, from_digits, to_rational]
 signatures: |
