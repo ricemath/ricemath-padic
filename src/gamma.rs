@@ -1,8 +1,7 @@
 //! Morita's p-adic gamma function on `Z_p`.
 //!
-//! Status: planned. Row `MORITA-GAMMA` writes this module and its test file
-//! `tests/gamma.rs`, and sets `status: implemented` in `spec/gamma.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented. Row `MORITA-GAMMA` writes this module and its test file
+//! `tests/gamma.rs`, and sets `status: implemented` in `spec/gamma.yaml`.
 //!
 //! Function to write (keep the signature exactly):
 //!
@@ -27,3 +26,65 @@
 //! `Gamma_p(n) mod p^B` depends only on `n mod p^B` (for `p = 2` when `B != 2`): the
 //! product over a full block of `p^B` integers prime to `p` is `-1 mod p^B` for `p` odd and
 //! `1 mod 2^B` for `B >= 3`. Use `crate::modular::{mul_mod, prime_power}`.
+
+use crate::Padic;
+use crate::error::{Error, invalid, no_value};
+use crate::modular::{mul_mod, prime_power};
+
+/// Morita's gamma: `Gamma_p(n) = (-1)^n prod_{1 <= j < n, p ∤ j} j`,
+/// extended to `Z_p` by continuity, with `Gamma_p(0) = 1`.
+///
+/// The result is a unit of absolute precision `B = min(A, cap)`, where `A` is
+/// the input absolute precision and `cap` is the largest exponent with
+/// `p^cap <= 2^20`. For `p = 2`, `B = 2` is reduced to 1.
+/// Inputs must have `p <= 2^20`, nonnegative valuation, and `A >= 1`.
+///
+/// # Errors
+///
+/// `InvalidInput` named `x` when `p > 2^20` (checked first).
+/// `NoValue` when the valuation is negative or the absolute precision is below 1.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_padic::{Padic, gamma::morita_gamma};
+/// let x = Padic::new(5, 0, 1, 4).unwrap();
+/// assert_eq!(morita_gamma(&x).unwrap(), Padic::new(5, 0, 624, 4).unwrap());
+/// ```
+pub fn morita_gamma(x: &Padic) -> Result<Padic, Error> {
+    let p = x.prime();
+    if p > 1 << 20 {
+        return Err(invalid("x", "prime must be at most 2^20"));
+    }
+    let absolute = x.absolute_precision();
+    if x.valuation() < 0 || absolute < 1 {
+        return Err(no_value("x must be known in Z_p to at least one digit"));
+    }
+    let mut cap = 0_u32;
+    let mut power = 1_u64;
+    while power <= (1 << 20) / p {
+        power *= p;
+        cap += 1;
+    }
+    let mut precision = u32::try_from(absolute.min(i64::from(cap)))
+        .map_err(|_| no_value("precision is outside the supported range"))?;
+    if p == 2 && precision == 2 {
+        precision = 1;
+    }
+    let modulus =
+        prime_power(p, precision).ok_or_else(|| no_value("modulus exceeds the supported range"))?;
+    let n = if x.is_zero() || i64::from(x.valuation()) >= i64::from(precision) {
+        0
+    } else {
+        let scale = prime_power(p, x.valuation().unsigned_abs())
+            .ok_or_else(|| no_value("valuation exceeds the supported range"))?;
+        mul_mod(scale, x.unit(), modulus)
+    };
+    let mut product = if n % 2 == 0 { 1 } else { modulus - 1 };
+    for j in 1..n {
+        if j % p != 0 {
+            product = mul_mod(product, j, modulus);
+        }
+    }
+    Padic::normalized(p, 0, product, precision)
+}
