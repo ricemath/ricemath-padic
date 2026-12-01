@@ -204,6 +204,7 @@ impl Padic {
     /// [`Self::precision`] reads relative precision;
     /// [`Self::valuation`] reads the valuation or zero exponent;
     /// [`Self::zero`] constructs a zero at a chosen absolute precision.
+    #[must_use]
     pub fn absolute_precision(&self) -> i64 {
         i64::from(self.val) + i64::from(self.prec)
     }
