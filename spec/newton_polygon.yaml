@@ -1,0 +1,30 @@
+name: newton_polygon
+module: hensel
+status: implemented
+row: NEWTON-POLYGON
+functions: [newton_polygon, root_valuations]
+signatures: |
+  pub fn newton_polygon(p: u64, coeffs: &[i64], out: &mut [(u32, u32)]) -> Result<usize, Error>
+  pub fn root_valuations(p: u64, coeffs: &[i64], out: &mut [(i64, u64, u32)]) -> Result<usize, Error>
+summary: "Exact lower Newton polygon and root valuations of an integer polynomial"
+fixture: ../data/newton.tsv newton_polygon
+formula: "Lower hull of (i, v_p(c_i)); minus each slope gives root valuation, horizontal length gives multiplicity; zero roots omitted"
+range_note: "Prime u64 p; 1 to 33 i64 coefficients, not all zero; output capacity at least coefficient count; exact, no precision truncation"
+citations:
+  - source: "Koblitz, p-adic Numbers, p-adic Analysis, and Zeta-Functions"
+    locator: "missing"
+    read: none
+  - source: "Gouvea, p-adic Numbers: An Introduction"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer monotone lower hull, cross-checked against route S exhaustive spanning chords; generated tests/data/newton.tsv"
+    test: tests/newton.rs
+  - route: X
+    what: "none; independent routes S and P instead"
+    test: tests/newton.rs
+  - route: P
+    what: "Products of (x-p^k), f(px) shifts valuations by -1, p*f preserves them; counts sum to degree minus zero roots"
+    test: tests/newton.rs
+types: [u64, i64, u32]
