@@ -20,7 +20,10 @@ let binomial_v = binomial_valuation(p, 10, 5).unwrap();
 let absolute_value = padic_abs(p, 1, 25).unwrap();
 println!("v={v}, rational={rational_v}, factorial={factorial_v}");
 println!("binomial={binomial_v}, absolute value={absolute_value:?}");
-assert_eq!(rational_v, -i32::try_from(valuation(p, 25).unwrap()).unwrap());
+assert_eq!(
+    rational_v,
+    -i32::try_from(valuation(p, 25).unwrap()).unwrap()
+);
 ```
 
 ## Choose inputs

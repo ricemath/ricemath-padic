@@ -21,7 +21,10 @@ let squared = pow(&b, 2).unwrap();
 let zero = sub(&a, &a).unwrap();
 println!("sum={sum:?}, product={product:?}, quotient={quotient:?}");
 println!("inverse={reciprocal:?}, square={squared:?}, cancellation={zero:?}");
-assert_eq!(sum.absolute_precision(), a.absolute_precision().min(b.absolute_precision()));
+assert_eq!(
+    sum.absolute_precision(),
+    a.absolute_precision().min(b.absolute_precision())
+);
 assert_eq!(product.precision(), a.precision().min(b.precision()));
 assert_eq!(add(&a, &neg(&a)).unwrap(), zero);
 ```
