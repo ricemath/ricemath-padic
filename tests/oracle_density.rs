@@ -58,6 +58,8 @@ for prime in (2, 3, 101):
     assert all(u == 0 or (0 < u < prime**r and u % prime) for _, u, r in expanded)
     assert expanded == padic_grid(prime, anchors)
 assert len(polynomial_grid({'square': [-2, 0, 1]})) > 1
+polys = polynomial_grid({'bounds': [-(2**63), 2**63 - 1, 1]})
+assert all(-(2**63) <= c < 2**63 for poly in polys.values() for c in poly)
 
 sys.argv = ['generator', '--date', '2026-12-01']
 args, out = options()
