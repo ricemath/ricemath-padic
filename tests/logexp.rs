@@ -8,13 +8,17 @@ use ricemath_padic::{Error, Padic};
 
 #[test]
 fn replay_log() {
-    let r = common::replay("log", |p, a| log(&common::padic(p, &a[0])).map(common::show));
+    let r = common::replay("log", |p, a| {
+        log(&common::padic(p, &a[0])).map(common::show)
+    });
     assert_eq!((r.rows, r.error_rows), (99, 8));
 }
 
 #[test]
 fn replay_exp() {
-    let r = common::replay("exp", |p, a| exp(&common::padic(p, &a[0])).map(common::show));
+    let r = common::replay("exp", |p, a| {
+        exp(&common::padic(p, &a[0])).map(common::show)
+    });
     assert_eq!((r.rows, r.error_rows), (112, 23));
 }
 
@@ -39,7 +43,10 @@ fn logarithm_product() {
             let left = log(&from_integer(p, a * b, 8).unwrap()).unwrap();
             let la = log(&from_integer(p, a, 8).unwrap()).unwrap();
             let lb = log(&from_integer(p, b, 8).unwrap()).unwrap();
-            assert_eq!(residue(left, 8), (residue(la, 8) + residue(lb, 8)) % modulus);
+            assert_eq!(
+                residue(left, 8),
+                (residue(la, 8) + residue(lb, 8)) % modulus
+            );
         }
     }
 }
@@ -54,10 +61,17 @@ fn exponential_sum() {
             let ea = exp(&from_integer(p, a, 8).unwrap()).unwrap();
             let eb = exp(&from_integer(p, b, 8).unwrap()).unwrap();
             let sum = exp(&from_integer(p, a + b, 8).unwrap()).unwrap();
-            let digits = u32::try_from(ea.absolute_precision().min(eb.absolute_precision())
-                .min(sum.absolute_precision())).unwrap();
+            let digits = u32::try_from(
+                ea.absolute_precision()
+                    .min(eb.absolute_precision())
+                    .min(sum.absolute_precision()),
+            )
+            .unwrap();
             let modulus = i128::from(p).pow(digits);
-            assert_eq!(residue(sum, digits), residue(ea, digits) * residue(eb, digits) % modulus);
+            assert_eq!(
+                residue(sum, digits),
+                residue(ea, digits) * residue(eb, digits) % modulus
+            );
         }
     }
 }
@@ -95,7 +109,10 @@ fn teichmuller_logarithm() {
                 u = power(u, p, modulus);
             }
             assert_eq!(power(u, p - 1, modulus), 1);
-            assert_eq!(log(&Padic::new(p, 0, u, 8).unwrap()), Ok(Padic::zero(p, 8).unwrap()));
+            assert_eq!(
+                log(&Padic::new(p, 0, u, 8).unwrap()),
+                Ok(Padic::zero(p, 8).unwrap())
+            );
         }
     }
 }
@@ -103,6 +120,9 @@ fn teichmuller_logarithm() {
 #[test]
 fn exponential_disc_boundary() {
     for unit in [1, 3, 5, 7] {
-        assert!(matches!(exp(&Padic::new(2, 1, unit, 8).unwrap()), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            exp(&Padic::new(2, 1, unit, 8).unwrap()),
+            Err(Error::NoValue { .. })
+        ));
     }
 }
