@@ -170,3 +170,112 @@ pub fn teichmuller(p: u64, a: u64, prec: u32) -> Result<Padic, Error> {
     }
     Padic::normalized(p, 0, t, prec)
 }
+
+/// The least quadratic non-residue modulo an odd prime.
+fn least_non_residue(p: u64) -> u64 {
+    let mut n = 2;
+    while pow_mod(n, (p - 1) / 2, p) != p - 1 {
+        n += 1;
+    }
+    n
+}
+
+/// The parity of the Legendre symbol `(t / p)`: `true` when it is `-1`.
+fn is_non_residue(t: u64, p: u64) -> bool {
+    pow_mod(t % p, (p - 1) / 2, p) != 1
+}
+
+/// The Hilbert symbol `(a, b)_p` of two nonzero values of `Q_p`, `1` or `-1`.
+///
+/// With `a = p^al u` and `b = p^be v`: for odd `p` the symbol is
+/// `(-1)^(al be (p-1)/2) (u/p)^be (v/p)^al`; for `p = 2` it is
+/// `(-1)^(eps(u) eps(v) + al om(v) + be om(u))` with `eps(t) = (t-1)/2` and
+/// `om(t) = (t^2-1)/8`, both taken mod 2.
+///
+/// # Errors
+/// `InvalidInput` (`b`) when the primes differ; `NoValue` when a value is zero, or
+/// when `p = 2` and a relative precision is below 3.
+///
+/// # Example
+/// ```
+/// let a = ricemath_padic::Padic::new(3, 0, 2, 1).unwrap();
+/// let b = ricemath_padic::Padic::new(3, 1, 1, 1).unwrap();
+/// assert_eq!(ricemath_padic::roots::hilbert_symbol(&a, &b), Ok(-1));
+/// ```
+pub fn hilbert_symbol(a: &Padic, b: &Padic) -> Result<i8, Error> {
+    let p = a.prime();
+    if b.prime() != p {
+        return Err(invalid("b", "must have the same prime as a"));
+    }
+    if a.is_zero() || b.is_zero() {
+        return Err(no_value("the Hilbert symbol of a zero is undefined"));
+    }
+    let (al, be) = (
+        a.valuation().unsigned_abs() % 2,
+        b.valuation().unsigned_abs() % 2,
+    );
+    let (u, v) = (a.unit(), b.unit());
+    let odd = |x: u32| x % 2 == 1;
+    let negative = if p == 2 {
+        if a.precision() < 3 || b.precision() < 3 {
+            return Err(no_value("binary precision must be at least 3"));
+        }
+        let eps = |t: u64| (t % 4) / 2;
+        let om = |t: u64| u32::from(matches!(t % 8, 3 | 5));
+        let sum = u32::try_from(eps(u) * eps(v)).unwrap_or(0) + al * om(v) + be * om(u);
+        odd(sum)
+    } else {
+        let eps = u32::try_from(((p - 1) / 2) % 2).unwrap_or(0);
+        let sum = al * be * eps
+            + be * u32::from(is_non_residue(u, p))
+            + al * u32::from(is_non_residue(v, p));
+        odd(sum)
+    };
+    Ok(if negative { -1 } else { 1 })
+}
+
+/// The representative of the square class of a nonzero value of `Q_p`.
+///
+/// For odd `p`: one of `1`, `n`, `p`, `n p`, with `n` the least non-residue. For `p = 2`:
+/// one of `1`, `-1`, `5`, `-5`, `2`, `-2`, `10`, `-10`.
+///
+/// # Errors
+/// `NoValue` for a zero, or for `p = 2` with relative precision below 3.
+///
+/// # Example
+/// ```
+/// let x = ricemath_padic::Padic::new(7, 1, 3, 2).unwrap();
+/// assert_eq!(ricemath_padic::roots::square_class(&x), Ok(21));
+/// ```
+pub fn square_class(x: &Padic) -> Result<i128, Error> {
+    if x.is_zero() {
+        return Err(no_value("a zero has no square class"));
+    }
+    let p = x.prime();
+    let odd_valuation = x.valuation() % 2 != 0;
+    let u = x.unit();
+    let (unit_class, factor) = if p == 2 {
+        if x.precision() < 3 {
+            return Err(no_value("binary precision must be at least 3"));
+        }
+        let class: i128 = match u % 8 {
+            1 => 1,
+            3 => -5,
+            5 => 5,
+            _ => -1,
+        };
+        (class, 2)
+    } else {
+        let class = if is_non_residue(u, p) {
+            i128::from(least_non_residue(p))
+        } else {
+            1
+        };
+        (class, i128::from(p))
+    };
+    Ok(if odd_valuation {
+        unit_class * factor
+    } else {
+        unit_class
+    })
+}
