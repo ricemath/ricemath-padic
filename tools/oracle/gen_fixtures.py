@@ -20,12 +20,17 @@ import sys
 import types
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from importlib import import_module
 from itertools import pairwise
 
-import mpmath
-import sympy
-from sympy.ntheory import multiplicity, nthroot_mod, sqrt_mod
-from sympy.ntheory.residue_ntheory import polynomial_congruence
+# Oracle packages are runtime requirements; the standard-library gate does not need them.
+mpmath = import_module("mpmath")
+sympy = import_module("sympy")
+ntheory = import_module("sympy.ntheory")
+multiplicity = ntheory.multiplicity
+nthroot_mod = ntheory.nthroot_mod
+sqrt_mod = ntheory.sqrt_mod
+polynomial_congruence = import_module("sympy.ntheory.residue_ntheory").polynomial_congruence
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -165,14 +170,14 @@ def grid(values: list) -> list:
         for lo, hi in ((a, mid), (mid, b)):
             if hi - lo > 1:
                 heapq.heappush(gaps, (lo - hi, lo, hi))
-    return list(values) + sorted(points.difference(values))
+    return values.copy() + sorted(points.difference(values))
 
 
 def padic_grid(p: int, values: list[tuple], count: int | None = None) -> list[tuple]:
     """Add normal p-adic inputs between anchor units at their existing precision."""
     if DENSITY[0] == 1:
         return values
-    result = list(values)
+    result = values.copy()
     seen = set(values)
     target = (len(values) if count is None else count) * DENSITY[0]
     for v, u, r in values:
