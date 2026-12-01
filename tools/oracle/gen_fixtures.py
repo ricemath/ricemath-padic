@@ -20,6 +20,7 @@ import sys
 import types
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 import mpmath
 import sympy
@@ -71,7 +72,7 @@ class Row:
 
 ROWS: list[Row] = []
 COUNT = {"s": 0, "x": 0}
-DENSITY = 1
+DENSITY = [1]
 
 
 @dataclass
@@ -137,7 +138,7 @@ def add_row(fn: str, case: str, p: int, args: list[object], o: Callable[[], obje
 
 def grid(values: list) -> list:
     """Retain the anchors and bisect integer gaps until the density or domain is full."""
-    if DENSITY == 1:
+    if DENSITY[0] == 1:
         return values
     if isinstance(values[0], tuple):
         # Densify one coordinate at a time to avoid multiplying Cartesian grids.
@@ -150,14 +151,14 @@ def grid(values: list) -> list:
                 point = tuple(v)
                 if point not in result:
                     result.append(point)
-                if len(result) >= DENSITY * len(values):
+                if len(result) >= DENSITY[0] * len(values):
                     return result
         return result
     points = set(values)
     ordered = sorted(points)
-    gaps = [(a - b, a, b) for a, b in zip(ordered, ordered[1:], strict=False) if b - a > 1]
+    gaps = [(a - b, a, b) for a, b in pairwise(ordered) if b - a > 1]
     heapq.heapify(gaps)
-    while gaps and len(points) < DENSITY * len(values):
+    while gaps and len(points) < DENSITY[0] * len(values):
         _, a, b = heapq.heappop(gaps)
         mid = (a + b) // 2
         points.add(mid)
@@ -169,7 +170,7 @@ def grid(values: list) -> list:
 
 def padic_grid(p: int, values: list[tuple]) -> list[tuple]:
     """Add normal p-adic inputs between anchor units at their existing precision."""
-    if DENSITY == 1:
+    if DENSITY[0] == 1:
         return values
     result = list(values)
     seen = set(values)
@@ -182,7 +183,7 @@ def padic_grid(p: int, values: list[tuple]) -> list[tuple]:
             if unit % p and point not in seen:
                 seen.add(point)
                 result.append(point)
-            if len(result) >= len(values) * DENSITY:
+            if len(result) >= len(values) * DENSITY[0]:
                 return result
     return result
 
@@ -359,7 +360,7 @@ def raise_mismatch() -> None:
 def expansion_rows() -> None:
     """Rows of the row module expansion."""
     for p in [2, 3, 5, 7, 101, NTT, P62]:
-        xs = arith_inputs(p)[:10] if DENSITY == 1 else arith_inputs(p)
+        xs = arith_inputs(p)[:10] if DENSITY[0] == 1 else arith_inputs(p)
         for i, a in enumerate(padic_grid(p, xs)):
             add_row("digits", f"x{i}", p, [pad(a), a[2]], lambda p=p, a=a: F.digits(p, a, a[2]),
                     lambda p=p, a=a: digits_s(p, a))
@@ -394,7 +395,7 @@ def expansion_rows() -> None:
                 add_row("to_rational", f"q{i}r{prec}", p, [pad(a)],
                         lambda p=p, a=a: F.to_rational(p, a),
                         (lambda p=p, a=a: F.to_rational_s(p, a)) if small else None)
-        for i in range(4 * DENSITY):
+        for i in range(4 * DENSITY[0]):
             a = rand_padic(p, -3, 3, 12 if p < 10 else 2)
             add_row("to_rational", f"rand{i}", p, [pad(a)], lambda p=p, a=a: F.to_rational(p, a),
                     (lambda p=p, a=a: F.to_rational_s(p, a)) if p ** a[2] <= 2**32 else None)
@@ -447,6 +448,15 @@ def x_poly_roots(p: int, coeffs: list[int], prec: int) -> list[tuple] | None:
     return [F.normalized(p, 0, t, prec) for t in sorted(simple, key=lambda t: t % p)]
 
 
+def polynomial_grid(polys: dict) -> dict:
+    """Densify the constant coefficients of the polynomial grid."""
+    if DENSITY[0] > 1:
+        for name, c in list(polys.items()):
+            for i, constant in enumerate(grid([min(c) - 1, c[0], max(c) + 1])):
+                polys[f"{name}_dense{i}"] = [constant, *c[1:]]
+    return polys
+
+
 def hensel_rows() -> None:
     """Rows of the row module hensel."""
     for p in [2, 3, 5, 7, 13, 17, 101, P20]:
@@ -456,10 +466,7 @@ def hensel_rows() -> None:
             polys = {k: polys[k] for k in ("x2m2", "x2p1", "x3mxm1")}
         if cyclo is not None:
             polys["teich"] = cyclo
-        if DENSITY > 1:
-            for name, c in list(polys.items()):
-                for i, constant in enumerate(grid([min(c) - 1, c[0], max(c) + 1])):
-                    polys[f"{name}_dense{i}"] = [constant, *c[1:]]
+        polys = polynomial_grid(polys)
         for name, c in polys.items():
             out = len(c) - 1
             add_row("roots_mod_p", name, p, [out, *c],
@@ -695,10 +702,9 @@ def write_exact(date: str, out: pathlib.Path, density: int) -> pathlib.Path:
     return path
 
 
-def main() -> int:
-    """Generate the fixtures."""
+def options() -> tuple:
+    """Parse arguments and reject dense writes into the checked-in fixtures."""
     ap = argparse.ArgumentParser()
-    global DENSITY
     ap.add_argument("--date", required=True)
     ap.add_argument("--density", type=int, default=1)
     ap.add_argument("--out", type=pathlib.Path)
@@ -710,17 +716,13 @@ def main() -> int:
     out = args.out.resolve() if args.out else FIX
     if args.density > 1 and (out == FIX.resolve() or FIX.resolve() in out.parents):
         ap.error("dense output must be outside tests/fixtures")
-    date = args.date
-    for p in ALL_P + [P20, P64, 1048583]:
-        assert F.is_prime(p) == bool(sympy.isprime(p)) or p > 10**12
-    for n in range(2000):
-        assert F.is_prime(n) == bool(sympy.isprime(n))
-    families = (valuation_rows, convert_rows, arith_rows, expansion_rows, hensel_rows,
-                roots_rows, logexp_rows, gamma_rows)
-    for f in families:
-        f()
-    if args.density > 1:
-        DENSITY = args.density
+    return args, out
+
+
+def add_dense_rows(density: int, families: tuple) -> None:
+    """Retain the baseline and append distinct rows from the expanded grids."""
+    if density > 1:
+        DENSITY[0] = density
         RNG.seed(20261201)
         baseline = {(r.fn, r.p, r.args) for r in ROWS}
         start = len(ROWS)
@@ -734,6 +736,21 @@ def main() -> int:
                 r.case += "_dense"
                 ROWS.append(r)
                 baseline.add(key)
+
+
+def main() -> int:
+    """Generate the fixtures."""
+    args, out = options()
+    date = args.date
+    for p in ALL_P + [P20, P64, 1048583]:
+        assert F.is_prime(p) == bool(sympy.isprime(p)) or p > 10**12
+    for n in range(2000):
+        assert F.is_prime(n) == bool(sympy.isprime(n))
+    families = (valuation_rows, convert_rows, arith_rows, expansion_rows, hensel_rows,
+                roots_rows, logexp_rows, gamma_rows)
+    for f in families:
+        f()
+    add_dense_rows(args.density, families)
     for r in ROWS:
         for t in (r.args + ";" + r.o).split(";"):
             if t.count(":") == 2:
