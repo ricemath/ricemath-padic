@@ -73,11 +73,6 @@ def show(x: Value) -> str:
     return f"{x[0]}:{x[1]}:{x[2]}"
 
 
-def integer(p: int, n: int, prec: int) -> Value:
-    """Build the integer n known modulo p^prec."""
-    return F.from_integer(p, n, prec)
-
-
 def random_value(p: int) -> Value:
     """Draw a valid value, with a valuation from -3 to 3 and a small precision."""
     top = min(F.max_precision(p), 6)
@@ -95,22 +90,22 @@ def cases() -> list[tuple[str, int, list[Value], int, str | None]]:
             deg = RNG.randint(0, 5)
             coef = [RNG.randint(-9, 9) for _ in range(deg + 1)]
             ys = [sum(c * j**i for i, c in enumerate(coef)) for j in range(n)]
-            rows.append((f"poly{deg}", p, [integer(p, y, prec) for y in ys], n, None))
+            rows.append((f"poly{deg}", p, [F.from_integer(p, y, prec) for y in ys], n, None))
         rows.extend(
-            ("zeros", p, [integer(p, 0, prec)] * n, n, None) for n in (1, 4, 10, 40)
+            ("zeros", p, [F.from_integer(p, 0, prec)] * n, n, None) for n in (1, 4, 10, 40)
         )
         rows.extend(
-            ("binomial", p, [integer(p, comb(j, 2), prec) for j in range(n)], n, None)
+            ("binomial", p, [F.from_integer(p, comb(j, 2), prec) for j in range(n)], n, None)
             for n in (2, 6, 16)
         )
         rows.extend(
             ("mixed", p, [random_value(p) for _ in range(n)], n + 2, None)
             for n in (1, 3, 7, 20)
         )
-        short = [integer(p, j, 3) for j in range(4)]
-        big = [integer(p, 1, 3)] * 65
+        short = [F.from_integer(p, j, 3) for j in range(4)]
+        big = [F.from_integer(p, 1, 3)] * 65
         other = 3 if p != 3 else 5
-        mixed_primes = [integer(p, 1, 2), integer(p, 2, 2)]
+        mixed_primes = [F.from_integer(p, 1, 2), F.from_integer(p, 2, 2)]
         bad = "InvalidInput:values"
         rows.extend(
             (
@@ -121,7 +116,7 @@ def cases() -> list[tuple[str, int, list[Value], int, str | None]]:
                 ("both", p, [], 0, bad),
                 ("two-primes", p, mixed_primes, 2, bad),
                 ("two-primes-short", p, mixed_primes, 1, bad),
-                ("other-prime", other, [integer(other, 1, 2)], 1, None),
+                ("other-prime", other, [F.from_integer(other, 1, 2)], 1, None),
             )
         )
     return rows
@@ -156,10 +151,7 @@ def main() -> int:
             "# route O: in-place difference loops with add and neg of formulas.py;"
             " route S: a_k = sum (-1)^(k-j) C(k, j) f(j) in fractions, reduced at the end."
         ),
-        (
-            "# fields v:u:r of the row prime; args list is `;`-separated, `-` is empty;"
-            " error is NoValue or InvalidInput:<name>."
-        ),
+        "# fields v:u:r; args `;`-separated, `-` empty; error NoValue or InvalidInput:<name>.",
         "function\tcase\tp\tout_len\targs\terror\to",
     ]
     for name, forward in (("mahler_coefficients", True), ("mahler_values", False)):

@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_mahler.py 1.0; python 3.14.4; date 2026-12-01
 # exact rule: every result is exact; a row passes when the printed fields are equal.
 # route O: in-place difference loops with add and neg of formulas.py; route S: a_k = sum (-1)^(k-j) C(k, j) f(j) in fractions, reduced at the end.
-# fields v:u:r of the row prime; args list is `;`-separated, `-` is empty; error is NoValue or InvalidInput:<name>.
+# fields v:u:r; args `;`-separated, `-` empty; error NoValue or InvalidInput:<name>.
 function	case	p	out_len	args	error	o
 mahler_coefficients	poly1	2	1	1:4095:12	-	1:4095:12
 mahler_coefficients	poly1	2	2	0:4093:12;0:4089:12	-	0:4093:12;2:1023:10
