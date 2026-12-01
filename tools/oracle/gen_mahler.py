@@ -27,7 +27,7 @@ Value = tuple[int, int, int]
 
 
 sys.path.insert(0, str(HERE))
-import formulas as F  # noqa: E402
+import formulas as F
 
 
 def checked_add(p: int, a: Value, b: Value) -> Value:
