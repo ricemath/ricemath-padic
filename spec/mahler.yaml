@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: mahler
+module: expansion
+status: implemented
+row: PADIC-MAHLER-EXPANSION
+functions: [mahler_coefficients, mahler_values]
+signatures: |
+  pub fn mahler_coefficients(values: &[Padic], out: &mut [Padic]) -> Result<usize, Error>
+  pub fn mahler_values(coeffs: &[Padic], out: &mut [Padic]) -> Result<usize, Error>
+summary: "Mahler coefficients a_k = Delta^k f(0) from the values f(0..n) and back, in place, with the capped precision of arith"
+fixture: ../data/mahler.tsv mahler_coefficients
+formula: "a_k = sum_j (-1)^(k-j) C(k, j) f(j); f(j) = sum_k C(j, k) a_k; 1 to 64 values of one prime"
+range_note: "n from 1 to 64; precision follows arith::add and arith::sub"
+citations:
+  - source: "Mahler, K., An interpolation series for continuous functions of a p-adic variable (1958 paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "Robert, A. M., A Course in p-adic Analysis (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the in-place difference loops with add and neg of formulas.py; route S: binomial sums in exact fractions, reduced at the end; tests/data/mahler.tsv"
+    test: tests/mahler.rs
+  - route: X
+    what: "none; route S and P take its place"
+    test: tests/mahler.rs
+  - route: P
+    what: "mahler_values(mahler_coefficients(f)) = f; degree d gives a_k = 0 for k > d; f(j) = C(j, m) gives a_k = [k = m]; linearity"
+    test: tests/mahler.rs
+types: [Padic, usize]
