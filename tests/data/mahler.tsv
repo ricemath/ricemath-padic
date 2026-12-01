@@ -27,8 +27,8 @@ mahler_coefficients	short-out	2	3	3:0:0;0:1:3;1:1:3;0:3:3	InvalidInput:out	-
 mahler_coefficients	too-many	2	65	0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3	InvalidInput:values	-
 mahler_coefficients	empty	2	4	-	InvalidInput:values	-
 mahler_coefficients	both	2	0	-	InvalidInput:values	-
-mahler_coefficients	two-primes	2	2	0:1:2;1:1:2	InvalidInput:values	-
-mahler_coefficients	two-primes-short	2	1	0:1:2;1:1:2	InvalidInput:values	-
+mahler_coefficients	two-primes	2	2	0:1:2;1:1:2@3	InvalidInput:values	-
+mahler_coefficients	two-primes-short	2	1	0:1:2;1:1:2@3	InvalidInput:values	-
 mahler_coefficients	other-prime	3	1	0:1:2	-	0:1:2
 mahler_coefficients	poly3	3	1	0:5:12	-	0:5:12
 mahler_coefficients	poly3	3	2	0:531436:12;1:531439:12	-	0:531436:12;0:531440:12
@@ -54,8 +54,8 @@ mahler_coefficients	short-out	3	3	3:0:0;0:1:3;0:2:3;1:1:3	InvalidInput:out	-
 mahler_coefficients	too-many	3	65	0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3	InvalidInput:values	-
 mahler_coefficients	empty	3	4	-	InvalidInput:values	-
 mahler_coefficients	both	3	0	-	InvalidInput:values	-
-mahler_coefficients	two-primes	3	2	0:1:2;0:2:2	InvalidInput:values	-
-mahler_coefficients	two-primes-short	3	1	0:1:2;0:2:2	InvalidInput:values	-
+mahler_coefficients	two-primes	3	2	0:1:2;0:2:2@5	InvalidInput:values	-
+mahler_coefficients	two-primes-short	3	1	0:1:2;0:2:2@5	InvalidInput:values	-
 mahler_coefficients	other-prime	5	1	0:1:2	-	0:1:2
 mahler_coefficients	poly2	5	1	0:244140623:12	-	0:244140623:12
 mahler_coefficients	poly1	5	2	0:244140619:12;0:244140622:12	-	0:244140619:12;0:3:12
@@ -81,8 +81,8 @@ mahler_coefficients	short-out	5	3	3:0:0;0:1:3;0:2:3;0:3:3	InvalidInput:out	-
 mahler_coefficients	too-many	5	65	0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3	InvalidInput:values	-
 mahler_coefficients	empty	5	4	-	InvalidInput:values	-
 mahler_coefficients	both	5	0	-	InvalidInput:values	-
-mahler_coefficients	two-primes	5	2	0:1:2;0:2:2	InvalidInput:values	-
-mahler_coefficients	two-primes-short	5	1	0:1:2;0:2:2	InvalidInput:values	-
+mahler_coefficients	two-primes	5	2	0:1:2;0:2:2@3	InvalidInput:values	-
+mahler_coefficients	two-primes-short	5	1	0:1:2;0:2:2@3	InvalidInput:values	-
 mahler_coefficients	other-prime	3	1	0:1:2	-	0:1:2
 mahler_coefficients	poly3	7	1	0:9:12	-	0:9:12
 mahler_coefficients	poly5	7	2	0:2:12;1:13841287200:12	-	0:2:12;0:13841287192:12
@@ -108,8 +108,8 @@ mahler_coefficients	short-out	7	3	3:0:0;0:1:3;0:2:3;0:3:3	InvalidInput:out	-
 mahler_coefficients	too-many	7	65	0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3	InvalidInput:values	-
 mahler_coefficients	empty	7	4	-	InvalidInput:values	-
 mahler_coefficients	both	7	0	-	InvalidInput:values	-
-mahler_coefficients	two-primes	7	2	0:1:2;0:2:2	InvalidInput:values	-
-mahler_coefficients	two-primes-short	7	1	0:1:2;0:2:2	InvalidInput:values	-
+mahler_coefficients	two-primes	7	2	0:1:2;0:2:2@3	InvalidInput:values	-
+mahler_coefficients	two-primes-short	7	1	0:1:2;0:2:2@3	InvalidInput:values	-
 mahler_coefficients	other-prime	3	1	0:1:2	-	0:1:2
 mahler_coefficients	poly0	101	1	0:4:9	-	0:4:9
 mahler_coefficients	poly4	101	2	0:3:9;0:6:9	-	0:3:9;0:3:9
@@ -135,8 +135,8 @@ mahler_coefficients	short-out	101	3	3:0:0;0:1:3;0:2:3;0:3:3	InvalidInput:out	-
 mahler_coefficients	too-many	101	65	0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3	InvalidInput:values	-
 mahler_coefficients	empty	101	4	-	InvalidInput:values	-
 mahler_coefficients	both	101	0	-	InvalidInput:values	-
-mahler_coefficients	two-primes	101	2	0:1:2;0:2:2	InvalidInput:values	-
-mahler_coefficients	two-primes-short	101	1	0:1:2;0:2:2	InvalidInput:values	-
+mahler_coefficients	two-primes	101	2	0:1:2;0:2:2@3	InvalidInput:values	-
+mahler_coefficients	two-primes-short	101	1	0:1:2;0:2:2@3	InvalidInput:values	-
 mahler_coefficients	other-prime	3	1	0:1:2	-	0:1:2
 mahler_values	poly3	2	1	1:4095:12	-	1:4095:12
 mahler_values	poly4	2	2	0:4095:12;0:19:12	-	0:4095:12;1:9:11
@@ -162,8 +162,8 @@ mahler_values	short-out	2	3	3:0:0;0:1:3;1:1:3;0:3:3	InvalidInput:out	-
 mahler_values	too-many	2	65	0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3	InvalidInput:coeffs	-
 mahler_values	empty	2	4	-	InvalidInput:coeffs	-
 mahler_values	both	2	0	-	InvalidInput:coeffs	-
-mahler_values	two-primes	2	2	0:1:2;1:1:2	InvalidInput:coeffs	-
-mahler_values	two-primes-short	2	1	0:1:2;1:1:2	InvalidInput:coeffs	-
+mahler_values	two-primes	2	2	0:1:2;1:1:2@3	InvalidInput:coeffs	-
+mahler_values	two-primes-short	2	1	0:1:2;1:1:2@3	InvalidInput:coeffs	-
 mahler_values	other-prime	3	1	0:1:2	-	0:1:2
 mahler_values	poly5	3	1	0:531434:12	-	0:531434:12
 mahler_values	poly1	3	2	0:5:12;0:13:12	-	0:5:12;2:2:10
@@ -189,8 +189,8 @@ mahler_values	short-out	3	3	3:0:0;0:1:3;0:2:3;1:1:3	InvalidInput:out	-
 mahler_values	too-many	3	65	0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3	InvalidInput:coeffs	-
 mahler_values	empty	3	4	-	InvalidInput:coeffs	-
 mahler_values	both	3	0	-	InvalidInput:coeffs	-
-mahler_values	two-primes	3	2	0:1:2;0:2:2	InvalidInput:coeffs	-
-mahler_values	two-primes-short	3	1	0:1:2;0:2:2	InvalidInput:coeffs	-
+mahler_values	two-primes	3	2	0:1:2;0:2:2@5	InvalidInput:coeffs	-
+mahler_values	two-primes-short	3	1	0:1:2;0:2:2@5	InvalidInput:coeffs	-
 mahler_values	other-prime	5	1	0:1:2	-	0:1:2
 mahler_values	poly4	5	1	0:244140622:12	-	0:244140622:12
 mahler_values	poly2	5	2	0:244140622:12;0:13:12	-	0:244140622:12;1:2:11
@@ -216,8 +216,8 @@ mahler_values	short-out	5	3	3:0:0;0:1:3;0:2:3;0:3:3	InvalidInput:out	-
 mahler_values	too-many	5	65	0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3	InvalidInput:coeffs	-
 mahler_values	empty	5	4	-	InvalidInput:coeffs	-
 mahler_values	both	5	0	-	InvalidInput:coeffs	-
-mahler_values	two-primes	5	2	0:1:2;0:2:2	InvalidInput:coeffs	-
-mahler_values	two-primes-short	5	1	0:1:2;0:2:2	InvalidInput:coeffs	-
+mahler_values	two-primes	5	2	0:1:2;0:2:2@3	InvalidInput:coeffs	-
+mahler_values	two-primes-short	5	1	0:1:2;0:2:2@3	InvalidInput:coeffs	-
 mahler_values	other-prime	3	1	0:1:2	-	0:1:2
 mahler_values	poly5	7	1	0:6:12	-	0:6:12
 mahler_values	poly1	7	2	0:13841287193:12;0:13841287186:12	-	0:13841287193:12;0:13841287178:12
@@ -243,8 +243,8 @@ mahler_values	short-out	7	3	3:0:0;0:1:3;0:2:3;0:3:3	InvalidInput:out	-
 mahler_values	too-many	7	65	0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3	InvalidInput:coeffs	-
 mahler_values	empty	7	4	-	InvalidInput:coeffs	-
 mahler_values	both	7	0	-	InvalidInput:coeffs	-
-mahler_values	two-primes	7	2	0:1:2;0:2:2	InvalidInput:coeffs	-
-mahler_values	two-primes-short	7	1	0:1:2;0:2:2	InvalidInput:coeffs	-
+mahler_values	two-primes	7	2	0:1:2;0:2:2@3	InvalidInput:coeffs	-
+mahler_values	two-primes-short	7	1	0:1:2;0:2:2@3	InvalidInput:coeffs	-
 mahler_values	other-prime	3	1	0:1:2	-	0:1:2
 mahler_values	poly4	101	1	0:1093685272684360896:9	-	0:1093685272684360896:9
 mahler_values	poly4	101	2	0:5:9;0:7:9	-	0:5:9;0:12:9
@@ -270,6 +270,6 @@ mahler_values	short-out	101	3	3:0:0;0:1:3;0:2:3;0:3:3	InvalidInput:out	-
 mahler_values	too-many	101	65	0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3;0:1:3	InvalidInput:coeffs	-
 mahler_values	empty	101	4	-	InvalidInput:coeffs	-
 mahler_values	both	101	0	-	InvalidInput:coeffs	-
-mahler_values	two-primes	101	2	0:1:2;0:2:2	InvalidInput:coeffs	-
-mahler_values	two-primes-short	101	1	0:1:2;0:2:2	InvalidInput:coeffs	-
+mahler_values	two-primes	101	2	0:1:2;0:2:2@3	InvalidInput:coeffs	-
+mahler_values	two-primes-short	101	1	0:1:2;0:2:2@3	InvalidInput:coeffs	-
 mahler_values	other-prime	3	1	0:1:2	-	0:1:2

@@ -170,6 +170,8 @@ def main() -> int:
                 err = "InvalidInput:coeffs"
             err, o = run(p, xs, err, forward=forward)
             args = ";".join(show(x) for x in xs) or "-"
+            if case.startswith("two-primes"):
+                args = f"{show(xs[0])};{show(xs[1])}@{5 if p == 3 else 3}"
             lines.append(f"{name}\t{case}\t{p}\t{out_len}\t{args}\t{err}\t{o}")
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {len(lines) - 5} rows")
