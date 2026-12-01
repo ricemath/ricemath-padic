@@ -122,16 +122,33 @@ fn lift(
 /// Finds all roots of the integer polynomial modulo `p`, in ascending order.
 /// Coefficients run from constant term upward. Results have one digit of precision.
 ///
-/// # Errors
-/// Checks `p` (prime, at most `2^20`), `coeffs` (1 to 33 entries), then `out`
-/// (at least degree entries). Returns `NoValue` for a zero polynomial modulo `p`.
+/// # Usage
+/// Use it for the roots modulo `p` only; use [`simple_roots`] for lifts to more digits.
+/// `p` is a prime `<= 2^20`; `coeffs` has 1 to 33 entries, constant term first; `out` needs
+/// at least `coeffs.len() - 1` entries. Double roots are listed once.
+/// A common mistake is to give the leading coefficient first.
 ///
-/// # Example
+/// # Errors
+/// - `InvalidInput` named `p`: not a prime, or above `2^20`.
+/// - `InvalidInput` named `coeffs`: empty, or more than 33 entries.
+/// - `InvalidInput` named `out`: shorter than `coeffs.len() - 1`.
+/// - `NoValue`: every coefficient is `0 mod p`, so every residue is a root.
+///
+/// # Examples
 /// ```
-/// let mut out = [0; 2];
-/// assert_eq!(ricemath_padic::hensel::roots_mod_p(7, &[-2, 0, 1], &mut out), Ok(2));
-/// assert_eq!(out, [3, 4]);
+/// use ricemath_padic::roots_mod_p;
+///
+/// fn main() -> Result<(), ricemath_padic::Error> {
+///     let mut out = [0; 2];
+///     let n = roots_mod_p(7, &[-2, 0, 1], &mut out)?; // x^2 - 2
+///     assert_eq!(out[..n], [3, 4]);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`simple_roots`]: lifts every simple root to a chosen precision.
+/// - [`hensel_lift`]: lifts one chosen root.
 pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Error> {
     check_trial(p)?;
     check_coeffs(coeffs)?;
@@ -152,15 +169,34 @@ pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Err
 /// Lifts a simple root `a0` by modular Newton iteration to absolute precision `prec`.
 /// A zero residue is returned as `O(p^prec)`; other results are normalized.
 ///
-/// # Errors
-/// Checks `p` prime, `coeffs` (1 to 33 entries), `a0 < p`, then
-/// `prec >= 1` with `p^prec <= 2^62`. Returns `NoValue` if `a0` is not a simple root.
+/// # Usage
+/// Use it to lift one known simple root; use [`simple_roots`] to find and lift all of them.
+/// `p` is a prime; `coeffs` has 1 to 33 entries, constant term first; `a0 < p`; `prec >= 1`
+/// with `p^prec <= 2^62`. `prec` is the absolute precision.
+/// A common mistake is to pass a double root (`f'(a0) = 0 mod p`), which is not lifted.
 ///
-/// # Example
+/// # Errors
+/// - `InvalidInput` named `p`: not a prime (checked first).
+/// - `InvalidInput` named `coeffs`: empty, or more than 33 entries.
+/// - `InvalidInput` named `a0`: `a0 >= p`.
+/// - `InvalidInput` named `prec`: `prec` is 0, or `p^prec > 2^62`.
+/// - `NoValue`: `a0` is not a root modulo `p`, or not a simple one.
+///
+/// # Examples
 /// ```
-/// let x = ricemath_padic::hensel::hensel_lift(7, &[-2, 0, 1], 3, 2).unwrap();
-/// assert_eq!((x.unit(), x.precision()), (10, 2));
+/// use ricemath_padic::hensel_lift;
+///
+/// fn main() -> Result<(), ricemath_padic::Error> {
+///     let root = hensel_lift(7, &[-2, 0, 1], 3, 2)?; // 10^2 = 2 mod 49
+///     assert_eq!((root.valuation(), root.unit(), root.precision()), (0, 10, 2));
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`roots_mod_p`]: finds the starting values `a0`.
+/// - [`simple_roots`]: the batch form for all simple roots.
+/// - [`sqrt`](crate::sqrt): square roots of a p-adic value.
 pub fn hensel_lift(p: u64, coeffs: &[i64], a0: u64, prec: u32) -> Result<Padic, Error> {
     check_prime("p", p)?;
     check_coeffs(coeffs)?;
@@ -174,18 +210,35 @@ pub fn hensel_lift(p: u64, coeffs: &[i64], a0: u64, prec: u32) -> Result<Padic, 
 /// Lifts all simple roots modulo `p` to absolute precision `prec`, ordered modulo `p`.
 /// Coefficients run from constant term upward; results use the normal form of `Padic`.
 ///
-/// # Errors
-/// Checks `p` (prime, at most `2^20`), `coeffs` (1 to 33 entries),
-/// `prec >= 1` with `p^prec <= 2^62`, then `out` (at least degree entries).
-/// Returns `NoValue` for a zero polynomial modulo `p`.
+/// # Usage
+/// Use it to get all simple roots in `Z_p`; use [`hensel_lift`] for one known root.
+/// `p` is a prime `<= 2^20`; `coeffs` has 1 to 33 entries, constant term first; `prec >= 1`
+/// with `p^prec <= 2^62`; `out` needs at least `coeffs.len() - 1` entries.
+/// A common mistake is to expect double roots: they are skipped without an error.
 ///
-/// # Example
+/// # Errors
+/// - `InvalidInput` named `p`: not a prime, or above `2^20`.
+/// - `InvalidInput` named `coeffs`: empty, or more than 33 entries.
+/// - `InvalidInput` named `prec`: `prec` is 0, or `p^prec > 2^62`.
+/// - `InvalidInput` named `out`: shorter than `coeffs.len() - 1`.
+/// - `NoValue`: every coefficient is `0 mod p`.
+///
+/// # Examples
 /// ```
-/// use ricemath_padic::Padic;
-/// let mut out = [Padic::zero(7, 0).unwrap(); 2];
-/// assert_eq!(ricemath_padic::hensel::simple_roots(7, &[-2, 0, 1], 2, &mut out), Ok(2));
-/// assert_eq!((out[0].unit(), out[1].unit()), (10, 39));
+/// use ricemath_padic::{Padic, simple_roots};
+///
+/// fn main() -> Result<(), ricemath_padic::Error> {
+///     let mut out = [Padic::zero(7, 0)?; 2];
+///     let n = simple_roots(7, &[-2, 0, 1], 2, &mut out)?;
+///     assert_eq!(n, 2);
+///     assert_eq!((out[0].unit(), out[1].unit()), (10, 39));
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`hensel_lift`]: lifts one chosen root.
+/// - [`roots_mod_p`]: the roots modulo `p` only, double roots included.
 pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error> {
     check_trial(p)?;
     check_coeffs(coeffs)?;
