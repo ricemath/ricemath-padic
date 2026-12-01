@@ -262,6 +262,12 @@ pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Res
 /// Coefficients run from the constant term upward; zero coefficients are omitted.
 /// Collinear interior points are omitted. All valuations are exact.
 ///
+/// # Usage
+/// Use it to inspect the slopes that determine root valuations over an algebraic
+/// closure of `Q_p`. Supply a prime `p`, 1 to 33 coefficients in constant-first
+/// order, and space in `out` for every coefficient. At least one coefficient must
+/// be nonzero. Only the returned number of entries in `out` contains vertices.
+///
 /// # Errors
 /// Checks, in order: `p` is prime; `coeffs` contains 1 to 33 entries and is not
 /// identically zero; `out` has at least `coeffs.len()` entries. Failures are
@@ -273,6 +279,10 @@ pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Res
 /// assert_eq!(ricemath_padic::hensel::newton_polygon(2, &[4, 0, 1], &mut out), Ok(2));
 /// assert_eq!(&out[..2], &[(0, 2), (2, 0)]);
 /// ```
+///
+/// # See also
+/// - [`root_valuations`]: converts polygon slopes to root valuations and multiplicities.
+/// - [`hensel_lift`]: lifts a known simple root modulo `p`.
 pub fn newton_polygon(p: u64, coeffs: &[i64], out: &mut [(u32, u32)]) -> Result<usize, Error> {
     check_prime("p", p)?;
     check_coeffs(coeffs)?;
@@ -316,6 +326,13 @@ fn turn(a: (u32, u32), b: (u32, u32), c: (u32, u32)) -> i128 {
 /// triples, in ascending order. Each lower hull segment gives minus its slope,
 /// with multiplicity its horizontal length. Roots at zero are omitted.
 ///
+/// # Usage
+/// Use it to find the valuations and multiplicities of nonzero roots over an
+/// algebraic closure of `Q_p`. Supply a prime `p`, 1 to 33 coefficients in
+/// constant-first order, and space in `out` for every coefficient. At least one
+/// coefficient must be nonzero. Read only the returned number of triples;
+/// a valuation does not guarantee that a root belongs to `Q_p` itself.
+///
 /// # Errors
 /// Checks, in order: prime `p`; 1 to 33 coefficients, not all zero; output capacity
 /// at least `coeffs.len()`. Returns `Error::InvalidInput` naming a failed argument.
@@ -326,6 +343,10 @@ fn turn(a: (u32, u32), b: (u32, u32), c: (u32, u32)) -> i128 {
 /// assert_eq!(ricemath_padic::hensel::root_valuations(2, &[4, 0, 1], &mut out), Ok(1));
 /// assert_eq!(out[0], (1, 1, 2));
 /// ```
+///
+/// # See also
+/// - [`newton_polygon`]: returns the vertices used to compute these valuations.
+/// - [`simple_roots`]: lifts all simple roots modulo `p` to p-adic values.
 pub fn root_valuations(
     p: u64,
     coeffs: &[i64],
