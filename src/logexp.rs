@@ -92,18 +92,15 @@ fn log1p(p: u64, t: u64, r: u32) -> Result<u64, Error> {
 /// the input relative precision, and is returned in normal form.
 ///
 /// # Usage
-///
 /// Use it for the p-adic logarithm of a nonzero value; use [`exp`] for the other direction.
 /// Only the unit counts, so `x`, `p x` and `-x` have the same logarithm digits when their
 /// units have the same precision. A common mistake is to expect `exp(log(x)) = x` for every
 /// `x`: the factors that `log` sends to 0 (such as `p` and `-1`) are lost.
 ///
 /// # Errors
-///
 /// - `NoValue`: `x` is a zero `O(p^a)`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{add, from_integer, log, mul};
 ///
@@ -116,7 +113,6 @@ fn log1p(p: u64, t: u64, r: u32) -> Result<u64, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`exp`]: the inverse on the disc of convergence.
 /// - [`teichmuller`](crate::teichmuller): roots of unity, whose logarithm is 0.
 pub fn log(x: &Padic) -> Result<Padic, Error> {
@@ -151,7 +147,6 @@ pub fn log(x: &Padic) -> Result<Padic, Error> {
 /// precision and `top` is the largest exponent with `p^top <= 2^62`.
 ///
 /// # Usage
-///
 /// Use it for the p-adic exponential; use [`pow`](crate::pow) for an integer power.
 /// The series converges only for `v >= 1` (`p` odd) or `v >= 2` (`p = 2`); a zero `O(p^a)`
 /// needs the same bound on `a`.
@@ -159,11 +154,9 @@ pub fn log(x: &Padic) -> Result<Padic, Error> {
 /// from this call.
 ///
 /// # Errors
-///
 /// - `NoValue`: `x` is outside the disc of convergence.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{exp, from_integer, log};
 ///
@@ -175,7 +168,6 @@ pub fn log(x: &Padic) -> Result<Padic, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`log`]: the inverse on this disc.
 /// - [`pow`](crate::pow): an integer power, not the exponential function.
 pub fn exp(x: &Padic) -> Result<Padic, Error> {

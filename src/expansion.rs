@@ -39,18 +39,15 @@ use crate::padic::{MAX_VALUATION, Padic};
 /// Returns the relative precision; a zero writes nothing. Other output entries stay unchanged.
 ///
 /// # Usage
-///
 /// Use it to read the base-`p` digits of the unit; use [`to_rational`] for a fraction.
 /// `out` needs at least `x.precision()` entries (at most 62). The power `p^v` is not in the
 /// digits: read it from `x.valuation()`.
 /// A common mistake is to read the first digit as the units digit of `x` when `v != 0`.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `out`: `out` is shorter than the relative precision of `x`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{digits, from_integer};
 ///
@@ -63,7 +60,6 @@ use crate::padic::{MAX_VALUATION, Padic};
 /// ```
 ///
 /// # See also
-///
 /// - [`from_digits`]: the inverse, from digits to a value.
 /// - [`to_rational`]: a fraction in place of digits.
 /// - [`from_integer`](crate::from_integer): a value from an integer.
@@ -85,7 +81,6 @@ pub fn digits(x: &Padic, out: &mut [u64]) -> Result<usize, Error> {
 /// Initial zero digits increase the valuation; an all-zero slice gives a precision zero.
 ///
 /// # Usage
-///
 /// Use it when you have base-`p` digits, lowest first; for an integer or a fraction use
 /// [`from_rational`](crate::from_rational). `p` is a prime, `|val| <= MAX_VALUATION`, and
 /// `digits` has 1 or more entries below `p` with `p^len <= 2^62`.
@@ -93,14 +88,12 @@ pub fn digits(x: &Padic, out: &mut [u64]) -> Result<usize, Error> {
 /// digit first.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `p`: `p` is not a prime (checked first).
 /// - `InvalidInput` named `val`: `|val| > MAX_VALUATION`.
 /// - `InvalidInput` named `digits`: empty, an entry `>= p`, or `p^len > 2^62`.
 /// - `NoValue`: normalization moves the valuation above `MAX_VALUATION`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::from_digits;
 ///
@@ -112,7 +105,6 @@ pub fn digits(x: &Padic, out: &mut [u64]) -> Result<usize, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`digits`]: the inverse, the digits of the unit.
 /// - [`from_integer`](crate::from_integer): from an integer and a precision.
 /// - [`from_rational`](crate::from_rational): from a fraction and a precision.
@@ -137,19 +129,16 @@ pub fn from_digits(p: u64, val: i32, digits: &[u64]) -> Result<Padic, Error> {
 /// Uses all known relative precision; a zero of any precision returns `(0, 1)`.
 ///
 /// # Usage
-///
 /// Use it to recover a small fraction from a value; use [`digits`] for the digits.
 /// The bound `floor(sqrt((p^r - 1)/2))` applies to the unit's fraction, before `p^v`.
 /// A common mistake is to give too little precision: a fraction above the bound gives
 /// `NoValue`, or a different small fraction with the same residue.
 ///
 /// # Errors
-///
 /// - `NoValue`: no reduced fraction of the unit is within the bound, or the numerator or
 ///   denominator times `p^|v|` does not fit `i128`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{from_rational, to_rational};
 ///
@@ -161,7 +150,6 @@ pub fn from_digits(p: u64, val: i32, digits: &[u64]) -> Result<Padic, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`from_rational`](crate::from_rational): the inverse, from a fraction to a value.
 /// - [`digits`]: the base-`p` digits of the unit.
 pub fn to_rational(x: &Padic) -> Result<(i128, i128), Error> {

@@ -40,19 +40,16 @@ use crate::modular::{mul_mod, prime_power};
 /// Inputs must have `p <= 2^20`, nonnegative valuation, and `A >= 1`.
 ///
 /// # Usage
-///
 /// Use it for Morita's `Gamma_p` on `Z_p`; it is not the real gamma function.
 /// `p <= 2^20`; `x` needs valuation `>= 0` and absolute precision `>= 1`. The cost grows
 /// with `p^B` (at most `2^20` steps).
 /// A common mistake is to expect the input precision back: it is capped at `B`.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `x`: the prime of `x` is above `2^20` (checked first).
 /// - `NoValue`: `x` has a negative valuation or an absolute precision below 1.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{from_integer, morita_gamma};
 ///
@@ -65,7 +62,6 @@ use crate::modular::{mul_mod, prime_power};
 /// ```
 ///
 /// # See also
-///
 /// - [`factorial_valuation`](crate::factorial_valuation): the power of `p` in `n!`.
 /// - [`teichmuller`](crate::teichmuller): another function of a p-adic argument.
 pub fn morita_gamma(x: &Padic) -> Result<Padic, Error> {

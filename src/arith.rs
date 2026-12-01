@@ -74,19 +74,16 @@ fn valuation(v: i128) -> Result<i64, Error> {
 /// Both operands must have the same prime.
 ///
 /// # Usage
-///
 /// Use it to sum two values of one prime; use [`sub`] for a difference. The result is known
 /// to the smaller absolute precision `v + r`, not the smaller relative precision `r`.
 /// A common mistake is to expect all digits to survive: cancelling leading digits raise the
 /// valuation and lower the relative precision, possibly to a zero `O(p^A)`.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `b`: `a` and `b` have different primes.
 /// - `NoValue`: the result valuation is outside `+-MAX_VALUATION`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{add, from_integer};
 ///
@@ -99,7 +96,6 @@ fn valuation(v: i128) -> Result<i64, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`sub`]: the difference.
 /// - [`neg`]: the additive inverse.
 /// - [`mul`]: the product, which keeps relative precision instead.
@@ -129,18 +125,15 @@ pub fn add(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// Both operands must have the same prime.
 ///
 /// # Usage
-///
 /// Use it for `a - b` with one prime; it is [`add`] of `a` and [`neg`] of `b`.
 /// The result is known to the smaller absolute precision. A common mistake is to read a zero
 /// result as exact equality: it only says that `a` and `b` agree modulo `p^A`.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `b`: `a` and `b` have different primes.
 /// - `NoValue`: the result valuation is outside `+-MAX_VALUATION`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{from_integer, sub};
 ///
@@ -152,7 +145,6 @@ pub fn add(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`add`]: the sum.
 /// - [`neg`]: the additive inverse.
 /// - [`div`]: the quotient.
@@ -166,13 +158,11 @@ pub fn sub(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// Every valid value is accepted; a zero stays unchanged.
 ///
 /// # Usage
-///
 /// Use it for `-x`; for `a - b` call [`sub`] directly. The unit becomes `p^r - u`.
 /// A common mistake is to look for a sign in the unit: it is always a residue in `0..p^r`,
 /// so `-1` appears as `p^r - 1`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{from_integer, neg};
 ///
@@ -184,7 +174,6 @@ pub fn sub(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`sub`]: the difference of two values.
 /// - [`add`]: the sum; a value plus its negative is a zero.
 /// - [`inverse`]: the multiplicative inverse, not the additive one.
@@ -209,19 +198,16 @@ pub fn neg(x: &Padic) -> Padic {
 /// Both operands must have the same prime. A zero gives `O(p^(v_a + v_b))`.
 ///
 /// # Usage
-///
 /// Use it for a product of two values of one prime; use [`pow`] for a repeated factor.
 /// The valuations add and the smaller relative precision `r` is kept.
 /// A common mistake is to expect the smaller absolute precision, which is the rule of
 /// [`add`] and not of a product.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `b`: `a` and `b` have different primes.
 /// - `NoValue`: the result valuation is outside `+-MAX_VALUATION`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{from_integer, mul};
 ///
@@ -234,7 +220,6 @@ pub fn neg(x: &Padic) -> Padic {
 /// ```
 ///
 /// # See also
-///
 /// - [`div`]: the quotient.
 /// - [`pow`]: an integer power.
 /// - [`add`]: the sum.
@@ -255,19 +240,16 @@ pub fn mul(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// Both operands must have the same prime; the divisor must be nonzero. A zero numerator gives `O(p^(v_a - v_b))`.
 ///
 /// # Usage
-///
 /// Use it for `a / b` with one prime; use [`inverse`] for `1 / b`.
 /// For an exact rational with integer parts, [`from_rational`](crate::from_rational) is direct.
 /// A common mistake is to divide by a zero `O(p^a)`: such a value may be a small nonzero
 /// number that is not known precisely enough, and it is rejected.
 ///
 /// # Errors
-///
 /// - `InvalidInput` named `b`: `a` and `b` have different primes.
 /// - `NoValue`: `b` is a zero, or the result valuation is outside `+-MAX_VALUATION`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{div, from_integer, from_rational};
 ///
@@ -279,7 +261,6 @@ pub fn mul(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`mul`]: the product, which undoes a quotient to the common precision.
 /// - [`inverse`]: the quotient with numerator 1.
 /// - [`from_rational`](crate::from_rational): a quotient of two integers.
@@ -304,18 +285,15 @@ pub fn div(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// The operand must be nonzero.
 ///
 /// # Usage
-///
 /// Use it for `1 / x`; use [`div`] when the numerator is not 1.
 /// The valuation changes sign, so a multiple of `p` has an inverse outside `Z_p`.
 /// A common mistake is to read this as an inverse modulo `p^r` of the whole number: only
 /// the unit is inverted modulo `p^r`.
 ///
 /// # Errors
-///
 /// - `NoValue`: `x` is a zero `O(p^a)`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{from_integer, from_rational, inverse};
 ///
@@ -327,7 +305,6 @@ pub fn div(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`div`]: a general quotient.
 /// - [`pow`]: `pow(x, -1)` gives the inverse as a power.
 /// - [`neg`]: the additive inverse.
@@ -345,18 +322,15 @@ pub fn inverse(x: &Padic) -> Result<Padic, Error> {
 /// Zero requires a positive exponent and gives `O(p^(e v))`. All integer exponents are accepted for nonzero values.
 ///
 /// # Usage
-///
 /// Use it for `x^e` with any `i64` exponent; for two different factors use [`mul`].
 /// `e = 0` gives 1 at the relative precision of a nonzero `x`.
 /// A common mistake is a zero `x` with `e <= 0`, including `e = 0`, which has no value.
 ///
 /// # Errors
-///
 /// - `NoValue`: `x` is a zero and `e <= 0`, or the result valuation `e v` is outside
 ///   `+-MAX_VALUATION`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_padic::{from_integer, pow};
 ///
@@ -368,7 +342,6 @@ pub fn inverse(x: &Padic) -> Result<Padic, Error> {
 /// ```
 ///
 /// # See also
-///
 /// - [`mul`]: one product.
 /// - [`inverse`]: the power `-1`.
 /// - [`exp`](crate::exp): the p-adic exponential function, a series and not an integer power.
