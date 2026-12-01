@@ -319,7 +319,7 @@ def arith_rows() -> None:
     """Rows of the row module arith."""
     for p in [2, 3, 5, 7, 101, NTT, P61, P62]:
         xs = arith_inputs(p)
-        pairs = [(a, b) for a in xs for b in xs if RNG.random() < 0.05]
+        pairs = [(a, b) for a in xs for b in xs if RNG.random() < 0.05 / DENSITY[0]]
         for a in xs[:4]:
             pairs.append((a, F.neg(p, a)))
             near = F.add(p, a, (a[0] + a[2] - 1, 1, 1)) if a[2] > 1 else a
@@ -334,7 +334,7 @@ def arith_rows() -> None:
                 add_row(fn, f"pair{i}", p, [pad(a), pad(b)],
                         lambda f=f, p=p, a=a, b=b: f(p, a, b),
                         None if wild else (lambda s=s, p=p, a=a, b=b: s(p, a, b)))
-        for i, a in enumerate(padic_grid(p, xs)):
+        for i, a in enumerate(xs):
             wild = abs(a[0]) > 1000
             add_row("neg", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.neg(p, a),
                     None if wild else (lambda p=p, a=a: F.neg_s(p, a)))
@@ -361,7 +361,7 @@ def expansion_rows() -> None:
     """Rows of the row module expansion."""
     for p in [2, 3, 5, 7, 101, NTT, P62]:
         xs = arith_inputs(p)[:10] if DENSITY[0] == 1 else arith_inputs(p)
-        for i, a in enumerate(padic_grid(p, xs)):
+        for i, a in enumerate(xs):
             add_row("digits", f"x{i}", p, [pad(a), a[2]], lambda p=p, a=a: F.digits(p, a, a[2]),
                     lambda p=p, a=a: digits_s(p, a))
             if a[2] > 1:
@@ -558,8 +558,8 @@ def roots_rows() -> None:
     for p in [2, 3, 5, 7, 13, 101, 65537, NTT, P61, P62]:
         top = F.max_precision(p)
         xs = []
-        for r in sorted({t for t in (1, 2, 3, top // 2, top) if 1 <= t <= top}):
-            for v in [0, 2, -4, 1]:
+        for r in grid(sorted({t for t in (1, 2, 3, top // 2, top) if 1 <= t <= top})):
+            for v in grid([0, 2, -4, 1]):
                 u = rand_unit(p, r)
                 xs.append((v, u * u % p**r if RNG.random() < 0.7 else u, r))
         xs += [(6, 0, 0), (-3, 0, 0), (7, 0, 0), (0, 1, top), (0, p**top - 1, top)]
