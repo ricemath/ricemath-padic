@@ -142,8 +142,8 @@ def hilbert_s(p: int, a: Fraction, b: Fraction) -> int:
     return result
 
 
-def global_value(p: int, v: int, u: int, r: int, negative: bool) -> Fraction:
-    """A rational with the p-adic class p^v * u (u or u - p^r is the integer unit)."""
+def global_value(p: int, v: int, u: int, r: int, *, negative: bool) -> Fraction:
+    """Return a rational with the p-adic class p^v * u (u or u - p^r is the integer unit)."""
     return Fraction(p) ** v * (u - p**r if negative else u)
 
 
@@ -165,7 +165,7 @@ def square_s(p: int, v: int, u: int) -> int | None:
         return None
     m = 32 if p == 2 else p**3
     squares = {t * t % m for t in range(m) if t % p}
-    reps = [1, -1, 5, -5] if p == 2 else [1] + [n for n in range(2, p) if euler(n, p) == -1][:1]
+    reps = [1, -1, 5, -5] if p == 2 else [1, next(n for n in range(2, p) if euler(n, p) == -1)]
     (cls,) = [c for c in reps if u * c % m in squares]
     return cls * (2 if p == 2 else p) if v % 2 else cls
 
@@ -189,12 +189,12 @@ def hilbert_x(p: int, a: tuple, b: tuple) -> int | None:
 
 
 def fmt(t: tuple, q: int | None = None) -> str:
-    """The text v:u:r of a value (with @q for another prime)."""
+    """Return the text v:u:r of a value (with @q for another prime)."""
     return f"{t[0]}:{t[1]}:{t[2]}" + (f"@{q}" if q else "")
 
 
 def make_unit(rng: random.Random, p: int, r: int) -> int:
-    """A unit below p^r, small enough to factor for the big primes."""
+    """Return a unit below p^r, small enough to factor for the big primes."""
     cap = min(2**40, p**r)
     while True:
         u = rng.randrange(1, cap)
@@ -207,7 +207,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
-    rng = random.Random(20261201)
+    rng = random.Random(20261201)  # noqa: S311
     rows, checks = [], {"S": 0, "X": 0}
     for p in PRIMES:
         rs = [1, 2, 3, 4, 5] if p == 2 else ([1] if p > 2**32 else [1, 2, 3])
@@ -223,8 +223,8 @@ def main() -> None:
             o = hilbert_o(p, a, b)
             s = hilbert_s(
                 p,
-                global_value(p, a[0], a[1], a[2], neg[0]),
-                global_value(p, b[0], b[1], b[2], neg[1]),
+                global_value(p, a[0], a[1], a[2], negative=neg[0]),
+                global_value(p, b[0], b[1], b[2], negative=neg[1]),
             )
             x = hilbert_x(p, a, b)
             checks["S"] += 1
