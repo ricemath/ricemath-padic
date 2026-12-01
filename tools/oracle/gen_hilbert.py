@@ -35,6 +35,7 @@ class SplitMix64:
     MASK = (1 << 64) - 1
 
     def __init__(self, seed: int) -> None:
+        """Start the sequence at the given seed."""
         self.state = seed & self.MASK
 
     def next64(self) -> int:
@@ -48,7 +49,7 @@ class SplitMix64:
     def randrange(self, start: int, stop: int) -> int:
         """Return an integer in [start, stop)."""
         if stop <= start:
-            raise ValueError("empty range")
+            raise ValueError
         return start + self.next64() % (stop - start)
 
     def randint(self, a: int, b: int) -> int:
@@ -241,7 +242,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
-    rng = random.Random(20261201)
+    rng = SplitMix64(20261201)
     rows, checks = [], {"S": 0, "X": 0}
     for p in PRIMES:
         rs = [1, 2, 3, 4, 5] if p == 2 else ([1] if p > 2**32 else [1, 2, 3])
@@ -253,7 +254,7 @@ def main() -> None:
         n_sym = 30 if p < 100 else 20
         for i in range(n_sym):
             a, b = val(rng.choice(good)), val(rng.choice(good))
-            neg = rng.random() < 0.5, rng.random() < 0.5
+            neg = rng.randint(0, 1) == 1, rng.randint(0, 1) == 1
             o = hilbert_o(p, a, b)
             s = hilbert_s(
                 p,
