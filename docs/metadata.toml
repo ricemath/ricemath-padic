@@ -1,0 +1,38 @@
+# Repository metadata, for use when the repository becomes public.
+description = "p-adic numbers in Rust: p-adic valuation, expansion of rationals, rational reconstruction, Hensel lifting, square roots, Teichmuller representatives, p-adic logarithm, exponential and Morita gamma. Exact results at a stated precision, no_std, no dependency."
+topics = [
+    "p-adic",
+    "p-adic-numbers",
+    "p-adic-valuation",
+    "number-theory",
+    "mathematics",
+    "hensel-lifting",
+    "hensels-lemma",
+    "rational-reconstruction",
+    "teichmuller",
+    "p-adic-logarithm",
+    "p-adic-gamma-function",
+    "modular-arithmetic",
+    "computer-algebra",
+    "exact-arithmetic",
+    "rust",
+    "no-std",
+]
+search_phrases = [
+    "p-adic numbers rust",
+    "p-adic valuation of n factorial",
+    "p-adic valuation of binomial coefficient",
+    "legendre formula rust",
+    "p-adic absolute value",
+    "p-adic expansion of a rational number",
+    "p-adic digits of a fraction",
+    "rational reconstruction from p-adic",
+    "hensel lifting rust",
+    "hensel lemma polynomial roots mod p^k",
+    "square root in p-adic numbers",
+    "teichmuller representative",
+    "iwasawa p-adic logarithm",
+    "p-adic exponential",
+    "morita p-adic gamma function",
+    "no_std p-adic arithmetic",
+]
