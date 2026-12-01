@@ -90,12 +90,21 @@ def cases() -> list[tuple[str, int, list[Value], int, str | None]]:
             deg = RNG.randint(0, 5)
             coef = [RNG.randint(-9, 9) for _ in range(deg + 1)]
             ys = [sum(c * j**i for i, c in enumerate(coef)) for j in range(n)]
-            rows.append((f"poly{deg}", p, [F.from_integer(p, y, prec) for y in ys], n, None))
+            rows.append(
+                (f"poly{deg}", p, [F.from_integer(p, y, prec) for y in ys], n, None)
+            )
         rows.extend(
-            ("zeros", p, [F.from_integer(p, 0, prec)] * n, n, None) for n in (1, 4, 10, 40)
+            ("zeros", p, [F.from_integer(p, 0, prec)] * n, n, None)
+            for n in (1, 4, 10, 40)
         )
         rows.extend(
-            ("binomial", p, [F.from_integer(p, comb(j, 2), prec) for j in range(n)], n, None)
+            (
+                "binomial",
+                p,
+                [F.from_integer(p, comb(j, 2), prec) for j in range(n)],
+                n,
+                None,
+            )
             for n in (2, 6, 16)
         )
         rows.extend(
