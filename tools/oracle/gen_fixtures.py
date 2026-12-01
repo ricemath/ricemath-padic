@@ -168,12 +168,13 @@ def grid(values: list) -> list:
     return list(values) + sorted(points.difference(values))
 
 
-def padic_grid(p: int, values: list[tuple]) -> list[tuple]:
+def padic_grid(p: int, values: list[tuple], count: int | None = None) -> list[tuple]:
     """Add normal p-adic inputs between anchor units at their existing precision."""
     if DENSITY[0] == 1:
         return values
     result = list(values)
     seen = set(values)
+    target = (len(values) if count is None else count) * DENSITY[0]
     for v, u, r in values:
         if not u:
             continue
@@ -183,7 +184,7 @@ def padic_grid(p: int, values: list[tuple]) -> list[tuple]:
             if unit % p and point not in seen:
                 seen.add(point)
                 result.append(point)
-            if len(result) >= len(values) * DENSITY[0]:
+            if len(result) >= target:
                 return result
     return result
 
@@ -309,10 +310,10 @@ def x_from_rational(p: int, a: int, b: int, r: int) -> tuple:
 def arith_inputs(p: int) -> list[tuple]:
     """Inputs of the arithmetic rows: random values, hard cases, zeros."""
     top = F.max_precision(p)
-    xs = [rand_padic(p) for _ in range(6)]
+    xs = [rand_padic(p) for _ in range(6 * DENSITY[0])]
     xs += [(0, 1, top), (0, p**top - 1, top), (3, 1, 1), (-4, rand_unit(p, top), top),
            (5, 0, 0), (-3, 0, 0), (F.MAX_VALUATION - 70, 1, 1), (-F.MAX_VALUATION, 1, 1)]
-    return padic_grid(p, xs)
+    return padic_grid(p, xs, 14)
 
 
 def arith_rows() -> None:
@@ -624,10 +625,10 @@ def logexp_rows() -> None:
         one_p = (1 + p) % p**top
         xs = [(0, 1, min(5, top)), (0, p**top - 1, top), (0, one_p, top),
               (3, one_p, top), (-2, rand_unit(p, top), top), (0, 1, 1)]
-        xs += [rand_padic(p, -3, 3) for _ in range(5)]
+        xs += [rand_padic(p, -3, 3) for _ in range(5 * DENSITY[0])]
         if p == 2:
             xs += [(0, 3, 2), (0, 5, 3), (0, 2**62 - 1, 62)]
-        for i, a in enumerate(padic_grid(p, xs)):
+        for i, a in enumerate(padic_grid(p, xs, 14 if p == 2 else 11)):
             add_row("log", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.log(p, a),
                     lambda p=p, a=a: F.log_s(p, a))
         add_row("log", "zero", p, [pad((3, 0, 0))], lambda p=p: F.log(p, (3, 0, 0)))
@@ -636,8 +637,8 @@ def logexp_rows() -> None:
               (5, rand_unit(p, 3), 3), (1, 1, 1), (0, 1, 3), (-1, 1, 3), (5, 0, 0), (0, 0, 0),
               (1, 0, 0), (2, 0, 0), (top - 1, 1, 10), (40, 1, 3)]
         es += [(RNG.randint(1, 4), rand_unit(p, max(1, top // 2)), max(1, top // 2))
-               for _ in range(3)]
-        for i, a in enumerate(padic_grid(p, es)):
+               for _ in range(3 * DENSITY[0])]
+        for i, a in enumerate(padic_grid(p, es, 16)):
             if a[1] and (a[2] < 1 or p ** a[2] > F.MAX_MODULUS):
                 continue
             add_row("exp", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.exp(p, a),
@@ -651,10 +652,10 @@ def gamma_rows() -> None:
         xs = [(0, 1, 1), (0, 2 % p or 1, 1), (0, 1, cap), (1, 1, cap), (0, p - 1, 1),
               (0, 0, 0), (cap, 0, 0), (-1, 1, 3), (0, 1, 30 if p**30 <= F.MAX_MODULUS else 1),
               (2, 0, 0), (1, 0, 0)]
-        xs += [(RNG.randint(0, 2), rand_unit(p, cap), cap) for _ in range(3)]
+        xs += [(RNG.randint(0, 2), rand_unit(p, cap), cap) for _ in range(3 * DENSITY[0])]
         if p == 2:
             xs += [(0, 1, 2), (0, 3, 2), (0, 5, 3), (0, 7, 3), (1, 1, 1), (0, 1, 2)]
-        for i, a in enumerate(padic_grid(p, xs)):
+        for i, a in enumerate(padic_grid(p, xs, 20 if p == 2 else 14)):
             if a[1] and p ** a[2] > F.MAX_MODULUS:
                 continue
             add_row("morita_gamma", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.morita_gamma(p, a),
