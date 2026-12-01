@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-padic"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "p-adic numbers at a fixed precision: valuations, conversions, arithmetic with precision tracking, digit expansions, rational reconstruction, Hensel lifting, square roots, Teichmuller lifts, the p-adic logarithm, exponential and Morita gamma; exact, no_std, no allocation."

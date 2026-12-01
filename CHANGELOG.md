@@ -1,12 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
-- Repository seeded (gate, rules, licences, lint standard v1 from the first commit).
+Prepared for release; not yet published (see `docs/release-checklist-0.1.md`).
+
 - Shared API: the `Padic` type in normal form (`MAX_MODULUS = 2^62`, `MAX_VALUATION = 2^30`),
   `Error`, the crate-internal modular helpers (deterministic Miller-Rabin, `u128` products).
-- `valuation` (`valuation`, `rational_valuation`, `factorial_valuation`, `binomial_valuation`,
-  `padic_abs`) and `convert` (`from_integer`, `from_rational`), with unit tests and the replay of
-  every fixture row.
-- Stub modules and specs for the other 19 functions; exact fixtures for all 26 functions; fixture,
-  spec and lint checks in the gate.
+- Functions by module (26), each also re-exported at the crate root:
+  - `valuation`: `valuation`, `rational_valuation`, `factorial_valuation`,
+    `binomial_valuation`, `padic_abs`.
+  - `convert`: `from_integer`, `from_rational`.
+  - `arith`: `add`, `sub`, `neg`, `mul`, `div`, `inverse`, `pow`.
+  - `expansion`: `digits`, `from_digits`, `to_rational`.
+  - `hensel`: `roots_mod_p`, `hensel_lift`, `simple_roots`.
+  - `roots`: `sqrt`, `is_square`, `teichmuller`.
+  - `logexp`: `log`, `exp`.
+  - `gamma`: `morita_gamma`.
+- The `VERSION` constant.
+- Exact fixtures for all 26 functions and the validation report `docs/validation-report.json`
+  (made by `examples/validation_report.rs`).
+- Gate, rules, licences, lint standard v1; fixture, spec, lint and report checks in the gate.
