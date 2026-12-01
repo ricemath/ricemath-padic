@@ -79,9 +79,9 @@ fn complete_sections_pass() -> io::Result<()> {
 /// # Examples
 /// # See also
 // A plain comment and a long attribute do not end the block.
-#[expect(
-    unused,
-    reason = \"x\"
+#[cfg_attr(
+    test,
+    must_use
 )]
 pub fn a(f: fn() -> Result<u8, ()>) -> u8 {
     0
