@@ -6,13 +6,15 @@ No source text or external package is used; formulas.py supplies prime validatio
 
 import argparse
 import importlib.util
+import itertools
 import math
 import pathlib
 import platform
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
-assert SPEC is not None and SPEC.loader is not None
+assert SPEC is not None
+assert SPEC.loader is not None
 F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
 
@@ -53,7 +55,7 @@ def hull_s(pts: list[tuple[int, int]]) -> list[tuple[int, int]]:
 def roots(hull: list[tuple[int, int]]) -> list[tuple[int, int, int]]:
     """Convert exact segment slopes to sorted root valuations and counts."""
     result = []
-    for (a, u), (b, v) in reversed(list(zip(hull, hull[1:], strict=False))):
+    for (a, u), (b, v) in reversed(list(itertools.pairwise(hull))):
         g = math.gcd(u - v, b - a)
         result.append(((u - v) // g, (b - a) // g, b - a))
     return result
