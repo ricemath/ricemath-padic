@@ -20,7 +20,7 @@ except ImportError:  # route X cannot run; the header says so
     sympy = None
 
 PRIMES = [2, 3, 5, 7, 11, 101, 65537, 2**61 - 1]
-OUT = Path(__file__).resolve().parent.parent.parent / "tests" / "data" / "hilbert.tsv"
+OUT = Path(__file__).resolve().parent.parent.parent / "tests" / "data" / "hilbert.tsv"  # noqa
 RULE = (
     "p odd: (-1)^(al be (p-1)/2) (u/p)^be (v/p)^al; "
     "p = 2: (-1)^(eps(u) eps(v) + al om(v) + be om(u)), "
