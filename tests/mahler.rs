@@ -91,6 +91,13 @@ fn roundtrip() {
     }
 }
 
+fn coeffs_of(p: u64, ys: &[i128]) -> Vec<Padic> {
+    let f = ints(p, ys, 9);
+    let mut a = f.clone();
+    assert_eq!(mahler_coefficients(&f, &mut a), Ok(ys.len()));
+    a
+}
+
 #[test]
 fn degree_bounds_coefficients() {
     for p in [3, 5, 101] {
@@ -100,15 +107,9 @@ fn degree_bounds_coefficients() {
             vec![3, 0, 5],
             vec![-1, 2, 3, 4, 5, -6],
         ] {
-            let d = coef.len() - 1;
             let ys: Vec<i128> = (0..20).map(|j| poly(&coef, j)).collect();
-            let f = ints(p, &ys, 8);
-            let mut a = f.clone();
-            assert_eq!(mahler_coefficients(&f, &mut a), Ok(20));
-            for (k, x) in a.iter().enumerate() {
-                if k > d {
-                    assert!(x.is_zero(), "p={p} d={d} k={k}");
-                }
+            for (k, x) in coeffs_of(p, &ys).iter().enumerate() {
+                assert!(k <= coef.len() - 1 || x.is_zero(), "p={p} k={k}");
             }
         }
     }
@@ -117,26 +118,15 @@ fn degree_bounds_coefficients() {
 #[test]
 fn binomial_gives_unit_vector() {
     for p in [2, 7] {
-        for m in 0..12usize {
-            let ys: Vec<i128> = (0..16usize)
-                .map(|j| {
-                    let mut c = 1i128;
-                    // C(j, m) by the multiplicative rule; a zero factor gives 0 for j < m
-                    for i in 0..m {
-                        let top = i128::try_from(j).unwrap() - i128::try_from(i).unwrap();
-                        c = c * top / i128::try_from(i + 1).unwrap();
-                    }
-                    c
-                })
+        for m in 0..12i128 {
+            // C(j, m) by the multiplicative rule; a zero factor gives 0 for j < m
+            let ys: Vec<i128> = (0..16)
+                .map(|j| (0..m).fold(1, |c, i| c * (j - i) / (i + 1)))
                 .collect();
-            let f = ints(p, &ys, 10);
-            let mut a = f.clone();
-            assert_eq!(mahler_coefficients(&f, &mut a), Ok(16));
-            for (k, x) in a.iter().enumerate() {
-                assert_eq!(x.is_zero(), k != m, "p={p} m={m} k={k}");
-                if k == m {
-                    assert_eq!((x.valuation(), x.unit()), (0, 1));
-                }
+            for (k, x) in coeffs_of(p, &ys).iter().enumerate() {
+                let hit = i128::try_from(k).unwrap() == m;
+                assert_eq!(x.is_zero(), !hit, "p={p} m={m} k={k}");
+                assert!(!hit || (x.valuation(), x.unit()) == (0, 1));
             }
         }
     }
@@ -144,17 +134,10 @@ fn binomial_gives_unit_vector() {
 
 #[test]
 fn linearity() {
-    let p = 5;
     let g: Vec<i128> = (0..12).map(|j| j * j - 3).collect();
     let h: Vec<i128> = (0..12).map(|j| 5 * j + 2).collect();
     let s: Vec<i128> = g.iter().zip(&h).map(|(x, y)| x + y).collect();
-    let (fg, fh, fs) = (ints(p, &g, 9), ints(p, &h, 9), ints(p, &s, 9));
-    let mut ag = fg.clone();
-    let mut ah = fh.clone();
-    let mut asum = fs.clone();
-    mahler_coefficients(&fg, &mut ag).unwrap();
-    mahler_coefficients(&fh, &mut ah).unwrap();
-    mahler_coefficients(&fs, &mut asum).unwrap();
+    let (ag, ah, asum) = (coeffs_of(5, &g), coeffs_of(5, &h), coeffs_of(5, &s));
     for ((x, y), z) in ag.iter().zip(&ah).zip(&asum) {
         assert_eq!(add(x, y).unwrap(), *z);
     }
