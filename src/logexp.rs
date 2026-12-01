@@ -1,8 +1,7 @@
 //! The p-adic logarithm (Iwasawa branch, `log p = 0`) and the p-adic exponential.
 //!
-//! Status: planned. Row `LOGARITHM-AND-EXPONENTIAL` writes this module and its test file
-//! `tests/logexp.rs`, and sets `status: implemented` in `spec/logexp.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `LOGARITHM-AND-EXPONENTIAL` writes this module and its test file
+//! `tests/logexp.rs`, and sets `status: implemented` in `spec/logexp.yaml`.
 //!
 //! Functions to write (keep the signatures exactly):
 //!
@@ -36,3 +35,153 @@
 //! ```
 //!
 //! Use `crate::modular::{mul_mod, pow_mod, inv_mod, prime_power}`; no float, no allocation.
+
+use crate::Padic;
+use crate::error::{Error, no_value};
+use crate::modular::{inv_mod, mul_mod, pow_mod, prime_power};
+
+// Split a small positive series index into its valuation and unit part.
+fn split(p: u64, mut k: u64) -> (u32, u64) {
+    let mut valuation = 0;
+    while k % p == 0 {
+        k /= p;
+        valuation += 1;
+    }
+    (valuation, k)
+}
+
+fn modulus(p: u64, r: u32) -> Result<u64, Error> {
+    prime_power(p, r).ok_or_else(|| no_value("the modulus exceeds 2^62"))
+}
+
+fn inverse(unit: u64, m: u64) -> Result<u64, Error> {
+    inv_mod(unit, m).ok_or_else(|| no_value("the series denominator is not a unit"))
+}
+
+fn log1p(p: u64, t: u64, r: u32) -> Result<u64, Error> {
+    if t == 0 {
+        return Ok(0);
+    }
+    let m = modulus(p, r)?;
+    let (s, unit) = split(p, t);
+    let mut power = 1;
+    let mut sum = 0;
+    for k in 1..=2 * r + 70 {
+        power = mul_mod(power, unit, m);
+        let (v, denominator) = split(p, u64::from(k));
+        let exponent = k * s - v;
+        if exponent < r {
+            let term = mul_mod(
+                mul_mod(power, inverse(denominator, m)?, m),
+                modulus(p, exponent)?,
+                m,
+            );
+            sum = if k % 2 == 1 {
+                (sum + term) % m
+            } else {
+                (sum + m - term) % m
+            };
+        }
+    }
+    Ok(sum)
+}
+
+/// The Iwasawa logarithm of a nonzero value, with `log(p) = log(-1) = 0`.
+///
+/// Only the unit part is used. The result is known modulo `p^r`, where `r` is
+/// the input relative precision, and is returned in normal form.
+///
+/// # Errors
+///
+/// Returns `Error::NoValue` for a zero input. Every nonzero `Padic` is accepted.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_padic::{Padic, logexp::log};
+/// let p = Padic::new(5, 1, 1, 4).unwrap();
+/// assert_eq!(ricemath_padic::logexp::log(&p), Ok(Padic::zero(5, 4).unwrap()));
+/// ```
+pub fn log(x: &Padic) -> Result<Padic, Error> {
+    if x.is_zero() {
+        return Err(no_value("the logarithm of zero is not defined"));
+    }
+    let p = x.prime();
+    let r = x.precision();
+    let m = modulus(p, r)?;
+    let unit = x.unit();
+    let value = if p == 2 {
+        let w = if r == 1 {
+            1
+        } else if unit % 4 == 1 {
+            unit
+        } else {
+            m - unit
+        };
+        log1p(p, w - 1, r)?
+    } else {
+        let w = pow_mod(unit, p - 1, m);
+        mul_mod(log1p(p, w - 1, r)?, inverse(p - 1, m)?, m)
+    };
+    Padic::normalized(p, 0, value, r)
+}
+
+/// The p-adic exponential, defined by `sum x^k / k!` on its convergence disc.
+///
+/// Requires valuation at least 1 for odd primes, or at least 2 for `p = 2`.
+/// A zero `O(p^a)` must satisfy the same bound on `a`. The result has valuation
+/// zero and relative precision `min(A, top)`, where `A` is the input absolute
+/// precision and `top` is the largest exponent with `p^top <= 2^62`.
+///
+/// # Errors
+///
+/// Returns `Error::NoValue` when the input is outside the convergence disc.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_padic::Padic;
+/// let zero = Padic::zero(5, 4).unwrap();
+/// assert_eq!(ricemath_padic::logexp::exp(&zero), Ok(Padic::new(5, 0, 1, 4).unwrap()));
+/// ```
+pub fn exp(x: &Padic) -> Result<Padic, Error> {
+    let p = x.prime();
+    let lowest = if p == 2 { 2 } else { 1 };
+    if x.valuation() < lowest {
+        return Err(no_value(
+            "the input is outside the exponential convergence disc",
+        ));
+    }
+    let mut top = 0;
+    while prime_power(p, top + 1).is_some() {
+        top += 1;
+    }
+    let b = u32::try_from(x.absolute_precision().min(i64::from(top)))
+        .map_err(|_| no_value("the absolute precision is negative"))?;
+    let m = modulus(p, b)?;
+    if x.is_zero() {
+        return Padic::normalized(p, 0, 1, b);
+    }
+    let mut power = 1;
+    let mut factorial_unit = 1;
+    let mut factorial_valuation = 0;
+    let mut sum = 1;
+    for k in 1..=2 * b + 1 {
+        power = mul_mod(power, x.unit(), m);
+        let (v, unit) = split(p, u64::from(k));
+        factorial_unit = mul_mod(factorial_unit, unit, m);
+        factorial_valuation += v;
+        let exponent = i64::from(k) * i64::from(x.valuation()) - i64::from(factorial_valuation);
+        if exponent < i64::from(b) {
+            let exponent = u32::try_from(exponent)
+                .map_err(|_| no_value("the series term has negative valuation"))?;
+            let term = mul_mod(
+                mul_mod(power, inverse(factorial_unit, m)?, m),
+                modulus(p, exponent)?,
+                m,
+            );
+            sum = (sum + term) % m;
+        }
+    }
+    Padic::normalized(p, 0, sum, b)
+}
