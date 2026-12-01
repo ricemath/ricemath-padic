@@ -3,10 +3,10 @@ name = "ricemath-padic"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "p-adic numbers at a fixed precision: valuations, conversions, arithmetic with precision tracking, digit expansions, rational reconstruction, Hensel lifting, square roots, Teichmuller lifts, the p-adic logarithm, exponential and Morita gamma; exact, no_std, no allocation."
+description = "p-adic numbers in Rust: p-adic valuation, rational to p-adic expansion, rational reconstruction, Hensel lifting, square roots, Teichmuller, p-adic log, exp, Morita gamma. Exact, no_std."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["p-adic", "number-theory", "hensel", "valuation", "no-std"]
+keywords = ["p-adic", "number-theory", "hensel-lifting","valuation", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-padic-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
