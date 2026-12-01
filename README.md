@@ -5,6 +5,8 @@ lifts of polynomial roots, p-adic square roots, Teichmuller representatives, the
 logarithm, the p-adic exponential and Morita's p-adic gamma function, exactly and at a stated
 precision, for people who work in number theory, computer algebra or teaching.
 
+[Guide index and function chooser](docs/guide/index.md)
+
 ## What you can compute
 
 - [p-adic valuation of an integer, rational, factorial (Legendre) or binomial coefficient](docs/guide/compute-p-adic-valuation-of-integer-factorial-binomial.md)
