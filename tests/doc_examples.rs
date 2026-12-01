@@ -1,5 +1,8 @@
 //! The Rust code blocks of the documentation pages, one test per block.
 
+#[cfg(test)]
+mod common;
+
 #[test]
 fn readme_quick_start() {
     use ricemath_padic::{digits, from_rational, to_rational, valuation};
@@ -24,4 +27,92 @@ fn readme_errors() {
     ));
     let bad = from_rational(5, 1, 0, 4);
     assert!(matches!(bad, Err(Error::InvalidInput { name: "den", .. })));
+}
+
+#[test]
+fn compute_p_adic_valuation_of_integer_factorial_binomial_block_1() {
+    use ricemath_padic::{binomial_valuation, factorial_valuation, padic_abs};
+    use ricemath_padic::{rational_valuation, valuation};
+
+    let p = 5; // Prime base; all numbers are dimensionless.
+    let v = valuation(p, 250).unwrap();
+    let rational_v = rational_valuation(p, 1, 25).unwrap();
+    let factorial_v = factorial_valuation(p, 100).unwrap();
+    let binomial_v = binomial_valuation(p, 10, 5).unwrap();
+    let absolute_value = padic_abs(p, 1, 25).unwrap();
+    println!("v={v}, rational={rational_v}, factorial={factorial_v}");
+    println!("binomial={binomial_v}, absolute value={absolute_value:?}");
+    assert_eq!(rational_v, -i32::try_from(valuation(p, 25).unwrap()).unwrap());
+}
+
+#[test]
+fn convert_rational_to_p_adic_digits_and_back_block_1() {
+    use ricemath_padic::{digits, from_digits, from_rational, to_rational};
+
+    let x = from_rational(5, 1, 3, 4).unwrap(); // Dimensionless 1/3; four base-5 digits.
+    let mut out = [0; 62]; // At most 62 digits under the modulus cap.
+    let count = digits(&x, &mut out).unwrap();
+    let known = &out[..count];
+    let restored = from_digits(x.prime(), x.valuation(), known).unwrap();
+    let fraction = to_rational(&x).unwrap();
+    println!("unit digits, lowest first: {known:?}; fraction: {fraction:?}");
+    assert_eq!(restored, x);
+    assert_eq!(from_rational(5, fraction.0, fraction.1, 4).unwrap(), x);
+}
+
+#[test]
+fn p_adic_arithmetic_with_precision_tracking_block_1() {
+    use ricemath_padic::{add, div, from_integer, inverse, mul, neg, pow, sub};
+
+    let a = from_integer(5, 25, 4).unwrap(); // Dimensionless; valuation 2, four digits.
+    let b = from_integer(5, 5, 3).unwrap(); // Valuation 1, three digits.
+    let sum = add(&a, &b).unwrap();
+    let product = mul(&a, &b).unwrap();
+    let quotient = div(&a, &b).unwrap();
+    let reciprocal = inverse(&b).unwrap();
+    let squared = pow(&b, 2).unwrap();
+    let zero = sub(&a, &a).unwrap();
+    println!("sum={sum:?}, product={product:?}, quotient={quotient:?}");
+    println!("inverse={reciprocal:?}, square={squared:?}, cancellation={zero:?}");
+    assert_eq!(sum.absolute_precision(), a.absolute_precision().min(b.absolute_precision()));
+    assert_eq!(product.precision(), a.precision().min(b.precision()));
+    assert_eq!(add(&a, &neg(&a)).unwrap(), zero);
+}
+
+#[test]
+fn hensel_lifting_polynomial_roots_block_1() {
+    use ricemath_padic::{Padic, hensel_lift, roots_mod_p, simple_roots};
+
+    let p = 5; // Prime base; coefficients and roots are dimensionless.
+    let coeffs = [-1, 0, 1]; // x^2 - 1; constant coefficient first.
+    let mut residues = [0; 2]; // Capacity at least the polynomial degree.
+    let count = roots_mod_p(p, &coeffs, &mut residues).unwrap();
+    let root = hensel_lift(p, &coeffs, residues[0], 4).unwrap();
+    let mut lifted = [Padic::zero(p, 4).unwrap(); 2];
+    let lifted_count = simple_roots(p, &coeffs, 4, &mut lifted).unwrap();
+    println!("roots modulo p: {:?}; chosen lift: {root:?}", &residues[..count]);
+    println!("all simple lifts: {:?}", &lifted[..lifted_count]);
+    assert_eq!(root.absolute_precision(), 4);
+    assert_eq!(lifted_count, count);
+    assert_eq!(lifted[0], root);
+}
+
+#[test]
+fn guide_examples_match_tests() {
+    let cases = [
+        (include_str!("../docs/guide/compute-p-adic-valuation-of-integer-factorial-binomial.md"), "compute_p_adic_valuation_of_integer_factorial_binomial_block_1"),
+        (include_str!("../docs/guide/convert-rational-to-p-adic-digits-and-back.md"), "convert_rational_to_p_adic_digits_and_back_block_1"),
+        (include_str!("../docs/guide/p-adic-arithmetic-with-precision-tracking.md"), "p_adic_arithmetic_with_precision_tracking_block_1"),
+        (include_str!("../docs/guide/hensel-lifting-polynomial-roots.md"), "hensel_lifting_polynomial_roots_block_1"),
+    ];
+    let tests = include_str!("doc_examples.rs");
+    for (page, name) in cases {
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "one tested Rust block per page");
+        let code = blocks[0].split("```").next().unwrap();
+        let marker = format!("fn {name}() {{\n");
+        let body = tests.split_once(&marker).unwrap().1.split("\n}").next().unwrap();
+        let unindented = body.lines().map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
+        assert_eq!(code.trim(), unindented.trim(), "example differs: {name}");
+    }
 }
