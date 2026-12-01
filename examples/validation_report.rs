@@ -200,8 +200,7 @@ fn replay(table: &Table, function: &str) -> Result<Counts, String> {
 }
 
 /// The report text, with sorted keys and fixed formatting.
-fn report() -> Result<String, String> {
-    let table = Table::read();
+fn report(table: &Table) -> Result<String, String> {
     let column = table.col("function");
     if let Some(row) = table.rows.iter().find(|r| {
         !r.get(column)
@@ -211,7 +210,7 @@ fn report() -> Result<String, String> {
     }
     let mut lines = Vec::new();
     for function in FUNCTIONS {
-        let c = replay(&table, function)?;
+        let c = replay(table, function)?;
         let mut line = String::new();
         write!(
             line,
@@ -225,8 +224,8 @@ fn report() -> Result<String, String> {
 }
 
 fn main() -> ExitCode {
-    let written =
-        report().and_then(|text| writeln!(std::io::stdout(), "{text}").map_err(|e| e.to_string()));
+    let written = report(&Table::read())
+        .and_then(|text| writeln!(std::io::stdout(), "{text}").map_err(|e| e.to_string()));
     match written {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
@@ -234,5 +233,28 @@ fn main() -> ExitCode {
             let _ignored = writeln!(std::io::stderr(), "{message}");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Table, report};
+
+    /// A changed `o` value in a copy of the table fails the report and names the row;
+    /// `main` turns that error into the exit code 1.
+    #[test]
+    fn a_changed_o_value_fails_the_report() {
+        let mut table = Table::read();
+        assert!(report(&table).is_ok());
+        let (cf, ce, co) = (table.col("function"), table.col("error"), table.col("o"));
+        let row = table
+            .rows
+            .iter_mut()
+            .find(|r| r[cf] == "valuation" && r[ce] == "-")
+            .unwrap();
+        row[co].push('0');
+        let changed = row.join("\t");
+        let message = report(&table).unwrap_err();
+        assert!(message.starts_with(&changed), "{message}");
     }
 }
