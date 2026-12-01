@@ -114,17 +114,17 @@ the method used. The owner then decides on a new generator run.
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `valuation` (5 functions), `convert` (2), oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| ARITHMETIC | `arith`: 7 functions | - |
-| DIGITS-AND-RATIONAL-RECONSTRUCTION | `expansion`: 3 functions | - |
-| HENSEL-LIFTING | `hensel`: 3 functions | - |
-| SQUARE-ROOTS-AND-TEICHMULLER | `roots`: 3 functions | - |
-| LOGARITHM-AND-EXPONENTIAL | `logexp`: 2 functions | - |
-| MORITA-GAMMA | `gamma`: 1 function | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | State |
+|---|---|---|---|
+| seed | Shared API, `valuation` (5 functions), `convert` (2), oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| ARITHMETIC | `arith`: 7 functions | - | done |
+| DIGITS-AND-RATIONAL-RECONSTRUCTION | `expansion`: 3 functions | - | done |
+| HENSEL-LIFTING | `hensel`: 3 functions | - | done |
+| SQUARE-ROOTS-AND-TEICHMULLER | `roots`: 3 functions | - | done |
+| LOGARITHM-AND-EXPONENTIAL | `logexp`: 2 functions | - | done |
+| MORITA-GAMMA | `gamma`: 1 function | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the six rows run in parallel with disjoint file sets. They call only the public API, the seed
