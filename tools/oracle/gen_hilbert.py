@@ -263,7 +263,7 @@ def main() -> None:
                 )
             )
         # error rows
-        unit = (0, 1, 3)
+        unit = (0, 1, 3 if p == 2 else 1)
         other = 3 if p != 3 else 5
         zero = (2, 0, 0)
         rows.append(
