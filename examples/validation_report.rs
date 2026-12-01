@@ -5,6 +5,13 @@
 //! `cargo run --offline --example validation_report > docs/validation-report.json`
 
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    dead_code,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::print_stderr,
+    reason = "shared test helper reused by the validation report example"
+)]
 mod common;
 
 use core::fmt::Write as _;
@@ -196,11 +203,10 @@ fn replay(table: &Table, function: &str) -> Result<Counts, String> {
 fn report() -> Result<String, String> {
     let table = Table::read();
     let column = table.col("function");
-    if let Some(row) = table
-        .rows
-        .iter()
-        .find(|r| !r.get(column).is_some_and(|f| FUNCTIONS.contains(&f.as_str())))
-    {
+    if let Some(row) = table.rows.iter().find(|r| {
+        !r.get(column)
+            .is_some_and(|f| FUNCTIONS.contains(&f.as_str()))
+    }) {
         return Err(format!("unknown function: {}", row.join("\t")));
     }
     let mut lines = Vec::new();
@@ -219,9 +225,8 @@ fn report() -> Result<String, String> {
 }
 
 fn main() -> ExitCode {
-    let written = report().and_then(|text| {
-        writeln!(std::io::stdout(), "{text}").map_err(|e| e.to_string())
-    });
+    let written =
+        report().and_then(|text| writeln!(std::io::stdout(), "{text}").map_err(|e| e.to_string()));
     match written {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
