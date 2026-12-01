@@ -1,7 +1,7 @@
 """Generate exact Newton polygon data; compare a lower hull with all spanning chords.
 
 Run with python3 -I tools/oracle/gen_newton.py --date YYYY-MM-DD.
-No source text or external package is used; formulas.py supplies prime validation only.
+No external package is used; formulas.py supplies prime validation and integer valuations.
 """
 
 import argparse
