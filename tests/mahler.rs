@@ -62,7 +62,9 @@ fn replay_values() {
 }
 
 fn ints(p: u64, ys: &[i128], prec: u32) -> Vec<Padic> {
-    ys.iter().map(|&y| from_integer(p, y, prec).unwrap()).collect()
+    ys.iter()
+        .map(|&y| from_integer(p, y, prec).unwrap())
+        .collect()
 }
 
 fn poly(coef: &[i128], j: i128) -> i128 {
@@ -92,7 +94,12 @@ fn roundtrip() {
 #[test]
 fn degree_bounds_coefficients() {
     for p in [3, 5, 101] {
-        for coef in [vec![4], vec![1, -2], vec![3, 0, 5], vec![-1, 2, 3, 4, 5, -6]] {
+        for coef in [
+            vec![4],
+            vec![1, -2],
+            vec![3, 0, 5],
+            vec![-1, 2, 3, 4, 5, -6],
+        ] {
             let d = coef.len() - 1;
             let ys: Vec<i128> = (0..20).map(|j| poly(&coef, j)).collect();
             let f = ints(p, &ys, 8);
