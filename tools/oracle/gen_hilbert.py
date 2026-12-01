@@ -315,15 +315,21 @@ def main() -> None:
                 rows.append(("square_class", f"low{r}", p, fmt(low), "NoValue", "-", "-", "-"))
     xv = sympy.__version__ if sympy else "not installed (route X did not run)"
     head = [
-        "# generator: tools/oracle/gen_hilbert.py 1.0; "
-        f"python {platform.python_version()}; sympy {xv}; date {date}",
+        (
+            "# generator: tools/oracle/gen_hilbert.py 1.0; "
+            f"python {platform.python_version()}; sympy {xv}; date {date}"
+        ),
         f"# file: Hilbert symbols and square classes; {len(rows)} rows",
         f"# rule: {RULE}",
-        "# args: v:u:r values (the value p^v u modulo p^(v+r)); v:u:r@q is a value of "
-        "the prime q; error: '-', NoValue or InvalidInput:<name>",
-        "# o: route O; s: route S (product formula, brute-force classes; "
-        f"{checks['S']} checks); x: route X (sympy legendre_symbol; "
-        f"{checks['X']} checks); '-': none",
+        (
+            "# args: v:u:r values (the value p^v u modulo p^(v+r)); v:u:r@q is a value of "
+            "the prime q; error: '-', NoValue or InvalidInput:<name>"
+        ),
+        (
+            "# o: route O; s: route S (product formula, brute-force classes; "
+            f"{checks['S']} checks); x: route X (sympy legendre_symbol; "
+            f"{checks['X']} checks); '-': none"
+        ),
         "function\tcase\tp\targs\terror\to\ts\tx",
     ]
     OUT.write_text("\n".join(head + ["\t".join(map(str, r)) for r in rows]) + "\n")
