@@ -7,9 +7,9 @@ No external package is used; formulas.py supplies prime validation and integer v
 import argparse
 import importlib.util
 import itertools
-import math
 import pathlib
 import platform
+from fractions import Fraction
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
@@ -17,11 +17,6 @@ assert SPEC is not None
 assert SPEC.loader is not None
 F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
-
-
-def points(p: int, coeffs: list[int]) -> list[tuple[int, int]]:
-    """Return the finite coefficient valuations."""
-    return [(i, F.val_int(p, c)) for i, c in enumerate(coeffs) if c]
 
 
 def hull_o(pts: list[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -42,15 +37,6 @@ def hull_s(pts: list[tuple[int, int]]) -> list[tuple[int, int]]:
     return [(x, y) for x, y in pts if all(
         y * (b - a) < u * (b - x) + v * (x - a)
         for a, u in pts for b, v in pts if a < x < b)]
-
-
-def roots(hull: list[tuple[int, int]]) -> list[tuple[int, int, int]]:
-    """Convert exact segment slopes to sorted root valuations and counts."""
-    result = []
-    for (a, u), (b, v) in reversed(list(itertools.pairwise(hull))):
-        g = math.gcd(u - v, b - a)
-        result.append(((u - v) // g, (b - a) // g, b - a))
-    return result
 
 
 def cases() -> list[tuple[int, list[int], int]]:
@@ -101,10 +87,16 @@ def main() -> None:
             error = "InvalidInput:coeffs"
         elif capacity < len(c):
             error = "InvalidInput:out"
-        hull = [] if error != "-" else hull_o(points(p, c))
+        hull = []
         if error == "-":
-            assert hull == hull_s(points(p, c)), (p, c, hull)
-        for name, value in (("newton_polygon", hull), ("root_valuations", roots(hull))):
+            points = [(i, F.val_int(p, a)) for i, a in enumerate(c) if a]
+            hull = hull_o(points)
+            assert hull == hull_s(points), (p, c, hull)
+        roots = []
+        for (a, u), (b, v) in reversed(list(itertools.pairwise(hull))):
+            valuation = Fraction(u - v, b - a)
+            roots.append((valuation.numerator, valuation.denominator, b - a))
+        for name, value in (("newton_polygon", hull), ("root_valuations", roots)):
             encoded = ";".join(":".join(map(str, point)) for point in value)
             coefficients = ";".join(map(str, c)) or "-"
             rows.append(f"{name}\t{number}\t{p}\t{coefficients}\t{capacity}\t{error}\t{encoded}")
