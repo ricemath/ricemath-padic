@@ -9,9 +9,9 @@ Nothing here imports the crate. Usage: python3 -I tools/oracle/gen_hilbert.py --
 import argparse
 import math
 import platform
-import random
 import sys
 from fractions import Fraction
+from random import Random
 from pathlib import Path
 
 try:
