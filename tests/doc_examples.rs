@@ -147,3 +147,50 @@ fn guide_examples_match_tests() {
         assert_eq!(code.trim(), unindented.trim(), "example differs: {name}");
     }
 }
+
+#[test]
+fn readme_and_guide_links_resolve() {
+    // Given README and guide landing pages, when links are followed, then files exist.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let guide = root.join("docs/guide");
+    assert!(guide.join("index.md").is_file(), "guide index is missing");
+    let mut pages = vec![root.join("README.md")];
+    pages.extend(
+        std::fs::read_dir(&guide)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "md")),
+    );
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for tail in text.split("](").skip(1) {
+            let target = tail.split(')').next().unwrap();
+            let file = target.split('#').next().unwrap();
+            assert!(!file.contains("://"), "external link in {}", page.display());
+            let destination = if file.is_empty() {
+                page.clone()
+            } else {
+                page.parent().unwrap().join(file)
+            };
+            let resolved = destination.canonicalize().unwrap_or_else(|error| {
+                panic!("broken link {target} in {}: {error}", page.display())
+            });
+            assert!(resolved.starts_with(root) && resolved.is_file());
+        }
+    }
+}
+
+#[test]
+fn guide_index_covers_readme_task_groups() {
+    // Given README task groups, when browsing the index, then each has a linked page.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("Which function do I need?"));
+    let groups = readme.split("## What you can compute").nth(1).unwrap();
+    for line in groups.split("## Install").next().unwrap().lines() {
+        if let Some((_, target)) = line.split_once("](docs/guide/") {
+            assert!(index.contains(target), "missing task group: {line}");
+        }
+    }
+}
