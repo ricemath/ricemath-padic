@@ -12,22 +12,40 @@ The generator stops (exit 1) when route S differs from route O in any row.
 import argparse
 import pathlib
 import platform
-import random
 import sys
 from fractions import Fraction
+from importlib import import_module
 from math import comb
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "tests" / "data" / "mahler.tsv"
 VERSION = "1.0"
-RNG = random.Random(20261201)  # fixed seed
 PRIMES = [2, 3, 5, 7, 101]
 Value = tuple[int, int, int]
 
 
 sys.path.insert(0, str(HERE))
-import formulas as F
+F = import_module("formulas")
+STATE = [20261201]
+
+
+class Lcg:
+    """A fixed-seed generator, so the file is the same on every run."""
+
+    @staticmethod
+    def randint(lo: int, hi: int) -> int:
+        """Next integer in lo..hi."""
+        STATE[0] = (STATE[0] * 6364136223846793005 + 1442695040888963407) % 2**64
+        return lo + (STATE[0] >> 33) % (hi - lo + 1)
+
+    @staticmethod
+    def randrange(n: int) -> int:
+        """Next integer in 0..n-1."""
+        return Lcg.randint(0, n - 1)
+
+
+RNG = Lcg
 
 
 def checked_add(p: int, a: Value, b: Value) -> Value:
