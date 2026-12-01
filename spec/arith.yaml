@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: arith
 module: arith
-status: planned
+status: implemented
 row: ARITHMETIC
 functions: [add, sub, neg, mul, div, inverse, pow]
 signatures: |
