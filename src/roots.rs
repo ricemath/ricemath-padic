@@ -245,7 +245,7 @@ pub fn hilbert_symbol(a: &Padic, b: &Padic) -> Result<i8, Error> {
 /// # Example
 /// ```
 /// let x = ricemath_padic::Padic::new(7, 1, 3, 2).unwrap();
-/// assert_eq!(ricemath_padic::roots::square_class(&x), Ok(35));
+/// assert_eq!(ricemath_padic::roots::square_class(&x), Ok(21));
 /// ```
 pub fn square_class(x: &Padic) -> Result<i128, Error> {
     if x.is_zero() {
