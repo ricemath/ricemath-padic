@@ -533,12 +533,16 @@ pub fn roots_in_zp(
         let next = step.checked_mul(p).filter(|m| *m <= modulus)
             .ok_or_else(|| no_value("unresolved class exceeds arithmetic capacity"))?;
         let a = parent + digit * step;
-        let (value, _) = evaluate(&reduced, a, modulus);
+        let (value, derivative) = evaluate(&reduced, a, modulus);
         if value % next != 0 {
             continue;
         }
         let j = u32::try_from(depth + 1).map_err(|_| no_value("depth overflow"))?;
-        let d = general_derivative(p, coeffs, a)?;
+        let d = if derivative == 0 && value != 0 {
+            64
+        } else {
+            general_derivative(p, coeffs, a)?
+        };
         if j > d {
             let divisor = prime_power(p, d).ok_or_else(|| no_value("valuation overflow"))?;
             // With d < j the derivative valuation is constant on the class.
