@@ -3,3 +3,5 @@ Read PLAN.md and repository rules first; keep existing gate steps and fixture fi
 Write Go tests before implementation and verify the initial failure, then run focused tests and the full gate.
 Record elapsed Go gate time here for the launcher commit; git metadata is read-only in this session.
 Tests written first and observed failing because go/ has no module; implementation now adds the dependency-free module, errors, reader, and lint configuration.
+All six Go files and five gate steps are written; race tests and golangci-lint are compiling from the local toolchain cache. Next run the full gate and measure its Go section.
+Race tests passed. golangci-lint found one test above the complexity limit; split scalar parsing from list/missing tests. Its cache is read-only here, so subsequent standalone lint runs use a writable temporary cache.
