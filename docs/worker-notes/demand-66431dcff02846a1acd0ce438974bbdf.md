@@ -6,3 +6,4 @@ Tests written first and observed failing because go/ has no module; implementati
 All six Go files and five gate steps are written; race tests and golangci-lint are compiling from the local toolchain cache. Next run the full gate and measure its Go section.
 Race tests passed. golangci-lint found one test above the complexity limit; split scalar parsing from list/missing tests. Its cache is read-only here, so subsequent standalone lint runs use a writable temporary cache.
 Configured Go lint now passes with zero issues; simulated absence of Go prints all five required SKIPPED lines and reaches GATE GREEN. Full gate is progressing through the unchanged Rust/C checks.
+Scope review shows only six Go files, the two authorized existing files, and this required worker note (347 added lines so far); existing gate steps are unchanged in the diff. Full workspace Rust tests are passing so far; checking the no-cc fallback separately.
