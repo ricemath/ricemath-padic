@@ -1,0 +1,4 @@
+Implement the quadratic-form row within its named file set.
+Read the shared roots API and validate the mathematical isotropy rules independently.
+Add generated data and failing Rust replay tests before implementation.
+Run focused tests and the declared project gate; record outcomes here.
