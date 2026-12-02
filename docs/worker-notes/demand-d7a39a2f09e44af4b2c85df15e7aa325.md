@@ -3,3 +3,5 @@ Read the plan, provenance rules, existing C boundary helpers and core contracts 
 Add unit tests first and confirm the missing exports fail to compile.
 Preserve error details, null argument positions, output atomicity and bounded stack buffers.
 Run focused C API tests and the declared project gate before handing off.
+Added example, error atomicity and dirty/null detail tests first; focused compilation failed for all six missing exports as expected. Implemented checked boundaries and stack-staged arrays next.
+Focused tests passed. Gate found one test above the cognitive-complexity limit; split expansion and polynomial examples into separate tests without lint exceptions.
