@@ -37,7 +37,7 @@
 //! Use `crate::modular::{mul_mod, pow_mod, inv_mod, prime_power}`; no float, no allocation.
 
 use crate::Padic;
-use crate::error::{Error, no_value};
+use crate::error::{Error, invalid, no_value};
 use crate::modular::{inv_mod, mul_mod, pow_mod, prime_power};
 
 // Split a small positive series index into its valuation and unit part.
@@ -210,4 +210,116 @@ pub fn exp(x: &Padic) -> Result<Padic, Error> {
         }
     }
     Padic::normalized(p, 0, sum, b)
+}
+
+/// The principal factor of the unit part of a nonzero value, retaining precision `r`.
+/// Divide by its Teichmuller factor for odd primes; at 2 choose the sign congruent to 1 mod 4.
+/// # Usage
+/// Strip the valuation and torsion before applying principal-unit operations.
+/// At 2 with only one digit, the result is 1 modulo 2.
+/// # Errors
+/// Returns `NoValue` for a zero.
+/// # Examples
+/// ```
+/// use ricemath_padic::{Padic, logexp::principal_unit};
+/// assert_eq!(principal_unit(&Padic::new(2, -3, 7, 4).unwrap()).unwrap().unit(), 9);
+/// ```
+/// # See also
+/// [`unit_power`], [`crate::roots::teichmuller`], [`log`].
+pub fn principal_unit(x: &Padic) -> Result<Padic, Error> {
+    if x.is_zero() {
+        return Err(no_value("zero has no principal unit"));
+    }
+    let (p, r, u) = (x.prime(), x.precision(), x.unit());
+    let m = modulus(p, r)?;
+    let value = if p == 2 {
+        if r == 1 || u % 4 == 1 { u } else { m - u }
+    } else {
+        let w = crate::roots::teichmuller(p, u % p, r)?;
+        mul_mod(u, inverse(w.unit(), m)?, m)
+    };
+    Padic::normalized(p, 0, value, r)
+}
+
+fn check_principal(x: &Padic) -> Result<(), Error> {
+    let divisor = if x.prime() == 2 { 4 } else { x.prime() };
+    if x.is_zero() || x.valuation() != 0 || x.unit() % divisor != 1 {
+        return Err(no_value("x must be a principal unit"));
+    }
+    Ok(())
+}
+
+/// Raise a principal unit to an integral p-adic exponent of the same prime.
+///
+/// With `s = v_p(u - 1)` (at least `r_x` when `u = 1`), return precision
+/// `B = min(r_x, A_a + s)`, where `A_a` is the exponent's absolute precision.
+/// Since `x^(p^A) = 1 mod p^(A+s)`, a residue of `a` suffices.
+/// # Usage
+/// Requires valuation zero and unit 1 mod p, or 1 mod 4 at 2; the exponent has valuation >= 0.
+/// # Errors
+/// Returns `NoValue` for a nonprincipal base or a negative exponent valuation;
+/// `InvalidInput` named `a` for differing primes. Checks the base first.
+/// # Examples
+/// ```
+/// use ricemath_padic::{Padic, logexp::unit_power};
+/// let x = Padic::new(5, 0, 6, 3).unwrap();
+/// let a = Padic::new(5, 0, 2, 3).unwrap();
+/// assert_eq!(unit_power(&x, &a).unwrap().unit(), 36);
+/// ```
+/// # See also
+/// [`principal_unit`], [`principal_root`], [`exp`].
+pub fn unit_power(x: &Padic, a: &Padic) -> Result<Padic, Error> {
+    check_principal(x)?;
+    if a.prime() != x.prime() {
+        return Err(invalid("a", "must have the same prime as x"));
+    }
+    if a.valuation() < 0 {
+        return Err(no_value("a must be integral"));
+    }
+    let p = x.prime();
+    let s = if x.unit() == 1 {
+        x.precision()
+    } else {
+        split(p, x.unit() - 1).0
+    };
+    let b = u32::try_from(i64::from(x.precision()).min(a.absolute_precision() + i64::from(s)))
+        .map_err(|_| no_value("the result precision is negative"))?;
+    let m = modulus(p, b)?;
+    // Only the exponent modulo p^B is needed; avoid constructing a possibly enormous p^A.
+    let exponent = if a.is_zero() || i64::from(a.valuation()) >= i64::from(b) {
+        0
+    } else {
+        let v = u32::try_from(a.valuation()).map_err(|_| no_value("a must be integral"))?;
+        mul_mod(a.unit(), modulus(p, v)?, m)
+    };
+    Padic::normalized(p, 0, pow_mod(x.unit(), exponent, m), b)
+}
+
+/// The unique principal-unit `n`-th root, retaining the input relative precision.
+/// # Usage
+/// Use a principal unit and `n >= 1` coprime to its prime. Exponentiation by
+/// the inverse of `n` modulo `p^r` gives the root, since the principal group has p-power order.
+/// # Errors
+/// Returns `NoValue` for zero or a nonprincipal base; `InvalidInput` named `n`
+/// for zero or an index divisible by the prime. Checks the base first.
+/// # Examples
+/// ```
+/// use ricemath_padic::{Padic, logexp::principal_root};
+/// let x = Padic::new(5, 0, 36, 3).unwrap();
+/// assert_eq!(principal_root(&x, 2).unwrap().unit(), 6);
+/// ```
+/// # See also
+/// [`unit_power`], [`principal_unit`].
+pub fn principal_root(x: &Padic, n: u64) -> Result<Padic, Error> {
+    check_principal(x)?;
+    if n == 0 || n % x.prime() == 0 {
+        return Err(invalid("n", "must be positive and coprime to p"));
+    }
+    let m = modulus(x.prime(), x.precision())?;
+    Padic::normalized(
+        x.prime(),
+        0,
+        pow_mod(x.unit(), inverse(n, m)?, m),
+        x.precision(),
+    )
 }
