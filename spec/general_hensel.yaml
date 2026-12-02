@@ -1,0 +1,26 @@
+name: general_hensel
+module: hensel
+status: implemented
+row: ROOTS-NOT-SIMPLE-GENERAL-HENSEL
+functions: [hensel_lift_general]
+signatures: |
+  pub fn hensel_lift_general(p: u64, coeffs: &[i64], a0: u64, k: u32, prec: u32) -> Result<Padic, Error>
+summary: "General Hensel lifting of one certified root with a possibly nonunit derivative"
+fixture: ../data/general_hensel.tsv hensel_lift_general
+formula: "e = v_p(f(a0)) > 2d, d = v_p(f'(a0)); Newton modulo p^(prec+2d), dividing out p^d before inversion"
+range_note: "Prime p; 1 to 33 i64 coefficients; a0 < p^k <= 2^62, k may be zero; prec >= 1; p^(prec+2d) <= 2^62; zero derivative or unresolved checked arithmetic gives NoValue"
+citations:
+  - source: "Gouvea, p-adic Numbers: An Introduction"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer Newton; generated data compares exactly with route S brute force in the certified root class or independent digit refinement"
+    test: tests/general_hensel.rs
+  - route: X
+    what: "none; independent routes S and P instead"
+    test: tests/general_hensel.rs
+  - route: P
+    what: "Polynomial vanishes modulo p^prec; simple lifts agree with hensel_lift; lower precision equals truncation"
+    test: tests/general_hensel.rs
+types: [u64, Padic]
