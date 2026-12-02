@@ -3,3 +3,4 @@ Read repository rules and core signatures, then add failing boundary tests befor
 Check exact core equivalence, error argument mapping, null pointers, and detail replacement.
 Run focused C library tests and tools/gate.sh; keep all implementation changes in the assigned file.
 - 2026-12-02T09:30:58Z launcher: no commit for 60 s; 640 s elapsed. Files changed so far: docs/worker-notes/demand-ff97ac5b734e4ee08067720eb1ac00dd.md.
+Added tests for all 15 exports, required failure and null cases, fixture-derived gamma rejection, and dirty error details; focused compilation fails on missing exports as expected.
