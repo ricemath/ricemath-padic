@@ -2,3 +2,4 @@ Implement the 15 C exports in capi/src/lib.rs using the existing caller-owned er
 Read repository rules and core signatures, then add failing boundary tests before implementation.
 Check exact core equivalence, error argument mapping, null pointers, and detail replacement.
 Run focused C library tests and tools/gate.sh; keep all implementation changes in the assigned file.
+- 2026-12-02T09:30:58Z launcher: no commit for 60 s; 640 s elapsed. Files changed so far: docs/worker-notes/demand-ff97ac5b734e4ee08067720eb1ac00dd.md.
