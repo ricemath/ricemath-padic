@@ -2,7 +2,7 @@
 #[cfg(test)]
 mod common;
 use ricemath_padic::roots::{form_discriminant, hasse_invariant, is_isotropic};
-use ricemath_padic::{Padic, from_integer, mul, neg};
+use ricemath_padic::{from_integer, mul, neg};
 
 #[test]
 fn replay_quadratic_forms() {
@@ -19,16 +19,7 @@ fn replay_quadratic_forms() {
         let diag: Vec<_> = args
             .split(';')
             .filter(|s| !s.is_empty())
-            .map(|s| {
-                let v: Vec<_> = s.split(',').collect();
-                Padic::new(
-                    v[0].parse().unwrap_or(p),
-                    v[1].parse().unwrap(),
-                    v[2].parse().unwrap(),
-                    v[3].parse().unwrap(),
-                )
-                .unwrap()
-            })
+            .map(|s| common::padic(p, s))
             .collect();
         let got = match *function {
             "form_discriminant" => form_discriminant(&diag).map(|v| v.to_string()),
