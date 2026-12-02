@@ -1,7 +1,7 @@
 //! Stateless C interface; outputs are written only on status 0; returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_padic::{Error, Padic};
+use ricemath_padic::{Error, Padic, arith, convert, gamma, logexp, roots};
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -235,6 +235,202 @@ macro_rules! run {
         finish(call(&[$(stringify!($arg)),*], &$nulls, || { $body; Ok(()) }), $detail)
     };
 }
+// Reuse null checks and panic containment while retaining conversion faults.
+fn call_fault(
+    inputs: &[&'static str],
+    nulls: &[bool],
+    f: impl FnOnce() -> Result<(), Fault>,
+) -> Result<(), Fault> {
+    call(inputs, nulls, || Ok(f()))?
+}
+macro_rules! read_value {
+    ($p:ident, $position:expr) => {{
+        // SAFETY: The caller supplies readable storage; call checked it is non-null.
+        padic_of(&unsafe { $p.read() }).map_err(|error| {
+            let mut fault = fault_of(&error, &[]);
+            fault.code = RM_PADIC_INVALID_INPUT + 256 * $position;
+            fault
+        })?
+    }};
+}
+macro_rules! padic_unary {
+    ($doc:literal, $name:ident, |$x:ident| $core:expr) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for their typed read or write.
+        /// `detail` may be null; otherwise it must not overlap another argument.
+        /// Each call in progress uses its own detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            x: *const RmPadicValue,
+            out: *mut RmPadicValue,
+            detail: *mut RmPadicErrorDetail,
+        ) -> i32 {
+            finish(
+                call_fault(&["x", "out"], &[x.is_null(), out.is_null()], || {
+                    let x = read_value!(x, 1);
+                    let $x = &x;
+                    let value = ($core).map_err(|e| fault_of(&e, &["x", "out"]))?;
+                    write!(out, value_of(&value));
+                    Ok(())
+                }),
+                detail,
+            )
+        }
+    };
+}
+macro_rules! padic_binary {
+    ($doc:literal, $name:ident, |$a:ident, $b:ident| $core:expr) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for their typed read or write.
+        /// `detail` may be null; otherwise it must not overlap another argument.
+        /// Each call in progress uses its own detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            a: *const RmPadicValue,
+            b: *const RmPadicValue,
+            out: *mut RmPadicValue,
+            detail: *mut RmPadicErrorDetail,
+        ) -> i32 {
+            finish(
+                call_fault(
+                    &["a", "b", "out"],
+                    &[a.is_null(), b.is_null(), out.is_null()],
+                    || {
+                        let a = read_value!(a, 1);
+                        let b = read_value!(b, 2);
+                        let ($a, $b) = (&a, &b);
+                        let value = ($core).map_err(|e| fault_of(&e, &["a", "b", "out"]))?;
+                        write!(out, value_of(&value));
+                        Ok(())
+                    },
+                ),
+                detail,
+            )
+        }
+    };
+}
+// Keep export declarations on one line for the C header generator.
+#[rustfmt::skip]
+padic_binary!("Return the sum.", rm_padic_add, |a, b| arith::add(a, b));
+#[rustfmt::skip]
+padic_binary!("Return the difference.", rm_padic_sub, |a, b| arith::sub(a, b));
+#[rustfmt::skip]
+padic_binary!("Return the product.", rm_padic_mul, |a, b| arith::mul(a, b));
+#[rustfmt::skip]
+padic_binary!("Return the quotient.", rm_padic_div, |a, b| arith::div(a, b));
+#[rustfmt::skip]
+padic_unary!("Return the additive inverse.", rm_padic_neg, |x| Ok(arith::neg(x)));
+#[rustfmt::skip]
+padic_unary!("Return the inverse.", rm_padic_inverse, |x| arith::inverse(x));
+#[rustfmt::skip]
+padic_unary!("Return the Iwasawa logarithm.", rm_padic_log, |x| logexp::log(x));
+#[rustfmt::skip]
+padic_unary!("Return the exponential.", rm_padic_exp, |x| logexp::exp(x));
+#[rustfmt::skip]
+padic_unary!("Return Morita's gamma.", rm_padic_morita_gamma, |x| gamma::morita_gamma(x));
+#[rustfmt::skip]
+padic_unary!("Return a square root.", rm_padic_sqrt, |x| roots::sqrt(x));
+/// Raise a value to an integer power.
+/// # Safety
+/// Non-null pointers must be aligned and valid for their typed read or write.
+/// `detail` may be null; otherwise it must not overlap another argument.
+/// Each call in progress uses its own detail struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_pow(
+    x: *const RmPadicValue,
+    e: i64,
+    out: *mut RmPadicValue,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    finish(
+        call_fault(
+            &["x", "e", "out"],
+            &[x.is_null(), false, out.is_null()],
+            || {
+                let x = read_value!(x, 1);
+                let value = arith::pow(&x, e).map_err(|e| fault_of(&e, &["x", "e", "out"]))?;
+                write!(out, value_of(&value));
+                Ok(())
+            },
+        ),
+        detail,
+    )
+}
+/// Write 1 if the value is a square, otherwise 0.
+/// # Safety
+/// Non-null pointers must be aligned and valid for their typed read or write.
+/// `detail` may be null; otherwise it must not overlap another argument.
+/// Each call in progress uses its own detail struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_is_square(
+    x: *const RmPadicValue,
+    out: *mut i32,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    finish(
+        call_fault(&["x", "out"], &[x.is_null(), out.is_null()], || {
+            let x = read_value!(x, 1);
+            let value = roots::is_square(&x).map_err(|e| fault_of(&e, &["x", "out"]))?;
+            write!(out, i32::from(value));
+            Ok(())
+        }),
+        detail,
+    )
+}
+/// Return the Teichmuller representative of a residue.
+/// # Safety
+/// Non-null pointers must be aligned and valid for their typed write.
+/// `detail` may be null; otherwise it must not overlap another argument.
+/// Each call in progress uses its own detail struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_teichmuller(
+    p: u64,
+    a: u64,
+    prec: u32,
+    out: *mut RmPadicValue,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    run!(detail; [p, a, prec, out]; [false, false, false, out.is_null()]; {
+        write!(out, value_of(&roots::teichmuller(p, a, prec)?));
+    })
+}
+/// Convert a signed 128-bit integer at relative precision `prec`.
+/// # Safety
+/// Non-null pointers must be aligned and valid for their typed read or write.
+/// `detail` may be null; otherwise it must not overlap another argument.
+/// Each call in progress uses its own detail struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_from_integer(
+    p: u64,
+    n: *const RmPadicInt128,
+    prec: u32,
+    out: *mut RmPadicValue,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    run!(detail; [p, n, prec, out]; [false, n.is_null(), false, out.is_null()]; {
+        write!(out, value_of(&convert::from_integer(p, read_int!(n), prec)?));
+    })
+}
+/// Convert a signed 128-bit fraction at relative precision `prec`.
+/// # Safety
+/// Non-null pointers must be aligned and valid for their typed read or write.
+/// `detail` may be null; otherwise it must not overlap another argument.
+/// Each call in progress uses its own detail struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_from_rational(
+    p: u64,
+    num: *const RmPadicInt128,
+    den: *const RmPadicInt128,
+    prec: u32,
+    out: *mut RmPadicValue,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    run!(detail; [p, num, den, prec, out]; [false, num.is_null(), den.is_null(), false, out.is_null()]; {
+        write!(out, value_of(&convert::from_rational(p, read_int!(num), read_int!(den), prec)?));
+    })
+}
 /// Construct a checked normal form.
 /// # Safety
 /// `out` must be null or valid and aligned for one writable value.
@@ -420,6 +616,157 @@ mod tests {
             // SAFETY: Non-null pointers refer to live, aligned local values of the right type.
             unsafe { $f($($arg),*, ptr::null_mut()) }
         }};
+    }
+    fn check_value(
+        code: i32,
+        out: &RmPadicValue,
+        before: RmPadicValue,
+        expected: Result<Padic, Error>,
+    ) {
+        match expected {
+            Ok(value) => {
+                eq!(code; 0);
+                eq!(*out; value_of(&value));
+            }
+            Err(error) => {
+                eq!(code; error_code(&error, &[]));
+                eq!(*out; before);
+            }
+        }
+    }
+    fn check_failure(code: i32, expected: i32, out: RmPadicValue, marker: RmPadicValue) {
+        eq!(code; expected);
+        eq!(out; marker);
+    }
+    // Given valid C inputs, when each export runs, then it agrees with the core.
+    #[test]
+    fn convert_arith_logexp_roots_exports() {
+        let a = Padic::new(5, -2, 153, 10).unwrap();
+        let b = Padic::new(5, 3, 2, 4).unwrap();
+        let (av, bv) = (value_of(&a), value_of(&b));
+        let mut out = av;
+        macro_rules! compare {
+            ($f:ident($($arg:expr),*); $core:expr) => {{
+                let expected = $core;
+                let before = out;
+                let code = invoke!($f($($arg),*, &raw mut out));
+                check_value(code, &out, before, expected);
+            }};
+        }
+        compare!(rm_padic_add(&raw const av, &raw const bv); arith::add(&a, &b));
+        compare!(rm_padic_sub(&raw const av, &raw const bv); arith::sub(&a, &b));
+        compare!(rm_padic_mul(&raw const av, &raw const bv); arith::mul(&a, &b));
+        compare!(rm_padic_div(&raw const av, &raw const bv); arith::div(&a, &b));
+        compare!(rm_padic_neg(&raw const av); Ok::<_, Error>(arith::neg(&a)));
+        compare!(rm_padic_inverse(&raw const av); arith::inverse(&a));
+        for e in [-3, 0, 2] {
+            compare!(rm_padic_pow(&raw const av, e); arith::pow(&a, e));
+        }
+        for x in [a, Padic::new(5, 0, 4, 6).unwrap()] {
+            let v = value_of(&x);
+            compare!(rm_padic_sqrt(&raw const v); roots::sqrt(&x));
+            let mut square = -1;
+            eq!(invoke!(rm_padic_is_square(&raw const v, &raw mut square)); 0);
+            eq!(square; i32::from(roots::is_square(&x).unwrap()));
+        }
+        let x = Padic::new(5, 0, 6, 8).unwrap();
+        let v = value_of(&x);
+        compare!(rm_padic_log(&raw const v); logexp::log(&x));
+        let x = Padic::new(5, 1, 1, 8).unwrap();
+        let v = value_of(&x);
+        compare!(rm_padic_exp(&raw const v); logexp::exp(&x));
+        let x = Padic::new(5, 0, 3, 6).unwrap();
+        let v = value_of(&x);
+        compare!(rm_padic_morita_gamma(&raw const v); gamma::morita_gamma(&x));
+        compare!(rm_padic_teichmuller(5, 2, 6); roots::teichmuller(5, 2, 6));
+        for (p, n, prec) in [(5, -250, 4), (2, i128::MIN, 10)] {
+            let v = int128_from_i128(n);
+            compare!(rm_padic_from_integer(p, &raw const v, prec); convert::from_integer(p, n, prec));
+        }
+        let [num, den] = [-2, 3].map(int128_from_i128);
+        compare!(rm_padic_from_rational(7, &raw const num, &raw const den, 5); convert::from_rational(7, -2, 3, 5));
+    }
+    // Given bad inputs or null pointers, when called, then outputs remain untouched.
+    #[test]
+    fn new_exports_errors_and_nulls() {
+        let a = value_of(&Padic::new(5, -2, 153, 10).unwrap());
+        let c = value_of(&Padic::new(7, 0, 3, 4).unwrap());
+        let z = value_of(&Padic::zero(5, 2).unwrap());
+        let bad = RmPadicValue {
+            p: 5,
+            unit: 10,
+            val: 0,
+            prec: 4,
+        };
+        let negative = value_of(&Padic::new(5, -1, 1, 4).unwrap());
+        let row = include_str!("../../tests/fixtures/exact.tsv")
+            .lines()
+            .find(|line| line.starts_with("morita_gamma\t") && line.contains("InvalidInput:x"))
+            .unwrap();
+        let mut fields = row.split('\t');
+        let p = fields.nth(2).unwrap().parse().unwrap();
+        let mut args = fields.next().unwrap().split(':');
+        let val = args.next().unwrap().parse().unwrap();
+        let unit = args.next().unwrap().parse().unwrap();
+        let prec = args.next().unwrap().parse().unwrap();
+        let big = value_of(&Padic::new(p, val, unit, prec).unwrap());
+        let [one, zero] = [1, 0].map(int128_from_i128);
+        let mut out = a;
+        macro_rules! fails {
+            ($f:ident($($arg:expr),*); $code:expr) => {{
+                check_failure(invoke!($f($($arg),*)), $code, out, a);
+            }};
+        }
+        fails!(rm_padic_add(&raw const a, &raw const c, &raw mut out); 513);
+        fails!(rm_padic_div(&raw const a, &raw const z, &raw mut out); 2);
+        fails!(rm_padic_morita_gamma(&raw const negative, &raw mut out); 2);
+        fails!(rm_padic_morita_gamma(&raw const big, &raw mut out); 257);
+        fails!(rm_padic_teichmuller(5, 7, 3, &raw mut out); 513);
+        fails!(rm_padic_from_rational(7, &raw const one, &raw const zero, 5, &raw mut out); 769);
+        fails!(rm_padic_mul(&raw const a, &raw const bad, &raw mut out); 513);
+        fails!(rm_padic_neg(&raw const bad, &raw mut out); 257);
+        fails!(rm_padic_add(ptr::null(), &raw const c, &raw mut out); 259);
+        fails!(rm_padic_add(&raw const a, ptr::null(), &raw mut out); 515);
+        fails!(rm_padic_add(&raw const a, &raw const c, ptr::null_mut()); 771);
+        fails!(rm_padic_from_rational(7, ptr::null(), &raw const one, 5, &raw mut out); 515);
+        fails!(rm_padic_from_rational(7, &raw const one, ptr::null(), 5, &raw mut out); 771);
+        fails!(rm_padic_from_rational(7, &raw const one, &raw const one, 5, ptr::null_mut()); 1283);
+    }
+    // Given dirty details, when arithmetic fails, then C codes retain core fields.
+    #[test]
+    fn arithmetic_export_details() {
+        let a = value_of(&Padic::new(5, -2, 153, 10).unwrap());
+        let c = value_of(&Padic::new(7, 0, 3, 4).unwrap());
+        let z = value_of(&Padic::zero(5, 2).unwrap());
+        let bad = RmPadicValue {
+            p: 5,
+            unit: 10,
+            val: 0,
+            prec: 4,
+        };
+        for with_detail in [true, false] {
+            let mut out = a;
+            macro_rules! details {
+                ($f:ident, $b:ident, $code:expr, $field:expr, $reason:expr) => {{
+                    let mut d = dirty_detail();
+                    let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+                    // SAFETY: Non-null pointers refer to distinct, aligned local storage.
+                    eq!(unsafe { $f(&raw const a, &raw const $b, &raw mut out, detail) }; $code);
+                    eq!(out; a);
+                    if with_detail { check_detail(&d, $code, $field, $reason); }
+                    else { eq!(d; dirty_detail()); }
+                }};
+            }
+            details!(rm_padic_add, c, 513, "b", "must have the same prime as a");
+            details!(
+                rm_padic_mul,
+                bad,
+                513,
+                "unit",
+                "must be below p^prec and not divisible by p"
+            );
+            details!(rm_padic_div, z, 2, "", "division by zero");
+        }
     }
     #[test]
     fn constructors_and_errors() {
