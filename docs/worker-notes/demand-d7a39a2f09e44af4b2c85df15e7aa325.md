@@ -7,3 +7,4 @@ Added example, error atomicity and dirty/null detail tests first; focused compil
 Focused tests passed. Gate found one test above the cognitive-complexity limit; split expansion and polynomial examples into separate tests without lint exceptions.
 Clippy and lint checks now pass with no new exceptions. Verified exactly one C export for each of the 26 root re-exports and five constructor/utility functions; full workspace tests are running.
 The gate passed provenance/fixture checks, formatting, clippy and language lints. Workspace tests through expansion and general Hensel passed; waiting for remaining existing test suites and no_std/documentation checks.
+All workspace tests passed, including 17 C API tests and 56 core doctests. The validation report matches; no_std host tests are compiling. The existing validation-report example emitted an unfulfilled dead_code expectation warning, without failing the gate.
