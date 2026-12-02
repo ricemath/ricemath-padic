@@ -473,3 +473,91 @@ pub fn root_valuations(
     }
     Ok(count)
 }
+
+/// Finds every root in `Z_p`, including roots with a nonunit derivative.
+///
+/// # Usage
+/// Coefficients are constant first, with degree at most 32. Use a prime at most
+/// `2^20`, positive absolute precision, and output capacity at least the degree.
+/// Ordered by successive base-p digits; distinct roots may coincide at output precision.
+///
+/// # Errors
+/// Checks `p`, `coeffs`, `prec`, then `out`, as [`simple_roots`] does.
+/// Returns `NoValue` for coefficients all divisible by `p`, repeated roots or
+/// unresolved arithmetic; a lift modulus above `2^62` is `InvalidInput` `prec`.
+///
+/// # Examples
+/// ```
+/// use ricemath_padic::{Padic, hensel::roots_in_zp};
+/// let mut out = [Padic::zero(2, 0)?; 2];
+/// assert_eq!(roots_in_zp(2, &[-17, 0, 1], 8, &mut out)?, 2);
+/// # Ok::<(), ricemath_padic::Error>(())
+/// ```
+///
+/// # See also
+/// - [`hensel_lift_general`]: lifts a certified individual root.
+/// - [`simple_roots`]: roots with unit derivatives only.
+pub fn roots_in_zp(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error> {
+    check_trial(p)?;
+    check_coeffs(coeffs)?;
+    check_precision(p, prec)?;
+    check_out(coeffs, out.len())?;
+    nonzero(&reduce(coeffs, p), p)?;
+    let mut modulus = p;
+    while let Some(next) = modulus.checked_mul(p).filter(|m| *m <= 1 << 62) {
+        modulus = next;
+    }
+    let reduced = reduce(coeffs, modulus);
+    // At most 188 levels: each frame stores a parent and its next child.
+    let mut stack = [(0_u64, 1_u64, 0_u64); 189];
+    let (mut depth, mut count) = (0_usize, 0_usize);
+    loop {
+        let frame = stack
+            .get_mut(depth)
+            .ok_or_else(|| no_value("depth limit"))?;
+        if frame.2 == p {
+            if depth == 0 {
+                return Ok(count);
+            }
+            depth -= 1;
+            continue;
+        }
+        let (parent, step, digit) = *frame;
+        frame.2 += 1;
+        let next = step
+            .checked_mul(p)
+            .filter(|m| *m <= modulus)
+            .ok_or_else(|| no_value("unresolved class exceeds arithmetic capacity"))?;
+        let a = parent + digit * step;
+        let (value, derivative) = evaluate(&reduced, a, modulus);
+        if value % next != 0 {
+            continue;
+        }
+        let j = u32::try_from(depth + 1).map_err(|_| no_value("depth overflow"))?;
+        let d = if derivative == 0 && value != 0 {
+            64
+        } else {
+            general_derivative(p, coeffs, a)?
+        };
+        if j > d {
+            let divisor = prime_power(p, d).ok_or_else(|| no_value("valuation overflow"))?;
+            // With d < j the derivative valuation is constant on the class.
+            // A root belongs to this class exactly when e >= j+d.
+            if u128::from(value) % (u128::from(next) * u128::from(divisor)) != 0 {
+                continue;
+            }
+            *out.get_mut(count)
+                .ok_or_else(|| invalid("out", "too short"))? =
+                hensel_lift_general(p, coeffs, a, j, prec)?;
+            count += 1;
+        } else {
+            if j >= 2 * prec + 64 {
+                return Err(no_value("class unresolved at depth limit"));
+            }
+            depth += 1;
+            *stack
+                .get_mut(depth)
+                .ok_or_else(|| no_value("depth limit"))? = (a, next, 0);
+        }
+    }
+}
