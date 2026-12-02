@@ -1,13 +1,12 @@
 """Generate exact all-root rows using integer refinement and independent checks."""
 
 import argparse
-import datetime
-import pathlib
+import datetime as dt
 import math
+import pathlib
 import platform
 
 LIMIT = 1 << 62
-
 
 def evaluate(coeffs: list[int], x: int) -> tuple[int, int]:
     """Evaluate a polynomial and its derivative using integers."""
@@ -16,7 +15,6 @@ def evaluate(coeffs: list[int], x: int) -> tuple[int, int]:
         derivative = derivative * x + value
         value = value * x + c
     return value, derivative
-
 
 def valuation(n: int, p: int) -> int:
     """Return a finite valuation, with an infinite sentinel for zero."""
@@ -28,19 +26,25 @@ def valuation(n: int, p: int) -> int:
         d += 1
     return d
 
+def validate(p: int, coeffs: list[int], prec: int, capacity: int) -> str:
+    """Check arguments in public API order."""
+    if p < 2 or any(p % n == 0 for n in range(2, min(p, 1 + math.isqrt(p)))) or p > 2**20:
+        return "InvalidInput:p"
+    if not 1 <= len(coeffs) <= 33:
+        return "InvalidInput:coeffs"
+    if prec < 1 or p**prec > LIMIT:
+        return "InvalidInput:prec"
+    if capacity < len(coeffs) - 1:
+        return "InvalidInput:out"
+    if all(c % p == 0 for c in coeffs):
+        return "NoValue"
+    return "-"
 
 def oracle(p: int, coeffs: list[int], prec: int, capacity: int) -> tuple[str, list[int]]:
     """Route O: refine classes, then use divided Newton in isolated discs."""
-    if p < 2 or any(p % n == 0 for n in range(2, min(p, 1 + math.isqrt(p)))) or p > 2**20:
-        return "InvalidInput:p", []
-    if not 1 <= len(coeffs) <= 33:
-        return "InvalidInput:coeffs", []
-    if prec < 1 or p**prec > LIMIT:
-        return "InvalidInput:prec", []
-    if capacity < len(coeffs) - 1:
-        return "InvalidInput:out", []
-    if all(c % p == 0 for c in coeffs):
-        return "NoValue", []
+    error = validate(p, coeffs, prec, capacity)
+    if error != "-":
+        return error, []
     pending = [(0, 0)]
     roots = []
     while pending:
@@ -55,14 +59,14 @@ def oracle(p: int, coeffs: list[int], prec: int, capacity: int) -> tuple[str, li
             modulus = p ** (prec + 2 * d)
             for _ in range(prec + d + 1):
                 value, derivative = evaluate(coeffs, a)
-                a = (a - value // p**d * pow(derivative // p**d, -1, modulus // p**d)) % (modulus // p**d)
+                quotient = modulus // p**d
+                a = (a - value // p**d * pow(derivative // p**d, -1, quotient)) % quotient
             roots.append(a % p**prec)
         elif j <= d:
             if (not f and not df) or j >= 2 * prec + 64:
                 return "NoValue", []
             pending.extend((a + t * p**j, j + 1) for t in reversed(range(p)))
     return "-", roots
-
 
 def product(roots: list[int]) -> list[int]:
     """Expand integer linear factors independently of root finding."""
@@ -75,11 +79,10 @@ def product(roots: list[int]) -> list[int]:
         coeffs = result
     return coeffs
 
-
 def main() -> None:
     """Write reproducible rows after route X comparisons succeed."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", type=datetime.date.fromisoformat, required=True)
+    parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
     cases = []
     for p in [2, 3, 5, 7]:
@@ -102,8 +105,8 @@ def main() -> None:
         ("short", 3, [-1, 0, 1], 4, 1, None), ("all_divisible", 2, [2, 4], 4, 1, None),
         ("lift_precision", 2, [-17, 0, 1], 61, 2, None),
     ])
-    lines = [f"# generator: tools/oracle/gen_roots_in_zp.py v1; Python {platform.python_version()}; date {args.date}",
-             "# rule: exact integer refinement O; X brute force with derivative guard and exact linear factors; equality"]
+    lines = [f"# generator: gen_roots_in_zp.py v1; Python {platform.python_version()}; {args.date}",
+             "# rule: integer refinement O; X brute-force extensions and exact factors; equality"]
     for name, p, coeffs, prec, capacity, exact in cases:
         error, roots = oracle(p, coeffs, prec, capacity)
         if error == "-":
@@ -117,7 +120,8 @@ def main() -> None:
                                   if evaluate(coeffs, x + t * modulus)[0] % (modulus * p) == 0]
                     modulus *= p
                 brute = {x % p**prec for x in candidates
-                         if evaluate(coeffs, x)[0] % p ** (prec + 2 * valuation(evaluate(coeffs, x)[1], p)) == 0}
+                         if evaluate(coeffs, x)[0] % p ** (
+                             prec + 2 * valuation(evaluate(coeffs, x)[1], p)) == 0}
                 assert set(roots) == brute, (name, roots, brute)
             if exact is not None:
                 ordered = sorted(exact, key=lambda a: tuple(a // p**j % p for j in range(64)))

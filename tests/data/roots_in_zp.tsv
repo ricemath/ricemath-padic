@@ -1,5 +1,5 @@
-# generator: tools/oracle/gen_roots_in_zp.py v1; Python 3.14.4; date 2026-12-01
-# rule: exact integer refinement O; X brute force with derivative guard and exact linear factors; equality
+# generator: gen_roots_in_zp.py v1; Python 3.14.4; 2026-12-01
+# rule: integer refinement O; X brute-force extensions and exact factors; equality
 roots_in_zp	close_2_1	2	45;-41;-5;1	1	3	-	1;1;1
 roots_in_zp	frobenius_2_1	2	0;-1;1	1	2	-	0;1
 roots_in_zp	none_2_1	2	1;0;2	1	2	-	-
