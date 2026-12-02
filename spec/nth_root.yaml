@@ -1,0 +1,28 @@
+name: nth_root
+module: logexp
+status: implemented
+row: PADIC-NTH-ROOTS-OF-ANY-VALUE
+functions: [nth_root, is_nth_power, nth_root_count]
+signatures: |
+  pub fn nth_root(x: &Padic, n: u64) -> Result<Padic, Error>
+  pub fn is_nth_power(x: &Padic, n: u64) -> Result<bool, Error>
+  pub fn nth_root_count(p: u64, n: u64) -> Result<u64, Error>
+summary: "Prime-to-p roots of any nonzero Q_p value, power test, and torsion count"
+fixture: ../data/nth_root.tsv nth_root
+formula: "n divides v and a^((p-1)/gcd(n,p-1))=1; root=p^(v/n)*omega(b)*principal_root(u1,n), b the smallest residue root; at 2 retain the sign"
+range_note: "Nonzero x; n>=1 coprime to p; prime p<=2^20. Relative precision r retained, including r=1 at 2. Count=gcd(n,p-1), one at 2. Zero gives NoValue; invalid p precedes invalid n."
+citations:
+  - source: "Robert, A. M., A Course in p-adic Analysis (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer valuation/torsion/principal decomposition; replay_exact_rows"
+    test: tests/nth_root.rs
+  - route: X
+    what: "Independent exhaustive roots and counts modulo p^r<=100000; select the root with smallest residue modulo p"
+    test: tests/nth_root.rs
+  - route: P
+    what: "root_identities_and_square_agreement: power inversion, identity at n=1, square roots up to sign, power predicate agreement"
+    test: tests/nth_root.rs
+types: [Padic, u64]

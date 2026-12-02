@@ -40,8 +40,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    lines = [f"# generator: tools/oracle/gen_nth_root.py 1.0; "
-             f"Python {platform.python_version()}; date {date}",
+    lines = [(f"# generator: tools/oracle/gen_nth_root.py 1.0; "
+             f"Python {platform.python_version()}; date {date}"),
              "# exact equality; O: decomposition; X: exhaustive roots modulo p^r <= 100000",
              "function\tcase\tp\tx\tn\terror\to"]
     cases = []
@@ -51,10 +51,8 @@ def main() -> None:
             v = n * ((n % 3) - 1)
             base = p - 1 if n % 2 else (p + 1 if p == 2 else p + 2)
             cases.append(("nth_root", p, v, pow(base, n, p**r), r, n))
-        for n in (1, 2):
-            cases.append(("nth_root_count", p, 0, 1, r, n))
-        for n in (2, 3):
-            cases.append(("is_nth_power", p, -1, p - 1, r, n))
+        cases.extend(("nth_root_count", p, 0, 1, r, n) for n in (1, 2))
+        cases.extend(("is_nth_power", p, -1, p - 1, r, n) for n in (2, 3))
     cases.extend(("nth_root", *args) for args in (
         (2, -3, 3, 2, 3), (2, 0, 1, 1, 3), (5, 0, 2, 3, 2),
         (7, 0, 3, 3, 3), (5, 0, 1, 2, 0), (5, 0, 0, 0, 1),
