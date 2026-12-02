@@ -1,8 +1,6 @@
 //! Exact C/core replay, boundary validation, and stateless concurrent calls.
 use core::{ffi::c_char, ptr};
-use ricemath_padic::{
-    Error, Padic, arith, convert, expansion, gamma, hensel, logexp, roots, valuation,
-};
+use ricemath_padic::{Error, Padic, arith, convert, expansion, gamma, hensel, logexp, roots};
 use ricemath_padic_capi::*;
 use std::collections::BTreeMap;
 
@@ -163,11 +161,11 @@ fn run(row: &Row<'_>) -> Check {
         "teichmuller" => check!(roots::teichmuller(p,u(0),r(1)).map(|x| value_of(&x)); ["p", "a", "prec", "out"]; VALUE; |o,d| rm_padic_teichmuller(p,u(0),r(1),o,d)),
         "from_integer" => check!(convert::from_integer(p,i(0),r(1)).map(|x| value_of(&x)); ["p", "n", "prec", "out"]; VALUE; |o,d| rm_padic_from_integer(p,&bits(0),r(1),o,d)),
         "from_rational" => check!(convert::from_rational(p,i(0),i(1),r(2)).map(|x| value_of(&x)); ["p", "num", "den", "prec", "out"]; VALUE; |o,d| rm_padic_from_rational(p,&bits(0),&bits(1),r(2),o,d)),
-        "valuation" => check!(valuation::valuation(p,i(0)); ["p", "n", "out"]; 99; |o,d| rm_padic_valuation(p,&bits(0),o,d)),
-        "rational_valuation" => check!(valuation::rational_valuation(p,i(0),i(1)); ["p", "num", "den", "out"]; 99; |o,d| rm_padic_rational_valuation(p,&bits(0),&bits(1),o,d)),
-        "factorial_valuation" => check!(valuation::factorial_valuation(p,u(0)); ["p", "n", "out"]; 99; |o,d| rm_padic_factorial_valuation(p,u(0),o,d)),
-        "binomial_valuation" => check!(valuation::binomial_valuation(p,u(0),u(1)); ["p", "n", "k", "out"]; 99; |o,d| rm_padic_binomial_valuation(p,u(0),u(1),o,d)),
-        "padic_abs" => check!(valuation::padic_abs(p,i(0),i(1)).map(|(n,d)| (int128_from_u128(n),int128_from_u128(d))); ["p", "num", "den", "out_num", "out_den"]; (BITS,BITS); |o,d| rm_padic_padic_abs(p,&bits(0),&bits(1),&raw mut o.0,&raw mut o.1,d)),
+        "valuation" => check!(ricemath_padic::valuation::valuation(p,i(0)); ["p", "n", "out"]; 99; |o,d| rm_padic_valuation(p,&bits(0),o,d)),
+        "rational_valuation" => check!(ricemath_padic::valuation::rational_valuation(p,i(0),i(1)); ["p", "num", "den", "out"]; 99; |o,d| rm_padic_rational_valuation(p,&bits(0),&bits(1),o,d)),
+        "factorial_valuation" => check!(ricemath_padic::valuation::factorial_valuation(p,u(0)); ["p", "n", "out"]; 99; |o,d| rm_padic_factorial_valuation(p,u(0),o,d)),
+        "binomial_valuation" => check!(ricemath_padic::valuation::binomial_valuation(p,u(0),u(1)); ["p", "n", "k", "out"]; 99; |o,d| rm_padic_binomial_valuation(p,u(0),u(1),o,d)),
+        "padic_abs" => check!(ricemath_padic::valuation::padic_abs(p,i(0),i(1)).map(|(n,d)| (int128_from_u128(n),int128_from_u128(d))); ["p", "num", "den", "out_num", "out_den"]; (BITS,BITS); |o,d| rm_padic_padic_abs(p,&bits(0),&bits(1),&raw mut o.0,&raw mut o.1,d)),
         "to_rational" => check!(expansion::to_rational(&x(0)).map(|(n,d)| (int128_from_i128(n),int128_from_i128(d))); ["x", "out_num", "out_den"]; (BITS,BITS); |o,d| rm_padic_to_rational(&v(0),&raw mut o.0,&raw mut o.1,d)),
         "digits" => { let len = parse(a[1]); check!(array(99,len,|out| expansion::digits(&x(0),out)); ["x", "out", "out_len", "count"]; (vec![99;len],99); |o,d| rm_padic_digits(&v(0),o.0.as_mut_ptr(),len,&raw mut o.1,d)) }
         "from_digits" => { let ds: Vec<u64> = a[1..].iter().map(|s| parse(s)).collect(); check!(expansion::from_digits(p,parse(a[0]),&ds).map(|x| value_of(&x)); ["p", "val", "digits", "digits_len", "out"]; VALUE; |o,d| rm_padic_from_digits(p,parse(a[0]),ds.as_ptr(),ds.len(),o,d)) }
@@ -229,4 +227,78 @@ fn stateless_threads() {
             });
         }
     });
+}
+fn boundary<T: Clone + PartialEq + core::fmt::Debug>(
+    marker: T,
+    expected: RmPadicErrorDetail,
+    mut call: impl FnMut(&mut T, *mut RmPadicErrorDetail) -> i32,
+) {
+    let mut output = marker.clone();
+    let mut d = detail(99);
+    assert_eq!(call(&mut output, &raw mut d), expected.code);
+    assert_eq!(d, expected);
+    assert_eq!(output, marker);
+    let mut fresh = marker.clone();
+    assert_eq!(call(&mut fresh, ptr::null_mut()), expected.code);
+    assert_eq!(fresh, marker);
+}
+// Given invalid normal forms, when add/neg convert them, then fields and argument codes survive.
+#[test]
+fn invalid_values() {
+    let good = value(5, "0:1:2");
+    for bad in [
+        RmPadicValue { p: 4, ..good },
+        RmPadicValue { unit: 5, ..good },
+        RmPadicValue { unit: 25, ..good },
+        RmPadicValue { prec: 0, ..good },
+    ] {
+        let error = padic_of(&bad).unwrap_err();
+        for position in 1..=2 {
+            let mut expected = fault_of(&error, &[]).detail();
+            expected.code = RM_PADIC_INVALID_INPUT + 256 * position;
+            let (a, b) = if position == 1 {
+                (bad, good)
+            } else {
+                (good, bad)
+            };
+            boundary(VALUE, expected, |out, d| {
+                // SAFETY: Inputs, output and optional detail use distinct valid local storage.
+                unsafe { rm_padic_add(&raw const a, &raw const b, out, d) }
+            });
+        }
+        let mut expected = fault_of(&error, &[]).detail();
+        expected.code = RM_PADIC_INVALID_INPUT + 256;
+        boundary(VALUE, expected, |out, d| {
+            // SAFETY: Input, output and optional detail use distinct valid local storage.
+            unsafe { rm_padic_neg(&raw const bad, out, d) }
+        });
+    }
+}
+macro_rules! null_array {
+    ($field:literal, $position:expr; $marker:expr; |$o:ident,$d:ident| $call:expr) => {{
+        let error = Error::InvalidInput {
+            name: $field,
+            reason: "the pointer is null",
+        };
+        let mut expected = fault_of(&error, &[]).detail();
+        expected.code = RM_PADIC_NULL_POINTER + 256 * $position;
+        boundary($marker, expected, |$o, $d| {
+            // SAFETY: Deliberate null pointers are rejected; other pointers have valid storage.
+            unsafe { $call }
+        });
+    }};
+}
+// Given null array pointers of length zero, when C checks them, then names and positions agree.
+#[test]
+#[rustfmt::skip]
+fn null_arrays() {
+    let x = value(5,"0:1:2");
+    let c = [-1,0,1];
+    null_array!("out",2; (vec![99_u64],99); |o,d| rm_padic_digits(&raw const x,ptr::null_mut(),0,&raw mut o.1,d));
+    null_array!("digits",3; VALUE; |o,d| rm_padic_from_digits(5,0,ptr::null(),0,o,d));
+    null_array!("coeffs",2; (vec![99_u64],99); |o,d| rm_padic_roots_mod_p(5,ptr::null(),0,o.0.as_mut_ptr(),1,&raw mut o.1,d));
+    null_array!("out",4; (vec![99_u64],99); |o,d| rm_padic_roots_mod_p(5,c.as_ptr(),c.len(),ptr::null_mut(),0,&raw mut o.1,d));
+    null_array!("coeffs",2; VALUE; |o,d| rm_padic_hensel_lift(5,ptr::null(),0,1,2,o,d));
+    null_array!("coeffs",2; (vec![VALUE],99); |o,d| rm_padic_simple_roots(5,ptr::null(),0,2,o.0.as_mut_ptr(),1,&raw mut o.1,d));
+    null_array!("out",5; (vec![VALUE],99); |o,d| rm_padic_simple_roots(5,c.as_ptr(),c.len(),2,ptr::null_mut(),0,&raw mut o.1,d));
 }
