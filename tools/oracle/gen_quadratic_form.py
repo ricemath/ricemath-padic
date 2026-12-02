@@ -87,7 +87,8 @@ def main() -> None:
         v, u = split(math.prod(diag), p)
         dv, du = split(d, p)
         modulus = p**3
-        assert (v - dv) % 2 == 0 and any((du*x*x-u) % modulus == 0 for x in range(modulus))
+        assert (v - dv) % 2 == 0
+        assert any((du*x*x-u) % modulus == 0 for x in range(modulus))
         assert (isotropic, eps) == (iso_x, eps_x), (p, diag)
         encoded = ";".join(f"{p},{v},{u % p**8},8" for v, u in (split(a, p) for a in diag))
         for name, o, x in (("form_discriminant", d, d), ("hasse_invariant", eps, eps_x),
@@ -98,7 +99,8 @@ def main() -> None:
                                ("2,0,0,0", "NoValue"), ("2,0,1,2", "NoValue"),
                                (";".join(["3,0,1,3"] * 9), "InvalidInput:diag")):
             rows.append(f"{name}\t2\t{encoded}\t{error}\t-\t-")
-    header = f"# gen_quadratic_form.py v1 Python {platform.python_version()} date {args.date}; dropped {dropped}\n"
+    header = (f"# gen_quadratic_form.py v1 Python {platform.python_version()} date {args.date}; "
+              f"dropped {dropped}; sympy/mpmath unused; O=formulas X=primitive lifts\n")
     out = Path(__file__).resolve().parents[2] / "tests/data/quadratic_form.tsv"
     out.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
     print(f"{len(rows)} rows; {dropped} undecided forms dropped")

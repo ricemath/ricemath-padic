@@ -4,3 +4,4 @@ Add generated data and failing Rust replay tests before implementation.
 Run focused tests and the declared project gate; record outcomes here.
 The graph index has no symbols; inspected roots, shared arithmetic, spec and gate conventions.
 Added replay and property tests first; generator independently lifts primitive vectors and drops undecided searches.
+Baseline test failed with unresolved imports as expected. Implemented all three APIs; generator now resolves all 20 forms (75 rows).
