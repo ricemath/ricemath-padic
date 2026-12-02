@@ -108,3 +108,11 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C export is caller-owned `detail`; null is allowed.
+`rm_padic_error_kind`, `rm_padic_error_kind_name` and `rm_padic_version` have no detail argument.
+Carry errors as `Fault`; each export ends with `finish`, after panic containment.
+Order: null checks, conversions, core call, outputs on success, detail write, return.
+The code identifies the C argument; `field` gives the core name, for example `unit` of an invalid `rm_padic_value`.
+No error state is stored between calls; each call in progress uses its own detail struct.
