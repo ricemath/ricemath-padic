@@ -321,7 +321,7 @@ macro_rules! padic_binary {
 #[rustfmt::skip]
 padic_binary!("Return the sum.", rm_padic_add, |a, b| arith::add(a, b));
 #[rustfmt::skip]
-padic_binary!("Return the difference.", rm_padic_sub, |a, b| arith::add(a, b));
+padic_binary!("Return the difference.", rm_padic_sub, |a, b| arith::sub(a, b));
 #[rustfmt::skip]
 padic_binary!("Return the product.", rm_padic_mul, |a, b| arith::mul(a, b));
 #[rustfmt::skip]
