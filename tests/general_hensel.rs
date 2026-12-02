@@ -26,7 +26,7 @@ fn replay_general_hensel() {
             Ok(x) => {
                 assert_eq!(error, "-", "{line}");
                 assert_eq!(representative(x).to_string(), expected, "{line}");
-                assert_eq!(x.absolute_precision(), i32::try_from(prec).unwrap());
+                assert_eq!(x.absolute_precision(), i64::from(prec));
                 let modulus = i128::from(p).pow(prec);
                 let value = coefficients.iter().rev().fold(0_i128, |v, c|
                     (v * i128::from(representative(x)) + i128::from(*c)).rem_euclid(modulus));

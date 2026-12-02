@@ -3,3 +3,4 @@ Read repository rules and existing modular arithmetic before coding.
 Generate exact independent reference data; prove the Rust test fails before implementation.
 Run focused tests and the declared gate; leave roots_in_zp for its own row.
 CodeGraph has an empty index; source inspection found reusable Horner and modular helpers.
+Generated 296 exact cases; independent Newton and brute-force/digit routes agree. Running the new test before adding the API.
