@@ -3,6 +3,7 @@
 import pathlib
 import re
 import sys
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_padic.h"
@@ -40,7 +41,7 @@ static inline rm_padic_int128 rm_padic_int128_from_u64(uint64_t v) {
 }"""
 
 
-def fail(line: str) -> None:
+def fail(line: str) -> NoReturn:
     """Stop on unsupported source rather than emitting an incomplete interface."""
     print(f"gen_capi: cannot map: {line}", file=sys.stderr)
     sys.exit(2)
