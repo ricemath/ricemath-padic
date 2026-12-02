@@ -102,12 +102,10 @@ pub fn int128_from_u128(n: u128) -> RmPadicInt128 {
     }
 }
 fn call(inputs: &[&str], nulls: &[bool], f: impl FnOnce() -> Result<(), Error>) -> i32 {
-    if let Some(k) = nulls
-        .iter()
-        .zip(1_i32..)
-        .find_map(|(null, k)| null.then_some(k))
-    {
-        return RM_PADIC_NULL_POINTER + 256 * k;
+    for (null, k) in nulls.iter().zip(1_i32..) {
+        if *null {
+            return RM_PADIC_NULL_POINTER + 256 * k;
+        }
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
@@ -147,8 +145,7 @@ pub unsafe extern "C" fn rm_padic_new(
     out: *mut RmPadicValue,
 ) -> i32 {
     run!([p, val, unit, prec, out]; [false, false, false, false, out.is_null()]; {
-        let value = value_of(&Padic::new(p, val, unit, prec)?);
-        write!(out, value);
+        write!(out, value_of(&Padic::new(p, val, unit, prec)?));
         Ok(())
     })
 }
@@ -162,8 +159,7 @@ pub unsafe extern "C" fn rm_padic_zero(
     out: *mut RmPadicValue,
 ) -> i32 {
     run!([p, absolute_precision, out]; [false, false, out.is_null()]; {
-        let value = value_of(&Padic::zero(p, absolute_precision)?);
-        write!(out, value);
+        write!(out, value_of(&Padic::zero(p, absolute_precision)?));
         Ok(())
     })
 }
@@ -173,9 +169,7 @@ pub unsafe extern "C" fn rm_padic_zero(
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_padic_valuation(p: u64, n: *const RmPadicInt128, out: *mut u32) -> i32 {
     run!([p, n, out]; [false, n.is_null(), out.is_null()]; {
-        let n = read_int!(n);
-        let value = ricemath_padic::valuation(p, n)?;
-        write!(out, value);
+        write!(out, ricemath_padic::valuation(p, read_int!(n))?);
         Ok(())
     })
 }
@@ -190,10 +184,7 @@ pub unsafe extern "C" fn rm_padic_rational_valuation(
     out: *mut i32,
 ) -> i32 {
     run!([p, num, den, out]; [false, num.is_null(), den.is_null(), out.is_null()]; {
-        let num = read_int!(num);
-        let den = read_int!(den);
-        let value = ricemath_padic::rational_valuation(p, num, den)?;
-        write!(out, value);
+        write!(out, ricemath_padic::rational_valuation(p, read_int!(num), read_int!(den))?);
         Ok(())
     })
 }
@@ -203,8 +194,7 @@ pub unsafe extern "C" fn rm_padic_rational_valuation(
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_padic_factorial_valuation(p: u64, n: u64, out: *mut u64) -> i32 {
     run!([p, n, out]; [false, false, out.is_null()]; {
-        let value = ricemath_padic::factorial_valuation(p, n)?;
-        write!(out, value);
+        write!(out, ricemath_padic::factorial_valuation(p, n)?);
         Ok(())
     })
 }
@@ -214,8 +204,7 @@ pub unsafe extern "C" fn rm_padic_factorial_valuation(p: u64, n: u64, out: *mut 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_padic_binomial_valuation(p: u64, n: u64, k: u64, out: *mut u64) -> i32 {
     run!([p, n, k, out]; [false, false, false, out.is_null()]; {
-        let value = ricemath_padic::binomial_valuation(p, n, k)?;
-        write!(out, value);
+        write!(out, ricemath_padic::binomial_valuation(p, n, k)?);
         Ok(())
     })
 }
@@ -232,9 +221,7 @@ pub unsafe extern "C" fn rm_padic_padic_abs(
     out_den: *mut RmPadicInt128,
 ) -> i32 {
     run!([p, num, den, out_num, out_den]; [false, num.is_null(), den.is_null(), out_num.is_null(), out_den.is_null()]; {
-        let num = read_int!(num);
-        let den = read_int!(den);
-        let (a, b) = ricemath_padic::padic_abs(p, num, den)?;
+        let (a, b) = ricemath_padic::padic_abs(p, read_int!(num), read_int!(den))?;
         write!(out_num, int128_from_u128(a));
         write!(out_den, int128_from_u128(b));
         Ok(())
@@ -302,12 +289,7 @@ mod tests {
     }
     #[test]
     fn constructors_and_errors() {
-        let marker = RmPadicValue {
-            p: 11,
-            unit: 1,
-            val: 0,
-            prec: 1,
-        };
+        let marker = value_of(&Padic::new(11, 0, 1, 1).unwrap());
         let mut out = marker;
         eq!(invoke!(rm_padic_new(5, -1, 417, 4, &raw mut out)); 0);
         eq!(out; value_of(&Padic::new(5, -1, 417, 4).unwrap()));
@@ -325,7 +307,7 @@ mod tests {
     #[test]
     fn valuation_exports() {
         let (mut v, mut r, mut count) = (999, 999, 999);
-        let [n, zero, one, two, den] = [-96, 0, 1, 2, 27].map(int128_from_i128);
+        let [n, zero, two, den] = [-96, 0, 2, 27].map(int128_from_i128);
         eq!(invoke!(rm_padic_valuation(2, &raw const n, &raw mut v)); 0);
         eq!(Ok(v); ricemath_padic::valuation(2, -96));
         eq!(invoke!(rm_padic_rational_valuation(3, &raw const two, &raw const den, &raw mut r)); 0);
