@@ -1,7 +1,7 @@
 //! Stateless C interface; outputs are written only on status 0; returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_padic::{Error, Padic};
+use ricemath_padic::{Error, Padic, arith, convert, gamma, logexp, roots};
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -254,7 +254,7 @@ macro_rules! read_value {
     }};
 }
 macro_rules! padic_unary {
-    ($doc:literal, $name:ident, $core:expr) => {
+    ($doc:literal, $name:ident, |$x:ident| $core:expr) => {
         #[doc = $doc]
         /// # Safety
         /// Non-null pointers must be aligned and valid for their typed read or write.
@@ -266,17 +266,20 @@ macro_rules! padic_unary {
             out: *mut RmPadicValue,
             detail: *mut RmPadicErrorDetail,
         ) -> i32 {
-            finish(call_fault(&["x", "out"], &[x.is_null(), out.is_null()], || {
-                let x = read_value!(x, 1);
-                let value = ($core)(&x).map_err(|e| fault_of(&e, &["x", "out"]))?;
-                write!(out, value_of(&value));
-                Ok(())
-            }), detail)
+            finish(
+                call_fault(&["x", "out"], &[x.is_null(), out.is_null()], || {
+                    let x = read_value!(x, 1);
+                    let value = ($core)(&x).map_err(|e| fault_of(&e, &["x", "out"]))?;
+                    write!(out, value_of(&value));
+                    Ok(())
+                }),
+                detail,
+            )
         }
     };
 }
 macro_rules! padic_binary {
-    ($doc:literal, $name:ident, $core:expr) => {
+    ($doc:literal, $name:ident, |$a:ident, $b:ident| $core:expr) => {
         #[doc = $doc]
         /// # Safety
         /// Non-null pointers must be aligned and valid for their typed read or write.
@@ -289,26 +292,46 @@ macro_rules! padic_binary {
             out: *mut RmPadicValue,
             detail: *mut RmPadicErrorDetail,
         ) -> i32 {
-            finish(call_fault(&["a", "b", "out"], &[a.is_null(), b.is_null(), out.is_null()], || {
-                let a = read_value!(a, 1);
-                let b = read_value!(b, 2);
-                let value = ($core)(&a, &b).map_err(|e| fault_of(&e, &["a", "b", "out"]))?;
-                write!(out, value_of(&value));
-                Ok(())
-            }), detail)
+            finish(
+                call_fault(
+                    &["a", "b", "out"],
+                    &[a.is_null(), b.is_null(), out.is_null()],
+                    || {
+                        let a = read_value!(a, 1);
+                        let b = read_value!(b, 2);
+                        let value =
+                            ($core)(&a, &b).map_err(|e| fault_of(&e, &["a", "b", "out"]))?;
+                        write!(out, value_of(&value));
+                        Ok(())
+                    },
+                ),
+                detail,
+            )
         }
     };
 }
-padic_binary!("Return the sum.", rm_padic_add, |a, b| ricemath_padic::arith::add(a, b));
-padic_binary!("Return the difference.", rm_padic_sub, |a, b| ricemath_padic::arith::sub(a, b));
-padic_binary!("Return the product.", rm_padic_mul, |a, b| ricemath_padic::arith::mul(a, b));
-padic_binary!("Return the quotient.", rm_padic_div, |a, b| ricemath_padic::arith::div(a, b));
-padic_unary!("Return the additive inverse.", rm_padic_neg, |x| Ok(ricemath_padic::arith::neg(x)));
-padic_unary!("Return the multiplicative inverse.", rm_padic_inverse, |x| ricemath_padic::arith::inverse(x));
-padic_unary!("Return the Iwasawa logarithm.", rm_padic_log, |x| ricemath_padic::logexp::log(x));
-padic_unary!("Return the exponential.", rm_padic_exp, |x| ricemath_padic::logexp::exp(x));
-padic_unary!("Return Morita's gamma.", rm_padic_morita_gamma, |x| ricemath_padic::gamma::morita_gamma(x));
-padic_unary!("Return a square root.", rm_padic_sqrt, |x| ricemath_padic::roots::sqrt(x));
+padic_binary!("Return the sum.", rm_padic_add, |a, b| arith::add(a, b));
+padic_binary!("Return the difference.", rm_padic_sub, |a, b| arith::sub(
+    a, b
+));
+padic_binary!("Return the product.", rm_padic_mul, |a, b| arith::mul(a, b));
+padic_binary!("Return the quotient.", rm_padic_div, |a, b| arith::div(
+    a, b
+));
+padic_unary!("Return the additive inverse.", rm_padic_neg, |x| Ok(
+    arith::neg(x)
+));
+padic_unary!("Return the inverse.", rm_padic_inverse, |x| arith::inverse(
+    x
+));
+padic_unary!("Return the Iwasawa logarithm.", rm_padic_log, |x| {
+    logexp::log(x)
+});
+padic_unary!("Return the exponential.", rm_padic_exp, |x| logexp::exp(x));
+padic_unary!("Return Morita's gamma.", rm_padic_morita_gamma, |x| {
+    gamma::morita_gamma(x)
+});
+padic_unary!("Return a square root.", rm_padic_sqrt, |x| roots::sqrt(x));
 /// Raise a value to an integer power.
 /// # Safety
 /// Non-null pointers must be aligned and valid for their typed read or write.
@@ -321,12 +344,19 @@ pub unsafe extern "C" fn rm_padic_pow(
     out: *mut RmPadicValue,
     detail: *mut RmPadicErrorDetail,
 ) -> i32 {
-    finish(call_fault(&["x", "e", "out"], &[x.is_null(), false, out.is_null()], || {
-        let x = read_value!(x, 1);
-        let value = ricemath_padic::arith::pow(&x, e).map_err(|e| fault_of(&e, &["x", "e", "out"]))?;
-        write!(out, value_of(&value));
-        Ok(())
-    }), detail)
+    finish(
+        call_fault(
+            &["x", "e", "out"],
+            &[x.is_null(), false, out.is_null()],
+            || {
+                let x = read_value!(x, 1);
+                let value = arith::pow(&x, e).map_err(|e| fault_of(&e, &["x", "e", "out"]))?;
+                write!(out, value_of(&value));
+                Ok(())
+            },
+        ),
+        detail,
+    )
 }
 /// Write 1 if the value is a square, otherwise 0.
 /// # Safety
@@ -339,12 +369,15 @@ pub unsafe extern "C" fn rm_padic_is_square(
     out: *mut i32,
     detail: *mut RmPadicErrorDetail,
 ) -> i32 {
-    finish(call_fault(&["x", "out"], &[x.is_null(), out.is_null()], || {
-        let x = read_value!(x, 1);
-        let value = ricemath_padic::roots::is_square(&x).map_err(|e| fault_of(&e, &["x", "out"]))?;
-        write!(out, i32::from(value));
-        Ok(())
-    }), detail)
+    finish(
+        call_fault(&["x", "out"], &[x.is_null(), out.is_null()], || {
+            let x = read_value!(x, 1);
+            let value = roots::is_square(&x).map_err(|e| fault_of(&e, &["x", "out"]))?;
+            write!(out, i32::from(value));
+            Ok(())
+        }),
+        detail,
+    )
 }
 /// Return the Teichmuller representative of a residue.
 /// # Safety
@@ -360,7 +393,7 @@ pub unsafe extern "C" fn rm_padic_teichmuller(
     detail: *mut RmPadicErrorDetail,
 ) -> i32 {
     run!(detail; [p, a, prec, out]; [false, false, false, out.is_null()]; {
-        write!(out, value_of(&ricemath_padic::roots::teichmuller(p, a, prec)?));
+        write!(out, value_of(&roots::teichmuller(p, a, prec)?));
     })
 }
 /// Convert a signed 128-bit integer at relative precision `prec`.
@@ -377,7 +410,7 @@ pub unsafe extern "C" fn rm_padic_from_integer(
     detail: *mut RmPadicErrorDetail,
 ) -> i32 {
     run!(detail; [p, n, prec, out]; [false, n.is_null(), false, out.is_null()]; {
-        write!(out, value_of(&ricemath_padic::convert::from_integer(p, read_int!(n), prec)?));
+        write!(out, value_of(&convert::from_integer(p, read_int!(n), prec)?));
     })
 }
 /// Convert a signed 128-bit fraction at relative precision `prec`.
@@ -395,7 +428,7 @@ pub unsafe extern "C" fn rm_padic_from_rational(
     detail: *mut RmPadicErrorDetail,
 ) -> i32 {
     run!(detail; [p, num, den, prec, out]; [false, num.is_null(), den.is_null(), false, out.is_null()]; {
-        write!(out, value_of(&ricemath_padic::convert::from_rational(p, read_int!(num), read_int!(den), prec)?));
+        write!(out, value_of(&convert::from_rational(p, read_int!(num), read_int!(den), prec)?));
     })
 }
 /// Construct a checked normal form.
@@ -587,7 +620,6 @@ mod tests {
     // Given valid C inputs, when each export runs, then it agrees with the core.
     #[test]
     fn convert_arith_logexp_roots_exports() {
-        use ricemath_padic::{arith, convert, gamma, logexp, roots};
         let a = Padic::new(5, -2, 153, 10).unwrap();
         let b = Padic::new(5, 3, 2, 4).unwrap();
         let (av, bv) = (value_of(&a), value_of(&b));
@@ -642,10 +674,17 @@ mod tests {
         let a = value_of(&Padic::new(5, -2, 153, 10).unwrap());
         let c = value_of(&Padic::new(7, 0, 3, 4).unwrap());
         let z = value_of(&Padic::zero(5, 2).unwrap());
-        let bad = RmPadicValue { p: 5, unit: 10, val: 0, prec: 4 };
+        let bad = RmPadicValue {
+            p: 5,
+            unit: 10,
+            val: 0,
+            prec: 4,
+        };
         let negative = value_of(&Padic::new(5, -1, 1, 4).unwrap());
-        let row = include_str!("../../tests/fixtures/exact.tsv").lines()
-            .find(|line| line.starts_with("morita_gamma\t") && line.contains("InvalidInput:x")).unwrap();
+        let row = include_str!("../../tests/fixtures/exact.tsv")
+            .lines()
+            .find(|line| line.starts_with("morita_gamma\t") && line.contains("InvalidInput:x"))
+            .unwrap();
         let mut fields = row.split('\t');
         let p = fields.nth(2).unwrap().parse().unwrap();
         let mut args = fields.next().unwrap().split(':');
@@ -682,7 +721,12 @@ mod tests {
         let a = value_of(&Padic::new(5, -2, 153, 10).unwrap());
         let c = value_of(&Padic::new(7, 0, 3, 4).unwrap());
         let z = value_of(&Padic::zero(5, 2).unwrap());
-        let bad = RmPadicValue { p: 5, unit: 10, val: 0, prec: 4 };
+        let bad = RmPadicValue {
+            p: 5,
+            unit: 10,
+            val: 0,
+            prec: 4,
+        };
         for with_detail in [true, false] {
             let mut out = a;
             macro_rules! details {
@@ -697,7 +741,13 @@ mod tests {
                 }};
             }
             details!(rm_padic_add, c, 513, "b", "must have the same prime as a");
-            details!(rm_padic_mul, bad, 513, "unit", "must be below p^prec and not divisible by p");
+            details!(
+                rm_padic_mul,
+                bad,
+                513,
+                "unit",
+                "must be below p^prec and not divisible by p"
+            );
             details!(rm_padic_div, z, 2, "", "division by zero");
         }
     }
