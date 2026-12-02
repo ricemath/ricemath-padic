@@ -3,3 +3,4 @@ Read the shared roots API and validate the mathematical isotropy rules independe
 Add generated data and failing Rust replay tests before implementation.
 Run focused tests and the declared project gate; record outcomes here.
 The graph index has no symbols; inspected roots, shared arithmetic, spec and gate conventions.
+Added replay and property tests first; generator independently lifts primitive vectors and drops undecided searches.
