@@ -1,0 +1,28 @@
+name: factorial_padic
+module: gamma
+status: implemented
+row: PADIC-FACTORIAL-UNIT-AND-BINOMIAL-PADIC
+functions: [factorial_unit, factorial_padic, binomial_padic]
+signatures: |
+  pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Result<Padic, Error>
+  pub fn factorial_padic(p: u64, n: u64, prec: u32) -> Result<Padic, Error>
+  pub fn binomial_padic(p: u64, n: u64, k: u64, prec: u32) -> Result<Padic, Error>
+summary: "Factorial units, factorials and binomial coefficients at exact relative precision prec"
+fixture: ../data/factorial.tsv factorial_unit
+formula: "U(n) = W(n) U(floor(n/p)); W(n) = block^floor(n/m) times the unit product through n mod m; m=p^prec; block=-1 for odd p or p=2,prec=2, otherwise 1"
+range_note: "Prime p <= 2^20; prec >= 1 and p^prec <= 2^20; k <= n; valuation <= 2^30; n through u64::MAX. Checks p, prec, k, valuation in order."
+citations:
+  - source: "Granville, Binomial coefficients modulo prime powers (not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer block recursion; replay_factorial checks exact values and named errors"
+    test: tests/factorial.rs
+  - route: X
+    what: "none; route S uses math.factorial and math.comb for n <= 20000, stripped of p factors, and stops on any difference; route P supplies identities"
+    test: tests/factorial.rs
+  - route: P
+    what: "gamma_blocks checks W(n)=(-1)^(n+1) Gamma_p(n+1) at gamma precision for n < p^prec; binomial_identities checks symmetry and C(n,k) k! (n-k)! = n!"
+    test: tests/factorial.rs
+types: [Padic]
