@@ -12,7 +12,7 @@ def evaluate(p: int, v: int, u: int, r: int, n: int) -> tuple[str, str]:
         return "NoValue", "-"
     if p > 2**20:
         return "InvalidInput:p", "-"
-    if n == 0 or n % p == 0:
+    if 0 in (n, n % p):
         return "InvalidInput:n", "-"
     m = p**r
     residues = [b for b in range(1, p) if pow(b, n, p) == u % p]
@@ -23,7 +23,7 @@ def evaluate(p: int, v: int, u: int, r: int, n: int) -> tuple[str, str]:
     if not exists:
         return "NoValue", "-"
     if p == 2:
-        w = 1 if r == 1 or u % 4 == 1 else m - 1
+        w = 1 if 1 in (r, u % 4) else m - 1
         t = w
     else:
         w = pow(u % p, p ** (r - 1), m)
