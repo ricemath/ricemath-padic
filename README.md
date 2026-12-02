@@ -138,6 +138,12 @@ no source text was read.
 sympy 1.14.0 and mpmath 1.3.0 (BSD-3-Clause) are value sources of the fixture generator. See
 `PROVENANCE.md` and `NOTICE`.
 
+## C library
+
+The C library `capi/` gives every function to C, also without `std`, with the results of the Rust crate.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published.
+See [docs/c-api.md](docs/c-api.md).
+
 ## Licence
 
 MIT OR Apache-2.0.
