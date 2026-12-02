@@ -2,7 +2,7 @@
 #[cfg(test)]
 mod common;
 use ricemath_padic::roots::{form_discriminant, hasse_invariant, is_isotropic};
-use ricemath_padic::{from_integer, mul, neg};
+use ricemath_padic::{Error, MAX_VALUATION, Padic, from_integer, from_rational, mul, neg};
 
 #[test]
 fn replay_quadratic_forms() {
@@ -45,21 +45,17 @@ fn square_factors_permutations_and_isotropic_families() {
         for a in [-7, -1, 1, 2, 3, 5, 9] {
             for n in 1..=8 {
                 let mut diag: Vec<_> = (0..n).map(|i| value(a + 10 * i)).collect();
-                let expected = (
+                let (d, eps, iso) = (
                     form_discriminant(&diag),
                     hasse_invariant(&diag),
                     is_isotropic(&diag),
                 );
-                diag[0] = mul(&diag[0], &value(i128::from(p * p * 9))).unwrap();
+                let square = from_rational(p, 9, i128::from(p * p * p * p), 8).unwrap();
+                diag[0] = mul(&diag[0], &square).unwrap();
                 diag.reverse();
-                assert_eq!(
-                    expected,
-                    (
-                        form_discriminant(&diag),
-                        hasse_invariant(&diag),
-                        is_isotropic(&diag)
-                    )
-                );
+                assert_eq!(d, form_discriminant(&diag));
+                assert_eq!(eps, hasse_invariant(&diag));
+                assert_eq!(iso, is_isotropic(&diag));
                 if n >= 5 {
                     assert_eq!(is_isotropic(&diag), Ok(true));
                 }
@@ -67,5 +63,21 @@ fn square_factors_permutations_and_isotropic_families() {
             let x = value(a);
             assert_eq!(is_isotropic(&[x, neg(&x)]), Ok(true));
         }
+    }
+}
+
+#[test]
+fn valuation_bounds_and_minimal_odd_precision() {
+    for v in [-MAX_VALUATION, MAX_VALUATION] {
+        let a = Padic::new(3, v, 1, 1).unwrap();
+        let b = Padic::new(3, -v, 1, 1).unwrap();
+        assert!(matches!(
+            form_discriminant(&[a, a]),
+            Err(Error::NoValue { .. })
+        ));
+        assert_eq!(
+            form_discriminant(&[a, b]),
+            form_discriminant(&[mul(&a, &b).unwrap()])
+        );
     }
 }
