@@ -95,7 +95,7 @@ def generate(source: str) -> str:
         match = re.search(signature, macro[2], re.DOTALL)
         if match is None:
             fail(macro[0])
-        macros[macro[1]] = match[2:4]
+        macros[macro[1]] = match.groups()[1:]
     pattern = (r"pub const RM_PADIC_\w+:[^;]+;|#\[repr\(C\)\].*?\n\}|"
                r"^padic_\w+!\([^\n]+|" + signature)
     previous = ""
