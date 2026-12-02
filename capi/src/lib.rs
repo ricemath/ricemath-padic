@@ -53,12 +53,8 @@ pub struct RmPadicInt128 {
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
         Error::InvalidInput { name, .. } => {
-            RM_PADIC_INVALID_INPUT
-                + inputs
-                    .iter()
-                    .zip(1_i32..)
-                    .find_map(|(s, k)| (s == name).then_some(256 * k))
-                    .unwrap_or(0)
+            let arg = inputs.iter().zip(1_i32..).find(|(s, _)| s == name);
+            RM_PADIC_INVALID_INPUT + arg.map_or(0, |(_, k)| 256 * k)
         }
         Error::NoValue { .. } => RM_PADIC_NO_VALUE,
         _ => RM_PADIC_UNKNOWN_ERROR,
@@ -124,13 +120,14 @@ macro_rules! read_int {
 }
 macro_rules! write {
     ($p:ident, $value:expr) => {{
+        let value = $value;
         // SAFETY: The caller supplies writable storage; call checked it is non-null.
-        unsafe { $p.write($value) };
+        unsafe { $p.write(value) };
     }};
 }
 macro_rules! run {
     ([$($arg:ident),*]; $nulls:expr; $body:block) => {
-        call(&[$(stringify!($arg)),*], &$nulls, || $body)
+        call(&[$(stringify!($arg)),*], &$nulls, || { $body; Ok(()) })
     };
 }
 /// Construct a checked normal form.
@@ -146,7 +143,6 @@ pub unsafe extern "C" fn rm_padic_new(
 ) -> i32 {
     run!([p, val, unit, prec, out]; [false, false, false, false, out.is_null()]; {
         write!(out, value_of(&Padic::new(p, val, unit, prec)?));
-        Ok(())
     })
 }
 /// Construct zero with the given absolute precision exponent.
@@ -160,7 +156,6 @@ pub unsafe extern "C" fn rm_padic_zero(
 ) -> i32 {
     run!([p, absolute_precision, out]; [false, false, out.is_null()]; {
         write!(out, value_of(&Padic::zero(p, absolute_precision)?));
-        Ok(())
     })
 }
 /// Return the exponent of `p` in `n`.
@@ -170,7 +165,6 @@ pub unsafe extern "C" fn rm_padic_zero(
 pub unsafe extern "C" fn rm_padic_valuation(p: u64, n: *const RmPadicInt128, out: *mut u32) -> i32 {
     run!([p, n, out]; [false, n.is_null(), out.is_null()]; {
         write!(out, ricemath_padic::valuation(p, read_int!(n))?);
-        Ok(())
     })
 }
 /// Return the exponent of `p` in `num / den`.
@@ -185,7 +179,6 @@ pub unsafe extern "C" fn rm_padic_rational_valuation(
 ) -> i32 {
     run!([p, num, den, out]; [false, num.is_null(), den.is_null(), out.is_null()]; {
         write!(out, ricemath_padic::rational_valuation(p, read_int!(num), read_int!(den))?);
-        Ok(())
     })
 }
 /// Return the exponent of `p` in `n!`.
@@ -195,7 +188,6 @@ pub unsafe extern "C" fn rm_padic_rational_valuation(
 pub unsafe extern "C" fn rm_padic_factorial_valuation(p: u64, n: u64, out: *mut u64) -> i32 {
     run!([p, n, out]; [false, false, out.is_null()]; {
         write!(out, ricemath_padic::factorial_valuation(p, n)?);
-        Ok(())
     })
 }
 /// Return the exponent of `p` in the binomial coefficient `C(n, k)`.
@@ -205,7 +197,6 @@ pub unsafe extern "C" fn rm_padic_factorial_valuation(p: u64, n: u64, out: *mut 
 pub unsafe extern "C" fn rm_padic_binomial_valuation(p: u64, n: u64, k: u64, out: *mut u64) -> i32 {
     run!([p, n, k, out]; [false, false, false, out.is_null()]; {
         write!(out, ricemath_padic::binomial_valuation(p, n, k)?);
-        Ok(())
     })
 }
 /// Return the exact absolute value as unsigned numerator and denominator bits.
@@ -224,7 +215,6 @@ pub unsafe extern "C" fn rm_padic_padic_abs(
         let (a, b) = ricemath_padic::padic_abs(p, read_int!(num), read_int!(den))?;
         write!(out_num, int128_from_u128(a));
         write!(out_den, int128_from_u128(b));
-        Ok(())
     })
 }
 /// Return the low-byte status kind.
@@ -270,11 +260,9 @@ pub extern "C" fn rm_padic_version() -> *const c_char {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::{
-        ffi::CStr,
-        mem::{align_of, offset_of, size_of},
-        ptr,
-    };
+    use core::ffi::CStr;
+    use core::mem::{align_of, offset_of, size_of};
+    use core::ptr;
     macro_rules! eq {
         ($a:expr; $b:expr) => {
             assert_eq!($a, $b)
