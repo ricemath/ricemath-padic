@@ -10,3 +10,4 @@ Scope review shows only six Go files, the two authorized existing files, and thi
 No-cc fallback passed both non-cgo test commands. Full gate is still in the existing C fixture replay; no Go source changes are pending.
 Full workspace tests, C fixture replay, doctests, and validation-report checks passed. Gate now checks no_std, then the C library and the Go section; waiting for final result and elapsed Go seconds.
 No_std compilation passed and its test suite is progressing without failures; the unchanged Hensel replay is the current long-running check.
+First full gate passed every Rust/C/no_std check but staticcheck failed writing its default read-only cache. Rerun with writable XDG and golangci caches under /tmp, preserving the current Go build cache; no repository workaround needed.
