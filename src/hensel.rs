@@ -479,14 +479,12 @@ pub fn root_valuations(
 /// # Usage
 /// Coefficients are constant first, with degree at most 32. Use a prime at most
 /// `2^20`, positive absolute precision, and output capacity at least the degree.
-/// Depth-first order compares successive base-p digits, starting modulo `p`.
-/// Distinct roots can have identical representatives at the requested precision.
+/// Ordered by successive base-p digits; distinct roots may coincide at output precision.
 ///
 /// # Errors
 /// Checks `p`, `coeffs`, `prec`, then `out`, as [`simple_roots`] does.
 /// Returns `NoValue` for coefficients all divisible by `p`, repeated roots or
-/// unresolved arithmetic capacity. A certified lift requiring a modulus greater
-/// than `2^62` returns `InvalidInput` named `prec`.
+/// unresolved arithmetic; a lift modulus above `2^62` is `InvalidInput` `prec`.
 ///
 /// # Examples
 /// ```
@@ -510,8 +508,7 @@ pub fn roots_in_zp(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Resu
         modulus = next;
     }
     let reduced = reduce(coeffs, modulus);
-    // Precision is at most 62, so 2*prec+64 <= 188. Each frame stores
-    // one parent and its next child, never a list of siblings.
+    // At most 188 levels: each frame stores a parent and its next child.
     let mut stack = [(0_u64, 1_u64, 0_u64); 189];
     let (mut depth, mut count) = (0_usize, 0_usize);
     loop {
