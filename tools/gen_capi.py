@@ -54,14 +54,14 @@ def required(pattern: str, line: str) -> re.Match[str]:
     return match
 
 
-def c_type(rust: str) -> str:
+def c_type(rust: str, source: str = "") -> str:
     """Map a supported Rust ABI type, rejecting all others."""
     if rust.startswith("*const "):
-        return "const " + c_type(rust[7:]) + " *"
+        return "const " + c_type(rust[7:], source) + " *"
     if rust.startswith("*mut "):
-        return c_type(rust[5:]) + " *"
+        return c_type(rust[5:], source) + " *"
     if rust not in TYPES:
-        fail(rust)
+        fail(source or rust)
     return TYPES[rust]
 
 
@@ -75,7 +75,7 @@ def declaration(name: str, args: str, result: str) -> str:
     for field in fields:
         match = required(r"(\w+): (.+)", field)
         key, kind = match.groups()
-        params.append(f"{c_type(kind)}{'' if kind.startswith('*') else ' '}{key}")
+        params.append(f"{c_type(kind, field)}{'' if kind.startswith('*') else ' '}{key}")
     prefix = c_type(result) + ("" if result.startswith("*") else " ")
     return f"{prefix}{name}({', '.join(params) or 'void'});"
 
@@ -96,7 +96,6 @@ def group(name: str) -> str:
 
 def data_item(line: str) -> str:
     """Translate a constant or a C representation struct."""
-    output = []
     constants = {"ricemath_padic::MAX_MODULUS": "4611686018427387904",
                  "ricemath_padic::MAX_VALUATION": "1073741824"}
     if line.startswith("pub const"):
@@ -106,8 +105,7 @@ def data_item(line: str) -> str:
         if not value.isdecimal() or kind not in {"i32", "u32", "u64"}:
             fail(line)
         literal = value if kind == "i32" else f"UINT{kind[1:]}_C({value})"
-        output.append(f"#define {name} {literal}")
-        return output[0]
+        return f"#define {name} {literal}"
     if line.startswith("#[repr"):
         match = re.search(r"pub struct (\w+) \{(.*)\n\}", line, re.DOTALL)
         if match is None:
@@ -121,9 +119,8 @@ def data_item(line: str) -> str:
             match = required(r"pub (\w+): (.+),", field)
             key, kind = match.groups()
             array = re.fullmatch(r"\[c_char; (32|128)\]", kind)
-            fields.append(f"char {key}[{array[1]}];" if array else f"{c_type(kind)} {key};")
-        output.append(f"typedef struct {c_type(name)} {{ {' '.join(fields)} }} {c_type(name)};")
-        return output[0]
+            fields.append(f"char {key}[{array[1]}];" if array else f"{c_type(kind, field)} {key};")
+        return f"typedef struct {c_type(name)} {{ {' '.join(fields)} }} {c_type(name)};"
     fail(line)
     return ""
 
