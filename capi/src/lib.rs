@@ -1,4 +1,111 @@
 //! Stateless C interface; outputs are written only on status 0; returned strings are static.
+#![cfg_attr(not(feature = "std"), no_std)]
+
+use core::ffi::c_char;
+use ricemath_padic::{Error, Padic};
+
+// The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
+#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[panic_handler]
+fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
+    loop { core::hint::spin_loop(); }
+}
+
+/// Success.
+pub const RM_PADIC_OK: i32 = 0;
+/// Invalid input (`Error::InvalidInput`).
+pub const RM_PADIC_INVALID_INPUT: i32 = 1;
+/// No value (`Error::NoValue`).
+pub const RM_PADIC_NO_VALUE: i32 = 2;
+/// A pointer is null.
+pub const RM_PADIC_NULL_POINTER: i32 = 3;
+/// A core call panicked.
+pub const RM_PADIC_PANIC: i32 = 4;
+/// An error variant unknown to this version.
+pub const RM_PADIC_UNKNOWN_ERROR: i32 = 5;
+/// Largest core modulus.
+pub const RM_PADIC_MAX_MODULUS: u64 = ricemath_padic::MAX_MODULUS;
+/// Largest absolute valuation.
+pub const RM_PADIC_MAX_VALUATION: i32 = ricemath_padic::MAX_VALUATION;
+
+/// Normal form `p^val * unit + O(p^(val + prec))`; zero has `unit = prec = 0`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmPadicValue {
+    /// Prime.
+    pub p: u64,
+    /// Normalized unit, or zero.
+    pub unit: u64,
+    /// Valuation, or absolute precision for zero.
+    pub val: i32,
+    /// Relative precision.
+    pub prec: u32,
+}
+
+/// Bits of an `i128` argument (two's complement) or a `u128` result, low half first.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmPadicInt128 {
+    /// Low 64 bits.
+    pub lo: u64,
+    /// High 64 bits.
+    pub hi: u64,
+}
+
+/// Error kind plus 256 times the one-based argument position, when named.
+#[must_use]
+pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
+    match e {
+        Error::InvalidInput { name, .. } => RM_PADIC_INVALID_INPUT + inputs.iter()
+            .zip(1_i32..).find_map(|(s, k)| (s == name).then_some(256 * k)).unwrap_or(0),
+        Error::NoValue { .. } => RM_PADIC_NO_VALUE,
+        _ => RM_PADIC_UNKNOWN_ERROR,
+    }
+}
+/// Copy the core normal form.
+#[must_use]
+pub fn value_of(x: &Padic) -> RmPadicValue {
+    RmPadicValue { p: x.prime(), unit: x.unit(), val: x.valuation(), prec: x.precision() }
+}
+/// Validate a C normal form using the core constructor.
+/// # Errors
+/// Returns the core constructor's input error.
+pub fn padic_of(v: &RmPadicValue) -> Result<Padic, Error> {
+    Padic::new(v.p, v.val, v.unit, v.prec)
+}
+/// Interpret the two halves as a signed integer.
+#[must_use]
+pub fn int128_of(v: &RmPadicInt128) -> i128 {
+    let [a,b,c,d,e,f,g,h] = v.lo.to_le_bytes();
+    let [i,j,k,l,m,n,o,p] = v.hi.to_le_bytes();
+    i128::from_le_bytes([a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p])
+}
+/// Preserve the bits of a signed integer.
+#[must_use]
+pub fn int128_from_i128(n: i128) -> RmPadicInt128 {
+    int128_from_u128(u128::from_le_bytes(n.to_le_bytes()))
+}
+/// Preserve the bits of an unsigned integer.
+#[must_use]
+pub fn int128_from_u128(n: u128) -> RmPadicInt128 {
+    let [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p] = n.to_le_bytes();
+    RmPadicInt128 { lo: u64::from_le_bytes([a,b,c,d,e,f,g,h]), hi: u64::from_le_bytes([i,j,k,l,m,n,o,p]) }
+}
+
+fn call(inputs: &[&str], nulls: &[bool], f: impl FnOnce() -> Result<(), Error>) -> i32 {
+    if let Some(k) = nulls.iter().zip(1_i32..).find_map(|(null, k)| null.then_some(k)) {
+        return RM_PADIC_NULL_POINTER + 256 * k;
+    }
+    #[cfg(feature = "std")]
+    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
+        Ok(result) => result,
+        Err(_) => return RM_PADIC_PANIC,
+    };
+    #[cfg(not(feature = "std"))]
+    let result = f();
+    result.map_or_else(|e| error_code(&e, inputs), |()| RM_PADIC_OK)
+}
+
 
 #[cfg(test)]
 mod tests {
