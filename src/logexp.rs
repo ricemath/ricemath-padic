@@ -323,3 +323,89 @@ pub fn principal_root(x: &Padic, n: u64) -> Result<Padic, Error> {
         x.precision(),
     )
 }
+
+/// Count the `n`-th roots of unity in `Q_p`: `gcd(n, p - 1)` (one at 2).
+/// # Usage
+/// Use a prime `p <= 2^20` and positive `n` coprime to `p`.
+/// # Errors
+/// `InvalidInput` for an unsupported `p`, then for an invalid `n`.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_padic::logexp::nth_root_count(7, 3).unwrap(), 3);
+/// ```
+/// # See also
+/// [`nth_root`], [`is_nth_power`].
+pub fn nth_root_count(p: u64, n: u64) -> Result<u64, Error> {
+    crate::modular::check_prime("p", p)?;
+    if p > 1 << 20 {
+        return Err(invalid("p", "must be at most 2^20"));
+    }
+    if n == 0 || n % p == 0 {
+        return Err(invalid("n", "must be positive and coprime to p"));
+    }
+    let (mut a, mut b) = (n, p - 1);
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    Ok(a)
+}
+
+/// Test for an `n`-th power using the valuation and the nonzero residue modulo `p`.
+/// # Usage
+/// Use a nonzero value with `p <= 2^20` and positive `n` coprime to `p`.
+/// # Errors
+/// `NoValue` for zero; `InvalidInput` for an unsupported `p` or invalid `n`.
+/// # Examples
+/// ```
+/// let x = ricemath_padic::Padic::new(5, -2, 4, 3).unwrap();
+/// assert!(ricemath_padic::logexp::is_nth_power(&x, 2).unwrap());
+/// ```
+/// # See also
+/// [`nth_root`], [`nth_root_count`].
+pub fn is_nth_power(x: &Padic, n: u64) -> Result<bool, Error> {
+    if x.is_zero() {
+        return Err(no_value("zero has no nonzero root"));
+    }
+    let g = nth_root_count(x.prime(), n)?;
+    Ok(i128::from(x.valuation()) % i128::from(n) == 0
+        && pow_mod(x.unit() % x.prime(), (x.prime() - 1) / g, x.prime()) == 1)
+}
+
+/// An `n`-th root of a nonzero value, retaining its relative precision.
+/// Choose the smallest root residue modulo odd `p`; at 2 retain the sign factor.
+/// # Usage
+/// Use `p <= 2^20`, positive `n` coprime to `p`, and a valuation divisible by `n`.
+/// # Errors
+/// `NoValue` for zero or a non-power; `InvalidInput` for unsupported `p` or invalid `n`.
+/// # Examples
+/// ```
+/// let x = ricemath_padic::Padic::new(5, -2, 4, 3).unwrap();
+/// let y = ricemath_padic::logexp::nth_root(&x, 2).unwrap();
+/// assert_eq!(ricemath_padic::pow(&y, 2).unwrap(), x);
+/// ```
+/// # See also
+/// [`principal_root`], [`is_nth_power`], [`crate::roots::sqrt`].
+pub fn nth_root(x: &Padic, n: u64) -> Result<Padic, Error> {
+    if !is_nth_power(x, n)? {
+        return Err(no_value("x is not an n-th power"));
+    }
+    let (p, r) = (x.prime(), x.precision());
+    let m = modulus(p, r)?;
+    let principal = principal_unit(x)?;
+    let torsion = if p == 2 {
+        if r == 1 || x.unit() % 4 == 1 {
+            1
+        } else {
+            m - 1
+        }
+    } else {
+        let b = (1..p)
+            .find(|&b| pow_mod(b, n, p) == x.unit() % p)
+            .ok_or_else(|| no_value("no root residue exists"))?;
+        crate::roots::teichmuller(p, b, r)?.unit()
+    };
+    let unit = mul_mod(torsion, principal_root(&principal, n)?.unit(), m);
+    let v = i64::try_from(i128::from(x.valuation()) / i128::from(n))
+        .map_err(|_| no_value("the root valuation is out of range"))?;
+    Padic::normalized(p, v, unit, r)
+}
