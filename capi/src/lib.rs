@@ -617,6 +617,114 @@ mod tests {
             unsafe { $f($($arg),*, ptr::null_mut()) }
         }};
     }
+    // Given the core examples, when the C exports run, then results and tails agree.
+    #[test]
+    fn expansion_and_hensel_examples() {
+        let mut out = [99; 5];
+        let mut count = 99;
+        for x in [Padic::new(5, 0, 7, 3).unwrap(), Padic::zero(5, 4).unwrap()] {
+            let v = value_of(&x);
+            out.fill(99);
+            eq!(invoke!(rm_padic_digits(&raw const v, out.as_mut_ptr(), 5, &raw mut count)); 0);
+            let mut expected = [99; 5];
+            eq!(Ok(count); ricemath_padic::digits(&x, &mut expected));
+            eq!(out; expected);
+            eq!(count; if x.is_zero() { 0 } else { 3 });
+        }
+        let ds = [0, 2, 1];
+        let marker = value_of(&Padic::zero(2, 0).unwrap());
+        let mut value = marker;
+        eq!(invoke!(rm_padic_from_digits(5, -1, ds.as_ptr(), ds.len(), &raw mut value)); 0);
+        eq!(value; value_of(&ricemath_padic::from_digits(5, -1, &ds).unwrap()));
+        eq!((value.val, value.unit, value.prec); (0, 7, 2));
+        let x = ricemath_padic::from_rational(7, -2, 3, 5).unwrap();
+        let v = value_of(&x);
+        let (mut num, mut den) = (int128_from_i128(99), int128_from_i128(99));
+        eq!(invoke!(rm_padic_to_rational(&raw const v, &raw mut num, &raw mut den)); 0);
+        eq!((int128_of(&num), int128_of(&den)); (-2, 3));
+        eq!(Ok((int128_of(&num), int128_of(&den))); ricemath_padic::to_rational(&x));
+        let cs = [-2, 0, 1];
+        out.fill(99);
+        eq!(invoke!(rm_padic_roots_mod_p(7, cs.as_ptr(), cs.len(), out.as_mut_ptr(), 5, &raw mut count)); 0);
+        let mut expected = [99; 5];
+        eq!(Ok(count); ricemath_padic::roots_mod_p(7, &cs, &mut expected));
+        eq!(out; expected);
+        eq!(out; [3, 4, 99, 99, 99]);
+        eq!(invoke!(rm_padic_hensel_lift(7, cs.as_ptr(), cs.len(), 3, 2, &raw mut value)); 0);
+        eq!(value; value_of(&ricemath_padic::hensel_lift(7, &cs, 3, 2).unwrap()));
+        eq!((value.unit, value.prec); (10, 2));
+        let mut values = [marker; 100];
+        eq!(invoke!(rm_padic_simple_roots(7, cs.as_ptr(), cs.len(), 2, values.as_mut_ptr(), 100, &raw mut count)); 0);
+        let mut core = [Padic::zero(2, 0).unwrap(); 100];
+        eq!(Ok(count); ricemath_padic::simple_roots(7, &cs, 2, &mut core));
+        eq!(values; core.map(|x| value_of(&x)));
+        eq!((count, values[0].unit, values[1].unit); (2, 10, 39));
+        assert!(values.iter().skip(count).all(|v| *v == marker));
+    }
+    // Given invalid arrays, when called, then status codes identify C arguments and writes stop.
+    #[test]
+    fn expansion_and_hensel_errors() {
+        let x = value_of(&Padic::new(5, 0, 7, 3).unwrap());
+        let (mut out, mut count) = ([99; 5], 99);
+        eq!(invoke!(rm_padic_digits(&raw const x, out.as_mut_ptr(), 2, &raw mut count)); 513);
+        let cs = [-2, 0, 1];
+        eq!(invoke!(rm_padic_roots_mod_p(7, cs.as_ptr(), 3, out.as_mut_ptr(), 1, &raw mut count)); 1025);
+        let long = [1; 34];
+        for len in [0, 34] {
+            eq!(invoke!(rm_padic_roots_mod_p(7, long.as_ptr(), len, out.as_mut_ptr(), 5, &raw mut count)); 513);
+        }
+        eq!(invoke!(rm_padic_roots_mod_p(7, ptr::null(), 0, out.as_mut_ptr(), 5, &raw mut count)); 515);
+        eq!((out, count); ([99; 5], 99));
+        let mut value = x;
+        for (a0, code) in [(7, 1025), (2, 2)] {
+            eq!(invoke!(rm_padic_hensel_lift(7, cs.as_ptr(), 3, a0, 2, &raw mut value)); code);
+            eq!(value; x);
+        }
+        eq!(invoke!(rm_padic_from_digits(5, 0, [5].as_ptr(), 1, &raw mut value)); 769);
+        eq!(value; x);
+        let row = include_str!("../../tests/fixtures/exact.tsv").lines()
+            .find(|s| s.starts_with("to_rational\t") && s.contains("NoValue")).unwrap();
+        let mut fields = row.split('\t');
+        let p = fields.nth(2).unwrap().parse().unwrap();
+        let mut args = fields.next().unwrap().split(':');
+        let val = args.next().unwrap().parse().unwrap();
+        let unit = args.next().unwrap().parse().unwrap();
+        let prec = args.next().unwrap().parse().unwrap();
+        let v = value_of(&Padic::new(p, val, unit, prec).unwrap());
+        let marker = int128_from_i128(99);
+        let (mut num, mut den) = (marker, marker);
+        eq!(invoke!(rm_padic_to_rational(&raw const v, &raw mut num, &raw mut den)); 2);
+        eq!((num, den); (marker, marker));
+        let mut values = [x; 5];
+        eq!(invoke!(rm_padic_simple_roots(7, cs.as_ptr(), 3, 2, values.as_mut_ptr(), 5, ptr::null_mut())); 1795);
+        eq!(values; [x; 5]);
+    }
+    // Given dirty or null details, when array exports fail, then codes and untouched outputs agree.
+    #[test]
+    fn expansion_and_hensel_details() {
+        let x = value_of(&Padic::new(5, 0, 7, 3).unwrap());
+        let cs = [-2, 0, 1];
+        for with_detail in [true, false] {
+            let (mut value, mut out, mut count) = (x, [99; 5], 99);
+            macro_rules! details {
+                ($f:ident($($arg:expr),*); $code:expr, $field:expr, $reason:expr) => {{
+                    let mut d = dirty_detail();
+                    let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+                    // SAFETY: Each non-null pointer refers to distinct aligned local storage.
+                    eq!(unsafe { $f($($arg),*, detail) }; $code);
+                    if with_detail { check_detail(&d, $code, $field, $reason); }
+                    else { eq!(d; dirty_detail()); }
+                }};
+            }
+            details!(rm_padic_hensel_lift(7, cs.as_ptr(), 3, 7, 2, &raw mut value);
+                1025, "a0", "must be below p");
+            details!(rm_padic_digits(&raw const x, out.as_mut_ptr(), 2, &raw mut count);
+                513, "out", "must hold all known digits");
+            details!(rm_padic_simple_roots(7, cs.as_ptr(), 3, 2, &raw mut value, 1, ptr::null_mut());
+                1795, "count", "the pointer is null");
+            eq!((value, out, count); (x, [99; 5], 99));
+        }
+    }
     fn check_value(
         code: i32,
         out: &RmPadicValue,
