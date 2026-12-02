@@ -2,9 +2,6 @@
 #include "ricemath_padic.h"
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
-#include <stdint.h>
-
 static unsigned int checks = 0;
 static int failed = 0;
 static void check(int ok, const char *name) {

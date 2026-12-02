@@ -36,11 +36,9 @@ typedef struct rm_padic_error_detail { int32_t code; uint32_t set; uint64_t expe
 typedef struct rm_padic_value { uint64_t p; uint64_t unit; int32_t val; uint32_t prec; } rm_padic_value;
 typedef struct rm_padic_int128 { uint64_t lo; uint64_t hi; } rm_padic_int128;
 static inline rm_padic_int128 rm_padic_int128_from_i64(int64_t v) {
-    rm_padic_int128 n = { (uint64_t)v, v < 0 ? UINT64_MAX : UINT64_C(0) }; return n;
-}
+    rm_padic_int128 n = { (uint64_t)v, v < 0 ? UINT64_MAX : UINT64_C(0) }; return n; }
 static inline rm_padic_int128 rm_padic_int128_from_u64(uint64_t v) {
-    rm_padic_int128 n = { v, UINT64_C(0) }; return n;
-}
+    rm_padic_int128 n = { v, UINT64_C(0) }; return n; }
 /* arith */
 int32_t rm_padic_add(const rm_padic_value *a, const rm_padic_value *b, rm_padic_value *out, rm_padic_error_detail *detail);
 int32_t rm_padic_sub(const rm_padic_value *a, const rm_padic_value *b, rm_padic_value *out, rm_padic_error_detail *detail);
