@@ -117,7 +117,7 @@ mod replay {
         }
     }
     fn array<T: Clone>(
-        marker: &T,
+        marker: T,
         len: usize,
         f: impl FnOnce(&mut [T]) -> Result<usize, Error>,
     ) -> Result<(Vec<T>, usize), Error> {
