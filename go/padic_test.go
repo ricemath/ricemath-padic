@@ -37,9 +37,9 @@ func TestTypedErrors(t *testing.T) {
 	invalid := &InvalidInputError{Name: "p", Reason: "must be a prime"}
 	noValue := &NoValueError{Reason: "division by zero"}
 	for _, tc := range []struct {
-		err error
+		err        error
 		own, other error
-		text string
+		text       string
 	}{
 		{invalid, ErrInvalidInput, ErrNoValue, "invalid input p: must be a prime"},
 		{noValue, ErrNoValue, ErrInvalidInput, "no value: division by zero"},
