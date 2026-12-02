@@ -100,5 +100,4 @@ else
   echo "SKIPPED: cc is not installed; C library example"
 fi
 
-
 printf '\nGATE GREEN\n'

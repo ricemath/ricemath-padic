@@ -23,6 +23,19 @@ static void check_layout(void) {
     bits = rm_padic_int128_from_u64(5);
     CHECK(bits.lo == 5 && bits.hi == 0);
 }
+static void check_detail(void) {
+    rm_padic_error_detail d; rm_padic_value v = {0, 0, 0, 0}; const unsigned char *bytes = (const unsigned char *)&d; size_t i = 0; int zero = 1;
+    CHECK(sizeof(rm_padic_error_detail) == 208); CHECK(offsetof(rm_padic_error_detail, code) == 0);
+    CHECK(offsetof(rm_padic_error_detail, set) == 4); CHECK(offsetof(rm_padic_error_detail, expected) == 8);
+    CHECK(offsetof(rm_padic_error_detail, found) == 16); CHECK(offsetof(rm_padic_error_detail, index) == 24);
+    CHECK(offsetof(rm_padic_error_detail, expected_value) == 32); CHECK(offsetof(rm_padic_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_padic_error_detail, field) == 48); CHECK(offsetof(rm_padic_error_detail, reason) == 80);
+    CHECK(rm_padic_new(4, 0, 1, 1, &v, &d) == 257);
+    CHECK(d.code == 257 && d.set == 0); CHECK(strcmp(d.field, "p") == 0); CHECK(strcmp(d.reason, "must be a prime") == 0);
+    CHECK(rm_padic_new(5, 0, 1, 1, &v, &d) == 0);
+    for (i = 0; i < sizeof d; ++i) { if (bytes[i] != 0) { zero = 0; } }
+    CHECK(zero);
+}
 int main(void) {
     rm_padic_value a = {5, 417, -1, 4}; rm_padic_value b = {5, 2, -1, 4}; rm_padic_value out = a; rm_padic_value temp = a;
     rm_padic_value values[2] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
@@ -80,6 +93,7 @@ int main(void) {
     CHECK(rm_padic_is_square(&square, &signed_out, NULL) == 0);
     CHECK(signed_out == 1);
     CHECK(rm_padic_teichmuller(5, 2, 6, &out, NULL) == 0);
+    check_detail();
     out = a;
     CHECK(rm_padic_new(4, 0, 1, 1, &out, NULL) == 257);
     CHECK(same(out, a));
