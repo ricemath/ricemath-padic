@@ -1,0 +1,26 @@
+name: roots_in_zp
+module: hensel
+status: implemented
+row: ALL-ROOTS-IN-ZP
+functions: [roots_in_zp]
+signatures: |
+  pub fn roots_in_zp(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error>
+summary: "Every integral polynomial root, isolated by residue refinement"
+fixture: ../data/roots_in_zp.tsv roots_in_zp
+formula: "Depth-first classes r mod p^j; isolate when j > d and e >= j+d, then general Hensel lift"
+range_note: "Checks as simple_roots; depth at most 2*prec+64; NoValue for unresolved arithmetic, repeated roots or all coefficients divisible by p; InvalidInput prec for oversized lift modulus. Distinct roots may coincide at output precision."
+citations:
+  - source: "Gouvea, p-adic Numbers: An Introduction"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer residue refinement followed by divided Newton"
+    test: tests/roots_in_zp.rs
+  - route: X
+    what: "Brute force extensions of classes modulo p^prec with the derivative guard; independent exact roots of products of linear factors"
+    test: tests/roots_in_zp.rs
+  - route: P
+    what: "Polynomial vanishes; simple roots included; count bounded by nonnegative polygon multiplicities plus zero roots (infinite valuation)"
+    test: tests/roots_in_zp.rs
+types: [u64, Padic]

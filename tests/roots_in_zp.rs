@@ -41,9 +41,11 @@ fn replay_roots_in_zp_and_properties() {
                 assert!(simple[..count].iter().all(|x| out[..n].contains(x)), "{line}");
                 let mut slopes = vec![(0, 0, 0); coefficients.len()];
                 let count = root_valuations(p, &coefficients, &mut slopes).unwrap();
-                let bound: u32 = slopes[..count].iter().filter(|(num, _, _)| *num >= 0)
+                let finite: u32 = slopes[..count].iter().filter(|(num, _, _)| *num >= 0)
                     .map(|(_, _, multiplicity)| *multiplicity).sum();
-                assert!(n <= usize::try_from(bound).unwrap(), "{line}");
+                // The polygon omits zero roots, whose valuation is infinite.
+                let zeros = coefficients.iter().take_while(|c| **c == 0).count();
+                assert!(n <= usize::try_from(finite).unwrap() + zeros, "{line}");
             }
             Err(Error::InvalidInput { name, .. }) => assert_eq!(error, format!("InvalidInput:{name}"), "{line}"),
             Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue", "{line}"),
