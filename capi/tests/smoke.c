@@ -15,22 +15,8 @@ static int same(rm_padic_value a, rm_padic_value b) {
     return a.p == b.p && a.val == b.val && a.unit == b.unit && a.prec == b.prec;
 }
 #define CHECK(expr) check((expr), #expr)
-int main(void) {
-    rm_padic_value a = {5, 417, -1, 4}, b = {5, 2, -1, 4}, out = a, temp = a;
-    rm_padic_value values[2] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
-    rm_padic_value square = {5, 4, 0, 6}, logarithm = {5, 6, 0, 8};
-    rm_padic_value exponential = {5, 1, 1, 8}, gamma = {5, 3, 0, 6};
-    rm_padic_int128 n = rm_padic_int128_from_i64(-96), zero = rm_padic_int128_from_i64(0);
-    rm_padic_int128 two = rm_padic_int128_from_i64(2), den = rm_padic_int128_from_i64(27);
-    rm_padic_int128 num = rm_padic_int128_from_i64(-2), three = rm_padic_int128_from_i64(3);
-    rm_padic_int128 rn = zero, rd = zero, bits = rm_padic_int128_from_i64(-1);
-    uint32_t valuation = 99;
-    int32_t signed_out = 99;
-    uint64_t integer_out = 99, digits[4] = {99, 99, 99, 99};
-    const uint64_t input_digits[3] = {0, 2, 1};
-    const int64_t coeffs[3] = {-2, 0, 1};
-    const char *const names[6] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
-    size_t count = 99;
+static void check_layout(void) {
+    rm_padic_int128 bits = rm_padic_int128_from_i64(-1);
     CHECK(sizeof(rm_padic_value) == 24); CHECK(offsetof(rm_padic_value, p) == 0);
     CHECK(offsetof(rm_padic_value, unit) == 8); CHECK(offsetof(rm_padic_value, val) == 16);
     CHECK(offsetof(rm_padic_value, prec) == 20);
@@ -39,6 +25,24 @@ int main(void) {
     CHECK(bits.lo == UINT64_MAX && bits.hi == UINT64_MAX);
     bits = rm_padic_int128_from_u64(5);
     CHECK(bits.lo == 5 && bits.hi == 0);
+}
+int main(void) {
+    rm_padic_value a = {5, 417, -1, 4}; rm_padic_value b = {5, 2, -1, 4}; rm_padic_value out = a; rm_padic_value temp = a;
+    rm_padic_value values[2] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
+    rm_padic_value square = {5, 4, 0, 6}; rm_padic_value logarithm = {5, 6, 0, 8};
+    rm_padic_value exponential = {5, 1, 1, 8}; rm_padic_value gamma = {5, 3, 0, 6};
+    rm_padic_int128 n = rm_padic_int128_from_i64(-96); rm_padic_int128 zero = rm_padic_int128_from_i64(0);
+    rm_padic_int128 two = rm_padic_int128_from_i64(2); rm_padic_int128 den = rm_padic_int128_from_i64(27);
+    rm_padic_int128 num = rm_padic_int128_from_i64(-2); rm_padic_int128 three = rm_padic_int128_from_i64(3);
+    rm_padic_int128 rn = zero; rm_padic_int128 rd = zero;
+    uint32_t valuation = 99;
+    int32_t signed_out = 99;
+    uint64_t integer_out = 99; uint64_t digits[4] = {99, 99, 99, 99};
+    const uint64_t input_digits[3] = {0, 2, 1};
+    const int64_t coeffs[3] = {-2, 0, 1};
+    const char *const names[6] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
+    size_t count = 99;
+    check_layout();
     CHECK(rm_padic_new(5, -1, 417, 4, &out, NULL) == 0);
     CHECK(same(out, a));
     CHECK(rm_padic_zero(7, 3, &out, NULL) == 0);
