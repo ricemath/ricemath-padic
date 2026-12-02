@@ -3,6 +3,7 @@
 import argparse
 import datetime
 import pathlib
+import math
 import platform
 
 LIMIT = 1 << 62
@@ -30,7 +31,7 @@ def valuation(n: int, p: int) -> int:
 
 def oracle(p: int, coeffs: list[int], prec: int, capacity: int) -> tuple[str, list[int]]:
     """Route O: refine classes, then use divided Newton in isolated discs."""
-    if p < 2 or any(p % n == 0 for n in range(2, min(p, 1 + int(p**0.5)))) or p > 2**20:
+    if p < 2 or any(p % n == 0 for n in range(2, min(p, 1 + math.isqrt(p)))) or p > 2**20:
         return "InvalidInput:p", []
     if not 1 <= len(coeffs) <= 33:
         return "InvalidInput:coeffs", []
@@ -107,7 +108,15 @@ def main() -> None:
         error, roots = oracle(p, coeffs, prec, capacity)
         if error == "-":
             if p**prec <= 10**5:
-                brute = {x for x in range(p**prec)
+                # Brute-force extensions of residue classes: a truncated singular
+                # root need not itself satisfy the stronger derivative guard.
+                candidates = [0]
+                modulus = 1
+                for _ in range(prec + 16):
+                    candidates = [x + t * modulus for x in candidates for t in range(p)
+                                  if evaluate(coeffs, x + t * modulus)[0] % (modulus * p) == 0]
+                    modulus *= p
+                brute = {x % p**prec for x in candidates
                          if evaluate(coeffs, x)[0] % p ** (prec + 2 * valuation(evaluate(coeffs, x)[1], p)) == 0}
                 assert set(roots) == brute, (name, roots, brute)
             if exact is not None:
