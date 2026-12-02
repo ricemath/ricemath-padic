@@ -7,7 +7,8 @@ import platform
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
-assert SPEC is not None and SPEC.loader is not None
+assert SPEC is not None
+assert SPEC.loader is not None
 F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
 LIMIT = 2**62
@@ -22,18 +23,26 @@ def evaluate(c: list[int], x: int) -> tuple[int, int]:
     return value, derivative
 
 
-def reference(p: int, c: list[int], a: int, k: int, prec: int) -> tuple[str, str]:
-    """Validate inputs, apply Newton, and require agreement with route S."""
+def input_error(p: int, c: list[int], a: int, k: int, prec: int) -> str:
+    """Check the argument bounds in signature order."""
     if not F.is_prime(p):
-        return "InvalidInput:p", "-"
+        return "InvalidInput:p"
     if not 1 <= len(c) <= 33:
-        return "InvalidInput:coeffs", "-"
+        return "InvalidInput:coeffs"
     if k > 62 or p**k > LIMIT:
-        return "InvalidInput:k", "-"
+        return "InvalidInput:k"
     if a >= p**k:
-        return "InvalidInput:a0", "-"
+        return "InvalidInput:a0"
     if not 1 <= prec <= 62 or p**prec > LIMIT:
-        return "InvalidInput:prec", "-"
+        return "InvalidInput:prec"
+    return "-"
+
+
+def reference(p: int, c: list[int], a: int, k: int, prec: int) -> tuple[str, str]:
+    """Apply exact Newton and require agreement with route S."""
+    error = input_error(p, c, a, k, prec)
+    if error != "-":
+        return error, "-"
     value, derivative = evaluate(c, a)
     if derivative == 0:
         return "NoValue", "-"

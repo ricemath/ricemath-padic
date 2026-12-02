@@ -4,3 +4,4 @@ Generate exact independent reference data; prove the Rust test fails before impl
 Run focused tests and the declared gate; leave roots_in_zp for its own row.
 CodeGraph has an empty index; source inspection found reusable Horner and modular helpers.
 Generated 296 exact cases; independent Newton and brute-force/digit routes agree. Running the new test before adding the API.
+Failing-first test now fails only on the missing API. Implemented checked general Newton lifting and its spec; next verify focused tests and lints.
