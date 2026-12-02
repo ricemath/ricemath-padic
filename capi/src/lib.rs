@@ -1,7 +1,13 @@
 //! Stateless C interface; outputs are written only on status 0; returned strings are static.
+//!
+//! Input arrays use a pointer and length; output arrays use a pointer, capacity and count
+//! pointer. Every pointer except `detail` must be non-null, even for zero length; null
+//! returns `RM_PADIC_NULL_POINTER + 256 * (argument index + 1)` (indices start at zero).
+//! Results are staged in bounded stack buffers; success copies only `count` entries.
+//! Errors leave output arrays and counts unchanged. A null `detail` is allowed.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_padic::{Error, Padic, arith, convert, gamma, logexp, roots};
+use ricemath_padic::{Error, Padic, arith, convert, expansion, gamma, hensel, logexp, roots};
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -559,6 +565,169 @@ pub unsafe extern "C" fn rm_padic_padic_abs(
         write!(out_den, int128_from_u128(b));
     })
 }
+// These macros are used only within checked C boundaries.
+macro_rules! read_array {
+    ($p:ident, $len:ident) => {{
+        // SAFETY: The caller supplies a readable array of this length; call checked non-null.
+        unsafe { core::slice::from_raw_parts($p, $len) }
+    }};
+}
+macro_rules! copy_results {
+    ($buffer:ident, $n:ident, $out:ident, $count:ident, $convert:expr) => {
+        for (index, value) in $buffer.iter().take($n).enumerate() {
+            let slot = $out.wrapping_add(index);
+            write!(slot, ($convert)(value));
+        }
+        write!($count, $n);
+    };
+}
+/// Return all known unit digits, lowest first.
+/// # Safety
+/// Non-null pointers must be aligned and valid for typed reads or writes, with `out_len`
+/// writable entries at `out`. Outputs and `detail` must not overlap any other argument.
+/// `detail` may be null; otherwise it is writable for one struct per call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_digits(
+    x: *const RmPadicValue,
+    out: *mut u64,
+    out_len: usize,
+    count: *mut usize,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    let inputs = &["x", "out", "out_len", "count"];
+    finish(
+        call_fault(
+            inputs,
+            &[x.is_null(), out.is_null(), false, count.is_null()],
+            || {
+                let x = read_value!(x, 1);
+                let mut buffer = [0; 62];
+                let n = expansion::digits(&x, buffer.split_at_mut(out_len.min(62)).0)
+                    .map_err(|e| fault_of(&e, inputs))?;
+                copy_results!(buffer, n, out, count, |v: &u64| *v);
+                Ok(())
+            },
+        ),
+        detail,
+    )
+}
+/// Construct a value from lowest-first digits.
+/// # Safety
+/// Non-null pointers must be aligned and valid for typed reads or writes; `digits` has
+/// `digits_len` readable entries. Outputs and `detail` must not overlap another argument.
+/// `detail` may be null; otherwise it is writable for one struct per call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_from_digits(
+    p: u64,
+    val: i32,
+    digits: *const u64,
+    digits_len: usize,
+    out: *mut RmPadicValue,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    run!(detail; [p, val, digits, digits_len, out]; [false, false, digits.is_null(), false, out.is_null()]; {
+        let digits = read_array!(digits, digits_len);
+        write!(out, value_of(&expansion::from_digits(p, val, digits)?));
+    })
+}
+/// Reconstruct a bounded rational as signed numerator and denominator bits.
+/// # Safety
+/// Non-null pointers must be aligned and valid for typed reads or writes.
+/// Outputs and `detail` must not overlap any other argument.
+/// `detail` may be null; otherwise it is writable for one struct per call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_to_rational(
+    x: *const RmPadicValue,
+    out_num: *mut RmPadicInt128,
+    out_den: *mut RmPadicInt128,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    let inputs = &["x", "out_num", "out_den"];
+    finish(
+        call_fault(
+            inputs,
+            &[x.is_null(), out_num.is_null(), out_den.is_null()],
+            || {
+                let x = read_value!(x, 1);
+                let (num, den) = expansion::to_rational(&x).map_err(|e| fault_of(&e, inputs))?;
+                write!(out_num, int128_from_i128(num));
+                write!(out_den, int128_from_i128(den));
+                Ok(())
+            },
+        ),
+        detail,
+    )
+}
+/// Return polynomial roots modulo `p` in ascending order.
+/// # Safety
+/// Non-null pointers must be aligned and valid for typed reads or writes; `coeffs` has
+/// `coeffs_len` readable entries and `out` has `out_len` writable entries.
+/// Outputs and `detail` must not overlap any other argument. `detail` may be null;
+/// otherwise it is writable for one struct per call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_roots_mod_p(
+    p: u64,
+    coeffs: *const i64,
+    coeffs_len: usize,
+    out: *mut u64,
+    out_len: usize,
+    count: *mut usize,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    run!(detail; [p, coeffs, coeffs_len, out, out_len, count];
+        [false, coeffs.is_null(), false, out.is_null(), false, count.is_null()]; {
+        let coeffs = read_array!(coeffs, coeffs_len);
+        let mut buffer = [0; 32];
+        let n = hensel::roots_mod_p(p, coeffs, buffer.split_at_mut(out_len.min(32)).0)?;
+        copy_results!(buffer, n, out, count, |v: &u64| *v);
+    })
+}
+/// Lift one simple polynomial root to the requested absolute precision.
+/// # Safety
+/// Non-null pointers must be aligned and valid for typed reads or writes; `coeffs` has
+/// `coeffs_len` readable entries. Outputs and `detail` must not overlap another argument.
+/// `detail` may be null; otherwise it is writable for one struct per call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_hensel_lift(
+    p: u64,
+    coeffs: *const i64,
+    coeffs_len: usize,
+    a0: u64,
+    prec: u32,
+    out: *mut RmPadicValue,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    run!(detail; [p, coeffs, coeffs_len, a0, prec, out];
+        [false, coeffs.is_null(), false, false, false, out.is_null()]; {
+        let coeffs = read_array!(coeffs, coeffs_len);
+        write!(out, value_of(&hensel::hensel_lift(p, coeffs, a0, prec)?));
+    })
+}
+/// Return the lifts of all simple polynomial roots in residue order.
+/// # Safety
+/// Non-null pointers must be aligned and valid for typed reads or writes; `coeffs` has
+/// `coeffs_len` readable entries and `out` has `out_len` writable entries.
+/// Outputs and `detail` must not overlap any other argument. `detail` may be null;
+/// otherwise it is writable for one struct per call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_padic_simple_roots(
+    p: u64,
+    coeffs: *const i64,
+    coeffs_len: usize,
+    prec: u32,
+    out: *mut RmPadicValue,
+    out_len: usize,
+    count: *mut usize,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    run!(detail; [p, coeffs, coeffs_len, prec, out, out_len, count];
+        [false, coeffs.is_null(), false, false, out.is_null(), false, count.is_null()]; {
+        let coeffs = read_array!(coeffs, coeffs_len);
+        let mut buffer = [Padic::zero(2, 0)?; 32];
+        let n = hensel::simple_roots(p, coeffs, prec, buffer.split_at_mut(out_len.min(32)).0)?;
+        copy_results!(buffer, n, out, count, value_of);
+    })
+}
 /// Return the low-byte status kind.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -616,6 +785,121 @@ mod tests {
             // SAFETY: Non-null pointers refer to live, aligned local values of the right type.
             unsafe { $f($($arg),*, ptr::null_mut()) }
         }};
+    }
+    // Given the core examples, when the C exports run, then results and tails agree.
+    #[test]
+    fn expansion_examples() {
+        let mut out = [99; 5];
+        let mut count = 99;
+        for x in [Padic::new(5, 0, 7, 3).unwrap(), Padic::zero(5, 4).unwrap()] {
+            let v = value_of(&x);
+            out.fill(99);
+            eq!(invoke!(rm_padic_digits(&raw const v, out.as_mut_ptr(), 5, &raw mut count)); 0);
+            let mut expected = [99; 5];
+            eq!(Ok(count); ricemath_padic::digits(&x, &mut expected));
+            eq!(out; expected);
+            eq!(count; if x.is_zero() { 0 } else { 3 });
+        }
+        let ds = [0, 2, 1];
+        let marker = value_of(&Padic::zero(2, 0).unwrap());
+        let mut value = marker;
+        eq!(invoke!(rm_padic_from_digits(5, -1, ds.as_ptr(), ds.len(), &raw mut value)); 0);
+        eq!(value; value_of(&ricemath_padic::from_digits(5, -1, &ds).unwrap()));
+        eq!((value.val, value.unit, value.prec); (0, 7, 2));
+        let x = ricemath_padic::from_rational(7, -2, 3, 5).unwrap();
+        let v = value_of(&x);
+        let (mut num, mut den) = (int128_from_i128(99), int128_from_i128(99));
+        eq!(invoke!(rm_padic_to_rational(&raw const v, &raw mut num, &raw mut den)); 0);
+        eq!((int128_of(&num), int128_of(&den)); (-2, 3));
+        eq!(Ok((int128_of(&num), int128_of(&den))); ricemath_padic::to_rational(&x));
+    }
+    // Given polynomial examples, when C exports run, then roots agree with the core.
+    #[test]
+    fn hensel_examples() {
+        let marker = value_of(&Padic::zero(2, 0).unwrap());
+        let (mut value, mut out, mut count) = (marker, [99; 5], 99);
+        let cs = [-2, 0, 1];
+        eq!(invoke!(rm_padic_roots_mod_p(7, cs.as_ptr(), cs.len(), out.as_mut_ptr(), 5, &raw mut count)); 0);
+        let mut expected = [99; 5];
+        eq!(Ok(count); ricemath_padic::roots_mod_p(7, &cs, &mut expected));
+        eq!(out; expected);
+        eq!(out; [3, 4, 99, 99, 99]);
+        eq!(invoke!(rm_padic_hensel_lift(7, cs.as_ptr(), cs.len(), 3, 2, &raw mut value)); 0);
+        eq!(value; value_of(&ricemath_padic::hensel_lift(7, &cs, 3, 2).unwrap()));
+        eq!((value.unit, value.prec); (10, 2));
+        let mut values = [marker; 100];
+        eq!(invoke!(rm_padic_simple_roots(7, cs.as_ptr(), cs.len(), 2, values.as_mut_ptr(), 100, &raw mut count)); 0);
+        let mut core = [Padic::zero(2, 0).unwrap(); 100];
+        eq!(Ok(count); ricemath_padic::simple_roots(7, &cs, 2, &mut core));
+        eq!(values; core.map(|x| value_of(&x)));
+        eq!((count, values[0].unit, values[1].unit); (2, 10, 39));
+        assert!(values.iter().skip(count).all(|v| *v == marker));
+    }
+    // Given invalid arrays, when called, then status codes identify C arguments and writes stop.
+    #[test]
+    fn expansion_and_hensel_errors() {
+        let x = value_of(&Padic::new(5, 0, 7, 3).unwrap());
+        let (mut out, mut count) = ([99; 5], 99);
+        eq!(invoke!(rm_padic_digits(&raw const x, out.as_mut_ptr(), 2, &raw mut count)); 513);
+        let cs = [-2, 0, 1];
+        eq!(invoke!(rm_padic_roots_mod_p(7, cs.as_ptr(), 3, out.as_mut_ptr(), 1, &raw mut count)); 1025);
+        let long = [1; 34];
+        for len in [0, 34] {
+            eq!(invoke!(rm_padic_roots_mod_p(7, long.as_ptr(), len, out.as_mut_ptr(), 5, &raw mut count)); 513);
+        }
+        eq!(invoke!(rm_padic_roots_mod_p(7, ptr::null(), 0, out.as_mut_ptr(), 5, &raw mut count)); 515);
+        eq!((out, count); ([99; 5], 99));
+        let mut value = x;
+        for (a0, code) in [(7, 1025), (2, 2)] {
+            eq!(invoke!(rm_padic_hensel_lift(7, cs.as_ptr(), 3, a0, 2, &raw mut value)); code);
+            eq!(value; x);
+        }
+        eq!(invoke!(rm_padic_from_digits(5, 0, [5].as_ptr(), 1, &raw mut value)); 769);
+        eq!(value; x);
+        let row = include_str!("../../tests/fixtures/exact.tsv")
+            .lines()
+            .find(|s| s.starts_with("to_rational\t") && s.contains("NoValue"))
+            .unwrap();
+        let mut fields = row.split('\t');
+        let p = fields.nth(2).unwrap().parse().unwrap();
+        let mut args = fields.next().unwrap().split(':');
+        let val = args.next().unwrap().parse().unwrap();
+        let unit = args.next().unwrap().parse().unwrap();
+        let prec = args.next().unwrap().parse().unwrap();
+        let v = value_of(&Padic::new(p, val, unit, prec).unwrap());
+        let marker = int128_from_i128(99);
+        let (mut num, mut den) = (marker, marker);
+        eq!(invoke!(rm_padic_to_rational(&raw const v, &raw mut num, &raw mut den)); 2);
+        eq!((num, den); (marker, marker));
+        let mut values = [x; 5];
+        eq!(invoke!(rm_padic_simple_roots(7, cs.as_ptr(), 3, 2, values.as_mut_ptr(), 5, ptr::null_mut())); 1795);
+        eq!(values; [x; 5]);
+    }
+    // Given dirty or null details, when array exports fail, then codes and untouched outputs agree.
+    #[test]
+    fn expansion_and_hensel_details() {
+        let x = value_of(&Padic::new(5, 0, 7, 3).unwrap());
+        let cs = [-2, 0, 1];
+        for with_detail in [true, false] {
+            let (mut value, mut out, mut count) = (x, [99; 5], 99);
+            macro_rules! details {
+                ($f:ident($($arg:expr),*); $code:expr, $field:expr, $reason:expr) => {{
+                    let mut d = dirty_detail();
+                    let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+                    // SAFETY: Each non-null pointer refers to distinct aligned local storage.
+                    eq!(unsafe { $f($($arg),*, detail) }; $code);
+                    if with_detail { check_detail(&d, $code, $field, $reason); }
+                    else { eq!(d; dirty_detail()); }
+                }};
+            }
+            details!(rm_padic_hensel_lift(7, cs.as_ptr(), 3, 7, 2, &raw mut value);
+                1025, "a0", "must be below p");
+            details!(rm_padic_digits(&raw const x, out.as_mut_ptr(), 2, &raw mut count);
+                513, "out", "must hold all known digits");
+            details!(rm_padic_simple_roots(7, cs.as_ptr(), 3, 2, &raw mut value, 1, ptr::null_mut());
+                1795, "count", "the pointer is null");
+            eq!((value, out, count); (x, [99; 5], 99));
+        }
     }
     fn check_value(
         code: i32,
