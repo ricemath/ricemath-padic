@@ -7,3 +7,5 @@ Added replay and property tests first; generator independently lifts primitive v
 Baseline test failed with unresolved imports as expected. Implemented all three APIs; generator now resolves all 20 forms (75 rows).
 Focused tests pass in 0.03 seconds. Added anisotropic dimension-four oracle cases; running the full gate.
 Full gate has passed specs, documentation checks, formatting, clippy and lint checks; Rust suites continue.
+Expanded tests to negative valuations, valuation overflow and minimal odd precision; all oracle forms resolve, including anisotropic quaternary forms.
+First complete gate ended GATE GREEN, including no_std host tests and the microcontroller build. Rerunning after final edge-case tests.

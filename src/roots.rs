@@ -375,10 +375,11 @@ fn check_form(diag: &[Padic]) -> Result<&Padic, Error> {
 /// # See also
 /// [`hasse_invariant`], [`square_class`].
 pub fn form_discriminant(diag: &[Padic]) -> Result<i128, Error> {
-    let mut determinant = *check_form(diag)?;
-    for a in diag.iter().skip(1) {
-        determinant = crate::arith::mul(&determinant, a)?;
-    }
+    let first = *check_form(diag)?;
+    let determinant = diag
+        .iter()
+        .skip(1)
+        .try_fold(first, |a, b| crate::arith::mul(&a, b))?;
     square_class(&determinant)
 }
 

@@ -71,6 +71,8 @@ def main() -> None:
     args = parser.parse_args()
     rows, dropped = [], 0
     for p, n in product((2, 3, 5, 7), range(1, 6)):
+        if n == 1 and p > 3:
+            continue
         diag = tuple((-1)**i * (i + 1) * p**(i % 3) for i in range(n))
         if n == 4:
             u = next((t for t in range(2, p) if hilbert(t, p, p) == -1), 1)

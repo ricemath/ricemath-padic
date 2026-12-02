@@ -29,9 +29,6 @@ is_isotropic	3	0:1:8@3;0:6559:8@3;1:6560:8@3;1:2:8@3	-	false	false
 form_discriminant	3	0:1:8@3;1:6559:8@3;3:1:8@3;0:6557:8@3;1:5:8@3	-	3	3
 hasse_invariant	3	0:1:8@3;1:6559:8@3;3:1:8@3;0:6557:8@3;1:5:8@3	-	1	1
 is_isotropic	3	0:1:8@3;1:6559:8@3;3:1:8@3;0:6557:8@3;1:5:8@3	-	true	true
-form_discriminant	5	0:1:8@5	-	1	1
-hasse_invariant	5	0:1:8@5	-	1	1
-is_isotropic	5	0:1:8@5	-	false	false
 form_discriminant	5	0:1:8@5;1:390623:8@5	-	10	10
 hasse_invariant	5	0:1:8@5;1:390623:8@5	-	1	1
 is_isotropic	5	0:1:8@5;1:390623:8@5	-	false	false
@@ -44,9 +41,6 @@ is_isotropic	5	0:1:8@5;0:390623:8@5;1:390624:8@5;1:2:8@5	-	false	false
 form_discriminant	5	0:1:8@5;1:390623:8@5;2:3:8@5;0:390621:8@5;2:1:8@5	-	5	5
 hasse_invariant	5	0:1:8@5;1:390623:8@5;2:3:8@5;0:390621:8@5;2:1:8@5	-	-1	-1
 is_isotropic	5	0:1:8@5;1:390623:8@5;2:3:8@5;0:390621:8@5;2:1:8@5	-	true	true
-form_discriminant	7	0:1:8@7	-	1	1
-hasse_invariant	7	0:1:8@7	-	1	1
-is_isotropic	7	0:1:8@7	-	false	false
 form_discriminant	7	0:1:8@7;1:5764799:8@7	-	21	21
 hasse_invariant	7	0:1:8@7;1:5764799:8@7	-	1	1
 is_isotropic	7	0:1:8@7;1:5764799:8@7	-	false	false
