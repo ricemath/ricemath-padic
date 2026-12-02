@@ -83,7 +83,8 @@ def declaration(name: str, args: str, result: str) -> str:
 def group(name: str) -> str:
     """Identify the core module for a declaration without changing source order."""
     groups = {"constructors": "new zero",
-              "valuation": "valuation rational_valuation factorial_valuation binomial_valuation padic_abs",
+              "valuation": ("valuation rational_valuation factorial_valuation "
+                            "binomial_valuation padic_abs"),
               "convert": "from_integer from_rational", "arith": "add sub mul div neg inverse pow",
               "logexp": "log exp", "gamma": "morita_gamma", "roots": "sqrt is_square teichmuller",
               "expansion": "digits from_digits to_rational",
