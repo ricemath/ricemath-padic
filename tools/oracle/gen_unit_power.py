@@ -41,7 +41,7 @@ def evaluate(name: str, p: int, x: tuple, arg: tuple | int, q: int) -> tuple:
                 raise F.no_value()
             s = F.val_int(p, u - 1) if u != 1 else r
             b = min(r, F.abs_prec(arg) + s)
-            exponent = arg[1] * p**arg[0]
+            exponent = 0 if arg[1] == 0 or arg[0] >= b else arg[1] * p**arg[0]
         else:
             if arg == 0 or arg % p == 0:
                 raise F.invalid("n")
