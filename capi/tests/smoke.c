@@ -1,0 +1,102 @@
+/* Given the Rust ABI, when C99 calls every export, then layouts and exact examples agree. */
+#include "ricemath_padic.h"
+#include <stdio.h>
+#include <string.h>
+static unsigned int checks = 0;
+static int failed = 0;
+static void check(int ok, const char *name) {
+    ++checks;
+    if (!ok) { (void)printf("FAIL: %s\n", name); failed = 1; }
+}
+static int same(rm_padic_value a, rm_padic_value b) {
+    return a.p == b.p && a.val == b.val && a.unit == b.unit && a.prec == b.prec;
+}
+#define CHECK(expr) check((expr), #expr)
+static void check_layout(void) {
+    rm_padic_int128 bits = rm_padic_int128_from_i64(-1);
+    CHECK(sizeof(rm_padic_value) == 24); CHECK(offsetof(rm_padic_value, p) == 0);
+    CHECK(offsetof(rm_padic_value, unit) == 8); CHECK(offsetof(rm_padic_value, val) == 16);
+    CHECK(offsetof(rm_padic_value, prec) == 20);
+    CHECK(sizeof(rm_padic_int128) == 16); CHECK(offsetof(rm_padic_int128, lo) == 0);
+    CHECK(offsetof(rm_padic_int128, hi) == 8);
+    CHECK(bits.lo == UINT64_MAX && bits.hi == UINT64_MAX);
+    bits = rm_padic_int128_from_u64(5);
+    CHECK(bits.lo == 5 && bits.hi == 0);
+}
+int main(void) {
+    rm_padic_value a = {5, 417, -1, 4}; rm_padic_value b = {5, 2, -1, 4}; rm_padic_value out = a; rm_padic_value temp = a;
+    rm_padic_value values[2] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
+    rm_padic_value square = {5, 4, 0, 6}; rm_padic_value logarithm = {5, 6, 0, 8};
+    rm_padic_value exponential = {5, 1, 1, 8}; rm_padic_value gamma = {5, 3, 0, 6};
+    rm_padic_int128 n = rm_padic_int128_from_i64(-96); rm_padic_int128 zero = rm_padic_int128_from_i64(0);
+    rm_padic_int128 two = rm_padic_int128_from_i64(2); rm_padic_int128 den = rm_padic_int128_from_i64(27);
+    rm_padic_int128 num = rm_padic_int128_from_i64(-2); rm_padic_int128 three = rm_padic_int128_from_i64(3);
+    rm_padic_int128 rn = zero; rm_padic_int128 rd = zero;
+    uint32_t valuation = 99;
+    int32_t signed_out = 99;
+    uint64_t integer_out = 99; uint64_t digits[4] = {99, 99, 99, 99};
+    const uint64_t input_digits[3] = {0, 2, 1};
+    const int64_t coeffs[3] = {-2, 0, 1};
+    const char *const names[6] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
+    size_t count = 99;
+    check_layout();
+    CHECK(rm_padic_new(5, -1, 417, 4, &out, NULL) == 0);
+    CHECK(same(out, a));
+    CHECK(rm_padic_zero(7, 3, &out, NULL) == 0);
+    CHECK(out.p == 7 && out.val == 3 && out.unit == 0 && out.prec == 0);
+    CHECK(rm_padic_valuation(2, &n, &valuation, NULL) == 0); CHECK(valuation == 5);
+    CHECK(rm_padic_rational_valuation(3, &two, &den, &signed_out, NULL) == 0); CHECK(signed_out == -3);
+    CHECK(rm_padic_factorial_valuation(2, 10, &integer_out, NULL) == 0); CHECK(integer_out == 8);
+    CHECK(rm_padic_binomial_valuation(2, 10, 3, &integer_out, NULL) == 0); CHECK(integer_out == 3);
+    CHECK(rm_padic_padic_abs(3, &two, &den, &rn, &rd, NULL) == 0);
+    CHECK(rn.lo == 27 && rn.hi == 0 && rd.lo == 1 && rd.hi == 0);
+    CHECK(rm_padic_from_integer(5, &n, 4, &out, NULL) == 0);
+    CHECK(rm_padic_from_rational(7, &num, &three, 5, &out, NULL) == 0);
+    CHECK(rm_padic_to_rational(&out, &rn, &rd, NULL) == 0);
+    CHECK(rn.lo == num.lo && rn.hi == num.hi && rd.lo == 3 && rd.hi == 0);
+    out.p = 5; out.val = 0; out.unit = 7; out.prec = 3;
+    CHECK(rm_padic_digits(&out, digits, 4, &count, NULL) == 0);
+    CHECK(count == 3 && digits[0] == 2 && digits[1] == 1 && digits[2] == 0 && digits[3] == 99);
+    CHECK(rm_padic_from_digits(5, -1, input_digits, 3, &out, NULL) == 0);
+    CHECK(out.p == 5 && out.val == 0 && out.unit == 7 && out.prec == 2);
+    CHECK(rm_padic_roots_mod_p(7, coeffs, 3, digits, 4, &count, NULL) == 0);
+    CHECK(count == 2 && digits[0] == 3 && digits[1] == 4);
+    CHECK(rm_padic_hensel_lift(7, coeffs, 3, 3, 2, &out, NULL) == 0); CHECK(out.unit == 10);
+    CHECK(rm_padic_simple_roots(7, coeffs, 3, 2, values, 2, &count, NULL) == 0);
+    CHECK(count == 2 && values[0].unit == 10 && values[1].unit == 39);
+    CHECK(rm_padic_add(&a, &b, &temp, NULL) == 0);
+    CHECK(rm_padic_sub(&temp, &b, &out, NULL) == 0);
+    CHECK(same(out, a));
+    CHECK(rm_padic_inverse(&a, &temp, NULL) == 0);
+    CHECK(rm_padic_mul(&a, &temp, &out, NULL) == 0);
+    CHECK(out.unit == 1 && out.val == 0);
+    CHECK(rm_padic_div(&a, &b, &out, NULL) == 0);
+    CHECK(rm_padic_neg(&a, &out, NULL) == 0);
+    CHECK(rm_padic_pow(&a, -3, &out, NULL) == 0);
+    CHECK(rm_padic_log(&logarithm, &out, NULL) == 0);
+    CHECK(rm_padic_exp(&exponential, &out, NULL) == 0);
+    CHECK(rm_padic_morita_gamma(&gamma, &out, NULL) == 0);
+    CHECK(rm_padic_sqrt(&square, &out, NULL) == 0);
+    CHECK(rm_padic_is_square(&square, &signed_out, NULL) == 0);
+    CHECK(signed_out == 1);
+    CHECK(rm_padic_teichmuller(5, 2, 6, &out, NULL) == 0);
+    out = a;
+    CHECK(rm_padic_new(4, 0, 1, 1, &out, NULL) == 257);
+    CHECK(same(out, a));
+    CHECK(rm_padic_error_kind(257) == 1);
+    CHECK(strcmp(rm_padic_error_kind_name(257), "invalid_input") == 0);
+    CHECK(rm_padic_valuation(2, &zero, &valuation, NULL) == 2);
+    CHECK(valuation == 5);
+    CHECK(rm_padic_valuation(2, &n, NULL, NULL) == 771);
+    b.p = 7;
+    CHECK(rm_padic_add(&a, &b, &out, NULL) == 513);
+    CHECK(same(out, a));
+    for (int32_t code = 0; code <= 5; ++code) {
+        CHECK(rm_padic_error_kind(code) == code);
+        CHECK(strcmp(rm_padic_error_kind_name(code), names[code]) == 0);
+    }
+    CHECK(strcmp(rm_padic_error_kind_name(99), "unknown") == 0);
+    CHECK(rm_padic_version()[0] != '\0');
+    (void)printf("%u checks\n", checks);
+    return failed;
+}
