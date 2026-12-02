@@ -26,6 +26,99 @@ pub const RM_PADIC_UNKNOWN_ERROR: i32 = 5;
 pub const RM_PADIC_MAX_MODULUS: u64 = ricemath_padic::MAX_MODULUS;
 /// Largest absolute valuation.
 pub const RM_PADIC_MAX_VALUATION: i32 = ricemath_padic::MAX_VALUATION;
+/// The `expected` integer is present.
+pub const RM_PADIC_DETAIL_EXPECTED: u32 = 1;
+/// The `found` integer is present.
+pub const RM_PADIC_DETAIL_FOUND: u32 = 2;
+/// The `index` integer is present.
+pub const RM_PADIC_DETAIL_INDEX: u32 = 4;
+/// The `expected_value` number is present.
+pub const RM_PADIC_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The `found_value` number is present.
+pub const RM_PADIC_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error details; numbers are valid only when their presence bit is set.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmPadicErrorDetail {
+    /// Status code, zero on success.
+    pub code: i32,
+    /// Presence bits for numeric fields; currently always zero.
+    pub set: u32,
+    /// Expected integer, or zero when absent.
+    pub expected: u64,
+    /// Found integer, or zero when absent.
+    pub found: u64,
+    /// Index, or zero when absent.
+    pub index: u64,
+    /// Expected numeric value, or zero when absent.
+    pub expected_value: f64,
+    /// Found numeric value, or zero when absent.
+    pub found_value: f64,
+    /// Core field name or C pointer argument, NUL-terminated UTF-8.
+    pub field: [c_char; 32],
+    /// Reason, NUL-terminated UTF-8.
+    pub reason: [c_char; 128],
+}
+const EMPTY_DETAIL: RmPadicErrorDetail = RmPadicErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+/// Compact error carried until the final C boundary write.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+/// Preserve the core field and reason with the C argument status code.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+impl Fault {
+    /// Build zero-filled caller details with UTF-8 texts cut at character boundaries.
+    #[must_use]
+    pub fn detail(&self) -> RmPadicErrorDetail {
+        let mut result = EMPTY_DETAIL;
+        result.code = self.code;
+        copy_text(self.field, &mut result.field);
+        copy_text(self.reason, &mut result.reason);
+        result
+    }
+}
+fn copy_text(text: &str, dest: &mut [c_char]) {
+    let mut length = text.len().min(dest.len().saturating_sub(1));
+    while !text.is_char_boundary(length) {
+        length -= 1;
+    }
+    for (slot, byte) in dest.iter_mut().zip(text.bytes().take(length)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+}
+fn finish(result: Result<(), Fault>, detail: *mut RmPadicErrorDetail) -> i32 {
+    let value = result.map_or_else(|fault| fault.detail(), |()| EMPTY_DETAIL);
+    if !detail.is_null() {
+        // SAFETY: The export's caller supplies aligned, writable, nonoverlapping storage.
+        unsafe { detail.write(value) };
+    }
+    value.code
+}
 /// Normal form `p^val * unit + O(p^(val + prec))`; zero has `unit = prec = 0`.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,19 +190,31 @@ pub fn int128_from_u128(n: u128) -> RmPadicInt128 {
         hi: u64::from_le_bytes([i, j, k, l, m, n, o, p]),
     }
 }
-fn call(inputs: &[&str], nulls: &[bool], f: impl FnOnce() -> Result<(), Error>) -> i32 {
-    for (null, k) in nulls.iter().zip(1_i32..) {
+fn call<T>(
+    inputs: &[&'static str],
+    nulls: &[bool],
+    f: impl FnOnce() -> Result<T, Error>,
+) -> Result<T, Fault> {
+    for ((null, field), k) in nulls.iter().zip(inputs).zip(1_i32..) {
         if *null {
-            return RM_PADIC_NULL_POINTER + 256 * k;
+            return Err(Fault {
+                code: RM_PADIC_NULL_POINTER + 256 * k,
+                field,
+                reason: "the pointer is null",
+            });
         }
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_PADIC_PANIC;
+        return Err(Fault {
+            code: RM_PADIC_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = f();
-    result.map_or_else(|e| error_code(&e, inputs), |()| RM_PADIC_OK)
+    result.map_err(|e| fault_of(&e, inputs))
 }
 // These macros expand only inside exports, after call has checked every pointer.
 macro_rules! read_int {
@@ -126,13 +231,16 @@ macro_rules! write {
     }};
 }
 macro_rules! run {
-    ([$($arg:ident),*]; $nulls:expr; $body:block) => {
-        call(&[$(stringify!($arg)),*], &$nulls, || { $body; Ok(()) })
+    ($detail:ident; [$($arg:ident),*]; $nulls:expr; $body:block) => {
+        finish(call(&[$(stringify!($arg)),*], &$nulls, || { $body; Ok(()) }), $detail)
     };
 }
 /// Construct a checked normal form.
 /// # Safety
 /// `out` must be null or valid and aligned for one writable value.
+/// `detail` is null, or aligned and valid for a write of one struct, and does not
+/// overlap another argument (not checked). Each thread or task uses its own struct
+/// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_padic_new(
     p: u64,
@@ -140,62 +248,96 @@ pub unsafe extern "C" fn rm_padic_new(
     unit: u64,
     prec: u32,
     out: *mut RmPadicValue,
+    detail: *mut RmPadicErrorDetail,
 ) -> i32 {
-    run!([p, val, unit, prec, out]; [false, false, false, false, out.is_null()]; {
+    run!(detail; [p, val, unit, prec, out]; [false, false, false, false, out.is_null()]; {
         write!(out, value_of(&Padic::new(p, val, unit, prec)?));
     })
 }
 /// Construct zero with the given absolute precision exponent.
 /// # Safety
 /// `out` must be null or valid and aligned for one writable value.
+/// `detail` is null, or aligned and valid for a write of one struct, and does not
+/// overlap another argument (not checked). Each thread or task uses its own struct
+/// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_padic_zero(
     p: u64,
     absolute_precision: i32,
     out: *mut RmPadicValue,
+    detail: *mut RmPadicErrorDetail,
 ) -> i32 {
-    run!([p, absolute_precision, out]; [false, false, out.is_null()]; {
+    run!(detail; [p, absolute_precision, out]; [false, false, out.is_null()]; {
         write!(out, value_of(&Padic::zero(p, absolute_precision)?));
     })
 }
 /// Return the exponent of `p` in `n`.
 /// # Safety
 /// Non-null pointers must be aligned and valid for their typed read or write.
+/// `detail` is null, or aligned and valid for a write of one struct, and does not
+/// overlap another argument (not checked). Each thread or task uses its own struct
+/// for each call in progress.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_padic_valuation(p: u64, n: *const RmPadicInt128, out: *mut u32) -> i32 {
-    run!([p, n, out]; [false, n.is_null(), out.is_null()]; {
+pub unsafe extern "C" fn rm_padic_valuation(
+    p: u64,
+    n: *const RmPadicInt128,
+    out: *mut u32,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    run!(detail; [p, n, out]; [false, n.is_null(), out.is_null()]; {
         write!(out, ricemath_padic::valuation(p, read_int!(n))?);
     })
 }
 /// Return the exponent of `p` in `num / den`.
 /// # Safety
 /// Non-null pointers must be aligned and valid for their typed read or write.
+/// `detail` is null, or aligned and valid for a write of one struct, and does not
+/// overlap another argument (not checked). Each thread or task uses its own struct
+/// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_padic_rational_valuation(
     p: u64,
     num: *const RmPadicInt128,
     den: *const RmPadicInt128,
     out: *mut i32,
+    detail: *mut RmPadicErrorDetail,
 ) -> i32 {
-    run!([p, num, den, out]; [false, num.is_null(), den.is_null(), out.is_null()]; {
+    run!(detail; [p, num, den, out]; [false, num.is_null(), den.is_null(), out.is_null()]; {
         write!(out, ricemath_padic::rational_valuation(p, read_int!(num), read_int!(den))?);
     })
 }
 /// Return the exponent of `p` in `n!`.
 /// # Safety
 /// `out` must be null or valid and aligned for one writable value.
+/// `detail` is null, or aligned and valid for a write of one struct, and does not
+/// overlap another argument (not checked). Each thread or task uses its own struct
+/// for each call in progress.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_padic_factorial_valuation(p: u64, n: u64, out: *mut u64) -> i32 {
-    run!([p, n, out]; [false, false, out.is_null()]; {
+pub unsafe extern "C" fn rm_padic_factorial_valuation(
+    p: u64,
+    n: u64,
+    out: *mut u64,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    run!(detail; [p, n, out]; [false, false, out.is_null()]; {
         write!(out, ricemath_padic::factorial_valuation(p, n)?);
     })
 }
 /// Return the exponent of `p` in the binomial coefficient `C(n, k)`.
 /// # Safety
 /// `out` must be null or valid and aligned for one writable value.
+/// `detail` is null, or aligned and valid for a write of one struct, and does not
+/// overlap another argument (not checked). Each thread or task uses its own struct
+/// for each call in progress.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_padic_binomial_valuation(p: u64, n: u64, k: u64, out: *mut u64) -> i32 {
-    run!([p, n, k, out]; [false, false, false, out.is_null()]; {
+pub unsafe extern "C" fn rm_padic_binomial_valuation(
+    p: u64,
+    n: u64,
+    k: u64,
+    out: *mut u64,
+    detail: *mut RmPadicErrorDetail,
+) -> i32 {
+    run!(detail; [p, n, k, out]; [false, false, false, out.is_null()]; {
         write!(out, ricemath_padic::binomial_valuation(p, n, k)?);
     })
 }
@@ -203,6 +345,9 @@ pub unsafe extern "C" fn rm_padic_binomial_valuation(p: u64, n: u64, k: u64, out
 /// # Safety
 /// Non-null pointers must be aligned and valid for their typed read or write.
 /// Output pointers must refer to distinct storage.
+/// `detail` is null, or aligned and valid for a write of one struct, and does not
+/// overlap another argument (not checked). Each thread or task uses its own struct
+/// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_padic_padic_abs(
     p: u64,
@@ -210,8 +355,9 @@ pub unsafe extern "C" fn rm_padic_padic_abs(
     den: *const RmPadicInt128,
     out_num: *mut RmPadicInt128,
     out_den: *mut RmPadicInt128,
+    detail: *mut RmPadicErrorDetail,
 ) -> i32 {
-    run!([p, num, den, out_num, out_den]; [false, num.is_null(), den.is_null(), out_num.is_null(), out_den.is_null()]; {
+    run!(detail; [p, num, den, out_num, out_den]; [false, num.is_null(), den.is_null(), out_num.is_null(), out_den.is_null()]; {
         let (a, b) = ricemath_padic::padic_abs(p, read_int!(num), read_int!(den))?;
         write!(out_num, int128_from_u128(a));
         write!(out_den, int128_from_u128(b));
@@ -361,15 +507,26 @@ mod tests {
         eq!((offset_of!(RmPadicInt128, lo), offset_of!(RmPadicInt128, hi)); (0, 8));
     }
     fn dirty_detail() -> RmPadicErrorDetail {
-        RmPadicErrorDetail { code: -1, set: 31, expected: 9, found: 9, index: 9,
-            expected_value: 9.0, found_value: 9.0, field: [1; 32], reason: [1; 128] }
+        RmPadicErrorDetail {
+            code: -1,
+            set: 31,
+            expected: 9,
+            found: 9,
+            index: 9,
+            expected_value: 9.0,
+            found_value: 9.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
     }
     fn check_detail(d: &RmPadicErrorDetail, code: i32, field: &str, reason: &str) {
         eq!((d.code, d.set, d.expected, d.found, d.index); (code, 0, 0, 0, 0));
         eq!((d.expected_value.to_bits(), d.found_value.to_bits()); (0, 0));
         for (buffer, text) in [(d.field.as_slice(), field), (d.reason.as_slice(), reason)] {
             let mut bytes = [0; 128];
-            for (dest, source) in bytes.iter_mut().zip(buffer) { *dest = source.to_ne_bytes()[0]; }
+            for (dest, source) in bytes.iter_mut().zip(buffer) {
+                *dest = source.to_ne_bytes()[0];
+            }
             eq!(core::str::from_utf8(&bytes[..text.len()]); Ok(text));
             assert!(bytes.iter().skip(text.len()).all(|b| *b == 0));
         }
@@ -377,8 +534,17 @@ mod tests {
     // Given dirty caller storage, when an export fails, then details replace every field.
     fn detail_case(case: u32, with_detail: bool) -> RmPadicErrorDetail {
         let mut d = dirty_detail();
-        let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
-        let marker = RmPadicValue { p: 11, val: 0, unit: 1, prec: 1 };
+        let detail = if with_detail {
+            &raw mut d
+        } else {
+            ptr::null_mut()
+        };
+        let marker = RmPadicValue {
+            p: 11,
+            val: 0,
+            unit: 1,
+            prec: 1,
+        };
         let (mut out, mut v, mut r) = (marker, 99, 99);
         let [zero, one] = [0, 1].map(int128_from_i128);
         macro_rules! checked {
@@ -388,16 +554,49 @@ mod tests {
             }};
         }
         let (code, expected, field, reason) = match case {
-            0 => (checked!(rm_padic_new(4, 0, 1, 1, &raw mut out)), 257, "p", "must be a prime"),
-            1 => (checked!(rm_padic_new(5, 0, 10, 4, &raw mut out)), 769, "unit", "must be below p^prec and not divisible by p"),
-            2 => (checked!(rm_padic_rational_valuation(3, &raw const one, &raw const zero, &raw mut r)), 769, "den", "must not be 0"),
-            3 => (checked!(rm_padic_valuation(2, &raw const zero, &raw mut v)), 2, "", "the valuation of 0 is infinite"),
-            _ => (checked!(rm_padic_valuation(2, &raw const one, ptr::null_mut())), 771, "out", "the pointer is null"),
+            0 => (
+                checked!(rm_padic_new(4, 0, 1, 1, &raw mut out)),
+                257,
+                "p",
+                "must be a prime",
+            ),
+            1 => (
+                checked!(rm_padic_new(5, 0, 10, 4, &raw mut out)),
+                769,
+                "unit",
+                "must be below p^prec and not divisible by p",
+            ),
+            2 => (
+                checked!(rm_padic_rational_valuation(
+                    3,
+                    &raw const one,
+                    &raw const zero,
+                    &raw mut r
+                )),
+                769,
+                "den",
+                "must not be 0",
+            ),
+            3 => (
+                checked!(rm_padic_valuation(2, &raw const zero, &raw mut v)),
+                2,
+                "",
+                "the valuation of 0 is infinite",
+            ),
+            _ => (
+                checked!(rm_padic_valuation(2, &raw const one, ptr::null_mut())),
+                771,
+                "out",
+                "the pointer is null",
+            ),
         };
         eq!(code; expected);
         eq!((out, v, r); (marker, 99, 99));
-        if with_detail { check_detail(&d, expected, field, reason); }
-        else { eq!(d; dirty_detail()); }
+        if with_detail {
+            check_detail(&d, expected, field, reason);
+        } else {
+            eq!(d; dirty_detail());
+        }
         d
     }
     #[test]
@@ -413,7 +612,10 @@ mod tests {
     }
     #[test]
     fn error_details_and_success_reset() {
-        for case in 0..5 { detail_case(case, true); detail_case(case, false); }
+        for case in 0..5 {
+            detail_case(case, true);
+            detail_case(case, false);
+        }
         let mut d = detail_case(0, true);
         let mut out = 99;
         // SAFETY: Distinct, aligned output and detail storage are valid for writes.
@@ -423,14 +625,35 @@ mod tests {
     }
     #[test]
     fn core_fault_fields_and_utf8() {
-        check_detail(&fault_of(&Error::NoValue { reason: "r" }, &[]).detail(), 2, "", "r");
-        for (name, inputs, code) in [("den", &["p", "num", "den", "out"][..], 769), ("q", &["p"][..], 1)] {
-            check_detail(&fault_of(&Error::InvalidInput { name, reason: "r" }, inputs).detail(), code, name, "r");
+        check_detail(
+            &fault_of(&Error::NoValue { reason: "r" }, &[]).detail(),
+            2,
+            "",
+            "r",
+        );
+        for (name, inputs, code) in [
+            ("den", &["p", "num", "den", "out"][..], 769),
+            ("q", &["p"][..], 1),
+        ] {
+            check_detail(
+                &fault_of(&Error::InvalidInput { name, reason: "r" }, inputs).detail(),
+                code,
+                name,
+                "r",
+            );
         }
-        for text in ["1234567890123456789012345678901", "12345678901234567890123456789012",
-            "1234567890123456789012345678901234567890", "123456789012345678901234567890é"] {
+        for text in [
+            "1234567890123456789012345678901",
+            "12345678901234567890123456789012",
+            "1234567890123456789012345678901234567890",
+            "123456789012345678901234567890é",
+        ] {
             let length = if text.ends_with('é') { 30 } else { 31 };
-            let fault = Fault { code: 1, field: text, reason: text };
+            let fault = Fault {
+                code: 1,
+                field: text,
+                reason: text,
+            };
             check_detail(&fault.detail(), 1, &text[..length], text);
         }
     }
@@ -442,7 +665,8 @@ mod tests {
         eq!(finish(result, &raw mut d); 4);
         check_detail(&d, 4, "", "the library had an internal error");
         let handles = [0, 1, 2, 3].map(|case| std::thread::spawn(move || detail_case(case, true)));
-        for handle in handles { handle.join().unwrap(); }
+        for handle in handles {
+            handle.join().unwrap();
+        }
     }
-
 }
