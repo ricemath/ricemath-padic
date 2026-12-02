@@ -272,7 +272,7 @@ mod tests {
     macro_rules! invoke {
         ($f:ident($($arg:expr),* $(,)?)) => {{
             // SAFETY: Non-null pointers refer to live, aligned local values of the right type.
-            unsafe { $f($($arg),*) }
+            unsafe { $f($($arg),*, ptr::null_mut()) }
         }};
     }
     #[test]
@@ -360,4 +360,89 @@ mod tests {
         eq!((size_of::<RmPadicInt128>(), align_of::<RmPadicInt128>()); (16, 8));
         eq!((offset_of!(RmPadicInt128, lo), offset_of!(RmPadicInt128, hi)); (0, 8));
     }
+    fn dirty_detail() -> RmPadicErrorDetail {
+        RmPadicErrorDetail { code: -1, set: 31, expected: 9, found: 9, index: 9,
+            expected_value: 9.0, found_value: 9.0, field: [1; 32], reason: [1; 128] }
+    }
+    fn check_detail(d: &RmPadicErrorDetail, code: i32, field: &str, reason: &str) {
+        eq!((d.code, d.set, d.expected, d.found, d.index); (code, 0, 0, 0, 0));
+        eq!((d.expected_value.to_bits(), d.found_value.to_bits()); (0, 0));
+        for (buffer, text) in [(d.field.as_slice(), field), (d.reason.as_slice(), reason)] {
+            let mut bytes = [0; 128];
+            for (dest, source) in bytes.iter_mut().zip(buffer) { *dest = source.to_ne_bytes()[0]; }
+            eq!(core::str::from_utf8(&bytes[..text.len()]); Ok(text));
+            assert!(bytes.iter().skip(text.len()).all(|b| *b == 0));
+        }
+    }
+    // Given dirty caller storage, when an export fails, then details replace every field.
+    fn detail_case(case: u32, with_detail: bool) -> RmPadicErrorDetail {
+        let mut d = dirty_detail();
+        let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+        let marker = RmPadicValue { p: 11, val: 0, unit: 1, prec: 1 };
+        let (mut out, mut v, mut r) = (marker, 99, 99);
+        let [zero, one] = [0, 1].map(int128_from_i128);
+        macro_rules! checked {
+            ($f:ident($($arg:expr),*)) => {{
+                // SAFETY: All non-null pointers refer to distinct aligned local storage.
+                unsafe { $f($($arg),*, detail) }
+            }};
+        }
+        let (code, expected, field, reason) = match case {
+            0 => (checked!(rm_padic_new(4, 0, 1, 1, &raw mut out)), 257, "p", "must be a prime"),
+            1 => (checked!(rm_padic_new(5, 0, 10, 4, &raw mut out)), 769, "unit", "must be below p^prec and not divisible by p"),
+            2 => (checked!(rm_padic_rational_valuation(3, &raw const one, &raw const zero, &raw mut r)), 769, "den", "must not be 0"),
+            3 => (checked!(rm_padic_valuation(2, &raw const zero, &raw mut v)), 2, "", "the valuation of 0 is infinite"),
+            _ => (checked!(rm_padic_valuation(2, &raw const one, ptr::null_mut())), 771, "out", "the pointer is null"),
+        };
+        eq!(code; expected);
+        eq!((out, v, r); (marker, 99, 99));
+        if with_detail { check_detail(&d, expected, field, reason); }
+        else { eq!(d; dirty_detail()); }
+        d
+    }
+    #[test]
+    fn error_detail_layout() {
+        eq!(size_of::<RmPadicErrorDetail>(); 208);
+        eq!((offset_of!(RmPadicErrorDetail, code), offset_of!(RmPadicErrorDetail, set),
+            offset_of!(RmPadicErrorDetail, expected), offset_of!(RmPadicErrorDetail, found),
+            offset_of!(RmPadicErrorDetail, index), offset_of!(RmPadicErrorDetail, expected_value),
+            offset_of!(RmPadicErrorDetail, found_value), offset_of!(RmPadicErrorDetail, field),
+            offset_of!(RmPadicErrorDetail, reason)); (0, 4, 8, 16, 24, 32, 40, 48, 80));
+        eq!([RM_PADIC_DETAIL_EXPECTED, RM_PADIC_DETAIL_FOUND, RM_PADIC_DETAIL_INDEX,
+            RM_PADIC_DETAIL_EXPECTED_VALUE, RM_PADIC_DETAIL_FOUND_VALUE]; [1, 2, 4, 8, 16]);
+    }
+    #[test]
+    fn error_details_and_success_reset() {
+        for case in 0..5 { detail_case(case, true); detail_case(case, false); }
+        let mut d = detail_case(0, true);
+        let mut out = 99;
+        // SAFETY: Distinct, aligned output and detail storage are valid for writes.
+        eq!(unsafe { rm_padic_factorial_valuation(2, 10, &raw mut out, &raw mut d) }; 0);
+        eq!(out; 8);
+        check_detail(&d, 0, "", "");
+    }
+    #[test]
+    fn core_fault_fields_and_utf8() {
+        check_detail(&fault_of(&Error::NoValue { reason: "r" }, &[]).detail(), 2, "", "r");
+        for (name, inputs, code) in [("den", &["p", "num", "den", "out"][..], 769), ("q", &["p"][..], 1)] {
+            check_detail(&fault_of(&Error::InvalidInput { name, reason: "r" }, inputs).detail(), code, name, "r");
+        }
+        for text in ["1234567890123456789012345678901", "12345678901234567890123456789012",
+            "1234567890123456789012345678901234567890", "123456789012345678901234567890é"] {
+            let length = if text.ends_with('é') { 30 } else { 31 };
+            let fault = Fault { code: 1, field: text, reason: text };
+            check_detail(&fault.detail(), 1, &text[..length], text);
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail_and_independent_threads() {
+        let mut d = dirty_detail();
+        let result = call::<()>(&[], &[], || panic!("test panic"));
+        eq!(finish(result, &raw mut d); 4);
+        check_detail(&d, 4, "", "the library had an internal error");
+        let handles = [0, 1, 2, 3].map(|case| std::thread::spawn(move || detail_case(case, true)));
+        for handle in handles { handle.join().unwrap(); }
+    }
+
 }
