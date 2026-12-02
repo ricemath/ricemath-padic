@@ -47,9 +47,9 @@ fn gamma_blocks() {
             let lower = factorial_unit(p, n / p, prec).unwrap();
             let w = arith::div(&u, &lower).unwrap();
             let g = morita_gamma(&from_integer(p, i128::from(n + 1), prec).unwrap()).unwrap();
-            let modulus = p.pow(g.precision());
+            let modulus = p.pow(prec.min(g.precision()));
             let expected = if n % 2 == 0 {
-                modulus - g.unit()
+                modulus - g.unit() % modulus
             } else {
                 g.unit()
             };
