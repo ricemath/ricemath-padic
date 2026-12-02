@@ -5,3 +5,4 @@ Record elapsed Go gate time here for the launcher commit; git metadata is read-o
 Tests written first and observed failing because go/ has no module; implementation now adds the dependency-free module, errors, reader, and lint configuration.
 All six Go files and five gate steps are written; race tests and golangci-lint are compiling from the local toolchain cache. Next run the full gate and measure its Go section.
 Race tests passed. golangci-lint found one test above the complexity limit; split scalar parsing from list/missing tests. Its cache is read-only here, so subsequent standalone lint runs use a writable temporary cache.
+Configured Go lint now passes with zero issues; simulated absence of Go prints all five required SKIPPED lines and reaches GATE GREEN. Full gate is progressing through the unchanged Rust/C checks.
