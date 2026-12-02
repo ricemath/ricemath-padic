@@ -5,3 +5,4 @@ Run focused C library tests and tools/gate.sh; keep all implementation changes i
 - 2026-12-02T09:30:58Z launcher: no commit for 60 s; 640 s elapsed. Files changed so far: docs/worker-notes/demand-ff97ac5b734e4ee08067720eb1ac00dd.md.
 Added tests for all 15 exports, required failure and null cases, fixture-derived gamma rejection, and dirty error details; focused compilation fails on missing exports as expected.
 Implemented all exports with shared null/panic handling and conversion Fault remapping; all 13 focused C library tests pass. Checking formatting, lint, and the full gate next.
+Adjusted export macros to bind the supplied operand names directly, avoiding redundant closures; preserving one-line declarations with rustfmt skip attributes for header generation. Rechecking lint before the gate.

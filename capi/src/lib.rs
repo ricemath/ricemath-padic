@@ -269,7 +269,8 @@ macro_rules! padic_unary {
             finish(
                 call_fault(&["x", "out"], &[x.is_null(), out.is_null()], || {
                     let x = read_value!(x, 1);
-                    let value = ($core)(&x).map_err(|e| fault_of(&e, &["x", "out"]))?;
+                    let $x = &x;
+                    let value = ($core).map_err(|e| fault_of(&e, &["x", "out"]))?;
                     write!(out, value_of(&value));
                     Ok(())
                 }),
@@ -299,8 +300,8 @@ macro_rules! padic_binary {
                     || {
                         let a = read_value!(a, 1);
                         let b = read_value!(b, 2);
-                        let value =
-                            ($core)(&a, &b).map_err(|e| fault_of(&e, &["a", "b", "out"]))?;
+                        let ($a, $b) = (&a, &b);
+                        let value = ($core).map_err(|e| fault_of(&e, &["a", "b", "out"]))?;
                         write!(out, value_of(&value));
                         Ok(())
                     },
@@ -310,27 +311,26 @@ macro_rules! padic_binary {
         }
     };
 }
+// Keep export declarations on one line for the C header generator.
+#[rustfmt::skip]
 padic_binary!("Return the sum.", rm_padic_add, |a, b| arith::add(a, b));
-padic_binary!("Return the difference.", rm_padic_sub, |a, b| arith::sub(
-    a, b
-));
+#[rustfmt::skip]
+padic_binary!("Return the difference.", rm_padic_sub, |a, b| arith::sub(a, b));
+#[rustfmt::skip]
 padic_binary!("Return the product.", rm_padic_mul, |a, b| arith::mul(a, b));
-padic_binary!("Return the quotient.", rm_padic_div, |a, b| arith::div(
-    a, b
-));
-padic_unary!("Return the additive inverse.", rm_padic_neg, |x| Ok(
-    arith::neg(x)
-));
-padic_unary!("Return the inverse.", rm_padic_inverse, |x| arith::inverse(
-    x
-));
-padic_unary!("Return the Iwasawa logarithm.", rm_padic_log, |x| {
-    logexp::log(x)
-});
+#[rustfmt::skip]
+padic_binary!("Return the quotient.", rm_padic_div, |a, b| arith::div(a, b));
+#[rustfmt::skip]
+padic_unary!("Return the additive inverse.", rm_padic_neg, |x| Ok(arith::neg(x)));
+#[rustfmt::skip]
+padic_unary!("Return the inverse.", rm_padic_inverse, |x| arith::inverse(x));
+#[rustfmt::skip]
+padic_unary!("Return the Iwasawa logarithm.", rm_padic_log, |x| logexp::log(x));
+#[rustfmt::skip]
 padic_unary!("Return the exponential.", rm_padic_exp, |x| logexp::exp(x));
-padic_unary!("Return Morita's gamma.", rm_padic_morita_gamma, |x| {
-    gamma::morita_gamma(x)
-});
+#[rustfmt::skip]
+padic_unary!("Return Morita's gamma.", rm_padic_morita_gamma, |x| gamma::morita_gamma(x));
+#[rustfmt::skip]
 padic_unary!("Return a square root.", rm_padic_sqrt, |x| roots::sqrt(x));
 /// Raise a value to an integer power.
 /// # Safety
