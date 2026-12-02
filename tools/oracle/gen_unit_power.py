@@ -44,22 +44,23 @@ def evaluate(name: str, p: int, x: tuple, arg: tuple | int, q: int) -> tuple:
                 raise F.invalid(name_n)
             exponent = pow(arg, -1, p**r)
         result = (0, pow(u, exponent, p**b), b)
-    other = series_route(name, p, u, b, arg, exponent)
+    other = series_route(name, p, u, b, arg)
     if other != result:
         message = f"route S mismatch: {name} p={p} x={x}: {result} != {other}"
         raise RuntimeError(message)
     return result
 
 
-def series_route(name: str, p: int, u: int, b: int, arg: tuple | int, exponent: int) -> tuple:
+def series_route(name: str, p: int, u: int, b: int, arg: tuple | int) -> tuple:
     """Lift representatives, use log/exp series, and reduce to the promised precision."""
     hi = b + 3
     logarithm = F.log(p, (0, u, hi))
     ell = logarithm[1] * p**logarithm[0]
+    exponent = 1
     if name == "principal_root":
         exponent = pow(arg, -1, p**hi)
-    if name == "principal_unit":
-        exponent = 1
+    elif name == "unit_power":
+        exponent = 0 if arg[1] == 0 or arg[0] >= hi else arg[1] * p**arg[0]
     series = F.exp(p, F.normalized(p, 0, ell * exponent, hi))
     return (0, series[1] % p**b, b)
 

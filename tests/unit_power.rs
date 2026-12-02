@@ -1,13 +1,11 @@
 //! Exact principal-unit replay and algebraic identities (route P).
 #[cfg(test)]
 mod common;
-
 use ricemath_padic::arith::{add, mul, pow, sub};
 use ricemath_padic::convert::{from_integer, from_rational};
 use ricemath_padic::logexp::{exp, log, principal_root, principal_unit, unit_power};
 use ricemath_padic::roots::teichmuller;
 use ricemath_padic::{Error, Padic};
-
 #[test]
 fn principal_unit_identities() {
     for p in [2, 3, 5, 7, 101] {
@@ -26,7 +24,6 @@ fn principal_unit_identities() {
         }
     }
 }
-
 fn value(p: u64, text: &str) -> Padic {
     let (text, q) = text
         .split_once('@')
@@ -40,7 +37,6 @@ fn value(p: u64, text: &str) -> Padic {
     )
     .unwrap()
 }
-
 #[test]
 fn replay_exact_rows() {
     let mut count = 0;
@@ -70,7 +66,6 @@ fn replay_exact_rows() {
     }
     assert!(count >= 300);
 }
-
 #[test]
 fn powers_roots_and_series() {
     for p in [2_u64, 3, 5, 7, 101] {
@@ -106,7 +101,6 @@ fn powers_roots_and_series() {
         }
     }
 }
-
 #[test]
 fn exponent_uncertainty_and_extreme_valuations() {
     for p in [2_u64, 3, 5] {
