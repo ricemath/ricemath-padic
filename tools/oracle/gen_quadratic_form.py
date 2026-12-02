@@ -73,7 +73,7 @@ def main() -> None:
     for p, n in product((2, 3, 5, 7), range(1, 6)):
         if n == 1 and p > 3:
             continue
-        diag = tuple((-1)**i * (i + 1) * p**(i % 3) for i in range(n))
+        diag = tuple((-1)**i * (i + 1 if (i + 1) % p else 1) * p**(i % 3) for i in range(n))
         if n == 4:
             u = next((t for t in range(2, p) if hilbert(t, p, p) == -1), 1)
             diag = (1, 1, 1, 1) if p == 2 else (1, -u, -p, u*p)
