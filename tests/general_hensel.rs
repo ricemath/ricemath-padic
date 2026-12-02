@@ -46,7 +46,7 @@ fn replay_general_hensel() {
                 assert_eq!(value, 0, "{line}");
             }
             Err(Error::InvalidInput { name, .. }) => {
-                assert_eq!(error, format!("InvalidInput:{name}"), "{line}")
+                assert_eq!(error, format!("InvalidInput:{name}"), "{line}");
             }
             Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue", "{line}"),
             Err(other) => panic!("unexpected error: {other}"),
@@ -73,5 +73,13 @@ fn simple_lifts_agree_and_precision_truncates() {
         let low = hensel_lift_general(2, &[-17, 0, 1], 1, 1, prec).unwrap();
         let high = hensel_lift_general(2, &[-17, 0, 1], 1, 1, prec + 1).unwrap();
         assert_eq!(representative(low), representative(high) % 2_u64.pow(prec));
+    }
+    for (p, coefficients, a0) in [(7, vec![-2, 0, 1], 3), (5, vec![1, 0, 1], 2)] {
+        for prec in 1..10 {
+            assert_eq!(
+                hensel_lift_general(p, &coefficients, a0, 1, prec),
+                hensel_lift(p, &coefficients, a0, prec)
+            );
+        }
     }
 }
