@@ -41,7 +41,7 @@ fn replay_exact_rows() {
             ("-", Ok(y)) => assert_eq!(y, c[6], "{line}"),
             ("NoValue", Err(Error::NoValue { .. })) => {}
             (error, Err(Error::InvalidInput { name, .. })) => {
-                assert_eq!(error, format!("InvalidInput:{name}"))
+                assert_eq!(error, format!("InvalidInput:{name}"));
             }
             (_, other) => panic!("{line}: {other:?}"),
         }
@@ -97,7 +97,7 @@ fn extreme_exponents_and_input_errors() {
             Err(Error::NoValue { .. })
         ));
     }
-    for p in [0, 1, 4, 1048583] {
+    for p in [0, 1, 4, 1_048_583] {
         assert!(matches!(
             nth_root_count(p, 0),
             Err(Error::InvalidInput { name: "p", .. })

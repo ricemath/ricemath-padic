@@ -4,3 +4,4 @@ Keep changes within the row file set and this required progress record.
 Verify the focused tests, independent oracle, and full project gate before handing in.
 Generated 63 rows with decomposition checked against exhaustive modular roots; the focused test fails because the three requested APIs do not exist yet. Next implement the validated decomposition.
 Implemented all three APIs and spec; 63 exact replay cases plus root identities pass. Adding maximum precision/exponent and validation edge checks; fixing generator style before the gate.
+Maximum precision and u64::MAX exponent identities pass. First gate stopped on two test-only clippy style findings; corrected both and regenerated the oracle table before rerunning the full gate.
