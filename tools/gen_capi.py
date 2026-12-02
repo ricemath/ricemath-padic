@@ -46,6 +46,14 @@ def fail(line: str) -> None:
     sys.exit(2)
 
 
+def required(pattern: str, line: str) -> re.Match[str]:
+    """Match one source item or report that item as unsupported."""
+    match = re.fullmatch(pattern, line, re.DOTALL)
+    if match is None:
+        fail(line)
+    return match
+
+
 def c_type(rust: str) -> str:
     """Map a supported Rust ABI type, rejecting all others."""
     if rust.startswith("*const "):
@@ -65,30 +73,63 @@ def declaration(name: str, args: str, result: str) -> str:
                                   fields[-1] != "detail: *mut RmPadicErrorDetail"):
         fail(f"{name}({args}) -> {result}")
     for field in fields:
-        match = re.fullmatch(r"(\w+): (.+)", field)
-        if match is None:
-            fail(field)
+        match = required(r"(\w+): (.+)", field)
         key, kind = match.groups()
         params.append(f"{c_type(kind)}{'' if kind.startswith('*') else ' '}{key}")
-    return f"{c_type(result)}{'' if result.startswith('*') else ' '}{name}({', '.join(params) or 'void'});"
+    prefix = c_type(result) + ("" if result.startswith("*") else " ")
+    return f"{prefix}{name}({', '.join(params) or 'void'});"
 
 
 def group(name: str) -> str:
     """Identify the core module for a declaration without changing source order."""
-    groups = {"constructors": "new zero", "valuation": "valuation rational_valuation factorial_valuation binomial_valuation padic_abs",
+    groups = {"constructors": "new zero",
+              "valuation": "valuation rational_valuation factorial_valuation binomial_valuation padic_abs",
               "convert": "from_integer from_rational", "arith": "add sub mul div neg inverse pow",
               "logexp": "log exp", "gamma": "morita_gamma", "roots": "sqrt is_square teichmuller",
-              "expansion": "digits from_digits to_rational", "hensel": "roots_mod_p hensel_lift simple_roots",
+              "expansion": "digits from_digits to_rational",
+              "hensel": "roots_mod_p hensel_lift simple_roots",
               "status": "error_kind error_kind_name version"}
     return next((key for key, names in groups.items() if name.removeprefix("rm_padic_")
                  in names.split()), "exports")
 
 
+def data_item(line: str) -> str:
+    """Translate a constant or a C representation struct."""
+    output = []
+    constants = {"ricemath_padic::MAX_MODULUS": "4611686018427387904",
+                 "ricemath_padic::MAX_VALUATION": "1073741824"}
+    if line.startswith("pub const"):
+        match = required(r"pub const (\w+): (\w+) = (.+);", line)
+        name, kind, value = match.groups()
+        value = constants.get(value, value)
+        if not value.isdecimal() or kind not in {"i32", "u32", "u64"}:
+            fail(line)
+        literal = value if kind == "i32" else f"UINT{kind[1:]}_C({value})"
+        output.append(f"#define {name} {literal}")
+        return output[0]
+    if line.startswith("#[repr"):
+        match = re.search(r"pub struct (\w+) \{(.*)\n\}", line, re.DOTALL)
+        if match is None:
+            fail(line)
+        name, body = match.groups()
+        fields = []
+        for raw in body.splitlines():
+            field = raw.strip()
+            if not field or field.startswith("///"):
+                continue
+            match = required(r"pub (\w+): (.+),", field)
+            key, kind = match.groups()
+            array = re.fullmatch(r"\[c_char; (32|128)\]", kind)
+            fields.append(f"char {key}[{array[1]}];" if array else f"{c_type(kind)} {key};")
+        output.append(f"typedef struct {c_type(name)} {{ {' '.join(fields)} }} {c_type(name)};")
+        return output[0]
+    fail(line)
+    return ""
+
+
 def generate(source: str) -> str:
     """Read ABI items in source order and generate the complete header."""
     output = [PREAMBLE]
-    constants = {"ricemath_padic::MAX_MODULUS": "4611686018427387904",
-                 "ricemath_padic::MAX_VALUATION": "1073741824"}
     signature = r'pub (?:unsafe )?extern "C" fn (\w+|\$name)\s*\(([^)]*)\)\s*->\s*([^\{]+)\{'
     macros = {}
     for macro in re.finditer(r"macro_rules! (padic_\w+) \{(.*?)\n\}", source, re.DOTALL):
@@ -97,39 +138,13 @@ def generate(source: str) -> str:
             fail(macro[0])
         macros[macro[1]] = match.groups()[1:]
     pattern = (r"pub const RM_PADIC_\w+:[^;]+;|#\[repr\(C\)\].*?\n\}|"
-               r"^padic_\w+!\([^\n]+|" + signature)
+               r'^padic_\w+!\([^\n]+|pub (?:unsafe )?extern "C" fn [^{]+\{')
     previous = ""
     helpers = False
     for item in re.finditer(pattern, source, re.DOTALL | re.MULTILINE):
         line = item[0]
-        if line.startswith("pub const"):
-            match = re.fullmatch(r"pub const (\w+): (\w+) = (.+);", line)
-            if match is None:
-                fail(line)
-            name, kind, value = match.groups()
-            value = constants.get(value, value)
-            if not value.isdecimal() or kind not in {"i32", "u32", "u64"}:
-                fail(line)
-            literal = value if kind == "i32" else f"UINT{kind[1:]}_C({value})"
-            output.append(f"#define {name} {literal}")
-            continue
-        if line.startswith("#[repr"):
-            match = re.search(r"pub struct (\w+) \{(.*)\n\}", line, re.DOTALL)
-            if match is None:
-                fail(line)
-            name, body = match.groups()
-            fields = []
-            for field in body.splitlines():
-                field = field.strip()
-                if not field or field.startswith("///"):
-                    continue
-                match = re.fullmatch(r"pub (\w+): (.+),", field)
-                if match is None:
-                    fail(field)
-                key, kind = match.groups()
-                array = re.fullmatch(r"\[c_char; (32|128)\]", kind)
-                fields.append(f"char {key}[{array[1]}];" if array else f"{c_type(kind)} {key};")
-            output.append(f"typedef struct {c_type(name)} {{ {' '.join(fields)} }} {c_type(name)};")
+        if line.startswith(("pub const", "#[repr")):
+            output.append(data_item(line))
             continue
         if "$name" in line:
             continue
@@ -143,16 +158,14 @@ def generate(source: str) -> str:
             name = match[2]
             args, result = macros[match[1]]
         else:
-            match = re.fullmatch(signature, line, re.DOTALL)
-            if match is None:
-                fail(line)
+            match = required(signature, line)
             name, args, result = match.groups()
         current = group(name)
         if current != previous:
             output.append(f"/* {current} */")
             previous = current
         output.append(declaration(name, " ".join(args.split()), result.strip()))
-    return "\n".join([*output, '#ifdef __cplusplus\n}\n#endif\n#endif\n'])
+    return "\n".join([*output, "#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
 
 def main() -> int:
