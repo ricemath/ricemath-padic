@@ -617,6 +617,27 @@ mod tests {
             unsafe { $f($($arg),*, ptr::null_mut()) }
         }};
     }
+    fn check_value(
+        code: i32,
+        out: &RmPadicValue,
+        before: RmPadicValue,
+        expected: Result<Padic, Error>,
+    ) {
+        match expected {
+            Ok(value) => {
+                eq!(code; 0);
+                eq!(*out; value_of(&value));
+            }
+            Err(error) => {
+                eq!(code; error_code(&error, &[]));
+                eq!(*out; before);
+            }
+        }
+    }
+    fn check_failure(code: i32, expected: i32, out: RmPadicValue, marker: RmPadicValue) {
+        eq!(code; expected);
+        eq!(out; marker);
+    }
     // Given valid C inputs, when each export runs, then it agrees with the core.
     #[test]
     fn convert_arith_logexp_roots_exports() {
@@ -629,10 +650,7 @@ mod tests {
                 let expected = $core;
                 let before = out;
                 let code = invoke!($f($($arg),*, &raw mut out));
-                match expected {
-                    Ok(value) => { eq!(code; 0); eq!(out; value_of(&value)); }
-                    Err(error) => { eq!(code; error_code(&error, &[])); eq!(out; before); }
-                }
+                check_value(code, &out, before, expected);
             }};
         }
         compare!(rm_padic_add(&raw const av, &raw const bv); arith::add(&a, &b));
@@ -696,8 +714,7 @@ mod tests {
         let mut out = a;
         macro_rules! fails {
             ($f:ident($($arg:expr),*); $code:expr) => {{
-                eq!(invoke!($f($($arg),*)); $code);
-                eq!(out; a);
+                check_failure(invoke!($f($($arg),*)), $code, out, a);
             }};
         }
         fails!(rm_padic_add(&raw const a, &raw const c, &raw mut out); 513);
