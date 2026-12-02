@@ -53,7 +53,7 @@ pub struct RmPadicInt128 {
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
         Error::InvalidInput { name, .. } => {
-            let arg = inputs.iter().zip(1_i32..).find(|(s, _)| s == name);
+            let arg = inputs.iter().zip(1_i32..).find(|(s, _)| *s == name);
             RM_PADIC_INVALID_INPUT + arg.map_or(0, |(_, k)| 256 * k)
         }
         Error::NoValue { .. } => RM_PADIC_NO_VALUE,
