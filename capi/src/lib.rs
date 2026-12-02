@@ -1,0 +1,90 @@
+//! Stateless C interface; outputs are written only on status 0; returned strings are static.
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::{ffi::CStr, mem::{align_of, offset_of, size_of}, ptr};
+
+    // Each invocation supplies valid local storage or a deliberate null pointer.
+    macro_rules! invoke {
+        ($f:ident($($arg:expr),* $(,)?)) => {{
+            // SAFETY: Non-null pointers refer to live, aligned local values of the right type.
+            unsafe { $f($($arg),*) }
+        }};
+    }
+
+    #[test]
+    fn constructors_and_errors() {
+        let marker = RmPadicValue { p: 11, unit: 1, val: 0, prec: 1 };
+        let mut out = marker;
+        assert_eq!(invoke!(rm_padic_new(5, -1, 417, 4, &mut out)), 0);
+        assert_eq!(out, value_of(&Padic::new(5, -1, 417, 4).unwrap()));
+        assert_eq!(padic_of(&out), Padic::new(5, -1, 417, 4));
+        assert_eq!(invoke!(rm_padic_zero(7, 3, &mut out)), 0);
+        assert_eq!(out, value_of(&Padic::zero(7, 3).unwrap()));
+        for (p, unit, code) in [(4, 1, 257), (5, 10, 769)] {
+            out = marker;
+            assert_eq!(invoke!(rm_padic_new(p, 0, unit, 4, &mut out)), code);
+            assert_eq!(out, marker);
+        }
+        assert_eq!(invoke!(rm_padic_new(4, 0, 1, 1, &mut out)), 257);
+        assert_eq!(out, marker);
+    }
+
+    #[test]
+    fn valuation_exports() {
+        let (mut v, mut r, mut count) = (999, 999, 999);
+        let [n, zero, one, two, den] = [-96, 0, 1, 2, 27].map(int128_from_i128);
+        assert_eq!(invoke!(rm_padic_valuation(2, &n, &mut v)), 0);
+        assert_eq!(Ok(v), ricemath_padic::valuation(2, -96));
+        assert_eq!(invoke!(rm_padic_rational_valuation(3, &two, &den, &mut r)), 0);
+        assert_eq!(Ok(r), ricemath_padic::rational_valuation(3, 2, 27));
+        assert_eq!(invoke!(rm_padic_factorial_valuation(2, 10, &mut count)), 0);
+        assert_eq!(Ok(count), ricemath_padic::factorial_valuation(2, 10));
+        assert_eq!(invoke!(rm_padic_binomial_valuation(2, 10, 3, &mut count)), 0);
+        assert_eq!(Ok(count), ricemath_padic::binomial_valuation(2, 10, 3));
+        for (p, num, den) in [(2, 7, 8), (2, 1, 1_i128 << 126)] {
+            let (num, den) = (int128_from_i128(num), int128_from_i128(den));
+            let (mut a, mut b) = (zero, zero);
+            assert_eq!(invoke!(rm_padic_padic_abs(p, &num, &den, &mut a, &mut b)), 0);
+            let (x, y) = ricemath_padic::padic_abs(p, int128_of(&num), int128_of(&den)).unwrap();
+            assert_eq!((a, b), (int128_from_u128(x), int128_from_u128(y)));
+        }
+        let min = int128_from_i128(i128::MIN);
+        assert_eq!(invoke!(rm_padic_valuation(2, &min, &mut v)), 0);
+        assert_eq!(v, 127);
+        assert_eq!(invoke!(rm_padic_valuation(2, &zero, &mut v)), 2);
+        assert_eq!(v, 127);
+        assert_eq!(invoke!(rm_padic_rational_valuation(3, &one, &zero, &mut r)), 769);
+        assert_eq!(r, -3);
+        assert_eq!(invoke!(rm_padic_valuation(2, &one, ptr::null_mut())), 771);
+        assert_eq!(invoke!(rm_padic_valuation(2, ptr::null(), &mut v)), 515);
+        assert_eq!(v, 127);
+        assert_eq!(invoke!(rm_padic_valuation(4, ptr::null(), ptr::null_mut())), 515);
+    }
+
+    #[test]
+    fn integer_bits_and_status_text() {
+        for n in [0, 1, -1, i128::MIN, i128::MAX] {
+            assert_eq!(int128_of(&int128_from_i128(n)), n);
+        }
+        assert_eq!(int128_from_u128(u128::MAX), RmPadicInt128 { lo: u64::MAX, hi: u64::MAX });
+        assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["p"]), 2);
+        assert_eq!(error_code(&Error::InvalidInput { name: "q", reason: "r" }, &["p"]), 1);
+        for (code, text) in [(0, c"ok"), (1, c"invalid_input"), (2, c"no_value"), (3, c"null_pointer"), (4, c"panic"), (5, c"unknown_error"), (513, c"invalid_input"), (99, c"unknown")] {
+            assert_eq!(rm_padic_error_kind(code), code & 255);
+            // SAFETY: The function returns a static NUL-terminated string.
+            assert_eq!(unsafe { CStr::from_ptr(rm_padic_error_kind_name(code)) }, text);
+        }
+        // SAFETY: The function returns a static NUL-terminated version string.
+        assert_eq!(unsafe { CStr::from_ptr(rm_padic_version()) }.to_str(), Ok(ricemath_padic::VERSION));
+    }
+
+    #[test]
+    fn layouts() {
+        assert_eq!((size_of::<RmPadicValue>(), align_of::<RmPadicValue>()), (24, 8));
+        assert_eq!((offset_of!(RmPadicValue, p), offset_of!(RmPadicValue, unit), offset_of!(RmPadicValue, val), offset_of!(RmPadicValue, prec)), (0, 8, 16, 20));
+        assert_eq!((size_of::<RmPadicInt128>(), align_of::<RmPadicInt128>()), (16, 8));
+        assert_eq!((offset_of!(RmPadicInt128, lo), offset_of!(RmPadicInt128, hi)), (0, 8));
+    }
+}
