@@ -5,3 +5,4 @@ Run the focused factorial tests and the declared gate; record outcomes here.
 Added the replay and route P tests plus the independent integer generator; generating data before the expected missing-function failure.
 Implemented the three functions with ordered validation and block recursion, plus the spec. Waiting for the generator/failing-test run before focused validation.
 Confirmed the base fails with unresolved imports for all three new functions. Generated exact data; focused tests and the full gate are now running.
+The gamma identity exposed differing absolute precision when its argument has positive valuation; compare at the shared precision. Optimized unit recursion with a fixed 64-element remainder array and one sorted prefix sweep to keep tests under one minute.
