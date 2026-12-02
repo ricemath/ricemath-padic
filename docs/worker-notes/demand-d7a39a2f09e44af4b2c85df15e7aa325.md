@@ -1,0 +1,5 @@
+Implement the six expansion and Hensel C exports in capi/src/lib.rs only, plus this required work record.
+Read the plan, provenance rules, existing C boundary helpers and core contracts before editing.
+Add unit tests first and confirm the missing exports fail to compile.
+Preserve error details, null argument positions, output atomicity and bounded stack buffers.
+Run focused C API tests and the declared project gate before handing off.
