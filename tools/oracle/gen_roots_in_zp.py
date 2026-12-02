@@ -2,19 +2,19 @@
 
 import argparse
 import datetime as dt
+import importlib.util
 import math
 import pathlib
 import platform
 
 LIMIT = 1 << 62
-
-def evaluate(coeffs: list[int], x: int) -> tuple[int, int]:
-    """Evaluate a polynomial and its derivative using integers."""
-    value = derivative = 0
-    for c in reversed(coeffs):
-        derivative = derivative * x + value
-        value = value * x + c
-    return value, derivative
+SPEC = importlib.util.spec_from_file_location(
+    "gen_general_hensel", pathlib.Path(__file__).with_name("gen_general_hensel.py"))
+assert SPEC is not None
+assert SPEC.loader is not None
+GENERAL = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(GENERAL)
+evaluate = GENERAL.evaluate
 
 def valuation(n: int, p: int) -> int:
     """Return a finite valuation, with an infinite sentinel for zero."""
@@ -85,16 +85,16 @@ def main() -> None:
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
     cases = []
-    for p in [2, 3, 5, 7]:
-        for prec in [1, 3, 6]:
-            for name, coeffs, exact in [
+    for p in (2, 3, 5, 7):
+        for prec in (1, 3, 6):
+            for name, coeffs, exact in (
                 ("close", product([1, 1 + p**3, -5]), [1, 1 + p**3, -5]),
                 ("frobenius", [0, -1] + [0] * (p - 2) + [1], None),
                 ("none", [1, 0, p], []),
-            ]:
+            ):
                 cases.append((f"{name}_{p}_{prec}", p, coeffs, prec, len(coeffs) - 1, exact))
     cases.extend((f"binary_{c}_{prec}", 2, [c, 0, 1], prec, 2, None)
-                 for c in [-17, 7] for prec in [1, 2, 4, 8, 12])
+                 for c in (-17, 7) for prec in (1, 2, 4, 8, 12))
     cases.extend([
         ("repeated", 3, [1, -2, 1], 8, 2, None),
         ("degree32", 3, [-1] + [0] * 31 + [1], 5, 32, None),
