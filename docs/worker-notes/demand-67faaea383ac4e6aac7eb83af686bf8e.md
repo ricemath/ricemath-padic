@@ -6,3 +6,4 @@ CodeGraph has an empty index; source inspection found reusable Horner and modula
 Generated 296 exact cases; independent Newton and brute-force/digit routes agree. Running the new test before adding the API.
 Failing-first test now fails only on the missing API. Implemented checked general Newton lifting and its spec; next verify focused tests and lints.
 Focused tests pass in 0.03 seconds; spec check passes. Added nonlinear simple-lift agreement, degree-32 successes, strict-condition failures, and the maximal working-modulus boundary.
+Full gate passes formatting, clippy, spec/docs checks, and Python lint; Rust suite is running. All 304 generated cases pass, including high-degree and maximum-modulus cases.
