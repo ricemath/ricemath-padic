@@ -9,3 +9,4 @@ Configured Go lint now passes with zero issues; simulated absence of Go prints a
 Scope review shows only six Go files, the two authorized existing files, and this required worker note (347 added lines so far); existing gate steps are unchanged in the diff. Full workspace Rust tests are passing so far; checking the no-cc fallback separately.
 No-cc fallback passed both non-cgo test commands. Full gate is still in the existing C fixture replay; no Go source changes are pending.
 Full workspace tests, C fixture replay, doctests, and validation-report checks passed. Gate now checks no_std, then the C library and the Go section; waiting for final result and elapsed Go seconds.
+No_std compilation passed and its test suite is progressing without failures; the unchanged Hensel replay is the current long-running check.
