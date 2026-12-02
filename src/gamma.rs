@@ -117,14 +117,26 @@ fn factorial_modulus(p: u64, prec: u32) -> Result<u64, Error> {
 fn factorial_residue(p: u64, mut n: u64, prec: u32, m: u64) -> u64 {
     let block = if p != 2 || prec == 2 { m - 1 } else { 1 };
     let mut unit = 1;
-    while n > 0 {
+    // At most 64 quotients for u64 input and p >= 2; sorted remainders share one sweep.
+    let mut remainders = [0_u64; 64];
+    for remainder in &mut remainders {
+        if n == 0 {
+            break;
+        }
+        *remainder = n % m;
         unit = mul_mod(unit, crate::modular::pow_mod(block, n / m, m), m);
-        for j in 1..=n % m {
+        n /= p;
+    }
+    remainders.sort_unstable();
+    let (mut j, mut prefix) = (0, 1);
+    for remainder in remainders {
+        while j < remainder {
+            j += 1;
             if j % p != 0 {
-                unit = mul_mod(unit, j, m);
+                prefix = mul_mod(prefix, j, m);
             }
         }
-        n /= p;
+        unit = mul_mod(unit, prefix, m);
     }
     unit
 }
@@ -159,7 +171,7 @@ pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
 /// The valuation comes from Legendre's sum; the unit uses [`factorial_unit`]'s block rule.
 ///
 /// # Errors
-/// Checks `p` then `prec` as in [`factorial_unit`]. `NoValue` if v_p(n!) > 2^30.
+/// Checks `p` then `prec` as in [`factorial_unit`]. `NoValue` if `v_p(n!) > 2^30`.
 ///
 /// # Examples
 /// ```

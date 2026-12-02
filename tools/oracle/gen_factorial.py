@@ -4,6 +4,7 @@ import argparse
 import math
 import pathlib
 import platform
+from collections.abc import Iterator
 from functools import cache
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -70,7 +71,7 @@ def evaluate(name: str, p: int, n: int, k: int, prec: int) -> tuple[str, str]:
     return "-", f"{v}:{u}:{prec}"
 
 
-def cases():
+def cases() -> Iterator[tuple[str, int, int, int, int]]:
     """Cover small inputs, every precision, prime powers, large inputs and errors."""
     for p in (2, 3, 5, 7, 101, 1021, 1048573):
         cap = 1
@@ -88,13 +89,18 @@ def cases():
                 yield name, p, n, n // 2, cap
             for k in (0, n):
                 yield "binomial_padic", p, n, k, cap
-        for name in NAMES:
-            for q, n, k, prec in ((0, 0, 1, 0), (4, 4, 5, 0), (1048583, 0, 1, 0),
-                                   (p, 0, 1, 0), (p, 0, 1, cap + 1), (p, 0, 1, 2**32 - 1)):
-                yield name, q, n, k, prec
-        yield "binomial_padic", p, 0, 1, 1
+        yield from errors(p, cap)
     for n in (2**30, 2**30 + 2, 2**30 + 3):
         yield "factorial_padic", 2, n, 0, 1
+
+
+def errors(p: int, cap: int) -> Iterator[tuple[str, int, int, int, int]]:
+    """Invalid arguments exercise validation order for every function."""
+    for name in NAMES:
+        for q, n, k, prec in ((0, 0, 1, 0), (4, 4, 5, 0), (1048583, 0, 1, 0),
+                                   (p, 0, 1, 0), (p, 0, 1, cap + 1), (p, 0, 1, 2**32 - 1)):
+            yield name, q, n, k, prec
+    yield "binomial_padic", p, 0, 1, 1
 
 
 def main() -> None:
@@ -102,7 +108,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    lines = [f"# generator: tools/oracle/gen_factorial.py 1.0; python {platform.python_version()}; date {date}",
+    lines = [(f"# generator: tools/oracle/gen_factorial.py 1.0; "
+              f"python {platform.python_version()}; date {date}"),
              "# exact rule: equality; O block recursion; S direct factorial/comb for n <= 20000.",
              "function\tp\tn\tk\tprec\terror\to"]
     for name, p, n, k, prec in cases():
