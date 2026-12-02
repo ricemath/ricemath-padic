@@ -14,3 +14,4 @@ First full gate passed every Rust/C/no_std check but staticcheck failed writing 
 - 2026-12-02T17:53:46Z launcher: no commit for 60 s; 521 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-66431dcff02846a1acd0ce438974bbdf.md, go/.golangci.yml, go/errors.go, go/go.mod, go/internal/fixture/fixture.go, go/padic.go, go/padic_test.go, tools/gate.sh.
 Rerun with writable caches has passed fixture/spec checks, Rust lint, C lint, and shell/Python checks; workspace tests are running again after the environment-only failure.
 Second workspace test run passed; validation report and no_std checks are next, followed by Go validation using the writable caches.
+No_std host tests passed on the rerun; documentation and final C/Go gate checks remain.
