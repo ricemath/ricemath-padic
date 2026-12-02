@@ -8,3 +8,4 @@ Race tests passed. golangci-lint found one test above the complexity limit; spli
 Configured Go lint now passes with zero issues; simulated absence of Go prints all five required SKIPPED lines and reaches GATE GREEN. Full gate is progressing through the unchanged Rust/C checks.
 Scope review shows only six Go files, the two authorized existing files, and this required worker note (347 added lines so far); existing gate steps are unchanged in the diff. Full workspace Rust tests are passing so far; checking the no-cc fallback separately.
 No-cc fallback passed both non-cgo test commands. Full gate is still in the existing C fixture replay; no Go source changes are pending.
+Full workspace tests, C fixture replay, doctests, and validation-report checks passed. Gate now checks no_std, then the C library and the Go section; waiting for final result and elapsed Go seconds.
