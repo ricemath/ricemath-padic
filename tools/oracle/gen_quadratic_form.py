@@ -56,7 +56,7 @@ def brute(diag: tuple[int, ...], p: int) -> bool | None:
             solutions.append(v)
         if not solutions:
             return False
-        if len(solutions) * p**len(diag) > 100_000:
+        if len(solutions) * p**len(diag) > 200_000:
             return None
         vectors = [tuple(x + modulus*d for x, d in zip(v, digits, strict=True))
                    for v in solutions for digits in product(range(p), repeat=len(diag))]
@@ -72,6 +72,9 @@ def main() -> None:
     rows, dropped = [], 0
     for p, n in product((2, 3, 5, 7), range(1, 6)):
         diag = tuple((-1)**i * (i + 1) * p**(i % 3) for i in range(n))
+        if n == 4:
+            u = next((t for t in range(2, p) if hilbert(t, p, p) == -1), 1)
+            diag = (1, 1, 1, 1) if p == 2 else (1, -u, -p, u*p)
         d = square_class(math.prod(diag), p)
         eps = math.prod(hilbert(a, b, p) for a, b in combinations(diag, 2))
         isotropic = {1: False, 2: d == square_class(-1, p),
@@ -90,14 +93,14 @@ def main() -> None:
         assert (v - dv) % 2 == 0
         assert any((du*x*x-u) % modulus == 0 for x in range(modulus))
         assert (isotropic, eps) == (iso_x, eps_x), (p, diag)
-        encoded = ";".join(f"{p},{v},{u % p**8},8" for v, u in (split(a, p) for a in diag))
+        encoded = ";".join(f"{v}:{u % p**8}:8@{p}" for v, u in (split(a, p) for a in diag))
         for name, o, x in (("form_discriminant", d, d), ("hasse_invariant", eps, eps_x),
                            ("is_isotropic", str(isotropic).lower(), str(iso_x).lower())):
             rows.append(f"{name}\t{p}\t{encoded}\t-\t{o}\t{x}")
     for name in ("form_discriminant", "hasse_invariant", "is_isotropic"):
-        for encoded, error in (("", "InvalidInput:diag"), ("2,0,1,3;3,0,1,3", "InvalidInput:diag"),
-                               ("2,0,0,0", "NoValue"), ("2,0,1,2", "NoValue"),
-                               (";".join(["3,0,1,3"] * 9), "InvalidInput:diag")):
+        for encoded, error in (("", "InvalidInput:diag"), ("0:1:3@2;0:1:3@3", "InvalidInput:diag"),
+                               ("0:0:0", "NoValue"), ("0:1:2", "NoValue"),
+                               (";".join(["0:1:3@3"] * 9), "InvalidInput:diag")):
             rows.append(f"{name}\t2\t{encoded}\t{error}\t-\t-")
     header = (f"# gen_quadratic_form.py v1 Python {platform.python_version()} date {args.date}; "
               f"dropped {dropped}; sympy/mpmath unused; O=formulas X=primitive lifts\n")
