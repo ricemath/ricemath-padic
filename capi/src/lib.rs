@@ -421,6 +421,123 @@ mod tests {
             unsafe { $f($($arg),*, ptr::null_mut()) }
         }};
     }
+    // Given valid C inputs, when each export runs, then it agrees with the core.
+    #[test]
+    fn convert_arith_logexp_roots_exports() {
+        use ricemath_padic::{arith, convert, gamma, logexp, roots};
+        let a = Padic::new(5, -2, 153, 10).unwrap();
+        let b = Padic::new(5, 3, 2, 4).unwrap();
+        let (av, bv) = (value_of(&a), value_of(&b));
+        let mut out = av;
+        macro_rules! compare {
+            ($f:ident($($arg:expr),*); $core:expr) => {{
+                let expected = $core;
+                let before = out;
+                let code = invoke!($f($($arg),*, &raw mut out));
+                match expected {
+                    Ok(value) => { eq!(code; 0); eq!(out; value_of(&value)); }
+                    Err(error) => { eq!(code; error_code(&error, &[])); eq!(out; before); }
+                }
+            }};
+        }
+        compare!(rm_padic_add(&raw const av, &raw const bv); arith::add(&a, &b));
+        compare!(rm_padic_sub(&raw const av, &raw const bv); arith::sub(&a, &b));
+        compare!(rm_padic_mul(&raw const av, &raw const bv); arith::mul(&a, &b));
+        compare!(rm_padic_div(&raw const av, &raw const bv); arith::div(&a, &b));
+        compare!(rm_padic_neg(&raw const av); Ok::<_, Error>(arith::neg(&a)));
+        compare!(rm_padic_inverse(&raw const av); arith::inverse(&a));
+        for e in [-3, 0, 2] {
+            compare!(rm_padic_pow(&raw const av, e); arith::pow(&a, e));
+        }
+        for x in [a, Padic::new(5, 0, 4, 6).unwrap()] {
+            let v = value_of(&x);
+            compare!(rm_padic_sqrt(&raw const v); roots::sqrt(&x));
+            let mut square = -1;
+            eq!(invoke!(rm_padic_is_square(&raw const v, &raw mut square)); 0);
+            eq!(square; i32::from(roots::is_square(&x).unwrap()));
+        }
+        let x = Padic::new(5, 0, 6, 8).unwrap();
+        let v = value_of(&x);
+        compare!(rm_padic_log(&raw const v); logexp::log(&x));
+        let x = Padic::new(5, 1, 1, 8).unwrap();
+        let v = value_of(&x);
+        compare!(rm_padic_exp(&raw const v); logexp::exp(&x));
+        let x = Padic::new(5, 0, 3, 6).unwrap();
+        let v = value_of(&x);
+        compare!(rm_padic_morita_gamma(&raw const v); gamma::morita_gamma(&x));
+        compare!(rm_padic_teichmuller(5, 2, 6); roots::teichmuller(5, 2, 6));
+        for (p, n, prec) in [(5, -250, 4), (2, i128::MIN, 10)] {
+            let v = int128_from_i128(n);
+            compare!(rm_padic_from_integer(p, &raw const v, prec); convert::from_integer(p, n, prec));
+        }
+        let [num, den] = [-2, 3].map(int128_from_i128);
+        compare!(rm_padic_from_rational(7, &raw const num, &raw const den, 5); convert::from_rational(7, -2, 3, 5));
+    }
+    // Given bad inputs or null pointers, when called, then outputs remain untouched.
+    #[test]
+    fn new_exports_errors_and_nulls() {
+        let a = value_of(&Padic::new(5, -2, 153, 10).unwrap());
+        let c = value_of(&Padic::new(7, 0, 3, 4).unwrap());
+        let z = value_of(&Padic::zero(5, 2).unwrap());
+        let bad = RmPadicValue { p: 5, unit: 10, val: 0, prec: 4 };
+        let negative = value_of(&Padic::new(5, -1, 1, 4).unwrap());
+        let row = include_str!("../../tests/fixtures/exact.tsv").lines()
+            .find(|line| line.starts_with("morita_gamma\t") && line.contains("InvalidInput:x")).unwrap();
+        let mut fields = row.split('\t');
+        let p = fields.nth(2).unwrap().parse().unwrap();
+        let mut args = fields.next().unwrap().split(':');
+        let val = args.next().unwrap().parse().unwrap();
+        let unit = args.next().unwrap().parse().unwrap();
+        let prec = args.next().unwrap().parse().unwrap();
+        let big = value_of(&Padic::new(p, val, unit, prec).unwrap());
+        let [one, zero] = [1, 0].map(int128_from_i128);
+        let mut out = a;
+        macro_rules! fails {
+            ($f:ident($($arg:expr),*); $code:expr) => {{
+                eq!(invoke!($f($($arg),*)); $code);
+                eq!(out; a);
+            }};
+        }
+        fails!(rm_padic_add(&raw const a, &raw const c, &raw mut out); 513);
+        fails!(rm_padic_div(&raw const a, &raw const z, &raw mut out); 2);
+        fails!(rm_padic_morita_gamma(&raw const negative, &raw mut out); 2);
+        fails!(rm_padic_morita_gamma(&raw const big, &raw mut out); 257);
+        fails!(rm_padic_teichmuller(5, 7, 3, &raw mut out); 513);
+        fails!(rm_padic_from_rational(7, &raw const one, &raw const zero, 5, &raw mut out); 769);
+        fails!(rm_padic_mul(&raw const a, &raw const bad, &raw mut out); 513);
+        fails!(rm_padic_neg(&raw const bad, &raw mut out); 257);
+        fails!(rm_padic_add(ptr::null(), &raw const c, &raw mut out); 259);
+        fails!(rm_padic_add(&raw const a, ptr::null(), &raw mut out); 515);
+        fails!(rm_padic_add(&raw const a, &raw const c, ptr::null_mut()); 771);
+        fails!(rm_padic_from_rational(7, ptr::null(), &raw const one, 5, &raw mut out); 515);
+        fails!(rm_padic_from_rational(7, &raw const one, ptr::null(), 5, &raw mut out); 771);
+        fails!(rm_padic_from_rational(7, &raw const one, &raw const one, 5, ptr::null_mut()); 1283);
+    }
+    // Given dirty details, when arithmetic fails, then C codes retain core fields.
+    #[test]
+    fn arithmetic_export_details() {
+        let a = value_of(&Padic::new(5, -2, 153, 10).unwrap());
+        let c = value_of(&Padic::new(7, 0, 3, 4).unwrap());
+        let z = value_of(&Padic::zero(5, 2).unwrap());
+        let bad = RmPadicValue { p: 5, unit: 10, val: 0, prec: 4 };
+        for with_detail in [true, false] {
+            let mut out = a;
+            macro_rules! details {
+                ($f:ident, $b:ident, $code:expr, $field:expr, $reason:expr) => {{
+                    let mut d = dirty_detail();
+                    let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+                    // SAFETY: Non-null pointers refer to distinct, aligned local storage.
+                    eq!(unsafe { $f(&raw const a, &raw const $b, &raw mut out, detail) }; $code);
+                    eq!(out; a);
+                    if with_detail { check_detail(&d, $code, $field, $reason); }
+                    else { eq!(d; dirty_detail()); }
+                }};
+            }
+            details!(rm_padic_add, c, 513, "b", "must have the same prime as a");
+            details!(rm_padic_mul, bad, 513, "unit", "must be below p^prec and not divisible by p");
+            details!(rm_padic_div, z, 2, "", "division by zero");
+        }
+    }
     #[test]
     fn constructors_and_errors() {
         let marker = value_of(&Padic::new(11, 0, 1, 1).unwrap());
