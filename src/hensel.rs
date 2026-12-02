@@ -207,6 +207,96 @@ pub fn hensel_lift(p: u64, coeffs: &[i64], a0: u64, prec: u32) -> Result<Padic, 
     lift(p, &reduce(coeffs, m), a0, prec, m)
 }
 
+// Probe at the largest supported modulus. Only a vanishing residue needs exact
+// checked arithmetic to distinguish a zero derivative from a large valuation.
+fn general_derivative(p: u64, coeffs: &[i64], a0: u64) -> Result<u32, Error> {
+    let mut modulus = 1_u64;
+    while let Some(next) = modulus.checked_mul(p).filter(|m| *m <= 1 << 62) {
+        modulus = next;
+    }
+    let derivative = evaluate(&reduce(coeffs, modulus), a0 % modulus, modulus).1;
+    if derivative != 0 {
+        return Ok(split_valuation(p, u128::from(derivative)).0);
+    }
+    let (mut value, mut derivative) = (0_i128, 0_i128);
+    for coefficient in coeffs.iter().rev() {
+        derivative = derivative
+            .checked_mul(i128::from(a0))
+            .and_then(|n| n.checked_add(value))
+            .ok_or_else(|| no_value("derivative valuation exceeds arithmetic capacity"))?;
+        value = value
+            .checked_mul(i128::from(a0))
+            .and_then(|n| n.checked_add(i128::from(*coefficient)))
+            .ok_or_else(|| no_value("derivative valuation exceeds arithmetic capacity"))?;
+    }
+    if derivative == 0 {
+        return Err(no_value("derivative is zero at a0"));
+    }
+    Ok(split_valuation(p, derivative.unsigned_abs()).0)
+}
+
+/// Lifts a root satisfying the general Hensel condition to absolute precision `prec`.
+/// With `d = v_p(f'(a0))` and `e = v_p(f(a0))`, requires `e > 2d`.
+/// The root agrees with `a0` modulo `p^(e-d)`; an exact root stays fixed.
+///
+/// # Usage
+/// Supply a prime, 1 to 33 constant-first coefficients, and `a0 < p^k`, where
+/// `p^k <= 2^62` (including `k = 0`). The derivative must be nonzero.
+/// Newton iteration divides out `p^d` before inversion and works modulo
+/// `p^(prec+2d) <= 2^62`. The normalized result has absolute precision `prec`.
+///
+/// # Errors
+/// Checks prime `p`, coefficient count, `k`, `a0`, then positive `prec` with
+/// `p^prec <= 2^62`; failures are `InvalidInput` naming that argument.
+/// `InvalidInput` named `prec` also means `p^(prec+2d) > 2^62`.
+/// `NoValue` means a zero derivative, `e <= 2d`, or arithmetic capacity exceeded
+/// while resolving a derivative that vanishes modulo the largest supported power.
+///
+/// # Examples
+/// ```
+/// let root = ricemath_padic::hensel::hensel_lift_general(2, &[-17, 0, 1], 1, 1, 8)?;
+/// assert_eq!(root.unit() * root.unit() % 256, 17);
+/// # Ok::<(), ricemath_padic::Error>(())
+/// ```
+///
+/// # See also
+/// - [`hensel_lift`]: the case with a unit derivative.
+/// - [`simple_roots`]: finds and lifts simple roots modulo `p`.
+pub fn hensel_lift_general(
+    p: u64,
+    coeffs: &[i64],
+    a0: u64,
+    k: u32,
+    prec: u32,
+) -> Result<Padic, Error> {
+    check_prime("p", p)?;
+    check_coeffs(coeffs)?;
+    let bound = prime_power(p, k).ok_or_else(|| invalid("k", "p^k must be at most 2^62"))?;
+    if a0 >= bound {
+        return Err(invalid("a0", "must be below p^k"));
+    }
+    let output_modulus = check_precision(p, prec)?;
+    let d = general_derivative(p, coeffs, a0)?;
+    let modulus = check_precision(p, prec + 2 * d)?;
+    let divisor = prime_power(p, d).ok_or_else(|| no_value("valuation overflow"))?;
+    let reduced = reduce(coeffs, modulus);
+    if evaluate(&reduced, a0 % modulus, modulus).0 % (divisor * divisor * p) != 0 {
+        return Err(no_value("general Hensel condition e > 2d is not satisfied"));
+    }
+    let quotient_modulus = modulus / divisor;
+    let mut root = a0 % quotient_modulus;
+    let mut digits = d + 1;
+    while digits < prec + d {
+        let (value, derivative) = evaluate(&reduced, root, modulus);
+        let inverse = inv_mod(derivative / divisor, quotient_modulus)
+            .ok_or_else(|| no_value("divided derivative is not invertible"))?;
+        let correction = mul_mod(value / divisor, inverse, quotient_modulus);
+        root = (root + quotient_modulus - correction) % quotient_modulus;
+        digits = 2 * digits - d;
+    }
+    Padic::normalized(p, 0, root % output_modulus, prec)
+}
+
 /// Lifts all simple roots modulo `p` to absolute precision `prec`, ordered modulo `p`.
 /// Coefficients run from constant term upward; results use the normal form of `Padic`.
 ///
