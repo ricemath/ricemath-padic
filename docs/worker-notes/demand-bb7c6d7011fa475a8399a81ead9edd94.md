@@ -6,3 +6,4 @@ Generated 63 rows with decomposition checked against exhaustive modular roots; t
 Implemented all three APIs and spec; 63 exact replay cases plus root identities pass. Adding maximum precision/exponent and validation edge checks; fixing generator style before the gate.
 Maximum precision and u64::MAX exponent identities pass. First gate stopped on two test-only clippy style findings; corrected both and regenerated the oracle table before rerunning the full gate.
 Spec checks, rustdoc checks, formatting, clippy, lint baseline self-test, and ruff pass; the full gate is running existing suites. Row code/data/spec/test changes total 367 lines, within the 400-line limit.
+The full default-feature Rust suite and all 52 doctests pass; the generated validation report matches. Waiting for the gate's no_std suite and documentation checks.
