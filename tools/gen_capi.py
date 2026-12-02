@@ -34,11 +34,9 @@ extern "C" {
  * Use a separate detail struct for each call in progress.
  */"""
 HELPERS = """static inline rm_padic_int128 rm_padic_int128_from_i64(int64_t v) {
-    rm_padic_int128 n = { (uint64_t)v, v < 0 ? UINT64_MAX : UINT64_C(0) }; return n;
-}
+    rm_padic_int128 n = { (uint64_t)v, v < 0 ? UINT64_MAX : UINT64_C(0) }; return n; }
 static inline rm_padic_int128 rm_padic_int128_from_u64(uint64_t v) {
-    rm_padic_int128 n = { v, UINT64_C(0) }; return n;
-}"""
+    rm_padic_int128 n = { v, UINT64_C(0) }; return n; }"""
 
 
 def fail(line: str) -> NoReturn:
@@ -123,7 +121,6 @@ def data_item(line: str) -> str:
             fields.append(f"char {key}[{array[1]}];" if array else f"{c_type(kind, field)} {key};")
         return f"typedef struct {c_type(name)} {{ {' '.join(fields)} }} {c_type(name)};"
     fail(line)
-    return ""
 
 
 def generate(source: str) -> str:
