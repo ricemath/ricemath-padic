@@ -1,0 +1,4 @@
+Implement the owner-approved smaller scope: general Hensel lifting only.
+Read repository rules and existing modular arithmetic before coding.
+Generate exact independent reference data; prove the Rust test fails before implementation.
+Run focused tests and the declared gate; leave roots_in_zp for its own row.
