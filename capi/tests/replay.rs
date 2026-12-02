@@ -184,6 +184,7 @@ fn replay_exact() {
     let mut errors = 0;
     let mut failures = Vec::new();
     for row in &rows {
+        if !counts.contains_key(row.function) { eprintln!("replaying {}", row.function); }
         let result = run(row);
         *counts.entry(row.function).or_insert(0) += 1;
         errors += usize::from(result.error);
