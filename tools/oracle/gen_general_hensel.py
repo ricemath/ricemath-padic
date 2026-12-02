@@ -81,24 +81,24 @@ def reference(p: int, c: list[int], a: int, k: int, prec: int) -> tuple[str, str
 def cases() -> list[tuple[int, list[int], int, int, int]]:
     """Cover singular starts, close roots, degree limits, precision bounds and errors."""
     rows = []
-    for p in [2, 3, 5, 7]:
+    for p in (2, 3, 5, 7):
         c = [1]
-        for root in [1, 1 + p**3, -5]:
+        for root in (1, 1 + p**3, -5):
             new = [0] * (len(c) + 1)
             for i, coefficient in enumerate(c):
                 new[i] -= root * coefficient
                 new[i + 1] += coefficient
             c = new
         for prec in range(1, 10):
-            for poly, a, k in [(c, 1 + p**4, 5), (c, 1, 1),
+            for poly, a, k in ((c, 1 + p**4, 5), (c, 1, 1),
                                ([-p**3, p], 0, 1), ([0, 0, 1], 0, 1),
                                ([1] + [0] * 31 + [1], 0, 1),
                                ([0, -1] + [0] * (p - 2) + [1], 1, 1),
-                               ([1, 0, 1], 0, 1)]:
+                               ([1, 0, 1], 0, 1)):
                 rows.append((p, poly, a, k, prec))
-    rows.extend((2, poly, a, 3, prec) for prec in [1, 2, 3, 8, 30, 60, 61, 62]
-                for poly, a in [([-17, 0, 1], 1), ([7, 0, 1], 1),
-                                ([-1, 0, 1], 3), ([1, -2, 1], 1)])
+    rows.extend((2, poly, a, 3, prec) for prec in (1, 2, 3, 8, 30, 60, 61, 62)
+                for poly, a in (([-17, 0, 1], 1), ([7, 0, 1], 1),
+                                ([-1, 0, 1], 3), ([1, -2, 1], 1)))
     rows.extend([(4, [], 0, 0, 0), (2, [], 0, 1, 1), (2, [1] * 34, 0, 1, 1),
                  (2, [-1, 1], 2, 1, 1), (2, [-1, 1], 0, 63, 1),
                  (2, [-1, 1], 0, 1, 0), (2, [-1, 1], 0, 1, 63),
