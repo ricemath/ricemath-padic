@@ -9,3 +9,4 @@ The gamma identity exposed differing absolute precision when its argument has po
 Focused factorial tests pass: four tests, 617 generated rows, 5.90 seconds. The full gate has passed fixture/spec/docs checks; checking remaining lints and workspace tests.
 Gate lints all pass, including strict clippy and Python checks; workspace tests are running. The changed implementation adds 129 lines and the total non-data task additions remain below 400 lines.
 Workspace tests and all 45 doctests pass. Replayed the generator with the requested oracle interpreter and confirmed byte-identical output; validation report and no_std gate stages remain.
+Validation report matches. The factorial suite also passes in no_std mode (5.93 seconds); the gate is finishing the remaining no_std tests and documentation build.
