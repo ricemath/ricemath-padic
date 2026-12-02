@@ -1,4 +1,4 @@
-# gen_general_hensel.py version 1; Python 3.12.3; 2026-12-01
+# gen_general_hensel.py version 1; Python 3.14.4; 2026-12-01
 # Exact equality O=S; e>2d; Newton modulo p^(prec+2d); no external packages.
 # function	case	p	coeffs	a0	k	prec	error	residue
 hensel_lift_general	0	2	45;-41;-5;1	17	5	1	NoValue	-
