@@ -9,3 +9,4 @@ Adjusted export macros to bind the supplied operand names directly, avoiding red
 Clippy required shared test assertion helpers to keep macro-expanded cognitive complexity below the repository limit; fixed without lint exceptions. Workspace Clippy now passes and the full gate is running.
 Optional host C library no-default-features test command cannot build its staticlib/cdylib without a panic handler; this is existing target configuration. Will check the no_std unit-test target with --lib instead; full gate continues.
 All 12 C library unit tests pass with --no-default-features --lib. Reviewed the complete additions: exports stay on one line, no lint baseline changes, fixture gamma inputs are parsed rather than copied, and diff whitespace is clean.
+Full workspace tests and documentation examples pass, including all 13 C boundary tests; gate is now checking the generated validation report and core no_std configuration.
