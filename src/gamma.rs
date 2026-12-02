@@ -101,3 +101,121 @@ pub fn morita_gamma(x: &Padic) -> Result<Padic, Error> {
     }
     Padic::normalized(p, 0, product, precision)
 }
+
+/// Check the factorial domain, in prime then precision order.
+fn factorial_modulus(p: u64, prec: u32) -> Result<u64, Error> {
+    crate::modular::check_prime("p", p)?;
+    if p > 1 << 20 {
+        return Err(invalid("p", "must be at most 2^20"));
+    }
+    prime_power(p, prec)
+        .filter(|&m| prec >= 1 && m <= 1 << 20)
+        .ok_or_else(|| invalid("prec", "must be positive with p^prec <= 2^20"))
+}
+
+/// Unit recursion U(n) = W(n) U(n/p), with complete blocks modulo m.
+fn factorial_residue(p: u64, mut n: u64, prec: u32, m: u64) -> u64 {
+    let block = if p != 2 || prec == 2 { m - 1 } else { 1 };
+    let mut unit = 1;
+    while n > 0 {
+        unit = mul_mod(unit, crate::modular::pow_mod(block, n / m, m), m);
+        for j in 1..=n % m {
+            if j % p != 0 {
+                unit = mul_mod(unit, j, m);
+            }
+        }
+        n /= p;
+    }
+    unit
+}
+
+/// The unit part `n! / p^v_p(n!)`, modulo `p^prec`, at valuation zero.
+///
+/// # Usage
+/// Accepts every `u64` n; uses U(n) = W(n) U(n/p) and complete blocks modulo p^prec.
+/// Relative precision is exactly `prec`; no allocation is needed.
+///
+/// # Errors
+/// `InvalidInput` named `p` if it is not prime or exceeds 2^20, checked first;
+/// then named `prec` unless prec >= 1 and p^prec <= 2^20.
+///
+/// # Examples
+/// ```
+/// let u = ricemath_padic::gamma::factorial_unit(3, 6, 3)?;
+/// assert_eq!((u.valuation(), u.unit(), u.precision()), (0, 26, 3));
+/// # Ok::<(), ricemath_padic::Error>(())
+/// ```
+///
+/// # See also
+/// [`factorial_padic`] includes the removed power of p.
+pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
+    let m = factorial_modulus(p, prec)?;
+    Padic::normalized(p, 0, factorial_residue(p, n, prec, m), prec)
+}
+
+/// The factorial n! as a p-adic value with relative precision `prec`.
+///
+/// # Usage
+/// The valuation comes from Legendre's sum; the unit uses [`factorial_unit`]'s block rule.
+///
+/// # Errors
+/// Checks `p` then `prec` as in [`factorial_unit`]. `NoValue` if v_p(n!) > 2^30.
+///
+/// # Examples
+/// ```
+/// let f = ricemath_padic::gamma::factorial_padic(3, 6, 3)?;
+/// assert_eq!((f.valuation(), f.unit(), f.precision()), (2, 26, 3));
+/// # Ok::<(), ricemath_padic::Error>(())
+/// ```
+///
+/// # See also
+/// [`binomial_padic`] computes factorial quotients even with large factorial valuations.
+pub fn factorial_padic(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
+    let m = factorial_modulus(p, prec)?;
+    let val = crate::valuation::factorial_valuation(p, n)?;
+    if val > 1 << 30 {
+        return Err(no_value("factorial valuation exceeds 2^30"));
+    }
+    let val = i64::try_from(val).map_err(|_| no_value("valuation exceeds i64"))?;
+    Padic::normalized(p, val, factorial_residue(p, n, prec, m), prec)
+}
+
+/// The binomial coefficient C(n, k), with relative precision `prec`.
+///
+/// # Usage
+/// Divide the factorial units modulo p^prec and use the binomial valuation.
+/// All n and k in `u64` with k <= n are supported.
+///
+/// # Errors
+/// Checks `p` then `prec` as in [`factorial_unit`], then `InvalidInput` named `k`
+/// if k > n. `NoValue` if the result valuation exceeds 2^30.
+///
+/// # Examples
+/// ```
+/// let b = ricemath_padic::gamma::binomial_padic(3, 6, 2, 3)?;
+/// assert_eq!((b.valuation(), b.unit(), b.precision()), (1, 5, 3));
+/// # Ok::<(), ricemath_padic::Error>(())
+/// ```
+///
+/// # See also
+/// [`factorial_unit`] and [`factorial_padic`] compute the constituent factorials.
+pub fn binomial_padic(p: u64, n: u64, k: u64, prec: u32) -> Result<Padic, Error> {
+    let m = factorial_modulus(p, prec)?;
+    if k > n {
+        return Err(invalid("k", "must be at most n"));
+    }
+    let val = crate::valuation::binomial_valuation(p, n, k)?;
+    if val > 1 << 30 {
+        return Err(no_value("binomial valuation exceeds 2^30"));
+    }
+    let denominator = mul_mod(
+        factorial_residue(p, k, prec, m),
+        factorial_residue(p, n - k, prec, m),
+        m,
+    );
+    let inverse = crate::modular::inv_mod(denominator, m)
+        .ok_or_else(|| no_value("factorial unit has no inverse"))?;
+    let unit = mul_mod(factorial_residue(p, n, prec, m), inverse, m);
+    let val = i64::try_from(val).map_err(|_| no_value("valuation exceeds i64"))?;
+    Padic::normalized(p, val, unit, prec)
+}

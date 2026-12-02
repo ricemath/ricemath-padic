@@ -8,12 +8,21 @@ use ricemath_padic::{Padic, arith, from_integer};
 #[test]
 fn replay_factorial() {
     let mut count = 0;
-    for line in include_str!("data/factorial.tsv").lines().filter(|s| !s.starts_with('#')).skip(1) {
+    for line in include_str!("data/factorial.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+        .skip(1)
+    {
         let fields: Vec<_> = line.split('\t').collect();
         let [name, p, n, k, prec, error, value] = fields.as_slice() else {
             panic!("bad row: {line}");
         };
-        let (p, n, k, prec) = (p.parse().unwrap(), n.parse().unwrap(), k.parse().unwrap(), prec.parse().unwrap());
+        let (p, n, k, prec) = (
+            p.parse().unwrap(),
+            n.parse().unwrap(),
+            k.parse().unwrap(),
+            prec.parse().unwrap(),
+        );
         let got = match *name {
             "factorial_unit" => factorial_unit(p, n, prec),
             "factorial_padic" => factorial_padic(p, n, prec),
@@ -39,7 +48,11 @@ fn gamma_blocks() {
             let w = arith::div(&u, &lower).unwrap();
             let g = morita_gamma(&from_integer(p, i128::from(n + 1), prec).unwrap()).unwrap();
             let modulus = p.pow(g.precision());
-            let expected = if n % 2 == 0 { modulus - g.unit() } else { g.unit() };
+            let expected = if n % 2 == 0 {
+                modulus - g.unit()
+            } else {
+                g.unit()
+            };
             assert_eq!(w.unit() % modulus, expected % modulus, "p={p} n={n}");
         }
     }
@@ -60,5 +73,8 @@ fn binomial_identities() {
         }
     }
     // A binomial can exist even when each factorial exceeds the valuation cap.
-    assert_eq!(binomial_padic(2, u64::MAX, 0, 20).unwrap(), Padic::new(2, 0, 1, 20).unwrap());
+    assert_eq!(
+        binomial_padic(2, u64::MAX, 0, 20).unwrap(),
+        Padic::new(2, 0, 1, 20).unwrap()
+    );
 }
