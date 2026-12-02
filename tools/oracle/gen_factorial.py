@@ -44,8 +44,8 @@ if __name__ == "__main__":
         cap = 1
         while p ** (cap + 1) <= LIMIT:
             cap += 1
-        for n in range(31):
-            cases.append((NAMES[n % 3], p, n, (0, n, n // 2)[n % 3], min(cap, 3)))
+        cases.extend((NAMES[n % 3], p, n, (0, n, n // 2)[n % 3], min(cap, 3))
+                     for n in range(31))
         for prec in range(1, cap + 1):
             n = p**prec
             cases.extend((("factorial_unit", p, n - 1, 0, prec),
@@ -68,12 +68,11 @@ if __name__ == "__main__":
         error, value = "-", "-"
         try:
             F.check_p(p)
-            if p > LIMIT:
-                raise F.invalid("p")
-            if prec < 1 or prec > 20 or p**prec > LIMIT:
-                raise F.invalid("prec")
-            if name == "binomial_padic" and k > n:
-                raise F.invalid("k")
+            for argument, invalid in (("p", p > LIMIT),
+                                      ("prec", prec < 1 or prec > 20 or p**prec > LIMIT),
+                                      ("k", name == "binomial_padic" and k > n)):
+                if invalid:
+                    raise F.invalid(argument)
             v = 0 if name == "factorial_unit" else (
                 F.binomial_valuation(p, n, k) if name == "binomial_padic"
                 else F.factorial_valuation(p, n))
