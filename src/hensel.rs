@@ -499,12 +499,7 @@ pub fn root_valuations(
 /// # See also
 /// - [`hensel_lift_general`]: lifts a certified individual root.
 /// - [`simple_roots`]: roots with unit derivatives only.
-pub fn roots_in_zp(
-    p: u64,
-    coeffs: &[i64],
-    prec: u32,
-    out: &mut [Padic],
-) -> Result<usize, Error> {
+pub fn roots_in_zp(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error> {
     check_trial(p)?;
     check_coeffs(coeffs)?;
     check_precision(p, prec)?;
@@ -520,7 +515,9 @@ pub fn roots_in_zp(
     let mut stack = [(0_u64, 1_u64, 0_u64); 189];
     let (mut depth, mut count) = (0_usize, 0_usize);
     loop {
-        let frame = stack.get_mut(depth).ok_or_else(|| no_value("depth limit"))?;
+        let frame = stack
+            .get_mut(depth)
+            .ok_or_else(|| no_value("depth limit"))?;
         if frame.2 == p {
             if depth == 0 {
                 return Ok(count);
@@ -530,7 +527,9 @@ pub fn roots_in_zp(
         }
         let (parent, step, digit) = *frame;
         frame.2 += 1;
-        let next = step.checked_mul(p).filter(|m| *m <= modulus)
+        let next = step
+            .checked_mul(p)
+            .filter(|m| *m <= modulus)
             .ok_or_else(|| no_value("unresolved class exceeds arithmetic capacity"))?;
         let a = parent + digit * step;
         let (value, derivative) = evaluate(&reduced, a, modulus);
@@ -550,7 +549,8 @@ pub fn roots_in_zp(
             if u128::from(value) % (u128::from(next) * u128::from(divisor)) != 0 {
                 continue;
             }
-            *out.get_mut(count).ok_or_else(|| invalid("out", "too short"))? =
+            *out.get_mut(count)
+                .ok_or_else(|| invalid("out", "too short"))? =
                 hensel_lift_general(p, coeffs, a, j, prec)?;
             count += 1;
         } else {
@@ -558,7 +558,9 @@ pub fn roots_in_zp(
                 return Err(no_value("class unresolved at depth limit"));
             }
             depth += 1;
-            *stack.get_mut(depth).ok_or_else(|| no_value("depth limit"))? = (a, next, 0);
+            *stack
+                .get_mut(depth)
+                .ok_or_else(|| no_value("depth limit"))? = (a, next, 0);
         }
     }
 }
