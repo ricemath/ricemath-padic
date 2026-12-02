@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_padic.h`, every function, error details, not published).
+
 ## 0.1.0
 
 Prepared for release; not yet published (see `docs/release-checklist-0.1.md`).
