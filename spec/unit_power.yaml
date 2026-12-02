@@ -1,0 +1,28 @@
+name: unit_power
+module: logexp
+status: implemented
+row: PADIC-PRINCIPAL-UNIT-POWERS-AND-ROOTS
+functions: [principal_unit, unit_power, principal_root]
+signatures: |
+  pub fn principal_unit(x: &Padic) -> Result<Padic, Error>
+  pub fn unit_power(x: &Padic, a: &Padic) -> Result<Padic, Error>
+  pub fn principal_root(x: &Padic, n: u64) -> Result<Padic, Error>
+summary: "Principal-unit decomposition, integral p-adic powers, and prime-to-p roots"
+fixture: ../data/unit_power.tsv unit_power
+formula: "principal_unit = u/omega(u) (at 2 choose the sign 1 mod 4); x^a = exp(a log x); root = x^(1/n)"
+range_note: "Powers and roots require v(x)=0 and u=1 mod p (mod 4 at 2); v(a)>=0; n>=1 coprime to p. Powers have B=min(r_x,A_a+v_p(u-1)), using s=r_x for u=1; other operations retain r."
+citations:
+  - source: "Robert, A. M., A Course in p-adic Analysis (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python modular powers, Teichmuller division, and inverse exponents; exact replay in replay_exact_rows"
+    test: tests/unit_power.rs
+  - route: X
+    what: "none; route S uses the higher-precision log/exp series of formulas.py, reduced and compared before writing"
+    test: tests/unit_power.rs
+  - route: P
+    what: "principal_unit_identities, powers_roots_and_series, exponent_uncertainty_and_extreme_valuations: decomposition, logs, exponent addition, root inversion, precision, exp(a log x)"
+    test: tests/unit_power.rs
+types: [Padic, u64]
