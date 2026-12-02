@@ -101,6 +101,9 @@ func TestFixtureFloats(t *testing.T) {
 			t.Fatalf("Float(%q) = %v", field, v)
 		}
 	}
+}
+
+func TestFixtureMissingAndLists(t *testing.T) {
 	if _, ok, err := fixture.Float("-"); ok || err != nil {
 		t.Fatal("missing float must be absent")
 	}
