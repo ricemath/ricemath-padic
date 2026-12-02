@@ -657,6 +657,43 @@ mod tests {
             check_detail(&fault.detail(), 1, &text[..length], text);
         }
     }
+    #[test]
+    fn reason_capacity_and_multibyte_text() {
+        const LONG: &str = concat!(
+            "0123456789012345678901234567890123456789012345678901234567890123456789",
+            "0123456789012345678901234567890123456789012345678901234567890123456789",
+        );
+        for length in [0, 1, 127, 128, 140] {
+            let reason = &LONG[..length];
+            check_detail(
+                &Fault {
+                    code: 2,
+                    field: "é",
+                    reason,
+                }
+                .detail(),
+                2,
+                "é",
+                &reason[..length.min(127)],
+            );
+        }
+        const EDGE: &str = concat!(
+            "0123456789012345678901234567890123456789012345678901234567890123456789",
+            "0123456789012345678901234567890123456789012345678901234567890é",
+        );
+        eq!(EDGE.len(); 128);
+        check_detail(
+            &Fault {
+                code: 2,
+                field: "",
+                reason: EDGE,
+            }
+            .detail(),
+            2,
+            "",
+            &EDGE[..126],
+        );
+    }
     #[cfg(feature = "std")]
     #[test]
     fn panic_detail_and_independent_threads() {
