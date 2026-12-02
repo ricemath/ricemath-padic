@@ -278,7 +278,11 @@ pub fn unit_power(x: &Padic, a: &Padic) -> Result<Padic, Error> {
         return Err(no_value("a must be integral"));
     }
     let p = x.prime();
-    let s = if x.unit() == 1 { x.precision() } else { split(p, x.unit() - 1).0 };
+    let s = if x.unit() == 1 {
+        x.precision()
+    } else {
+        split(p, x.unit() - 1).0
+    };
     let b = u32::try_from(i64::from(x.precision()).min(a.absolute_precision() + i64::from(s)))
         .map_err(|_| no_value("the result precision is negative"))?;
     let m = modulus(p, b)?;
@@ -313,5 +317,10 @@ pub fn principal_root(x: &Padic, n: u64) -> Result<Padic, Error> {
         return Err(invalid("n", "must be positive and coprime to p"));
     }
     let m = modulus(x.prime(), x.precision())?;
-    Padic::normalized(x.prime(), 0, pow_mod(x.unit(), inverse(n, m)?, m), x.precision())
+    Padic::normalized(
+        x.prime(),
+        0,
+        pow_mod(x.unit(), inverse(n, m)?, m),
+        x.precision(),
+    )
 }
