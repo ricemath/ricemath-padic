@@ -2,3 +2,4 @@ Implement the requested general n-th roots in logexp using the existing exact p-
 Read the plan and provenance, then create independent generated cases and failing Rust tests first.
 Keep changes within the row file set and this required progress record.
 Verify the focused tests, independent oracle, and full project gate before handing in.
+Generated 63 rows with decomposition checked against exhaustive modular roots; the focused test fails because the three requested APIs do not exist yet. Next implement the validated decomposition.
