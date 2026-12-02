@@ -46,12 +46,10 @@ def evaluate(name: str, p: int, x: Padic, arg: Padic | int, q: int) -> Padic:
     logarithm = F.log(p, (0, u, hi))
     ell = logarithm[1] * p**logarithm[0]
     exponent = 1
-    if name == "principal_root":
-        assert isinstance(arg, int)
-        exponent = pow(arg, -1, p**hi)
-    elif name == "unit_power":
-        assert isinstance(arg, tuple)
+    if isinstance(arg, tuple):
         exponent = 0 if arg[1] == 0 or arg[0] >= hi else arg[1] * p**arg[0]
+    else:
+        exponent = pow(arg, -1, p**hi) if name == "principal_root" else 1
     series = F.exp(p, F.normalized(p, 0, ell * exponent, hi))
     other = (0, series[1] % p**b, b)
     if other != result:
@@ -82,7 +80,8 @@ def main() -> None:
             x = F.normalized(p, -3, u, r)
             rows.append(("principal_unit", x, 1, p))
         x = (0, 1, r)
-        rows.extend(("unit_power", x, a, p) for a in ((0, 0, 0), (10**6, 1, 1), (-1, 1, 1), (-1, 0, 0)))
+        rows.extend(("unit_power", x, a, p)
+                    for a in ((0, 0, 0), (10**6, 1, 1), (-1, 1, 1), (-1, 0, 0)))
         rows.extend([("unit_power", x, (0, 1, 1), 3 if p != 3 else 5),
                      ("principal_root", x, 0, p), ("principal_root", x, p, p),
                      ("principal_root", x, 2**64 - 1, p)])
@@ -97,7 +96,8 @@ def main() -> None:
                 result, error = ":".join(map(str, evaluate(name, p, x, arg, q))), "-"
             except F.Fail as fail:
                 result, error = "-", fail.kind
-            text = ":".join(map(str, arg)) + (f"@{q}" if q != p else "") if isinstance(arg, tuple) else str(arg)
+            text = (":".join(map(str, arg)) + (f"@{q}" if q != p else "")
+                    if isinstance(arg, tuple) else str(arg))
             x_text = ":".join(map(str, x))
             lines.append(f"{name}\t{i}\t{p}\t{x_text}\t{text}\t{error}\t{result}")
     output = HERE.parent.parent / "tests/data/unit_power.tsv"
