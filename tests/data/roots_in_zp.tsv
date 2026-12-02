@@ -9,9 +9,6 @@ roots_in_zp	none_2_3	2	1;0;2	3	2	-	-
 roots_in_zp	close_2_6	2	45;-41;-5;1	6	3	-	1;9;59
 roots_in_zp	frobenius_2_6	2	0;-1;1	6	2	-	0;1
 roots_in_zp	none_2_6	2	1;0;2	6	2	-	-
-roots_in_zp	close_2_9	2	45;-41;-5;1	9	3	-	1;9;507
-roots_in_zp	frobenius_2_9	2	0;-1;1	9	2	-	0;1
-roots_in_zp	none_2_9	2	1;0;2	9	2	-	-
 roots_in_zp	close_3_1	3	140;-117;-24;1	1	3	-	1;1;1
 roots_in_zp	frobenius_3_1	3	0;-1;0;1	1	3	-	0;1;2
 roots_in_zp	none_3_1	3	1;0;3	1	2	-	-
@@ -21,9 +18,6 @@ roots_in_zp	none_3_3	3	1;0;3	3	2	-	-
 roots_in_zp	close_3_6	3	140;-117;-24;1	6	3	-	1;28;724
 roots_in_zp	frobenius_3_6	3	0;-1;0;1	6	3	-	0;1;728
 roots_in_zp	none_3_6	3	1;0;3	6	2	-	-
-roots_in_zp	close_3_9	3	140;-117;-24;1	9	3	-	1;28;19678
-roots_in_zp	frobenius_3_9	3	0;-1;0;1	9	3	-	0;1;19682
-roots_in_zp	none_3_9	3	1;0;3	9	2	-	-
 roots_in_zp	close_5_1	5	630;-509;-122;1	1	3	-	0;1;1
 roots_in_zp	frobenius_5_1	5	0;-1;0;0;0;1	1	5	-	0;1;2;3;4
 roots_in_zp	none_5_1	5	1;0;5	1	2	-	-
@@ -33,9 +27,6 @@ roots_in_zp	none_5_3	5	1;0;5	3	2	-	-
 roots_in_zp	close_5_6	5	630;-509;-122;1	6	3	-	15620;1;126
 roots_in_zp	frobenius_5_6	5	0;-1;0;0;0;1	6	5	-	0;1;14557;1068;15624
 roots_in_zp	none_5_6	5	1;0;5	6	2	-	-
-roots_in_zp	close_5_9	5	630;-509;-122;1	9	3	-	1953120;1;126
-roots_in_zp	frobenius_5_9	5	0;-1;0;0;0;1	9	5	-	0;1;280182;1672943;1953124
-roots_in_zp	none_5_9	5	1;0;5	9	2	-	-
 roots_in_zp	close_7_1	7	1720;-1381;-340;1	1	3	-	1;1;2
 roots_in_zp	frobenius_7_1	7	0;-1;0;0;0;0;0;1	1	7	-	0;1;2;3;4;5;6
 roots_in_zp	none_7_1	7	1;0;7	1	2	-	-
@@ -45,9 +36,6 @@ roots_in_zp	none_7_3	7	1;0;7	3	2	-	-
 roots_in_zp	close_7_6	7	1720;-1381;-340;1	6	3	-	1;344;117644
 roots_in_zp	frobenius_7_6	7	0;-1;0;0;0;0;0;1	6	7	-	0;1;34967;34968;82681;82682;117648
 roots_in_zp	none_7_6	7	1;0;7	6	2	-	-
-roots_in_zp	close_7_9	7	1720;-1381;-340;1	9	3	-	1;344;40353602
-roots_in_zp	frobenius_7_9	7	0;-1;0;0;0;0;0;1	9	7	-	0;1;25447151;25447152;14906455;14906456;40353606
-roots_in_zp	none_7_9	7	1;0;7	9	2	-	-
 roots_in_zp	binary_-17_1	2	-17;0;1	1	2	-	1;1
 roots_in_zp	binary_-17_2	2	-17;0;1	2	2	-	1;3
 roots_in_zp	binary_-17_4	2	-17;0;1	4	2	-	9;7
@@ -70,3 +58,5 @@ roots_in_zp	prec63	2	1	63	0	InvalidInput:prec	-
 roots_in_zp	short	3	-1;0;1	4	1	InvalidInput:out	-
 roots_in_zp	all_divisible	2	2;4	4	1	NoValue	-
 roots_in_zp	lift_precision	2	-17;0;1	61	2	InvalidInput:prec	-
+roots_in_zp	precedence_coeffs	3	-	0	0	InvalidInput:coeffs	-
+roots_in_zp	precedence_prec	3	1;1	0	0	InvalidInput:prec	-

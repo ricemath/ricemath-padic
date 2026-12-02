@@ -1,14 +1,11 @@
 //! Exact generated replay and independent identities for all integral roots.
 #[cfg(test)]
 mod common;
-
 use ricemath_padic::hensel::{root_valuations, roots_in_zp, simple_roots};
 use ricemath_padic::{Error, Padic};
-
 fn representative(x: Padic) -> u64 {
     x.unit() * x.prime().pow(u32::try_from(x.valuation()).unwrap())
 }
-
 #[test]
 fn replay_roots_in_zp_and_properties() {
     let mut rows = 0;
@@ -64,7 +61,7 @@ fn replay_roots_in_zp_and_properties() {
                 assert!(n <= usize::try_from(finite).unwrap() + zeros, "{line}");
             }
             Err(Error::InvalidInput { name, .. }) => {
-                assert_eq!(error, format!("InvalidInput:{name}"), "{line}")
+                assert_eq!(error, format!("InvalidInput:{name}"), "{line}");
             }
             Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue", "{line}"),
             Err(other) => panic!("unexpected error: {other}"),

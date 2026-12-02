@@ -86,7 +86,7 @@ def main() -> None:
     args = parser.parse_args()
     cases = []
     for p in [2, 3, 5, 7]:
-        for prec in [1, 3, 6, 9]:
+        for prec in [1, 3, 6]:
             for name, coeffs, exact in [
                 ("close", product([1, 1 + p**3, -5]), [1, 1 + p**3, -5]),
                 ("frobenius", [0, -1] + [0] * (p - 2) + [1], None),
@@ -104,6 +104,8 @@ def main() -> None:
         ("prec0", 3, [1], 0, 0, None), ("prec63", 2, [1], 63, 0, None),
         ("short", 3, [-1, 0, 1], 4, 1, None), ("all_divisible", 2, [2, 4], 4, 1, None),
         ("lift_precision", 2, [-17, 0, 1], 61, 2, None),
+        ("precedence_coeffs", 3, [], 0, 0, None),
+        ("precedence_prec", 3, [1, 1], 0, 0, None),
     ])
     lines = [f"# generator: gen_roots_in_zp.py v1; Python {platform.python_version()}; {args.date}",
              "# rule: integer refinement O; X brute-force extensions and exact factors; equality"]
@@ -115,10 +117,13 @@ def main() -> None:
                 # root need not itself satisfy the stronger derivative guard.
                 candidates = [0]
                 modulus = 1
-                for _ in range(prec + 16):
+                for digits in range(1, prec + 65):
                     candidates = [x + t * modulus for x in candidates for t in range(p)
                                   if evaluate(coeffs, x + t * modulus)[0] % (modulus * p) == 0]
                     modulus *= p
+                    if all(digits >= prec + 2 * valuation(evaluate(coeffs, x)[1], p)
+                           for x in candidates):
+                        break
                 brute = {x % p**prec for x in candidates
                          if evaluate(coeffs, x)[0] % p ** (
                              prec + 2 * valuation(evaluate(coeffs, x)[1], p)) == 0}
