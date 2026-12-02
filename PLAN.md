@@ -55,7 +55,7 @@ Adjustments to the plan row DISC-7 and to the model brief (2026-12-01):
 Later, not in 0.1: arbitrary precision (after D1), the Hilbert symbol and quadratic forms over `Q_p`,
 roots that are not simple, Newton polygons, factoring over `Z_p`, unramified and ramified extensions,
 p-adic L-functions, operator traits (`Add`, `Mul`) on `Padic`, the Python package (its own repository),
-calculator pages, a C ABI and other languages, the platform matrix of the owner decision of 2026-11-28.
+calculator pages, other languages, the platform matrix of the owner decision of 2026-11-28.
 
 ## Design points
 
@@ -125,6 +125,7 @@ the method used. The owner then decides on a new generator run.
 | MORITA-GAMMA | `gamma`: 1 function | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 26 functions and the constructors, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the six rows run in parallel with disjoint file sets. They call only the public API, the seed
