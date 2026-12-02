@@ -1,0 +1,28 @@
+name: quadratic_form
+module: roots
+status: implemented
+row: PADIC-QUADRATIC-FORM-INVARIANTS-AND-ISOTROPY
+functions: [form_discriminant, hasse_invariant, is_isotropic]
+signatures: |
+  pub fn form_discriminant(diag: &[Padic]) -> Result<i128, Error>
+  pub fn hasse_invariant(diag: &[Padic]) -> Result<i8, Error>
+  pub fn is_isotropic(diag: &[Padic]) -> Result<bool, Error>
+summary: "Determinant square class, Hasse invariant, and isotropy of diagonal forms over Q_p"
+fixture: ../data/quadratic_form.tsv is_isotropic
+formula: "d = class(product ai); eps = product (ai,aj); n=1 false; n=2 d=class(-1); n=3 (-1,-d)=eps; n=4 d!=1 or eps=(-1,-1); n>=5 true"
+range_note: "1 to 8 nonzero entries, one prime; at 2 relative precision >=3; checked determinant multiplication"
+citations:
+  - source: "Serre, A Course in Arithmetic (book; not read)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Python integer determinant class and Hilbert-symbol formulas"
+    test: tests/quadratic_form.rs
+  - route: X
+    what: "Primitive-vector digit lifting with general Hensel certificate; Hilbert symbols via ternary isotropy; brute square residues; undecided forms dropped and counted"
+    test: tests/quadratic_form.rs
+  - route: P
+    what: "Square factors, permutations, hyperbolic pairs and dimensions 5 to 8"
+    test: tests/quadratic_form.rs
+types: [Padic, i128, i8, bool]

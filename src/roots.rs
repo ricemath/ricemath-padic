@@ -345,3 +345,98 @@ pub fn square_class(x: &Padic) -> Result<i128, Error> {
         unit_class
     })
 }
+
+fn check_form(diag: &[Padic]) -> Result<&Padic, Error> {
+    let first = diag
+        .first()
+        .filter(|_| diag.len() <= 8)
+        .ok_or_else(|| invalid("diag", "must contain 1 to 8 entries"))?;
+    if diag.iter().any(|a| a.prime() != first.prime()) {
+        return Err(invalid("diag", "entries must have one prime"));
+    }
+    for a in diag {
+        square_class(a)?;
+    }
+    Ok(first)
+}
+
+/// The square class of the determinant of a diagonal quadratic form over `Q_p`.
+/// # Usage
+/// Supply 1 to 8 nonzero entries of one prime, with three relative digits at 2.
+/// The product uses capped relative precision and checked valuations.
+/// # Errors
+/// `InvalidInput` (`diag`) for length or prime mismatch; `NoValue` for zero,
+/// insufficient binary precision, or product valuation overflow.
+/// # Examples
+/// ```
+/// use ricemath_padic::{Padic, roots::form_discriminant};
+/// assert_eq!(form_discriminant(&[Padic::new(3, 0, 2, 1).unwrap()]), Ok(2));
+/// ```
+/// # See also
+/// [`hasse_invariant`], [`square_class`].
+pub fn form_discriminant(diag: &[Padic]) -> Result<i128, Error> {
+    let mut determinant = *check_form(diag)?;
+    for a in diag.iter().skip(1) {
+        determinant = crate::arith::mul(&determinant, a)?;
+    }
+    square_class(&determinant)
+}
+
+/// The product of Hilbert symbols over all pairs of diagonal entries.
+/// # Usage
+/// Supply 1 to 8 nonzero entries of one prime, with three relative digits at 2.
+/// A one-dimensional form has invariant 1. Input precision is unchanged.
+/// # Errors
+/// `InvalidInput` (`diag`) for length or prime mismatch; `NoValue` for zero
+/// or insufficient binary precision.
+/// # Examples
+/// ```
+/// use ricemath_padic::{Padic, roots::hasse_invariant};
+/// assert_eq!(hasse_invariant(&[Padic::new(3, 0, 2, 1).unwrap()]), Ok(1));
+/// ```
+/// # See also
+/// [`form_discriminant`], [`hilbert_symbol`].
+pub fn hasse_invariant(diag: &[Padic]) -> Result<i8, Error> {
+    check_form(diag)?;
+    let mut invariant = 1;
+    for (i, a) in diag.iter().enumerate() {
+        for b in diag.iter().skip(i + 1) {
+            invariant *= hilbert_symbol(a, b)?;
+        }
+    }
+    Ok(invariant)
+}
+
+/// Whether a diagonal form over `Q_p` has a nonzero zero vector.
+/// # Usage
+/// Supply 1 to 8 nonzero entries of one prime, with three relative digits at 2.
+/// Dimensions 1 and at least 5 are constant; dimensions 2 to 4 use the
+/// determinant class and Hasse invariant. Input precision is unchanged.
+/// # Errors
+/// `InvalidInput` (`diag`) for length or prime mismatch; `NoValue` for zero,
+/// insufficient binary precision, or determinant valuation overflow.
+/// # Examples
+/// ```
+/// use ricemath_padic::{Padic, roots::is_isotropic};
+/// assert_eq!(is_isotropic(&[Padic::new(3, 0, 1, 1).unwrap()]), Ok(false));
+/// ```
+/// # See also
+/// [`form_discriminant`], [`hasse_invariant`].
+pub fn is_isotropic(diag: &[Padic]) -> Result<bool, Error> {
+    let first = check_form(diag)?;
+    if diag.len() == 1 || diag.len() >= 5 {
+        return Ok(diag.len() >= 5);
+    }
+    let p = first.prime();
+    let minus_one = crate::arith::neg(&Padic::new(p, 0, 1, first.precision())?);
+    let d = form_discriminant(diag)?;
+    let eps = hasse_invariant(diag)?;
+    match diag.len() {
+        2 => Ok(d == square_class(&minus_one)?),
+        3 => {
+            let minus_d = crate::convert::from_rational(p, -d, 1, first.precision())?;
+            Ok(hilbert_symbol(&minus_one, &minus_d)? == eps)
+        }
+        _ => Ok(d != 1 || eps == hilbert_symbol(&minus_one, &minus_one)?),
+    }
+}
