@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_unit_power.py 1.0; Python 3.14.4; date 2026-12-01
-# exact equality; O: modular powers; S: higher-precision log/exp series of formulas.py
+# exact equality; O: modular powers; S: higher-precision log/exp in formulas.py
 function	case	p	x	arg	error	o
 unit_power	0	2	0:5:12	2:0:0	-	0:1:4
 unit_power	1	2	0:5:12	0:1:2	-	0:5:4

@@ -214,7 +214,6 @@ pub fn exp(x: &Padic) -> Result<Padic, Error> {
 
 /// The principal factor of the unit part of a nonzero value, retaining precision `r`.
 /// Divide by its Teichmuller factor for odd primes; at 2 choose the sign congruent to 1 mod 4.
-///
 /// # Usage
 /// Strip the valuation and torsion before applying principal-unit operations.
 /// At 2 with only one digit, the result is 1 modulo 2.
@@ -254,7 +253,7 @@ fn check_principal(x: &Padic) -> Result<(), Error> {
 ///
 /// With `s = v_p(u - 1)` (at least `r_x` when `u = 1`), return precision
 /// `B = min(r_x, A_a + s)`, where `A_a` is the exponent's absolute precision.
-/// The residue of `a` suffices because `x^(p^A) = 1 mod p^(A+s)`.
+/// Since `x^(p^A) = 1 mod p^(A+s)`, a residue of `a` suffices.
 /// # Usage
 /// Requires valuation zero and unit 1 mod p, or 1 mod 4 at 2; the exponent has valuation >= 0.
 /// # Errors
