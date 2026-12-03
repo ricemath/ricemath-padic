@@ -1,8 +1,0 @@
-PADIC-PERL-3-ARITH: pure-Perl port of arith (7 functions), 1456 fixture rows replayed
-
-Adds Math::RiceMath::Padic::Arith (add, sub_, neg, mul, div, inverse, pow) and
-perl/t/13-arith.t. Padic.pm loads the module; MANIFEST lists both files.
-Gate: GATE GREEN. perlcritic and perltidy are not installed on this machine, so
-they were skipped by the gate and not checked.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
