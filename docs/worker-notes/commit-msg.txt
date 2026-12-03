@@ -1,0 +1,6 @@
+PADIC-PERL-1: pure-Perl dist perl/, lint configs and Perl gate steps
+
+Adds Math::RiceMath::Padic dist, Perl steps in tools/gate.sh, AGENTS.md item.
+No public function changed (no functions added yet).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
