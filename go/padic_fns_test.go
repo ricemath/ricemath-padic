@@ -3,7 +3,6 @@ package padic
 import (
 	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -98,8 +97,8 @@ func TestPadicFixtureReplay(t *testing.T) {
 		if row[table.Col("error")] != "-" || !strings.Contains(results, " "+row[table.Col("function")]+" ") {
 			continue
 		}
-		p, err := strconv.ParseUint(row[table.Col("p")], 10, 64)
-		if err != nil {
+		var p uint64
+		if _, err := fmt.Sscan(row[table.Col("p")], &p); err != nil {
 			t.Fatal(err)
 		}
 		for _, field := range strings.Split(row[table.Col("o")], ";") {
