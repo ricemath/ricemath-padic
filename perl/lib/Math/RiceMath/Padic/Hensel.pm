@@ -75,9 +75,13 @@ sub _derivative {
     my ( $v, $der ) = ( Math::BigInt->new(0), Math::BigInt->new(0) );
     my $limit = Math::BigInt->new(2)->bpow(127);
     for my $co ( reverse @{$c} ) {
-        $der = $der * $a + $v;
+        $der *= $a;
         _no_value() if $der < -$limit || $der >= $limit;
-        $v = $v * $a + $co;
+        $der += $v;
+        _no_value() if $der < -$limit || $der >= $limit;
+        $v *= $a;
+        _no_value() if $v < -$limit || $v >= $limit;
+        $v += $co;
         _no_value() if $v < -$limit || $v >= $limit;
     }
     _no_value() if !$der;
