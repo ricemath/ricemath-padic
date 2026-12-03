@@ -1,4 +1,38 @@
 # Copyright 2026 Kevin J. Rice
+__all__ = [
+    "InvalidInputError",
+    "Kind",
+    "LibraryNotFoundError",
+    "NoValueError",
+    "NullPointerError",
+    "Padic",
+    "PadicError",
+    "PanicError",
+    "RootValuation",
+    "UnknownError",
+    "Vertex",
+    "add",
+    "digits",
+    "div",
+    "from_digits",
+    "from_integer",
+    "from_rational",
+    "hensel_lift",
+    "hensel_lift_general",
+    "inverse",
+    "mahler_coefficients",
+    "mahler_values",
+    "mul",
+    "neg",
+    "newton_polygon",
+    "pow",
+    "root_valuations",
+    "roots_in_zp",
+    "roots_mod_p",
+    "simple_roots",
+    "sub",
+    "to_rational",
+]
 """Exact p-adic arithmetic through the repository C library (Python 3.10+)."""
 
 from ._errors import (
@@ -13,18 +47,52 @@ from ._errors import (
 from ._functions import PUBLIC, Padic, RootValuation, Vertex
 from ._native import LIB, LibraryNotFoundError
 
-__all__ = [
-    "InvalidInputError",
-    "Kind",
-    "LibraryNotFoundError",
-    "NoValueError",
-    "NullPointerError",
-    "Padic",
-    "PadicError",
-    "PanicError",
-    "RootValuation",
-    "UnknownError",
-    "Vertex",
-] + list(PUBLIC)
-globals().update(PUBLIC)
+(
+    add,
+    sub,
+    neg,
+    mul,
+    div,
+    inverse,
+    pow,
+    from_integer,
+    from_rational,
+    digits,
+    from_digits,
+    to_rational,
+    mahler_coefficients,
+    mahler_values,
+    roots_mod_p,
+    hensel_lift,
+    hensel_lift_general,
+    simple_roots,
+    newton_polygon,
+    root_valuations,
+    roots_in_zp,
+) = (
+    PUBLIC[name]
+    for name in (
+        "add",
+        "sub",
+        "neg",
+        "mul",
+        "div",
+        "inverse",
+        "pow",
+        "from_integer",
+        "from_rational",
+        "digits",
+        "from_digits",
+        "to_rational",
+        "mahler_coefficients",
+        "mahler_values",
+        "roots_mod_p",
+        "hensel_lift",
+        "hensel_lift_general",
+        "simple_roots",
+        "newton_polygon",
+        "root_valuations",
+        "roots_in_zp",
+    )
+)
 __version__ = LIB.rm_padic_version().decode()

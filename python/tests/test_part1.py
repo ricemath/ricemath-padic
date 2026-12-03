@@ -28,7 +28,8 @@ NAME_ORDER = (
     "exp morita_gamma sqrt pow is_square teichmuller from_integer "
     "from_rational new zero valuation rational_valuation factorial_valuation binomial_valuation "
     "padic_abs digits from_digits to_rational roots_mod_p hensel_lift simple_roots "
-    "mahler_coefficients mahler_values hensel_lift_general newton_polygon root_valuations roots_in_zp "
+    "mahler_coefficients mahler_values hensel_lift_general newton_polygon root_valuations "
+    "roots_in_zp "
 )
 NAMES = NAME_ORDER.split()
 ROWS = [
