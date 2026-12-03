@@ -154,10 +154,7 @@ func TestSqrtIsSquareLowBinaryPrecisionAndZero(t *testing.T) {
 	convertCheck(t, errors.As(err, &noValue), err)
 	for a := int32(-5); a <= 5; a++ {
 		z := fixtureValue(Zero(3, a))
-		ceil := a / 2
-		if a > 0 && a%2 != 0 {
-			ceil++
-		}
+		ceil := a/2 + max(a%2, 0)
 		convertCheck(t, fixtureValue(Sqrt(&z)) == fixtureValue(Zero(3, ceil)), z)
 		convertCheck(t, fixtureValue(IsSquare(&z)), z)
 	}

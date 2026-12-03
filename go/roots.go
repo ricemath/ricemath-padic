@@ -12,11 +12,7 @@ func Sqrt(x *Padic) (Padic, error) {
 	p := x.Prime()
 	if x.IsZero() {
 		a := int64(x.Valuation())
-		v := a / 2
-		if a > 0 && a%2 != 0 {
-			v++
-		}
-		return normalized(p, v, 0, 0)
+		return normalized(p, a/2+max(a%2, 0), 0, 0)
 	}
 	square, err := IsSquare(x)
 	if err != nil {
@@ -74,9 +70,8 @@ func tonelli(u, p uint64) uint64 {
 	return y
 }
 
-// IsSquare tests even valuation and a square unit (Euler's criterion for odd
-// p, u=1 mod 8 at 2). Zero gives true; precision in base-p digits is unchanged.
-// NoValueError reports fewer than three binary digits for a nonzero even valuation.
+// IsSquare tests even valuation and Euler's criterion (u=1 mod 8 at 2); zero is square.
+// Base-p precision is unchanged; NoValueError means fewer than three binary digits at even valuation.
 func IsSquare(x *Padic) (bool, error) {
 	if x.IsZero() {
 		return true, nil
@@ -93,8 +88,7 @@ func IsSquare(x *Padic) (bool, error) {
 	return !isNonResidue(x.Unit(), x.Prime()), nil
 }
 
-// Teichmuller computes omega(a)=a mod p by prec-1 iterations t <- t^p mod p^prec.
-// Precision counts relative base-p digits; a=0 gives O(p^prec).
+// Teichmuller iterates t <- t^p mod p^prec from a, with prec relative base-p digits (zero: O(p^prec)).
 // InvalidInputError checks p prime, a<p, then prec>=1 with p^prec<=2^62.
 func Teichmuller(p, a uint64, prec uint32) (Padic, error) {
 	if err := checkPrime("p", p); err != nil {
@@ -124,18 +118,11 @@ func leastNonResidue(p uint64) uint64 {
 
 func isNonResidue(t, p uint64) bool { return powMod(t%p, (p-1)/2, p) != 1 }
 
-func binaryOmega(t uint64) uint64 {
-	if t%8 == 3 || t%8 == 5 {
-		return 1
-	}
-	return 0
-}
+func binaryOmega(t uint64) uint64 { return ((t >> 1) ^ (t >> 2)) & 1 }
 
-// HilbertSymbol returns the dimensionless sign (a,b)_p. For a=p^al*u,
-// b=p^be*v and odd p it is (-1)^(al*be*(p-1)/2)*(u/p)^be*(v/p)^al.
-// At 2 its exponent is eps(u)*eps(v)+al*om(v)+be*om(u), modulo 2,
-// with eps(t)=(t-1)/2 and om(t)=(t^2-1)/8. InvalidInputError names b
-// for different primes; NoValueError reports zero or fewer than three binary digits.
+// HilbertSymbol returns dimensionless (-1)^(al*be*(p-1)/2)*(u/p)^be*(v/p)^al at odd p.
+// At 2 the exponent is eps(u)*eps(v)+al*om(v)+be*om(u), eps(t)=(t-1)/2, om(t)=(t^2-1)/8.
+// InvalidInputError names b for differing primes; NoValueError means zero or fewer than three binary digits.
 func HilbertSymbol(a, b *Padic) (int8, error) {
 	if err := samePrime(a, b); err != nil {
 		return 0, err
@@ -160,16 +147,11 @@ func HilbertSymbol(a, b *Padic) (int8, error) {
 			sum += al
 		}
 	}
-	if sum%2 == 1 {
-		return -1, nil
-	}
-	return 1, nil
+	return 1 - 2*int8(sum%2), nil
 }
 
-// SquareClass returns a dimensionless integer representative modulo squares:
-// 1,n,p,np for odd p (n the least non-residue), or +-1,+-5,+-2,+-10 at 2.
-// The returned integer is owned by the caller. NoValueError reports zero or
-// fewer than three relative binary digits; input precision is unchanged.
+// SquareClass returns caller-owned dimensionless 1,n,p,np (n the least non-residue) at odd p,
+// or +-1,+-5,+-2,+-10 at 2. NoValueError means zero or fewer than three binary digits.
 func SquareClass(x *Padic) (*big.Int, error) {
 	if x.IsZero() {
 		return nil, &NoValueError{Reason: "a zero has no square class"}
@@ -208,10 +190,9 @@ func checkForm(diag []Padic) (*Padic, error) {
 	return first, nil
 }
 
-// FormDiscriminant returns SquareClass(product(diag)), a dimensionless integer
-// owned by the caller. Products use capped relative base-p precision.
+// FormDiscriminant returns caller-owned dimensionless SquareClass(product(diag)), with capped base-p precision.
 // InvalidInputError names diag for length outside 1..8 or differing primes;
-// NoValueError reports zero, insufficient binary precision, or valuation overflow.
+// NoValueError means zero, insufficient binary precision, or valuation overflow.
 func FormDiscriminant(diag []Padic) (*big.Int, error) {
 	first, err := checkForm(diag)
 	if err != nil {
@@ -227,9 +208,9 @@ func FormDiscriminant(diag []Padic) (*big.Int, error) {
 	return SquareClass(&determinant)
 }
 
-// HasseInvariant returns the dimensionless product of HilbertSymbol(diag[i],diag[j])
-// for i<j, preserving base-p precision. InvalidInputError names diag for length
-// outside 1..8 or differing primes; NoValueError reports zero or insufficient binary precision.
+// HasseInvariant returns dimensionless product_{i<j} HilbertSymbol(diag[i],diag[j]).
+// InvalidInputError names diag for length outside 1..8 or differing primes;
+// NoValueError means zero or insufficient binary precision.
 func HasseInvariant(diag []Padic) (int8, error) {
 	if _, err := checkForm(diag); err != nil {
 		return 0, err
@@ -247,11 +228,9 @@ func HasseInvariant(diag []Padic) (int8, error) {
 	return invariant, nil
 }
 
-// IsIsotropic tests whether sum(diag[i]*x[i]^2)=0 has a nonzero vector over Q_p.
-// Dimensions 1 and >=5 give false and true; 2..4 use determinant class and Hasse
-// invariant. Precision counts base-p digits and is unchanged. InvalidInputError
-// names diag for length outside 1..8 or differing primes; NoValueError reports
-// zero, insufficient binary precision, or determinant valuation overflow.
+// IsIsotropic tests sum(diag[i]*x[i]^2)=0 for a nonzero vector over Q_p, preserving base-p precision.
+// InvalidInputError names diag for length outside 1..8 or differing primes;
+// NoValueError means zero, insufficient binary precision, or determinant valuation overflow.
 func IsIsotropic(diag []Padic) (bool, error) {
 	first, err := checkForm(diag)
 	if err != nil {
