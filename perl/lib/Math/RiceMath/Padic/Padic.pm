@@ -3,7 +3,7 @@ package Math::RiceMath::Padic::Padic;
 use strict;
 use warnings;
 
-use Carp qw(croak);
+use Carp         qw(croak);
 use Math::BigInt ();
 use Math::RiceMath::Padic::Error;
 
@@ -61,7 +61,7 @@ sub _prime_power {
     my ( $p, $n ) = @_;
     my $acc = 1;
     return $acc if $n == 0;
-    return if $p > MAX_MODULUS;
+    return      if $p > MAX_MODULUS;
     for ( 1 .. $n ) {
         use integer;
         return if $acc > MAX_MODULUS / $p;
@@ -102,7 +102,7 @@ sub zero {
 
 sub normalized {
     my ( $class, $p, $val, $residue, $prec ) = @_;
-    my $m = _prime_power( $p, $prec ) // _no_value('p^prec is above 2^62');
+    my $m    = _prime_power( $p, $prec ) // _no_value('p^prec is above 2^62');
     my $unit = $residue % $m;
     if ( $unit == 0 ) {
         $val += $prec;
@@ -121,12 +121,12 @@ sub normalized {
     return bless { p => $p, val => $val, unit => $unit, prec => $prec }, $class;
 }
 
-sub prime { my ($self) = @_; return $self->{p} }
-sub valuation { my ($self) = @_; return $self->{val} }
-sub unit { my ($self) = @_; return $self->{unit} }
-sub precision { my ($self) = @_; return $self->{prec} }
+sub prime              { my ($self) = @_; return $self->{p} }
+sub valuation          { my ($self) = @_; return $self->{val} }
+sub unit               { my ($self) = @_; return $self->{unit} }
+sub precision          { my ($self) = @_; return $self->{prec} }
 sub absolute_precision { my ($self) = @_; return $self->{val} + $self->{prec} }
-sub is_zero { my ($self) = @_; return $self->{unit} == 0 ? 1 : 0 }
+sub is_zero            { my ($self) = @_; return $self->{unit} == 0 ? 1 : 0 }
 
 1;
 
