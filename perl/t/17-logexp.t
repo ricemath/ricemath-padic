@@ -24,7 +24,7 @@ sub execute {
     my ($r) = @_;
     my ($f, $p) = @{$r}{qw(function p)};
     my @a = Fixture::fields($r->{args});
-    @a = ($r->{x}, $r->{arg} // $r->{n}) if exists $r->{x};
+    @a = ($r->{x}, $r->{arg} // $r->{n}) if !exists $r->{args} && exists $r->{x};
     @a = ($r->{n}, $r->{prec}) if $f =~ m{\Afactorial_(?:unit|padic)\z}msx;
     @a = @{$r}{qw(n k prec)} if $f eq 'binomial_padic';
     if ($f eq 'nth_root_count' || $f =~ m{valuation\z|\Apadic_abs\z|\Afactorial_|\Abinomial_padic\z}msx) {
@@ -41,7 +41,7 @@ for my $file (qw(fixtures/exact data/unit_power data/nth_root data/factorial)) {
         my $f = $r->{function}; next if !exists $api{$f}; $count{$f}++;
         my $got = eval { execute($r) }; my $err = $@;
         if (defined $r->{error}) { ok(Fixture::error_ok($r->{error}, $err), "$f error $r->{error}"); next }
-        is($err, q{}, "$f success $r->{case}");
+        is($err, q{}, "$f success");
         $got = join q{:}, $got->valuation, $got->unit, $got->precision if ref($got) && $got->isa($P);
         $got = join q{;}, @{$got} if ref($got) eq 'ARRAY';
         is("$got", $r->{o}, "$f exact result");
