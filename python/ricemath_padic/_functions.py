@@ -43,7 +43,9 @@ PART2_TABLE = (
     "factorial_valuation:p,n binomial_valuation:p,n,k padic_abs:p,num,den morita_gamma:x "
     "factorial_unit:p,n,prec factorial_padic:p,n,prec binomial_padic:p,n,k,prec"
 )
-PART2_FUNCTIONS = dict(item.split(":") for item in PART2_TABLE.split())
+PART2_FUNCTIONS: dict[str, str] = {
+    item.partition(":")[0]: item.partition(":")[2] for item in PART2_TABLE.split()
+}
 PREDICATES = {"is_square", "is_nth_power", "is_isotropic"}
 
 
