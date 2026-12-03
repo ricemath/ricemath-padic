@@ -158,6 +158,9 @@ def test_surface() -> None:
     declared = {
         node.name: node for node in stub.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
+    for node in stub.body:
+        if isinstance(node, ast.ImportFrom):
+            declared.update({alias.asname or alias.name: node for alias in node.names})
     functions = {n.name: n for n in stub.body if isinstance(n, ast.FunctionDef)}
     functions["pow"] = next(
         n
@@ -213,5 +216,30 @@ def test_detail() -> None:
     code = LIB.rm_padic_from_integer(4, c.byref(Int128()), 3, None, c.byref(detail))
     with pytest.raises(padic.NullPointerError) as caught:
         check(code, detail)
-    if not (caught.value.reason == detail.reason.decode()):
-        raise AssertionError
+    assert caught.value.reason == detail.reason.decode()
+    assert (caught.value.status, caught.value.name, caught.value.position) == (
+        code,
+        detail.field.decode(),
+        (code >> 8) - 1,
+    )
+
+
+@pytest.mark.parametrize("name", ["digits", "roots_mod_p", "mahler_values"])
+def test_short_output(name: str) -> None:
+    """Given no output capacity, when C rejects the call, then the buffer is unchanged."""
+    args = {
+        "digits": [padic.Padic(5, 1, 0, 3)],
+        "roots_mod_p": [5, [-1, 0, 1]],
+        "mahler_values": [[padic.Padic(5, 1, 0, 3)]],
+    }[name]
+    output = []
+    with pytest.raises(padic.InvalidInputError):
+        getattr(padic, name)(*args, output)
+    assert output == []
+
+
+@pytest.mark.parametrize("value", [-(1 << 127) - 1, 1 << 127])
+def test_integer_overflow(value: int) -> None:
+    """Given an out-of-range integer, when marshalled, then it cannot silently wrap."""
+    with pytest.raises(OverflowError):
+        padic.from_integer(5, value, 3)

@@ -3,12 +3,23 @@
 from dataclasses import dataclass
 from enum import IntEnum
 from typing import Literal, Protocol
+
 from ._errors import (
     InvalidInputError as InvalidInputError,
+)
+from ._errors import (
     NoValueError as NoValueError,
+)
+from ._errors import (
     NullPointerError as NullPointerError,
+)
+from ._errors import (
     PadicError as PadicError,
+)
+from ._errors import (
     PanicError as PanicError,
+)
+from ._errors import (
     UnknownError as UnknownError,
 )
 from ._native import LibraryNotFoundError as LibraryNotFoundError
