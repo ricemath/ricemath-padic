@@ -5,7 +5,6 @@ use Exporter 'import';
 use Math::BigInt ();
 use Math::RiceMath::Padic::Padic;
 my $P = 'Math::RiceMath::Padic::Padic';
-our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(valuation rational_valuation factorial_valuation binomial_valuation padic_abs);
 
 sub valuation {
@@ -65,9 +64,5 @@ Math::RiceMath::Padic::Valuation - exact valuations and norms
 =head1 FUNCTIONS
 
 C<valuation(p, n)> counts prime factors of a nonzero signed i128 integer. C<rational_valuation(p, num, den)> subtracts denominator valuation. C<factorial_valuation(p, n)> uses Legendre's sum for every u64 n. C<binomial_valuation(p, n, k)> subtracts factorial valuations; k > n throws NoValue. C<padic_abs(p, num, den)> returns an array reference [numerator, denominator], with BigInt components when needed. Zero gives [0, 1]; overflow beyond u128 throws NoValue. All functions check prime p first; a zero denominator throws InvalidInput named den, and a zero valuation argument throws NoValue.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0
 
 =cut
