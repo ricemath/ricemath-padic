@@ -13,3 +13,4 @@ Full gate: workspace tests and doctests passed; validation report and the remain
 The validation report check passed; no_std tests are running successfully. The report example emitted an existing unfulfilled lint-expectation warning, with no gate failure.
 Gate stopped at Go staticcheck because its default cache is read-only. Rust, no_std, documentation, microcontroller builds, and C checks passed. Rerunning with temporary writable lint cache environment variables; no project settings change.
 The gate retry uses writable caches under /tmp and is progressing. The documentation, example, test, and MANIFEST contents remain unchanged after focused verification.
+Gate retry continues through Rust workspace validation with no failures; writable lint-cache override is in place for the Go stage.
