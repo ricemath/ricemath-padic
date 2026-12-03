@@ -72,30 +72,20 @@ __END__
 
 Math::RiceMath::Padic::Convert - p-adic values from integers and fractions
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Padic::Convert qw(from_integer from_rational);
-    my $x = from_rational( 7, -2, 3, 5 );
-
 =head1 DESCRIPTION
 
-A port of C<src/convert.rs>. Integers and fractions may be as large as a
-signed 128-bit value; they are given as numbers or as decimal text. The
-products go through L<Math::BigInt>, so no digit is lost.
+A port of C<src/convert.rs>. Integers may be as large as a signed 128-bit
+value, given as numbers or decimal text.
 
 =head1 FUNCTIONS
 
 =head2 from_integer( $p, $n, $prec )
 
-The value of the integer C<$n> known modulo C<p^$prec>. The same checks as
-C<from_rational> with a denominator 1.
+The integer C<$n> known modulo C<p^$prec>.
 
 =head2 from_rational( $p, $num, $den, $prec )
 
-The value C<$num / $den> known modulo C<p^$prec>. Checks in order: C<$p> is a
-prime (C<InvalidInput> named C<p>); C<$den> is not 0 (C<InvalidInput> named
-C<den>); C<$prec> is at least 1 and C<p^$prec> is at most 2^62 (C<InvalidInput>
-named C<prec>). A zero numerator gives the zero C<O(p^$prec)>.
+The value C<$num / $den> known modulo C<p^$prec>. Errors name C<p>, C<den>, C<prec>.
 
 =head1 LICENSE
 

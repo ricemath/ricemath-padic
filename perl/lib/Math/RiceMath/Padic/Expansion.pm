@@ -146,45 +146,31 @@ __END__
 
 Math::RiceMath::Padic::Expansion - digits, fractions and Mahler coefficients
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Padic::Expansion qw(digits to_rational);
-    my @out = (0) x 62;
-    my $n = digits( $x, \@out );
-    my ( $num, $den ) = to_rational($x);
-
 =head1 DESCRIPTION
 
-A port of C<src/expansion.rs>. An output buffer is an array ref that the
-function writes in place; entries past the count stay unchanged.
+A port of C<src/expansion.rs>. An output buffer is an array ref written in place.
 
 =head1 FUNCTIONS
 
 =head2 digits( $x, \@out )
 
-Writes the base-p digits of the unit, lowest first, and gives their count (the
-relative precision). C<InvalidInput> named C<out> when C<@out> is too short.
+Writes the base-p digits of the unit, lowest first; gives their count.
 
 =head2 from_digits( $p, $val, \@digits )
 
-The value C<p^$val * sum d_i p^i> known modulo C<p^($val + @digits)>. Checks in
-order: C<p> (C<InvalidInput> C<p>), C<$val> (C<val>), then the digits (C<digits>).
+The value C<p^$val * sum d_i p^i> known modulo C<p^($val + @digits)>.
 
 =head2 to_rational($x)
 
-Rational reconstruction. Gives the list C<($num, $den)> of L<Math::BigInt>
-values. C<NoValue> when no reduced fraction is within the bound or the result
-does not fit a signed 128-bit integer.
+Rational reconstruction; gives C<($num, $den)> as L<Math::BigInt> values.
 
 =head2 mahler_coefficients( \@values, \@out )
 
-Forward differences of C<f(0) .. f(n-1)> in C<@out>; gives C<n>. C<InvalidInput>
-named C<values> for 0 or more than 64 values or mixed primes, named C<out> for a
-short buffer.
+Forward differences of C<f(0) .. f(n-1)> in C<@out>; gives C<n>.
 
 =head2 mahler_values( \@coeffs, \@out )
 
-The inverse of C<mahler_coefficients>. The input error is named C<coeffs>.
+The inverse of C<mahler_coefficients>.
 
 =head1 LICENSE
 
