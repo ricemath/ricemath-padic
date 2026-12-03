@@ -90,8 +90,7 @@ func TestSqrtSquareIdentities(t *testing.T) {
 			x := fixtureValue(NewPadic(p, 2*y.Valuation(), mulMod(y.Unit(), y.Unit(), m), y.Precision()))
 			root := fixtureValue(Sqrt(&x))
 			modulus, _ := primePower(p, root.Precision())
-			convertCheck(t, 2*root.Valuation() == x.Valuation() && mulMod(root.Unit(), root.Unit(), modulus) == x.Unit()%modulus, root)
-			convertCheck(t, fixtureValue(IsSquare(&x)) && root.Precision() == x.Precision()-c.loss, root)
+			convertCheck(t, 2*root.Valuation() == x.Valuation() && mulMod(root.Unit(), root.Unit(), modulus) == x.Unit()%modulus && fixtureValue(IsSquare(&x)) && root.Precision() == x.Precision()-c.loss, root)
 			convertCheck(t, p == 2 && root.Unit()%4 == 1 || p != 2 && root.Unit()%p <= (p-1)/2, root)
 			odd := fixtureValue(NewPadic(p, 2*y.Valuation()+1, x.Unit(), x.Precision()))
 			convertCheck(t, !fixtureValue(IsSquare(&odd)), odd)
@@ -112,8 +111,7 @@ func TestTeichmullerIdentities(t *testing.T) {
 			convertCheck(t, a == 0 && x.IsZero() || a != 0 && power.Cmp(big.NewInt(1)) == 0, x)
 		}
 	}
-	a := fixtureValue(Teichmuller(7, 3, 6))
-	b := fixtureValue(Teichmuller(7, 5, 6))
+	a, b := fixtureValue(Teichmuller(7, 3, 6)), fixtureValue(Teichmuller(7, 5, 6))
 	m, _ := primePower(7, 6)
 	convertCheck(t, mulMod(a.Unit(), b.Unit(), m) == fixtureValue(Teichmuller(7, 1, 6)).Unit(), "multiplicativity")
 }
@@ -128,7 +126,6 @@ func TestSqrtIsSquareLowBinaryPrecisionAndZero(t *testing.T) {
 	for a := int32(-5); a <= 5; a++ {
 		z := fixtureValue(Zero(3, a))
 		ceil := a/2 + max(a%2, 0)
-		convertCheck(t, fixtureValue(Sqrt(&z)) == fixtureValue(Zero(3, ceil)), z)
-		convertCheck(t, fixtureValue(IsSquare(&z)), z)
+		convertCheck(t, fixtureValue(Sqrt(&z)) == fixtureValue(Zero(3, ceil)) && fixtureValue(IsSquare(&z)), z)
 	}
 }
