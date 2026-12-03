@@ -1,7 +1,7 @@
 //! Plain numbered C ABI for the WebAssembly module; see docs/wasm.md.
-use core::ffi::CStr;
 use core::cell::RefCell;
-use ricemath_padic::{Padic, Error, arith, convert, expansion, hensel};
+use core::ffi::CStr;
+use ricemath_padic::{Error, Padic, arith, convert, expansion, hensel};
 use ricemath_padic_capi as c;
 /// Function numbers are stable indices, including calls reserved for part 2.
 #[rustfmt::skip]
@@ -23,9 +23,15 @@ pub enum Fault {
     /// Original C fault, including field, reason, and argument position.
     Core(c::Fault),
 }
-impl From<Error> for Fault { fn from(e: Error) -> Self { Self::Core(c::fault_of(&e, &[])) } }
+impl From<Error> for Fault {
+    fn from(e: Error) -> Self {
+        Self::Core(c::fault_of(&e, &[]))
+    }
+}
 const LIMIT: usize = 16_777_216;
-fn bad() -> Fault { Fault::BadCall("invalid argument list") }
+fn bad() -> Fault {
+    Fault::BadCall("invalid argument list")
+}
 struct Input<'a>(&'a [f64]);
 #[rustfmt::skip]
 impl Input<'_> {
@@ -43,14 +49,33 @@ impl Input<'_> {
     fn end(&self) -> Result<(), Fault> { if self.0.is_empty() { Ok(()) } else { Err(bad()) } }
 }
 fn record_fault(e: Error, position: i32) -> c::Fault {
-    let name = match &e { Error::InvalidInput { name, .. } => *name, _ => "" };
+    let name = match &e {
+        Error::InvalidInput { name, .. } => *name,
+        _ => "",
+    };
     let mut inputs = [""; 8];
-    if let Ok(index) = usize::try_from(position - 1) { if let Some(slot) = inputs.get_mut(index) { *slot = name; } }
+    if let Ok(index) = usize::try_from(position - 1) {
+        if let Some(slot) = inputs.get_mut(index) {
+            *slot = name;
+        }
+    }
     c::fault_of(&e, &inputs)
 }
-fn value(out: &mut Vec<f64>, x: Padic) { out.extend([f64::from_bits(x.prime()), f64::from_bits(x.unit()), f64::from(x.valuation()), f64::from(x.precision())]); }
-fn integer(out: &mut Vec<f64>, n: i128) { let v = c::int128_from_i128(n); out.extend([f64::from_bits(v.lo), f64::from_bits(v.hi)]); }
-fn core<T>(r: Result<T, Error>, inputs: &[&str]) -> Result<T, Fault> { r.map_err(|e| Fault::Core(c::fault_of(&e, inputs))) }
+fn value(out: &mut Vec<f64>, x: Padic) {
+    out.extend([
+        f64::from_bits(x.prime()),
+        f64::from_bits(x.unit()),
+        f64::from(x.valuation()),
+        f64::from(x.precision()),
+    ]);
+}
+fn integer(out: &mut Vec<f64>, n: i128) {
+    let v = c::int128_from_i128(n);
+    out.extend([f64::from_bits(v.lo), f64::from_bits(v.hi)]);
+}
+fn core<T>(r: Result<T, Error>, inputs: &[&str]) -> Result<T, Fault> {
+    r.map_err(|e| Fault::Core(c::fault_of(&e, inputs)))
+}
 /// Dispatch a call and replace `out`; any failure leaves it empty.
 /// # Errors
 /// Returns `BadCall` for invalid framing or a reserved number, or the core fault.
@@ -129,10 +154,18 @@ fn polynomial(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault
 }
 /// Invalid ABI call status.
 pub const RM_PADIC_WASM_BAD_CALL: i32 = 100;
-struct State { args: Vec<f64>, out: Vec<f64>, detail: c::RmPadicErrorDetail }
-fn empty_detail() -> c::RmPadicErrorDetail { c::fault_of(&Error::NoValue { reason: "" }, &[]).detail() }
+struct State {
+    args: Vec<f64>,
+    out: Vec<f64>,
+    detail: c::RmPadicErrorDetail,
+}
+fn empty_detail() -> c::RmPadicErrorDetail {
+    c::fault_of(&Error::NoValue { reason: "" }, &[]).detail()
+}
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: c::RmPadicErrorDetail { code: 0, ..empty_detail() } }); }
-fn address<T>(p: *const T) -> u32 { u32::try_from(p.addr() & 0xffff_ffff).unwrap_or(0) }
+fn address<T>(p: *const T) -> u32 {
+    u32::try_from(p.addr() & 0xffff_ffff).unwrap_or(0)
+}
 #[rustfmt::skip]
 fn run(s: &mut State, f: u32) -> i32 {
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call(f,&s.args,&mut s.out)));
@@ -147,26 +180,70 @@ fn run(s: &mut State, f: u32) -> i32 {
 }
 /// Resize and zero the argument list; return its address, or zero above the limit.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_padic_wasm_args(count: u32) -> u32 { STATE.with_borrow_mut(|s| { s.args.clear(); s.out.clear(); if count > 16_777_216 { return 0; } s.args.resize(usize::try_from(count).unwrap_or(0),0.0); address(s.args.as_ptr()) }) }
+pub extern "C" fn rm_padic_wasm_args(count: u32) -> u32 {
+    STATE.with_borrow_mut(|s| {
+        s.args.clear();
+        s.out.clear();
+        if count > 16_777_216 {
+            return 0;
+        }
+        s.args.resize(usize::try_from(count).unwrap_or(0), 0.0);
+        address(s.args.as_ptr())
+    })
+}
 /// Dispatch the current argument list and return its status.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_padic_wasm_call(function: u32) -> i32 { STATE.with_borrow_mut(|s| run(s,function)) }
-macro_rules! getter { ($name:ident, $doc:literal, $body:expr) => { #[doc=$doc] #[unsafe(no_mangle)] pub extern "C" fn $name() -> u32 { STATE.with_borrow($body) } }; }
-getter!(rm_padic_wasm_result_ptr, "Result address, valid until the next mutation.", |s| address(s.out.as_ptr()));
-getter!(rm_padic_wasm_result_len, "Number of result slots.", |s| u32::try_from(s.out.len()).unwrap_or(0));
-getter!(rm_padic_wasm_error_ptr, "Address of the current C error detail struct.", |s| address(&raw const s.detail));
+pub extern "C" fn rm_padic_wasm_call(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| run(s, function))
+}
+macro_rules! getter {
+    ($name:ident, $doc:literal, $body:expr) => {
+        #[doc=$doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name() -> u32 {
+            STATE.with_borrow($body)
+        }
+    };
+}
+getter!(
+    rm_padic_wasm_result_ptr,
+    "Result address, valid until the next mutation.",
+    |s| address(s.out.as_ptr())
+);
+getter!(rm_padic_wasm_result_len, "Number of result slots.", |s| {
+    u32::try_from(s.out.len()).unwrap_or(0)
+});
+getter!(
+    rm_padic_wasm_error_ptr,
+    "Address of the current C error detail struct.",
+    |s| address(&raw const s.detail)
+);
 /// Number of stable function names, including reserved calls.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_padic_wasm_function_count() -> u32 { 48 }
+pub extern "C" fn rm_padic_wasm_function_count() -> u32 {
+    48
+}
 /// Static NUL-terminated function name, or zero for an unknown number.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_padic_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |s| address(s.as_ptr())) }
+pub extern "C" fn rm_padic_wasm_function_name(function: u32) -> u32 {
+    FUNCTION_NAMES
+        .get(usize::try_from(function).unwrap_or(usize::MAX))
+        .map_or(0, |s| address(s.as_ptr()))
+}
 /// Static status kind name; 100 is `bad_call`.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_padic_wasm_status_name(status: i32) -> u32 { if status == 100 { address(c"bad_call".as_ptr()) } else { address(c::rm_padic_error_kind_name(status)) } }
+pub extern "C" fn rm_padic_wasm_status_name(status: i32) -> u32 {
+    if status == 100 {
+        address(c"bad_call".as_ptr())
+    } else {
+        address(c::rm_padic_error_kind_name(status))
+    }
+}
 /// Static NUL-terminated crate version.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_padic_wasm_version() -> u32 { address(c::rm_padic_version()) }
+pub extern "C" fn rm_padic_wasm_version() -> u32 {
+    address(c::rm_padic_version())
+}
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
