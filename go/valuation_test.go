@@ -69,3 +69,10 @@ func TestValuationIdentitiesFactorialAndBinomial(t *testing.T) {
 		convertCheck(t, n.Mul(n, new(big.Int).Abs(big.NewInt(q[0]))).Cmp(d.Mul(d, big.NewInt(q[1]))) == 0, q)
 	}
 }
+
+func TestRationalValuationInputName(t *testing.T) {
+	for _, num := range []*big.Int{nil, new(big.Int).Lsh(big.NewInt(1), 127)} {
+		_, err := RationalValuation(5, num, big.NewInt(1))
+		convertCheck(t, errorOK("InvalidInput:num", err), err)
+	}
+}
