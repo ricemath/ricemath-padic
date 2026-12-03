@@ -17,3 +17,7 @@ t/14-convert.t
 t/15-hensel.t
 t/16-roots.t
 t/lib/Fixture.pm
+lib/Math/RiceMath/Padic/Logexp.pm
+lib/Math/RiceMath/Padic/Valuation.pm
+lib/Math/RiceMath/Padic/Gamma.pm
+t/17-logexp.t
