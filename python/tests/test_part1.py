@@ -163,7 +163,7 @@ def test_surface() -> None:
     declared["pow"] = next(
         n for n in ast.walk(declared["_Power"]) if isinstance(n, ast.FunctionDef)
     )
-    equal(set(padic.__all__) <= declared.keys(), expected=True)
+    equal(set(vars(padic)["__all__"]) <= declared.keys(), expected=True)
     for name in FUNCTIONS:
         function = getattr(padic, name)
         declaration = declared[name]
