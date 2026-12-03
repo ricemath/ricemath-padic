@@ -1,0 +1,48 @@
+//! Regression checks for lint standard v1, using only the gate's Python standard library.
+
+#[cfg(test)]
+mod common;
+
+use std::process::Command;
+
+/// Given conditional lint attributes, every exception and forbidden allow is observed.
+#[test]
+fn conditional_lint_attributes_are_all_checked() {
+    let output = Command::new("python3")
+        .args(["-I", "-c", CHECK])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("run lint attribute checks");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+const CHECK: &str = r###"
+import pathlib
+import runpy
+import tempfile
+
+checker = runpy.run_path('tools/lint/check_lints.py')
+attributes = checker['attributes']
+source = '#[cfg_attr(test, expect(dead_code, reason = "test"), allow(unused_imports))]'
+assert attributes(source) == [
+    ('expect', 'dead_code, reason = "test"'), ('allow', 'unused_imports')]
+source = '#[cfg_attr(test, cfg_attr(unix, allow(dead_code)), expect(unused, reason = "test"))]'
+assert [kind for kind, _ in attributes(source)] == ['allow', 'expect']
+source = '#![expect(dead_code, reason = "a ) and allow(unused) [ text")]'
+assert attributes(source) == [('expect', 'dead_code, reason = "a ) and allow(unused) [ text"')]
+source = '#[expect(dead_code, reason = r##"a ) and allow(unused) [ text"##)]'
+assert attributes(source) == [('expect', 'dead_code, reason = r##"a ) and allow(unused) [ text"##')]
+with tempfile.TemporaryDirectory() as temporary:
+    root = pathlib.Path(temporary)
+    (root / 'src').mkdir()
+    (root / 'src/lib.rs').write_text(
+        '#[cfg_attr(test, expect(dead_code, reason = "test"), allow(unused_imports))]')
+    faults = []
+    counts = checker['rule_3_4'](root, faults)
+    assert counts == {'src/lib.rs': 1}, counts
+    assert faults == ['src/lib.rs: holds an allow lint attribute'], faults
+"###;
