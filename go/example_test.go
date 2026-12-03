@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+
+	padic "github.com/ricemath/ricemath-padic-rust/go"
 )
 
 func ExampleAdd() {
