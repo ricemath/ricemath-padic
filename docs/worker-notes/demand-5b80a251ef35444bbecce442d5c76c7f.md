@@ -10,3 +10,4 @@ All six native tests and formatter check pass; reducing compact binding blocks a
 Gate running; generated header matches after macro parser boundary fix. Consolidated error-detail creation and retained all assertions.
 Gate found a rustdoc backtick lint in the export macro; fixed it. Final line-budget verification and gate rerun next.
 Task-base net diff is below 400 lines; full gate and release Wasm import/size checks now running.
+Release Wasm builds: 150531 bytes, zero imports; Node checks for function count and invalid-call empty output pass. Gate still running existing Rust tests.
