@@ -44,11 +44,11 @@ fn core<T>(r: Result<T, Error>, inputs: &[&str]) -> Result<T, Fault> { r.map_err
 #[rustfmt::skip]
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> { out.clear();
     if args.len() > LIMIT { return Err(bad()); }
-    let valid = match function { 0..=3 => args.len()==8, 4..=9|11|13|22|24|37|44 => args.len()==4, 10|18|21|39|41|42 => args.len()==5,
-        12|17|20|34|35 => args.len()==3, 19|40 => args.len()==2, 36 => args.len()==4, 38|43 => args.len()==8,
-        45..=47 => args.len()%4==0,
+    let valid = match function { 0..=3|38|43 => args.len()==8, 4..=9|11|13|22|24|36|37|44 => args.len()==4, 10|18|21|39|41|42 => args.len()==5,
+        12|17|20|34|35 => args.len()==3, 19|40 => args.len()==2,
+        28|29|45..=47 => args.len()%4==0,
         14 => args.len()==6, 23|27|33 => args.len()>=2, 25|31|32 => !args.is_empty(), 26 => args.len()>=3,
-        30 => args.len()>=4, 28|29 => args.len()%4==0, _ => false, };
+        30 => args.len()>=4, _ => false, };
     if !valid { return Err(bad()); }
     let mut staged = Vec::new(); dispatch(function, &mut Input(args), &mut staged)?; *out = staged; Ok(()) }
 #[rustfmt::skip]
@@ -59,6 +59,23 @@ fn dispatch(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> 
                 5 => { core(arith::inverse(&x), &["x"])? },
                 _ => { let e = a.i64()?; core(arith::pow(&x,e), &["x","e"])? },
             }; value(out,r); }
+        6..=9 | 11 | 12 | 17..=21 | 34..=47 => remaining(f,a,out)?,
+        13 | 14 => { let p = a.u64()?; let n = a.integer()?;
+            let d = if f == 14 { a.integer()? } else { 1 }; let prec = a.small()?;
+            value(out, if f == 13 { core(convert::from_integer(p,n,prec), &["p","n","prec"])? } else { core(convert::from_rational(p,n,d,prec), &["p","num","den","prec"])? }); }
+        22 | 24 => { let x = a.value(1)?;
+            if f == 22 { let mut buf = [0;62]; let n = core(expansion::digits(&x,&mut buf), &["x","out"])?; out.extend(buf.iter().take(n).map(|v| f64::from_bits(*v))); }
+            else { let (n,d) = core(expansion::to_rational(&x), &["x","out_num","out_den"])?; integer(out,n); integer(out,d); } }
+        23 => { let p = a.u64()?; let v = a.small()?; let digits: Vec<_> = a.0.iter().map(|v| v.to_bits()).collect(); value(out,core(expansion::from_digits(p,v,&digits), &["p","val","digits"])?); }
+        28 | 29 => { if a.0.len() % 4 != 0 { return Err(bad()); }
+            let mut xs = Vec::new(); while !a.0.is_empty() { xs.push(a.value(1)?); }
+            let mut buf = xs.clone(); let n = core(if f == 28 { expansion::mahler_coefficients(&xs,&mut buf) } else { expansion::mahler_values(&xs,&mut buf) }, &[if f == 28 { "values" } else { "coeffs" },"out"])?;
+            for x in buf.into_iter().take(n) { value(out,x); } }
+        25..=27 | 30..=33 => polynomial(f,a,out)?,
+        _ => return Err(Fault::BadCall("unknown or reserved function number")), }
+    Ok(()) }
+#[rustfmt::skip]
+fn remaining(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> { match f {
         6..=9 | 11 | 37 | 44 => { let x=a.value(1)?;
             match f { 11 => out.push(f64::from(u8::from(core(roots::is_square(&x), &["x"])?))),
                 44 => integer(out,core(roots::square_class(&x), &["x"])?),
@@ -87,19 +104,7 @@ fn dispatch(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> 
             match f { 45 => integer(out,core(roots::form_discriminant(&diag), &["diag","diag_len"])?),
                 46 => out.push(f64::from(core(roots::hasse_invariant(&diag), &["diag","diag_len"])?)),
                 _ => out.push(f64::from(u8::from(core(roots::is_isotropic(&diag), &["diag","diag_len"])?))), } }
-        13 | 14 => { let p = a.u64()?; let n = a.integer()?;
-            let d = if f == 14 { a.integer()? } else { 1 }; let prec = a.small()?;
-            value(out, if f == 13 { core(convert::from_integer(p,n,prec), &["p","n","prec"])? } else { core(convert::from_rational(p,n,d,prec), &["p","num","den","prec"])? }); }
-        22 | 24 => { let x = a.value(1)?;
-            if f == 22 { let mut buf = [0;62]; let n = core(expansion::digits(&x,&mut buf), &["x","out"])?; out.extend(buf.iter().take(n).map(|v| f64::from_bits(*v))); }
-            else { let (n,d) = core(expansion::to_rational(&x), &["x","out_num","out_den"])?; integer(out,n); integer(out,d); } }
-        23 => { let p = a.u64()?; let v = a.small()?; let digits: Vec<_> = a.0.iter().map(|v| v.to_bits()).collect(); value(out,core(expansion::from_digits(p,v,&digits), &["p","val","digits"])?); }
-        28 | 29 => { if a.0.len() % 4 != 0 { return Err(bad()); }
-            let mut xs = Vec::new(); while !a.0.is_empty() { xs.push(a.value(1)?); }
-            let mut buf = xs.clone(); let n = core(if f == 28 { expansion::mahler_coefficients(&xs,&mut buf) } else { expansion::mahler_values(&xs,&mut buf) }, &[if f == 28 { "values" } else { "coeffs" },"out"])?;
-            for x in buf.into_iter().take(n) { value(out,x); } }
-        25..=27 | 30..=33 => polynomial(f,a,out)?,
-        _ => return Err(Fault::BadCall("unknown or reserved function number")), }
+        _ => return Err(bad()), }
     Ok(()) }
 #[rustfmt::skip]
 fn polynomial(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> { let p = a.u64()?;
@@ -243,19 +248,19 @@ mod tests {
             (20,vec![f64::from_bits(7),f64::from_bits(2),f64::from_bits(3)],v::binomial_valuation(7,2,3).unwrap_err(),vec!["p","n","k"]),
             (34,vec![f64::from_bits(4),f64::from_bits(2),4.0],gamma::factorial_unit(4,2,4).unwrap_err(),vec!["p","n","prec"]),
         ] { let mut s=State { rejected:false,args,out:vec![1.0],detail:detail(0,"") }; let d=c::fault_of(&err,&inputs).detail();
-            assert_eq!(run(&mut s,f),d.code); assert_eq!(s.detail,d); assert!(s.out.is_empty()); }
+            assert_eq!(run(&mut s,f),d.code); assert_eq!(s.detail,d); assert_eq!(s.out.len(),0); }
     }
     // Given wrong counts or unknown numbers, when run after success, then status is 100 and no result remains.
     #[test] fn added_counts_and_unknown_numbers() {
         for (f,count) in [(6,4),(7,4),(8,4),(9,4),(11,4),(12,3),(17,3),(18,5),(19,2),(20,3),(21,5),
             (34,3),(35,3),(36,4),(37,4),(38,8),(39,5),(40,2),(41,5),(42,5),(43,8),(44,4)] {
             for n in 0..10 { if n==count { continue; } let mut s=State { rejected:false,args:vec![0.0;n],out:vec![1.0],detail:detail(0,"") };
-                assert_eq!(run(&mut s,f),100,"function {f}, count {n}"); assert!(s.out.is_empty()); }
+                assert_eq!(run(&mut s,f),100,"function {f}, count {n}"); assert_eq!(s.out.len(),0); }
         }
         for f in [45,46,47] { for n in [1,2,3,5,6,7] { let mut s=State { rejected:false,args:vec![0.0;n],out:vec![1.0],detail:detail(0,"") };
-            assert_eq!(run(&mut s,f),100); assert!(s.out.is_empty()); } }
+            assert_eq!(run(&mut s,f),100); assert_eq!(s.out.len(),0); } }
         for f in [48,u32::MAX] { let mut s=State { rejected:false,args:vec![0.0;4],out:vec![1.0],detail:detail(0,"") };
-            assert_eq!(run(&mut s,f),100); assert!(s.out.is_empty()); }
+            assert_eq!(run(&mut s,f),100); assert_eq!(s.out.len(),0); }
     }
     // Given malformed lists or core errors, when run, then status/detail agree and results are empty.
     #[test] fn framing_and_details() { let mut s=State { rejected:false, args:vec![],out:vec![1.0],detail:detail(0, "") };
