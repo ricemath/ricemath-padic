@@ -36,7 +36,6 @@ func TestArithReplay(t *testing.T) {
 
 type replayCapture struct{ messages []string }
 
-func (*replayCapture) Helper() {}
 func (c *replayCapture) Errorf(format string, args ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(format, args...))
 }
