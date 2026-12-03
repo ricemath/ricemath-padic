@@ -38,10 +38,8 @@ static void check_detail(void) {
 }
 static void check_added_exports(void) {
     const rm_padic_value xs[2] = {{7, 1, 0, 4}, {7, 2, 0, 4}};
-    rm_padic_value ys[2]; rm_padic_value restored[2]; rm_padic_value root;
-    const int64_t cs[3] = {-2, 0, 1};
-    rm_padic_vertex vertices[3]; rm_padic_root_valuation slopes[3];
-    size_t n = 0;
+    rm_padic_value ys[2]; rm_padic_value restored[2]; rm_padic_value root; const int64_t cs[3] = {-2, 0, 1};
+    rm_padic_vertex vertices[3]; rm_padic_root_valuation slopes[3]; size_t n = 0;
     CHECK(rm_padic_mahler_coefficients(xs, 2, ys, 2, &n, NULL) == 0); CHECK(n == 2 && ys[1].unit == 1);
     CHECK(rm_padic_mahler_values(ys, 2, restored, 2, &n, NULL) == 0); CHECK(n == 2 && same(restored[1], xs[1]));
     CHECK(rm_padic_hensel_lift_general(7, cs, 3, 3, 1, 4, &root, NULL) == 0); CHECK(root.prec == 4);
