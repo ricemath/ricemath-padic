@@ -21,7 +21,7 @@ sub morita_gamma {
     $r = 1 if $p == 2 && $r == 2;
     my $m = $P->can('_prime_power')->($p, $r);
     my $n = $x->is_zero || $x->valuation >= $r ? 0
-        : Math::RiceMath::Padic::Arith::_mul_mod($x->unit, $P->can('_prime_power')->($p, $x->valuation), $m);
+        : Math::RiceMath::Padic::Arith->can('_mul_mod')->($x->unit, $P->can('_prime_power')->($p, $x->valuation), $m);
     my $u = $n % 2 ? $m - 1 : 1;
     for my $j (1 .. $n - 1) { $u = $u * $j % $m if $j % $p }
     return $P->normalized($p, 0, $u, $r);
@@ -58,7 +58,7 @@ sub binomial_padic {
     $P->can('_invalid')->('k', 'must be at most n') if $k > $n;
     my $m = $P->can('_prime_power')->($p, $prec);
     my $den = factorial_unit($p, $k, $prec)->unit * factorial_unit($p, $n - $k, $prec)->unit % $m;
-    $u = $u * Math::RiceMath::Padic::Arith::_inv_mod($den, $m) % $m;
+    $u = $u * Math::RiceMath::Padic::Arith->can('_inv_mod')->($den, $m) % $m;
     return $P->normalized($p, 0 + binomial_valuation($p, $n, $k)->bstr, $u, $prec);
 }
 1;

@@ -4,47 +4,55 @@ use warnings;
 use Exporter 'import';
 use Math::BigInt ();
 use Math::RiceMath::Padic::Padic;
-our $VERSION = '0.1.0';
+our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(valuation rational_valuation factorial_valuation binomial_valuation padic_abs);
+
 sub valuation {
-    my ($p, $n) = @_;
-    Math::RiceMath::Padic::Padic::_check_prime('p', $p);
+    my ( $p, $n ) = @_;
+    Math::RiceMath::Padic::Padic->can('_check_prime')->( 'p', $p );
     $n = Math::BigInt->new($n)->babs;
-    Math::RiceMath::Padic::Padic::_no_value('infinite valuation') if $n->is_zero;
+    Math::RiceMath::Padic::Padic->can('_no_value')->('infinite valuation') if $n->is_zero;
     my $v = 0;
-    while ($n->copy->bmod($p)->is_zero) { $n->bdiv($p); $v++ }
+    while ( $n->copy->bmod($p)->is_zero ) { $n->bdiv($p); $v++ }
     return $v;
 }
+
 sub rational_valuation {
-    my ($p, $num, $den) = @_;
-    Math::RiceMath::Padic::Padic::_check_prime('p', $p);
-    Math::RiceMath::Padic::Padic::_invalid('den', 'must not be zero') if $den == 0;
-    return valuation($p, $num) - valuation($p, $den);
+    my ( $p, $num, $den ) = @_;
+    Math::RiceMath::Padic::Padic->can('_check_prime')->( 'p', $p );
+    Math::RiceMath::Padic::Padic->can('_invalid')->( 'den', 'must not be zero' ) if $den == 0;
+    return valuation( $p, $num ) - valuation( $p, $den );
 }
+
 sub factorial_valuation {
-    my ($p, $n) = @_;
-    Math::RiceMath::Padic::Padic::_check_prime('p', $p);
+    my ( $p, $n ) = @_;
+    Math::RiceMath::Padic::Padic->can('_check_prime')->( 'p', $p );
     $n = Math::BigInt->new($n);
     my $sum = Math::BigInt->bzero;
-    while (!$n->is_zero) { $n->bdiv($p); $sum->badd($n) }
+    while ( !$n->is_zero ) { $n->bdiv($p); $sum->badd($n) }
     return $sum;
 }
+
 sub binomial_valuation {
-    my ($p, $n, $k) = @_;
-    Math::RiceMath::Padic::Padic::_check_prime('p', $p);
-    $n = Math::BigInt->new($n); $k = Math::BigInt->new($k);
-    Math::RiceMath::Padic::Padic::_no_value('zero binomial') if $k > $n;
-    return factorial_valuation($p, $n) - factorial_valuation($p, $k) - factorial_valuation($p, $n - $k);
+    my ( $p, $n, $k ) = @_;
+    Math::RiceMath::Padic::Padic->can('_check_prime')->( 'p', $p );
+    $n = Math::BigInt->new($n);
+    $k = Math::BigInt->new($k);
+    Math::RiceMath::Padic::Padic->can('_no_value')->('zero binomial') if $k > $n;
+    return factorial_valuation( $p, $n ) - factorial_valuation( $p, $k )
+        - factorial_valuation( $p, $n - $k );
 }
+
 sub padic_abs {
-    my ($p, $num, $den) = @_;
-    Math::RiceMath::Padic::Padic::_check_prime('p', $p);
-    Math::RiceMath::Padic::Padic::_invalid('den', 'must not be zero') if $den == 0;
-    return [0, 1] if $num == 0;
-    my $v = rational_valuation($p, $num, $den);
-    my $power = Math::BigInt->new($p)->bpow(abs $v);
-    Math::RiceMath::Padic::Padic::_no_value('norm exceeds u128') if $power >= Math::BigInt->new(2)->bpow(128);
-    return $v >= 0 ? [1, $power] : [$power, 1];
+    my ( $p, $num, $den ) = @_;
+    Math::RiceMath::Padic::Padic->can('_check_prime')->( 'p', $p );
+    Math::RiceMath::Padic::Padic->can('_invalid')->( 'den', 'must not be zero' ) if $den == 0;
+    return [ 0, 1 ]                                                              if $num == 0;
+    my $v     = rational_valuation( $p, $num, $den );
+    my $power = Math::BigInt->new($p)->bpow( abs $v );
+    Math::RiceMath::Padic::Padic->can('_no_value')->('norm exceeds u128')
+        if $power >= Math::BigInt->new(2)->bpow(128);
+    return $v >= 0 ? [ 1, $power ] : [ $power, 1 ];
 }
 1;
 __END__
