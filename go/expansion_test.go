@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math/big"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
@@ -30,7 +31,7 @@ func TestDigitsFromDigitsToRationalReplay(t *testing.T) {
 				for i, d := range a[1:] {
 					ds[i] = parseUint(d)
 				}
-				x, err := FromDigits(p, int32(parseInt(a[0]).Int64()), ds)
+				x, err := FromDigits(p, expansionValuation(a[0]), ds)
 				return show(x), err
 			default:
 				x := parsePadic(p, a[0])
@@ -71,7 +72,7 @@ func TestToRationalRoundtrip(t *testing.T) {
 		}
 		for a := int64(-50); a <= 50; a++ {
 			for b := int64(1); b <= 50; b++ {
-				if new(big.Int).GCD(nil, nil, big.NewInt(a), big.NewInt(b)).Cmp(big.NewInt(1)) != 0 || b%int64(p) == 0 {
+				if new(big.Int).GCD(nil, nil, big.NewInt(a), big.NewInt(b)).Cmp(big.NewInt(1)) != 0 || b%new(big.Int).SetUint64(p).Int64() == 0 {
 					continue
 				}
 				x := fixtureValue(FromRational(p, big.NewInt(a), big.NewInt(b), prec))
@@ -154,4 +155,9 @@ func TestMahlerCoefficientsMahlerValuesReplay(t *testing.T) {
 			t.Fatal(report)
 		}
 	}
+}
+
+func expansionValuation(s string) int32 {
+	v := fixtureValue(strconv.ParseInt(s, 10, 32))
+	return int32(v)
 }
