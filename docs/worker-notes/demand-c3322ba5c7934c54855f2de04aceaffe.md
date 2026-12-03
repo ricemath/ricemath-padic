@@ -19,3 +19,4 @@ No_std retry remains green so far. Waiting for the Go cache retry and final Perl
 Writable caches resolved the Go tooling failure: staticcheck and golangci-lint passed with zero issues. Gate is in Go race tests before final Perl lint and prove.
 Go race tests passed (28.6 seconds); cross builds are running before Perl verification. No task code changed during the gate retry.
 Go cross builds and Perl syntax/POD checks passed. Final Perl lint, formatting, and full prove suite are the remaining gate checks.
+Every Perl file passed perlcritic and perltidy. Full prove is active; its first distribution and value tests passed.
