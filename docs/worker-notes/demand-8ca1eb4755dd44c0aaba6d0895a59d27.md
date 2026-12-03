@@ -1,3 +1,4 @@
 Will inspect the existing Go conversion and expansion work and its tests.
 Will reduce the four task files to the enforced 400-line budget without changing behavior.
 Will run focused Go tests and the declared project gate; no git writes.
+Inspected Rust definitions and Go replays; reducing repeated Mahler code and square-root implementation first.
