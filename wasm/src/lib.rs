@@ -318,9 +318,10 @@ mod tests {
             (13,vec![f64::from_bits(4),0.0,0.0,4.0],vec!["p","n","prec"],convert::from_integer(4,0,4).unwrap_err()),
             (23,vec![f64::from_bits(4),0.0],vec!["p","val","digits"],expansion::from_digits(4,0,&[]).unwrap_err()),
             (25,vec![f64::from_bits(4)],vec!["p","coeffs","coeffs_len","out"],hensel::roots_mod_p(4,&[],&mut []).unwrap_err()),
-        ] { s.args=args; let d=c::fault_of(&err,&inputs).detail(); assert_eq!(run(&mut s,f),d.code); assert_eq!(s.detail.field,d.field); }
+        ] { s.args=args; let d=c::fault_of(&err,&inputs).detail(); assert_eq!(run(&mut s,f),d.code); assert_eq!(s.detail.field,d.field); assert_eq!(s.out.len(),0); }
         let x=Padic::zero(7,4).unwrap(); s.args.clear(); value(&mut s.args,x);
         assert_eq!(run(&mut s,5),c::error_code(&arith::inverse(&x).unwrap_err(),&["x"]));
+        assert_eq!(s.detail.field,c::fault_of(&arith::inverse(&x).unwrap_err(),&["x"]).detail().field);
         s.args=vec![f64::from_bits(7),0.0,0.0,f64::NAN]; assert_eq!(run(&mut s,13),100);
         let mut out=vec![1.0]; assert!(call(0,&vec![0.0;LIMIT+1],&mut out).is_err()); assert_eq!(out.len(),0);
         assert_eq!(rm_padic_wasm_args(16_777_217),0);
