@@ -12,3 +12,4 @@ No new edits are needed after the scope and lint review. The full gate remains a
 Full gate: workspace tests and doctests passed; validation report and the remaining gate stages are in progress. No distribution artifacts were created in perl/.
 The validation report check passed; no_std tests are running successfully. The report example emitted an existing unfulfilled lint-expectation warning, with no gate failure.
 Gate stopped at Go staticcheck because its default cache is read-only. Rust, no_std, documentation, microcontroller builds, and C checks passed. Rerunning with temporary writable lint cache environment variables; no project settings change.
+The gate retry uses writable caches under /tmp and is progressing. The documentation, example, test, and MANIFEST contents remain unchanged after focused verification.
