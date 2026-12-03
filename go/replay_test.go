@@ -1,0 +1,172 @@
+package padic
+
+import (
+	"errors"
+	"fmt"
+	"math/big"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
+)
+
+func fields(text string) []string {
+	if text == "-" {
+		return []string{}
+	}
+	return strings.Split(text, ";")
+}
+
+func parseInt(field string) *big.Int {
+	n, ok := new(big.Int).SetString(field, 10)
+	limit := new(big.Int).Lsh(big.NewInt(1), 127)
+	if !ok || n.Cmp(new(big.Int).Neg(limit)) < 0 || n.Cmp(new(big.Int).Sub(limit, big.NewInt(1))) > 0 {
+		panic("bad integer: " + field)
+	}
+	return n
+}
+
+func fixtureValue[T any](value T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return value
+}
+
+func parseUint(field string) uint64 { return fixtureValue(strconv.ParseUint(field, 10, 64)) }
+
+func parsePadic(p uint64, field string) Padic {
+	body, q, other := strings.Cut(field, "@")
+	if other {
+		p = parseUint(q)
+	}
+	parts := strings.Split(body, ":")
+	if len(parts) != 3 {
+		panic("bad p-adic value: " + field)
+	}
+	v, err := strconv.ParseInt(parts[0], 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	r, err := strconv.ParseUint(parts[2], 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	return fixtureValue(NewPadic(p, int32(v), parseUint(parts[1]), uint32(r)))
+}
+
+func show(x Padic) []string {
+	return []string{fmt.Sprintf("%d:%d:%d", x.Valuation(), x.Unit(), x.Precision())}
+}
+
+func one(v any) []string {
+	text := fmt.Sprint(v)
+	if b, ok := map[string]string{"true": "1", "false": "0"}[text]; ok {
+		text = b
+	}
+	return []string{text}
+}
+
+func pair(a, b any) []string { return []string{fmt.Sprint(a), fmt.Sprint(b)} }
+
+type replayTesting interface {
+	Errorf(string, ...any)
+}
+
+func finish(t replayTesting, failures []string) {
+	if len(failures) != 0 {
+		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
+	}
+}
+
+// replayReport uses exact equality: WorstError is 0 for success, 1 for failure.
+type replayReport struct {
+	Rows, ErrorRows, XRows int
+	WorstError             uint64
+}
+
+func errorOK(want string, got error) bool {
+	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
+		var invalid *InvalidInputError
+		return errors.As(got, &invalid) && invalid.Name == name
+	}
+	return want == "NoValue" && errors.Is(got, ErrNoValue)
+}
+
+// replay checks exact field-count and text equality against O and available X.
+// Error rows check variant and input name; no rows is a failure.
+func replay(t replayTesting, function string, f func(uint64, []string) ([]string, error)) replayReport {
+	report := replayReport{}
+	table := fixtureValue(fixture.Read("../tests/fixtures/exact.tsv"))
+	cf, cc, cp, ca := table.Col("function"), table.Col("case"), table.Col("p"), table.Col("args")
+	ce, co, cx := table.Col("error"), table.Col("o"), table.Col("x")
+	if cf < 0 || cc < 0 || cp < 0 || ca < 0 || ce < 0 || co < 0 || cx < 0 {
+		panic("exact.tsv: missing column")
+	}
+	var failures []string
+	for _, r := range table.Rows {
+		if r[cf] != function {
+			continue
+		}
+		report.Rows++
+		at := fmt.Sprintf("%s case=%s p=%s args=%s", function, r[cc], r[cp], r[ca])
+		got, err := f(parseUint(r[cp]), fields(r[ca]))
+		if r[ce] != "-" {
+			report.ErrorRows++
+			if !errorOK(r[ce], err) {
+				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v (%v)", at, r[ce], got, err))
+			}
+			continue
+		}
+		if err != nil {
+			failures = append(failures, fmt.Sprintf("%s: expected a value, got the error %v", at, err))
+			continue
+		}
+		for i, col := range []int{co, cx} {
+			if i == 1 {
+				if r[col] == "-" {
+					continue
+				}
+				report.XRows++
+			}
+			if !slices.Equal(got, fields(r[col])) {
+				failures = append(failures, fmt.Sprintf("%s: route %s: got %v, want %s", at, []string{"O", "X"}[i], got, r[col]))
+			}
+		}
+	}
+	if report.Rows == 0 {
+		failures = append(failures, "exact.tsv: no rows of "+function)
+	}
+	if len(failures) > 0 {
+		report.WorstError = 1
+	}
+	finish(t, failures)
+	return report
+}
+
+func replayPadic(t replayTesting, name string, f any) replayReport {
+	return replay(t, name, func(p uint64, args []string) ([]string, error) {
+		x := parsePadic(p, args[0])
+		var y Padic
+		var err error
+		switch op := f.(type) {
+		case func(*Padic) Padic:
+			y = op(&x)
+		case func(*Padic) (Padic, error):
+			y, err = op(&x)
+		case func(*Padic, *Padic) (Padic, error):
+			b := parsePadic(p, args[1])
+			y, err = op(&x, &b)
+		case func(*Padic, int64) (Padic, error):
+			e := parseInt(args[1])
+			if !e.IsInt64() {
+				panic("exponent does not fit int64")
+			}
+			y, err = op(&x, e.Int64())
+		default:
+			panic("unsupported replay argument shape")
+		}
+		return show(y), err
+	})
+}
