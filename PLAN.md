@@ -126,6 +126,7 @@ the method used. The owner then decides on a new generator run.
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 26 functions and the constructors, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
+| WASM-1 to -5 | WebAssembly module, JavaScript wrapper and declarations, gate types/fixture replay, docs/wasm.md and checked Node example | C-LIBRARY-1 to -7 | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the six rows run in parallel with disjoint file sets. They call only the public API, the seed

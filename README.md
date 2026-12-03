@@ -145,6 +145,11 @@ It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It i
 See [docs/c-api.md](docs/c-api.md).
 The pure-Perl port needs no compiler; see [docs/perl.md](docs/perl.md).
 
+## JavaScript and WebAssembly
+
+The private JavaScript package wraps the WebAssembly module with exact `bigint` values and named calls.
+It is not published; see [docs/wasm.md](docs/wasm.md) for the build, Node usage and checked example.
+
 ## Licence
 
 MIT OR Apache-2.0.
