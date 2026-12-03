@@ -6,3 +6,4 @@ Added the document comparison gate first; it failed because the example did not 
 Captured the example output directly from Node in docs/wasm.md. The exact new gate step passed, rejected a temporary valuation 5-to-6 change with exit 1, and passed again after restoration; syntax and whitespace checks passed. Added the required README, changelog and row-table lines.
 The full gate has passed fixture/spec/doc checks, formatting, clippy and lint baseline checks so far. Reviewing the final six-file scope against the dependency head while the remaining gate stages run.
 The JavaScript/Python/shell lint steps passed; Rust tests are progressing without failures. Static checks confirm all four required headings, five done states, one output marker, and the 17-line example limit.
+Core Rust tests and C API unit tests passed; the gate is now replaying C fixtures. No implementation changes were needed after the focused example checks.
