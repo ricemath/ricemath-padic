@@ -2,8 +2,6 @@ package padic
 
 import (
 	"os"
-	"reflect"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -75,9 +73,12 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := readGoGuide(t)
-	for rust, fn := range ports {
-		name := runtime.FuncForPC(reflect.ValueOf(fn).Pointer()).Name()
-		name = name[strings.LastIndex(name, ".")+1:]
+	for rust := range ports {
+		parts := strings.Split(rust, "_")
+		for i, part := range parts {
+			parts[i] = strings.ToUpper(part[:1]) + part[1:]
+		}
+		name := strings.Join(parts, "")
 		if !strings.Contains(doc, "`"+name+"`") {
 			t.Errorf("docs/go.md: missing Go function %s (%s)", name, rust)
 		}
