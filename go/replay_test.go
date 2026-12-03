@@ -19,7 +19,7 @@ func fields(text string) []string {
 	return strings.Split(text, ";")
 }
 
-// parseInt reads a signed 128-bit argument without narrowing it to a Go int.
+// parseInt reads a signed 128-bit argument.
 func parseInt(field string) *big.Int {
 	n, ok := new(big.Int).SetString(field, 10)
 	limit := new(big.Int).Lsh(big.NewInt(1), 127)
@@ -88,9 +88,7 @@ func finish(t replayTesting, failures []string) {
 	}
 }
 
-// replayReport counts rows and expected errors, as in tests/common/mod.rs.
-// All values are exact: WorstError is 0 for equality and 1 for any failed check.
-// There is no floating-point tolerance or relative-error formula.
+// replayReport uses exact equality: WorstError is 0 for success, 1 for failure.
 type replayReport struct {
 	Rows, ErrorRows, XRows int
 	WorstError             uint64
@@ -105,9 +103,8 @@ func errorOK(want string, got error) bool {
 	return want == "NoValue" && errors.Is(got, ErrNoValue)
 }
 
-// replay checks every function row against O and every available X value by
-// exact field-count and text equality. Error rows check variant and input name.
-// Callers can adapt any argument shape with f; typed adapters follow below.
+// replay checks exact field-count and text equality against O and available X.
+// Error rows check variant and input name; no rows is a failure.
 func replay(t replayTesting, function string, f func(uint64, []string) ([]string, error)) replayReport {
 	t.Helper()
 	report := replayReport{}
