@@ -51,7 +51,8 @@ sub _inv_mod {
 
 sub _modulus {
     my ( $x, $prec ) = @_;
-    return $PADIC->can('_prime_power')->( $x->prime, $prec ) // _no_value('precision exceeds the modulus bound');
+    return $PADIC->can('_prime_power')->( $x->prime, $prec )
+        // _no_value('precision exceeds the modulus bound');
 }
 
 # The valuation, checked in big integers against MAX_VALUATION.
@@ -72,13 +73,17 @@ sub _big {
 sub add {
     my ( $a, $b ) = @_;
     _same_prime( $a, $b );
-    my $p        = $a->prime;
-    my $absolute = $a->absolute_precision < $b->absolute_precision ? $a->absolute_precision : $b->absolute_precision;
-    my $w        = $a->valuation < $b->valuation                   ? $a->valuation          : $b->valuation;
+    my $p = $a->prime;
+    my $absolute
+        = $a->absolute_precision < $b->absolute_precision
+        ? $a->absolute_precision
+        : $b->absolute_precision;
+    my $w = $a->valuation < $b->valuation ? $a->valuation : $b->valuation;
     return $PADIC->normalized( $p, $absolute, 0, 0 ) if $w >= $absolute;
     my $r   = $absolute - $w;
     my $m   = _modulus( $a, $r );
     my $sum = 0;
+
     for my $t ( $a, $b ) {
         next if $t->is_zero || $t->valuation >= $absolute;
         $sum = ( $sum + _mul_mod( $t->unit, _pow_mod( $p, $t->valuation - $w, $m ), $m ) ) % $m;
