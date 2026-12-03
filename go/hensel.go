@@ -1,21 +1,17 @@
 package padic
 
-import "math/big"
+import (
+	"math/big"
+	"slices"
+)
 
 const maxTrialPrime uint64 = 1 << 20
 
-func checkTrial(p uint64) error {
-	if err := checkPrime("p", p); err != nil {
-		return err
-	}
-	if p > maxTrialPrime {
-		return &InvalidInputError{Name: "p", Reason: "must be at most 2^20"}
-	}
-	return nil
-}
-
-func checkCoeffs(c []int64) error {
-	if len(c) == 0 || len(c) > 33 {
+func checkPolynomial(p uint64, c []int64, trial bool) error {
+	switch {
+	case !isPrime(p) || trial && p > maxTrialPrime:
+		return &InvalidInputError{Name: "p", Reason: "must be prime, and at most 2^20 for trial roots"}
+	case len(c) == 0 || len(c) > 33:
 		return &InvalidInputError{Name: "coeffs", Reason: "must contain 1 to 33 coefficients"}
 	}
 	return nil
@@ -62,38 +58,12 @@ func nonzeroPolynomial(c *[33]uint64, p uint64) error {
 	return &NoValueError{Reason: "every residue is a root"}
 }
 
-func liftRoot(p uint64, c *[33]uint64, a0 uint64, prec uint32, m uint64) (Padic, error) {
-	value, derivative := evaluatePolynomial(c, a0, p)
-	if value != 0 || derivative == 0 {
-		return Padic{}, &NoValueError{Reason: "a0 must be a simple root modulo p"}
-	}
-	root := a0
-	for digits := uint32(1); digits < prec; digits *= 2 {
-		value, derivative = evaluatePolynomial(c, root, m)
-		inverse, ok := invMod(derivative, m)
-		if !ok {
-			return Padic{}, &NoValueError{Reason: "derivative is not invertible"}
-		}
-		root = (root + m - mulMod(value, inverse, m)) % m
-	}
-	return normalized(p, 0, root, prec)
-}
-
 // RootsModP returns ascending residues t with sum(coeffs[i]*t^i)=0 mod p.
 // Residues have one base-p digit. InvalidInputError checks p (prime <=2^20),
 // coeffs (1..33), then out (room for the degree); NoValueError means all coefficients vanish mod p.
 func RootsModP(p uint64, coeffs []int64, out []uint64) (int, error) {
-	if err := checkTrial(p); err != nil {
-		return 0, err
-	}
-	if err := checkCoeffs(coeffs); err != nil {
-		return 0, err
-	}
-	if err := checkHenselOut(coeffs, len(out)); err != nil {
-		return 0, err
-	}
-	reduced := reducePolynomial(coeffs, p)
-	if err := nonzeroPolynomial(&reduced, p); err != nil {
+	reduced, _, err := prepareRoots(p, coeffs, 1, len(out))
+	if err != nil {
 		return 0, err
 	}
 	count := 0
@@ -113,21 +83,7 @@ func RootsModP(p uint64, coeffs []int64, out []uint64) (int, error) {
 // prec is absolute base-p precision. InvalidInputError checks p, coeffs, a0<p,
 // then prec; NoValueError means a0 is not a simple root modulo p.
 func HenselLift(p uint64, coeffs []int64, a0 uint64, prec uint32) (Padic, error) {
-	if err := checkPrime("p", p); err != nil {
-		return Padic{}, err
-	}
-	if err := checkCoeffs(coeffs); err != nil {
-		return Padic{}, err
-	}
-	if a0 >= p {
-		return Padic{}, &InvalidInputError{Name: "a0", Reason: "must be below p"}
-	}
-	m, err := checkHenselPrecision(p, prec)
-	if err != nil {
-		return Padic{}, err
-	}
-	reduced := reducePolynomial(coeffs, m)
-	return liftRoot(p, &reduced, a0, prec, m)
+	return henselLift(p, coeffs, a0, 1, prec, true)
 }
 
 func largestHenselModulus(p uint64) uint64 {
@@ -147,20 +103,18 @@ func generalDerivative(p uint64, c []int64, a0 uint64) (uint32, error) {
 		return v, nil
 	}
 	value, derivative, x := new(big.Int), new(big.Int), new(big.Int).SetUint64(a0)
-	limit := new(big.Int).Lsh(big.NewInt(1), 127)
-	lower := new(big.Int).Neg(limit)
 	for i := len(c) - 1; i >= 0; i-- {
 		derivative.Mul(derivative, x)
-		if derivative.Cmp(lower) < 0 || derivative.Cmp(limit) >= 0 {
+		if !fitsSigned128(derivative) {
 			return 0, &NoValueError{Reason: "derivative valuation exceeds arithmetic capacity"}
 		}
 		derivative.Add(derivative, value)
 		value.Mul(value, x)
-		if value.Cmp(lower) < 0 || value.Cmp(limit) >= 0 {
+		if !fitsSigned128(value) {
 			return 0, &NoValueError{Reason: "derivative valuation exceeds arithmetic capacity"}
 		}
 		value.Add(value, big.NewInt(c[i]))
-		if derivative.Cmp(lower) < 0 || derivative.Cmp(limit) >= 0 || value.Cmp(lower) < 0 || value.Cmp(limit) >= 0 {
+		if !fitsSigned128(derivative) || !fitsSigned128(value) {
 			return 0, &NoValueError{Reason: "derivative valuation exceeds arithmetic capacity"}
 		}
 	}
@@ -176,13 +130,17 @@ func generalDerivative(p uint64, c []int64, a0 uint64) (uint32, error) {
 // a0<p^k, then prec and p^(prec+2d)<=2^62. NoValueError means a zero derivative,
 // a failed Hensel condition, or exceeded signed 128-bit arithmetic capacity.
 func HenselLiftGeneral(p uint64, coeffs []int64, a0 uint64, k, prec uint32) (Padic, error) {
-	if err := checkPrime("p", p); err != nil {
-		return Padic{}, err
-	}
-	if err := checkCoeffs(coeffs); err != nil {
+	return henselLift(p, coeffs, a0, k, prec, false)
+}
+
+func henselLift(p uint64, coeffs []int64, a0 uint64, k, prec uint32, simple bool) (Padic, error) {
+	if err := checkPolynomial(p, coeffs, false); err != nil {
 		return Padic{}, err
 	}
 	bound, ok := primePower(p, k)
+	if simple {
+		bound, ok = p, true
+	}
 	if !ok {
 		return Padic{}, &InvalidInputError{Name: "k", Reason: "p^k must be at most 2^62"}
 	}
@@ -193,9 +151,12 @@ func HenselLiftGeneral(p uint64, coeffs []int64, a0 uint64, k, prec uint32) (Pad
 	if err != nil {
 		return Padic{}, err
 	}
-	d, err := generalDerivative(p, coeffs, a0)
-	if err != nil {
-		return Padic{}, err
+	var d uint32
+	if !simple {
+		d, err = generalDerivative(p, coeffs, a0)
+		if err != nil {
+			return Padic{}, err
+		}
 	}
 	m, err := checkHenselPrecision(p, prec+2*d)
 	if err != nil {
@@ -206,8 +167,8 @@ func HenselLiftGeneral(p uint64, coeffs []int64, a0 uint64, k, prec uint32) (Pad
 		return Padic{}, &NoValueError{Reason: "valuation overflow"}
 	}
 	reduced := reducePolynomial(coeffs, m)
-	value, _ := evaluatePolynomial(&reduced, a0%m, m)
-	if value%(divisor*divisor*p) != 0 {
+	value, derivative := evaluatePolynomial(&reduced, a0%m, m)
+	if simple && derivative%p == 0 || value%(divisor*divisor*p) != 0 {
 		return Padic{}, &NoValueError{Reason: "general Hensel condition e > 2d is not satisfied"}
 	}
 	quotient := m / divisor
@@ -225,10 +186,7 @@ func HenselLiftGeneral(p uint64, coeffs []int64, a0 uint64, k, prec uint32) (Pad
 
 func prepareRoots(p uint64, c []int64, prec uint32, size int) ([33]uint64, uint64, error) {
 	var reduced [33]uint64
-	if err := checkTrial(p); err != nil {
-		return reduced, 0, err
-	}
-	if err := checkCoeffs(c); err != nil {
+	if err := checkPolynomial(p, c, true); err != nil {
 		return reduced, 0, err
 	}
 	m, err := checkHenselPrecision(p, prec)
@@ -249,7 +207,7 @@ func prepareRoots(p uint64, c []int64, prec uint32, size int) ([33]uint64, uint6
 // prec counts absolute base-p digits. InvalidInputError checks p (prime <=2^20),
 // coeffs, prec, then out; NoValueError means every coefficient vanishes mod p.
 func SimpleRoots(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) {
-	reduced, m, err := prepareRoots(p, coeffs, prec, len(out))
+	reduced, _, err := prepareRoots(p, coeffs, prec, len(out))
 	if err != nil {
 		return 0, err
 	}
@@ -259,7 +217,7 @@ func SimpleRoots(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error
 			if count == len(out) {
 				return 0, &InvalidInputError{Name: "out", Reason: "too short"}
 			}
-			out[count], err = liftRoot(p, &reduced, t, prec, m)
+			out[count], err = HenselLift(p, coeffs, t, prec)
 			if err != nil {
 				return 0, err
 			}
@@ -290,20 +248,10 @@ func polygonTurn(a, b, c Vertex) int64 {
 // InvalidInputError checks prime p, 1..33 coefficients not all zero, then
 // out capacity of at least len(coeffs).
 func NewtonPolygon(p uint64, coeffs []int64, out []Vertex) (int, error) {
-	if err := checkPrime("p", p); err != nil {
+	if err := checkPolynomial(p, coeffs, false); err != nil {
 		return 0, err
 	}
-	if err := checkCoeffs(coeffs); err != nil {
-		return 0, err
-	}
-	nonzero := false
-	for _, c := range coeffs {
-		if c != 0 {
-			nonzero = true
-			break
-		}
-	}
-	if !nonzero {
+	if !slices.ContainsFunc(coeffs, func(c int64) bool { return c != 0 }) {
 		return 0, &InvalidInputError{Name: "coeffs", Reason: "must not be identically zero"}
 	}
 	if len(out) < len(coeffs) {
