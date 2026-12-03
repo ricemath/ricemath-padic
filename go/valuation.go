@@ -28,6 +28,9 @@ func RationalValuation(p uint64, num, den *big.Int) (int32, error) {
 	if den.Sign() == 0 {
 		return 0, &InvalidInputError{Name: "den", Reason: "must not be 0"}
 	}
+	if err := conversionInteger("num", num); err != nil {
+		return 0, err
+	}
 	v, err := Valuation(p, num)
 	if err != nil {
 		return 0, err
