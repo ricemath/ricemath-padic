@@ -24,6 +24,7 @@ func ExampleAdd() {
 	}
 	fmt.Printf("add: val=%d unit=%d prec=%d\n", sum.Valuation(), sum.Unit(), sum.Precision())
 	// docs:end
+
 	// Output:
 	// add: val=-2 unit=537 prec=10
 }
@@ -73,6 +74,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// no value: true
 	// reason: the valuation of 0 is infinite
