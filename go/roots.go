@@ -6,8 +6,7 @@ import (
 )
 
 // Sqrt computes p^(v/2)*sqrt(u), choosing residue <= (p-1)/2 at odd p or 1 mod 4 at 2.
-// Precision counts base-p digits (one lost at 2); O(p^a) gives O(p^ceil(a/2)).
-// NoValueError means a nonsquare or fewer than three binary digits at even valuation.
+// Base-p digits: one lost at 2; O(p^a) gives O(p^ceil(a/2)); NoValueError means nonsquare or low binary precision.
 func Sqrt(x *Padic) (Padic, error) {
 	p := x.Prime()
 	if x.IsZero() {
@@ -52,8 +51,7 @@ func Sqrt(x *Padic) (Padic, error) {
 
 func tonelli(u, p uint64) uint64 {
 	s := bits.TrailingZeros64(p - 1)
-	q := (p - 1) >> s
-	z := leastNonResidue(p)
+	q, z := (p-1)>>s, leastNonResidue(p)
 	c, y, t := powMod(z, q, p), powMod(u, (q+1)/2, p), powMod(u, q, p)
 	for t != 1 {
 		i, power := 0, t
@@ -119,8 +117,8 @@ func isNonResidue(t, p uint64) bool { return nonResidueParity(t, p) != 0 }
 
 func binaryOmega(t uint64) uint64 { return ((t >> 1) ^ (t >> 2)) & 1 }
 
-// HilbertSymbol returns dimensionless (-1)^(al*be*(p-1)/2)*(u/p)^be*(v/p)^al at odd p.
-// At 2 the exponent is eps(u)*eps(v)+al*om(v)+be*om(u), eps(t)=(t-1)/2, om(t)=(t^2-1)/8.
+// HilbertSymbol is dimensionless (-1)^(al*be*(p-1)/2)*(u/p)^be*(v/p)^al; at 2 its exponent is
+// eps(u)*eps(v)+al*om(v)+be*om(u), eps(t)=(t-1)/2, om(t)=(t^2-1)/8.
 // InvalidInputError names b for differing primes; NoValueError means zero or fewer than three binary digits.
 func HilbertSymbol(a, b *Padic) (int8, error) {
 	if err := samePrime(a, b); err != nil {
@@ -149,8 +147,7 @@ func SquareClass(x *Padic) (*big.Int, error) {
 	if x.IsZero() {
 		return nil, &NoValueError{Reason: "a zero has no square class"}
 	}
-	p := x.Prime()
-	unitClass := big.NewInt(1)
+	p, unitClass := x.Prime(), big.NewInt(1)
 	if p == 2 {
 		if x.Precision() < 3 {
 			return nil, &NoValueError{Reason: "binary precision must be at least 3"}
@@ -184,8 +181,7 @@ func checkForm(diag []Padic) (*Padic, error) {
 }
 
 // FormDiscriminant returns caller-owned dimensionless SquareClass(product(diag)), with capped base-p precision.
-// InvalidInputError names diag for length outside 1..8 or differing primes;
-// NoValueError means zero, insufficient binary precision, or valuation overflow.
+// InvalidInputError names diag for length outside 1..8 or differing primes; NoValueError means zero, low binary precision, or valuation overflow.
 func FormDiscriminant(diag []Padic) (*big.Int, error) {
 	first, err := checkForm(diag)
 	if err != nil {
@@ -202,8 +198,7 @@ func FormDiscriminant(diag []Padic) (*big.Int, error) {
 }
 
 // HasseInvariant returns dimensionless product_{i<j} HilbertSymbol(diag[i],diag[j]).
-// InvalidInputError names diag for length outside 1..8 or differing primes;
-// NoValueError means zero or insufficient binary precision.
+// InvalidInputError names diag for length outside 1..8 or differing primes; NoValueError means zero or low binary precision.
 func HasseInvariant(diag []Padic) (int8, error) {
 	if _, err := checkForm(diag); err != nil {
 		return 0, err
@@ -222,8 +217,7 @@ func HasseInvariant(diag []Padic) (int8, error) {
 }
 
 // IsIsotropic tests sum(diag[i]*x[i]^2)=0 for a nonzero vector over Q_p, preserving base-p precision.
-// InvalidInputError names diag for length outside 1..8 or differing primes;
-// NoValueError means zero, insufficient binary precision, or determinant valuation overflow.
+// InvalidInputError names diag for length outside 1..8 or differing primes; NoValueError means zero, low binary precision, or determinant valuation overflow.
 func IsIsotropic(diag []Padic) (bool, error) {
 	first, err := checkForm(diag)
 	if err != nil {

@@ -17,22 +17,15 @@ func rootsResult(name string, p uint64, args []string) (any, error) {
 	for i, a := range args {
 		diag[i] = parsePadic(p, a)
 	}
-	switch name {
-	case "sqrt":
-		return Sqrt(&diag[0])
-	case "is_square":
-		return IsSquare(&diag[0])
-	case "hilbert_symbol":
-		return HilbertSymbol(&diag[0], &diag[1])
-	case "square_class":
-		return SquareClass(&diag[0])
-	case "form_discriminant":
-		return FormDiscriminant(diag)
-	case "hasse_invariant":
-		return HasseInvariant(diag)
-	default:
-		return IsIsotropic(diag)
-	}
+	return map[string]func() (any, error){
+		"sqrt":              func() (any, error) { return Sqrt(&diag[0]) },
+		"is_square":         func() (any, error) { return IsSquare(&diag[0]) },
+		"hilbert_symbol":    func() (any, error) { return HilbertSymbol(&diag[0], &diag[1]) },
+		"square_class":      func() (any, error) { return SquareClass(&diag[0]) },
+		"form_discriminant": func() (any, error) { return FormDiscriminant(diag) },
+		"hasse_invariant":   func() (any, error) { return HasseInvariant(diag) },
+		"is_isotropic":      func() (any, error) { return IsIsotropic(diag) },
+	}[name]()
 }
 
 func TestSqrtIsSquareTeichmullerReplay(t *testing.T) {
@@ -86,19 +79,19 @@ func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay
 }
 
 func TestSqrtSquareIdentities(t *testing.T) {
-	for _, p := range []uint64{2, 3, 5, 101} {
+	for _, c := range []struct {
+		p    uint64
+		loss uint32
+	}{{2, 1}, {3, 0}, {5, 0}, {101, 0}} {
+		p := c.p
 		for n := int64(1); n <= 40; n++ {
 			y := fixtureValue(FromRational(p, big.NewInt(n), big.NewInt(3), 8))
 			m, _ := primePower(p, y.Precision())
 			x := fixtureValue(NewPadic(p, 2*y.Valuation(), mulMod(y.Unit(), y.Unit(), m), y.Precision()))
 			root := fixtureValue(Sqrt(&x))
 			modulus, _ := primePower(p, root.Precision())
-			wantPrecision := x.Precision()
-			if p == 2 {
-				wantPrecision--
-			}
 			convertCheck(t, 2*root.Valuation() == x.Valuation() && mulMod(root.Unit(), root.Unit(), modulus) == x.Unit()%modulus, root)
-			convertCheck(t, fixtureValue(IsSquare(&x)) && root.Precision() == wantPrecision, root)
+			convertCheck(t, fixtureValue(IsSquare(&x)) && root.Precision() == x.Precision()-c.loss, root)
 			convertCheck(t, p == 2 && root.Unit()%4 == 1 || p != 2 && root.Unit()%p <= (p-1)/2, root)
 			odd := fixtureValue(NewPadic(p, 2*y.Valuation()+1, x.Unit(), x.Precision()))
 			convertCheck(t, !fixtureValue(IsSquare(&odd)), odd)
@@ -115,15 +108,8 @@ func TestTeichmullerIdentities(t *testing.T) {
 		for a := uint64(0); a < p; a++ {
 			x := fixtureValue(Teichmuller(p, a, 6))
 			convertCheck(t, x.Unit()%p == a, x)
-			if a == 0 {
-				convertCheck(t, x.IsZero(), x)
-				continue
-			}
-			power := uint64(1)
-			for i := uint64(0); i < p-1; i++ {
-				power = mulMod(power, x.Unit(), m)
-			}
-			convertCheck(t, power == 1, x)
+			power := new(big.Int).Exp(new(big.Int).SetUint64(x.Unit()), new(big.Int).SetUint64(p-1), new(big.Int).SetUint64(m))
+			convertCheck(t, a == 0 && x.IsZero() || a != 0 && power.Cmp(big.NewInt(1)) == 0, x)
 		}
 	}
 	a := fixtureValue(Teichmuller(7, 3, 6))
