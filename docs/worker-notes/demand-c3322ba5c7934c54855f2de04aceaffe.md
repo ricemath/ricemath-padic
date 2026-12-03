@@ -9,3 +9,4 @@ The output mutation test passed. The full gate is running; README is kept to one
 Scope review against the starting merge confirms exactly the six task files plus required worker notes; README differs by one added line. Gate Rust tests are progressing without failures.
 The gate has passed Rust workspace tests so far, including the changed README link checks; waiting for remaining no_std, C, Go, and Perl steps.
 No new edits are needed after the scope and lint review. The full gate remains active in the C API replay test; focused documentation and distribution checks are already green.
+Full gate: workspace tests and doctests passed; validation report and the remaining gate stages are in progress. No distribution artifacts were created in perl/.
