@@ -9,16 +9,18 @@ func seriesSplit(p, k uint64) (uint32, uint64) {
 	return v, k
 }
 
-// Series denominators have all p factors removed; validated root indices are coprime to p.
-
 // series sums log(1+t) or exp(t), removing p factors before inverting denominators.
 func series(p, u uint64, v, r uint32, exponential bool) uint64 {
 	m, _ := primePower(p, r)
 	power, denominator, sum, valuation := uint64(1), uint64(1), uint64(0), uint32(0)
+	bound := 2*r + 70
 	if exponential {
-		sum = 1
+		sum, bound = 1, 2*r+1
 	}
-	for k := uint32(1); k <= 2*r+70; k++ {
+	if u == 0 {
+		return sum
+	}
+	for k := uint32(1); k <= bound; k++ {
 		power = mulMod(power, u, m)
 		w, d := seriesSplit(p, uint64(k))
 		if exponential {
