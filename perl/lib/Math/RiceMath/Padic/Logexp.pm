@@ -153,7 +153,9 @@ sub nth_root {
         _mul( $torsion, principal_root( principal_unit($x), $n )->unit, $m ), $r );
 }
 1;
-__END__ =head1 NAME
+__END__
+
+=head1 NAME
 
 Math::RiceMath::Padic::Logexp - exact logarithms, powers and roots
 
