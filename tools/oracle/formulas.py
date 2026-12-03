@@ -96,7 +96,7 @@ def check_prec(p: int, prec: int, name: str = "prec") -> None:
 
 
 def val_int(p: int, n: int) -> int:
-    """The valuation of a nonzero integer by repeated division."""
+    """Return the valuation of a nonzero integer by repeated division."""
     v = 0
     while n % p == 0:
         n //= p
@@ -105,7 +105,7 @@ def val_int(p: int, n: int) -> int:
 
 
 def normalized(p: int, val: int, residue: int, prec: int) -> tuple[int, int, int]:
-    """The value p^val * residue known modulo p^(val + prec), in normal form."""
+    """Return the value p^val * residue known modulo p^(val + prec), in normal form."""
     m = p**prec
     residue %= m
     if residue == 0:
@@ -125,15 +125,18 @@ def check_padic(p: int, x: tuple[int, int, int]) -> None:
     if u == 0:
         assert r == 0
     else:
-        assert r >= 1 and p**r <= MAX_MODULUS and 0 < u < p**r and u % p != 0
+        assert r >= 1
+        assert p**r <= MAX_MODULUS
+        assert 0 < u < p**r
+        assert u % p != 0
 
 
 def abs_prec(x: tuple[int, int, int]) -> int:
-    """The absolute precision v + r."""
+    """Return the absolute precision v + r."""
     return x[0] + x[2]
 
 
-# ------------------------------------------------------------------ valuation (seed)
+# ------------------------------------------------------------------ valuation, seed rows
 
 
 def valuation(p: int, n: int) -> int:
@@ -175,7 +178,7 @@ def factorial_valuation(p: int, n: int) -> int:
 
 
 def digit_sum(p: int, n: int) -> int:
-    """The sum of the base-p digits of n >= 0."""
+    """Return the sum of the base-p digits of n >= 0."""
     s = 0
     while n:
         s += n % p
@@ -229,7 +232,7 @@ def padic_abs_s(p: int, num: int, den: int) -> tuple[int, int]:
     return (f.numerator, f.denominator)
 
 
-# ------------------------------------------------------------------ convert (seed)
+# ------------------------------------------------------------------ convert, seed rows
 
 
 def from_integer(p: int, n: int, prec: int) -> tuple[int, int, int]:
@@ -290,7 +293,7 @@ def neg(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
 
 
 def add(p: int, a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int, int, int]:
-    """A + b known to the smaller absolute precision."""
+    """Return a + b known to the smaller absolute precision."""
     big_a = min(abs_prec(a), abs_prec(b))
     w = min(a[0], b[0])
     if w >= big_a:
@@ -307,7 +310,7 @@ def add_s(p: int, a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int
 
 
 def reduce_fraction(p: int, f: Fraction, big_a: int) -> tuple[int, int, int]:
-    """The normal form of the rational f known modulo p^big_a (absolute precision)."""
+    """Return the normal form of the rational f known modulo p^big_a (absolute precision)."""
     if f == 0:
         return (big_a, 0, 0)
     v = val_int(p, abs(f.numerator)) - val_int(p, f.denominator)
@@ -320,7 +323,7 @@ def reduce_fraction(p: int, f: Fraction, big_a: int) -> tuple[int, int, int]:
 
 
 def mul(p: int, a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int, int, int]:
-    """A * b."""
+    """Return a * b."""
     if (a[1] == 0 and b[1] == 0) or a[1] == 0 or b[1] == 0:
         out = (a[0] + b[0], 0, 0)
     else:
@@ -332,7 +335,7 @@ def mul(p: int, a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int, 
 
 
 def div(p: int, a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int, int, int]:
-    """A / b; NoValue when b is a zero."""
+    """Return a / b; NoValue when b is a zero."""
     if b[1] == 0:
         raise no_value()
     if a[1] == 0:
@@ -412,8 +415,8 @@ def power_s(p: int, x: tuple[int, int, int], e: int) -> tuple[int, int, int]:
 
 
 def digits(p: int, x: tuple[int, int, int], out_len: int) -> list[int]:
-    """The r base-p digits of the unit, lowest first."""
-    v, u, r = x
+    """Return the r base-p digits of the unit, lowest first."""
+    _, u, r = x
     if out_len < r:
         reject("out")
     ds = []
