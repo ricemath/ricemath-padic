@@ -1,40 +1,8 @@
 # Copyright 2026 Kevin J. Rice
-__all__ = [
-    "InvalidInputError",
-    "Kind",
-    "LibraryNotFoundError",
-    "NoValueError",
-    "NullPointerError",
-    "Padic",
-    "PadicError",
-    "PanicError",
-    "RootValuation",
-    "UnknownError",
-    "Vertex",
-    "add",
-    "digits",
-    "div",
-    "from_digits",
-    "from_integer",
-    "from_rational",
-    "hensel_lift",
-    "hensel_lift_general",
-    "inverse",
-    "mahler_coefficients",
-    "mahler_values",
-    "mul",
-    "neg",
-    "newton_polygon",
-    "pow",
-    "root_valuations",
-    "roots_in_zp",
-    "roots_mod_p",
-    "simple_roots",
-    "sub",
-    "to_rational",
-]
+
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import Literal, Protocol
 
 class Kind(IntEnum):
     INVALID_INPUT = 1
@@ -88,7 +56,11 @@ def neg(x: Padic) -> Padic: ...
 def mul(a: Padic, b: Padic) -> Padic: ...
 def div(a: Padic, b: Padic) -> Padic: ...
 def inverse(x: Padic) -> Padic: ...
-def pow(x: Padic, e: int) -> Padic: ...
+
+class _Power(Protocol):
+    def __call__(self, x: Padic, e: int) -> Padic: ...
+
+def __getattr__(name: Literal["pow"]) -> _Power: ...
 def from_integer(p: int, n: int, prec: int) -> Padic: ...
 def from_rational(p: int, num: int, den: int, prec: int) -> Padic: ...
 def digits(x: Padic, out: list[int]) -> int: ...
@@ -105,3 +77,5 @@ def root_valuations(p: int, coeffs: list[int], out: list[RootValuation]) -> int:
 def roots_in_zp(p: int, coeffs: list[int], prec: int, out: list[Padic]) -> int: ...
 
 __version__: str
+
+__all__: list[str]

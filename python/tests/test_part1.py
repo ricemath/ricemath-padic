@@ -159,13 +159,25 @@ def test_surface() -> None:
         node.name: node for node in stub.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
     functions = {n.name: n for n in stub.body if isinstance(n, ast.FunctionDef)}
+    functions["pow"] = next(
+        n
+        for c in stub.body
+        if isinstance(c, ast.ClassDef) and c.name == "_Power"
+        for n in c.body
+        if isinstance(n, ast.FunctionDef)
+    )
+    declared["pow"] = functions["pow"]
     for name in padic.__all__:
         if name not in declared:
             raise AssertionError
         if name in FUNCTIONS and list(inspect.signature(getattr(padic, name)).parameters) != [
-            arg.arg for arg in functions[name].args.args
+            arg.arg for arg in functions[name].args.args if arg.arg != "self"
         ]:
             raise AssertionError
+    if not all(getattr(padic, n).__doc__ and getattr(padic, n).__signature__ for n in FUNCTIONS):
+        raise AssertionError
+    if LIB.rm_padic_version.restype is not c.c_char_p:
+        raise AssertionError
     if f'version = "{padic.__version__}"' not in (ROOT / "Cargo.toml").read_text():
         raise AssertionError
     if not (set(FUNCTIONS) == {NAMES[int(row[2])] for row in CASES}):
@@ -177,7 +189,7 @@ def test_surface() -> None:
 
 def test_missing_library(tmp_path: Path) -> None:
     """Given an explicit missing library, when imported, then loading fails clearly."""
-    env = {**os.environ, "RICEMATH_PADIC_LIB": str(tmp_path / "missing.so")}
+    env = os.environ | {"RICEMATH_PADIC_LIB": str(tmp_path / "missing.so")}
     process = subprocess.run(
         [sys.executable, "-c", "import ricemath_padic"],
         env=env,
