@@ -49,20 +49,6 @@ func FromDigits(p uint64, val int32, digits []uint64) (Padic, error) {
 	return normalized(p, int64(val), res, prec)
 }
 
-func expansionSqrt(n uint64) uint64 {
-	if n == 0 {
-		return 0
-	}
-	root := n
-	for {
-		next := (root + n/root) / 2
-		if next >= root {
-			return root
-		}
-		root = next
-	}
-}
-
 // ToRational reconstructs a/b congruent to the unit modulo p^r, with |a| and
 // 0<b <= floor(sqrt((p^r-1)/2)), then scales by p^v. Precision r counts base-p
 // digits. Zero returns 0/1. NoValueError reports no reduced fraction within
@@ -76,7 +62,7 @@ func ToRational(x *Padic) (*big.Int, *big.Int, error) {
 	if !ok {
 		return nil, nil, &NoValueError{Reason: "modulus exceeds the supported range"}
 	}
-	bound := new(big.Int).SetUint64(expansionSqrt((m - 1) / 2))
+	bound := new(big.Int).Sqrt(new(big.Int).SetUint64((m - 1) / 2))
 	oldR, r := new(big.Int).SetUint64(m), new(big.Int).SetUint64(x.Unit())
 	oldT, t := big.NewInt(0), big.NewInt(1)
 	for r.Cmp(bound) > 0 {
@@ -146,33 +132,28 @@ func loadExpansion(input, out []Padic, what string) (int, error) {
 // Each difference keeps the smaller absolute precision in base-p digits.
 // InvalidInputError checks values then out; NoValueError reports arithmetic overflow.
 func MahlerCoefficients(values, out []Padic) (int, error) {
-	n, err := loadExpansion(values, out, "values")
-	if err != nil {
-		return 0, err
-	}
-	for k := 1; k < n; k++ {
-		for j := n - 1; j >= k; j-- {
-			x, err := Sub(&out[j], &out[j-1])
-			if err != nil {
-				return 0, err
-			}
-			out[j] = x
-		}
-	}
-	return n, nil
+	return mahlerTransform(values, out, "values", false)
 }
 
 // MahlerValues writes f(j) = sum_k C(j,k)*coeffs[k] for 1 to 64 coefficients
 // of one prime. Each sum keeps the smaller absolute precision in base-p digits.
 // InvalidInputError checks coeffs then out; NoValueError reports arithmetic overflow.
 func MahlerValues(coeffs, out []Padic) (int, error) {
-	n, err := loadExpansion(coeffs, out, "coeffs")
+	return mahlerTransform(coeffs, out, "coeffs", true)
+}
+
+func mahlerTransform(input, out []Padic, name string, inverse bool) (int, error) {
+	n, err := loadExpansion(input, out, name)
 	if err != nil {
 		return 0, err
 	}
-	for k := n - 1; k >= 1; k-- {
-		for j := k; j < n; j++ {
-			x, err := Add(&out[j], &out[j-1])
+	for step := 1; step < n; step++ {
+		for i := n - 1; i >= step; i-- {
+			j, op := i, Sub
+			if inverse {
+				j, op = n-1-i+step, Add
+			}
+			x, err := op(&out[j], &out[j-1])
 			if err != nil {
 				return 0, err
 			}
