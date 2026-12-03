@@ -84,10 +84,7 @@ func FactorialPadic(p, n uint64, prec uint32) (Padic, error) {
 	if err != nil {
 		return Padic{}, err
 	}
-	val, err := FactorialValuation(p, n)
-	if err != nil {
-		return Padic{}, err
-	}
+	val := legendre(p, n)
 	if val > 1<<30 {
 		return Padic{}, &NoValueError{Reason: "factorial valuation exceeds 2^30"}
 	}
@@ -104,24 +101,13 @@ func BinomialPadic(p, n, k uint64, prec uint32) (Padic, error) {
 	if k > n {
 		return Padic{}, &InvalidInputError{Name: "k", Reason: "must be at most n"}
 	}
-	val, err := BinomialValuation(p, n, k)
-	if err != nil {
-		return Padic{}, err
-	}
+	val := legendre(p, n) - legendre(p, k) - legendre(p, n-k)
 	if val > 1<<30 {
 		return Padic{}, &NoValueError{Reason: "binomial valuation exceeds 2^30"}
 	}
-	a, err := FactorialUnit(p, k, prec)
-	if err != nil {
-		return Padic{}, err
-	}
-	b, err := FactorialUnit(p, n-k, prec)
-	if err != nil {
-		return Padic{}, err
-	}
-	inv, ok := invMod(mulMod(a.Unit(), b.Unit(), m), m)
-	if !ok {
-		return Padic{}, &NoValueError{Reason: "factorial unit has no inverse"}
-	}
+	// The numerator already validated p and prec; every factorial unit is invertible.
+	a, _ := FactorialUnit(p, k, prec)
+	b, _ := FactorialUnit(p, n-k, prec)
+	inv, _ := invMod(mulMod(a.Unit(), b.Unit(), m), m)
 	return normalized(p, int64(val), mulMod(numerator.Unit(), inv, m), prec)
 }
