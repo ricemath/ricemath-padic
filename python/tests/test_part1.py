@@ -201,14 +201,20 @@ def test_detail(mask: int) -> None:
     detail = Detail()
     code = LIB.rm_padic_from_integer(4, c.byref(Int128()), 3, None, c.byref(detail))
     detail.set = mask
+    numbers = ("expected", "found", "index", "expected_value", "found_value")
+    for bit, name in enumerate(numbers):
+        setattr(detail, name, bit + 17)
     with pytest.raises(padic.NullPointerError) as caught:
         check(code, detail)
     equal(
         (caught.value.status, caught.value.name, caught.value.reason, caught.value.position),
         (code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1),
     )
-    for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
+    c.memset(c.byref(detail), 0, c.sizeof(detail))
+    for bit, name in enumerate(numbers):
         equal(hasattr(caught.value, name), bool(mask & (1 << bit)))
+        if mask & (1 << bit):
+            equal(getattr(caught.value, name), bit + 17)
 
 
 @pytest.mark.parametrize(
