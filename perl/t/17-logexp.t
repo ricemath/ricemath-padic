@@ -23,17 +23,17 @@ sub value {
 sub execute {
     my ($r) = @_;
     my ($f, $p) = @{$r}{qw(function p)};
-    my @a = Fixture::fields($r->{args});
-    @a = ($r->{x}, $r->{arg} // $r->{n}) if !exists $r->{args} && exists $r->{x};
-    @a = ($r->{n}, $r->{prec}) if $f =~ m{\Afactorial_(?:unit|padic)\z}msx;
-    @a = @{$r}{qw(n k prec)} if $f eq 'binomial_padic';
+    my @args = Fixture::fields($r->{args});
+    @args = ($r->{x}, $r->{arg} // $r->{n}) if !exists $r->{args} && exists $r->{x};
+    @args = ($r->{n}, $r->{prec}) if $f =~ m{\Afactorial_(?:unit|padic)\z}msx;
+    @args = @{$r}{qw(n k prec)} if $f eq 'binomial_padic';
     if ($f eq 'nth_root_count' || $f =~ m{valuation\z|\Apadic_abs\z|\Afactorial_|\Abinomial_padic\z}msx) {
-        @a = ($r->{n}) if $f eq 'nth_root_count';
-        return $api{$f}->($p, @a);
+        @args = ($r->{n}) if $f eq 'nth_root_count';
+        return $api{$f}->($p, @args);
     }
-    $a[0] = value($p, $a[0]);
-    $a[1] = value($p, $a[1]) if $f eq 'unit_power';
-    return $api{$f}->(@a);
+    $args[0] = value($p, $args[0]);
+    $args[1] = value($p, $args[1]) if $f eq 'unit_power';
+    return $api{$f}->(@args);
 }
 my %count;
 for my $file (qw(fixtures/exact data/unit_power data/nth_root data/factorial)) {
@@ -48,7 +48,8 @@ for my $file (qw(fixtures/exact data/unit_power data/nth_root data/factorial)) {
     }
 }
 my @counts = (99,112,35,245,161,10,10,43,93,44,62,55,44,119,193,189,235);
-my @names = map { my @f = @{$_}; shift @f; @f } @groups;
+my @names;
+for my $g (@groups) { my ($module, @functions) = @{$g}; push @names, @functions }
 is($count{$names[$_]}, $counts[$_], "$names[$_] all rows replayed") for 0 .. $#names;
 subtest 'Rust edge inputs' => sub {
     my $x = $P->new(5, 0, 6, 5); my $one = $P->new(5, 0, 1, 5);
