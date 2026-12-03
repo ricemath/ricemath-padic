@@ -25,5 +25,6 @@ try:
 except padic.NoValueError as error:
     position = "-" if error.position is None else str(error.position)
     sys.stdout.write(
-        f"error code={error.status} kind={error.kind_name} position={position} reason={error.reason}\n",
+        f"error code={error.status} kind={error.kind_name} "
+        f"position={position} reason={error.reason}\n",
     )

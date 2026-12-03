@@ -150,6 +150,11 @@ The pure-Perl port needs no compiler; see [docs/perl.md](docs/perl.md).
 The private JavaScript package wraps the WebAssembly module with exact `bigint` values and named calls.
 It is not published; see [docs/wasm.md](docs/wasm.md) for the build, Node usage and checked example.
 
+## Python
+
+The local `ricemath_padic` package uses ctypes to call the C library with exact Python integers.
+It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+
 ## Licence
 
 MIT OR Apache-2.0.
