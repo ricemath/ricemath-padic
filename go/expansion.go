@@ -29,12 +29,9 @@ func FromDigits(p uint64, val int32, digits []uint64) (Padic, error) {
 	if val < -maxValuation || val > maxValuation {
 		return Padic{}, &InvalidInputError{Name: "val", Reason: "must be within +-MAX_VALUATION"}
 	}
-	if len(digits) > 62 {
-		return Padic{}, &InvalidInputError{Name: "digits", Reason: "must be nonempty, below p, with p^len <= 2^62"}
-	}
 	prec := uint32(len(digits) & 63)
 	_, ok := primePower(p, prec)
-	if len(digits) == 0 || !ok {
+	if len(digits) == 0 || len(digits) > 62 || !ok {
 		return Padic{}, &InvalidInputError{Name: "digits", Reason: "must be nonempty, below p, with p^len <= 2^62"}
 	}
 	for _, d := range digits {

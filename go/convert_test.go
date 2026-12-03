@@ -13,7 +13,9 @@ func convertCheck(t *testing.T, ok bool, detail any) {
 	}
 }
 
-func convertPrecision(s string) uint32 { return uint32(fixtureValue(strconv.ParseUint(s, 10, 32))) }
+func convertPrecision(s string) uint32 {
+	return uint32(fixtureValue(strconv.ParseUint(s, 10, 32)) & 0xffffffff)
+}
 
 func TestFromIntegerFromRationalReplay(t *testing.T) {
 	for _, c := range []struct {
@@ -34,6 +36,7 @@ func TestFromIntegerFromRationalReplay(t *testing.T) {
 }
 
 func TestFromIntegerValidationAndOwnership(t *testing.T) {
+	convertCheck(t, errorOK("InvalidInput:base", checkPrime("base", 4)), "prime input name")
 	for _, c := range []struct {
 		p    uint64
 		prec uint32
