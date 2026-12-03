@@ -10,3 +10,4 @@ The first full gate passed Rust, no_std, C and formatting, then stopped on stati
 Focused race tests still pass after input-bound tests. Adjusted test parsing to expose strconv range checks directly to gosec, without lint exceptions; the full gate rerun remains in progress.
 Go lint now reports zero issues; formatting and diff whitespace checks pass. Scope review confirms only the four assigned Go files plus these mandatory worker notes; all requested Rust test ports fit within 560 Go lines.
 Full gate now passes staticcheck, golangci-lint (zero issues), all Go race tests, and the benchmark invocation. Only the gate's cross-platform build checks remain; no requested test ports were omitted.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN, including all cross builds. All seven functions, 1193 generated replay rows, requested Rust property-test ports, and input-bound tests are complete; no tests omitted. Git writes remain the launcher's responsibility.
