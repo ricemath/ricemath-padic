@@ -3,6 +3,7 @@ package padic
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math/big"
 	"os"
 	"strings"
@@ -133,7 +134,7 @@ func rootsDataResult(name string, p uint64, a []string) (string, error) {
 
 func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay(t *testing.T) {
 	for _, file := range []string{"hilbert", "quadratic_form"} {
-		data := fixtureValue(os.ReadFile("../tests/data/" + file + ".tsv"))
+		data := fixtureValue(fs.ReadFile(os.DirFS("../tests/data"), file+".tsv"))
 		reports := make(map[string]replayReport)
 		for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 			if strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
