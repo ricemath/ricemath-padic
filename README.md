@@ -143,6 +143,7 @@ sympy 1.14.0 and mpmath 1.3.0 (BSD-3-Clause) are value sources of the fixture ge
 The C library `capi/` gives every function to C, also without `std`, with the results of the Rust crate.
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published.
 See [docs/c-api.md](docs/c-api.md).
+The pure-Perl port needs no compiler; see [docs/perl.md](docs/perl.md).
 
 ## Licence
 
