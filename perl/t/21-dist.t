@@ -7,8 +7,8 @@ use File::Copy qw(copy);
 use File::Path qw(make_path);
 use File::Spec ();
 use File::Temp qw(tempdir);
-use Cwd qw(getcwd);
-use FindBin ();
+use Cwd        qw(getcwd);
+use FindBin    ();
 
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
@@ -18,6 +18,7 @@ my $temp = tempdir( CLEANUP => 1 );
 open my $manifest, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
 my @files = map {s/\s+\z//msxr} <$manifest>;
 close $manifest or croak "close MANIFEST: $!";
+
 for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
     ok( scalar( grep { $_ eq $required } @files ), "$required in distribution" );
 }
@@ -29,11 +30,14 @@ for my $file (@files) {
 }
 my $cwd = getcwd();
 chdir $temp or croak "chdir temp: $!";
-for my $command ( [ $^X, 'Makefile.PL' ], [ $make, '-j', '2', 'distcheck' ],
-    [ $make, '-j', '2', 'dist' ] )
+for my $command (
+    [ $^X,   'Makefile.PL' ],
+    [ $make, '-j', '2', 'distcheck' ],
+    [ $make, '-j', '2', 'dist' ]
+    )
 {
     open my $run, '-|', @{$command} or croak "run @{$command}: $!";
-    my @output = <$run>;
+    my @output  = <$run>;
     my $success = close $run;
     ok( $success, "@{$command} succeeds in a temporary copy" );
     diag @output if !$success;

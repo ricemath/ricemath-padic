@@ -1,14 +1,13 @@
 use strict;
 use warnings;
-use Carp qw(croak);
-use Math::RiceMath::Padic::Convert qw(from_rational);
+use Carp                             qw(croak);
+use Math::RiceMath::Padic::Convert   qw(from_rational);
 use Math::RiceMath::Padic::Expansion qw(digits to_rational);
 use Math::RiceMath::Padic::Valuation qw(valuation);
-use Math::RiceMath::Padic::Hensel qw(hensel_lift);
+use Math::RiceMath::Padic::Hensel    qw(hensel_lift);
 
 my $x = from_rational( 5, 1, 3, 4 );
-printf "1/3 in Q_5: valuation=%d unit=%d precision=%d\n", $x->valuation, $x->unit,
-    $x->precision;
+printf "1/3 in Q_5: valuation=%d unit=%d precision=%d\n", $x->valuation, $x->unit, $x->precision;
 my @digits = (0) x $x->precision;
 digits( $x, \@digits );
 printf "digits (lowest first): %s\n", join q{ }, @digits;
