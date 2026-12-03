@@ -68,10 +68,9 @@ L<Math::RiceMath::Padic::Roots> holds C<sqrt>, C<is_square>, C<teichmuller>,
 C<hilbert_symbol>, C<square_class>, C<form_discriminant>, C<hasse_invariant>
 and C<is_isotropic>; its POD gives their inputs, precision and errors.
 
-L<Math::RiceMath::Padic::Logexp> holds logarithms, exponentials and general roots;
-L<Math::RiceMath::Padic::Valuation> holds valuations and exact norms;
-L<Math::RiceMath::Padic::Gamma> holds gamma and factorial operations.
-Their POD describes each function, precision rule and error.
+L<Math::RiceMath::Padic::Logexp>, L<Math::RiceMath::Padic::Valuation> and
+L<Math::RiceMath::Padic::Gamma> document the 17 logarithm, root, valuation,
+gamma and factorial functions, their precision rules and errors.
 
 =head1 LICENSE
 

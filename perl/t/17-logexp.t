@@ -4,10 +4,8 @@ use warnings;
 use Test2::V0;
 use FindBin ();
 use lib "$FindBin::Bin/lib";
-use Fixture                          ();
-use Math::RiceMath::Padic::Logexp    ();
-use Math::RiceMath::Padic::Valuation ();
-use Math::RiceMath::Padic::Gamma     ();
+use Fixture               ();
+use Math::RiceMath::Padic ();
 my $P     = 'Math::RiceMath::Padic::Padic';
 my @names = qw(log exp principal_unit unit_power principal_root nth_root_count is_nth_power
     nth_root valuation rational_valuation factorial_valuation binomial_valuation padic_abs
