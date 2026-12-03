@@ -80,7 +80,7 @@ func IsSquare(x *Padic) (bool, error) {
 		}
 		return x.Unit()%8 == 1, nil
 	}
-	return !isNonResidue(x.Unit(), x.Prime()), nil
+	return nonResidueParity(x.Unit(), x.Prime()) == 0, nil
 }
 
 // Teichmuller iterates t <- t^p mod p^prec from a, with prec relative base-p digits (zero: O(p^prec)).
@@ -112,8 +112,6 @@ func leastNonResidue(p uint64) uint64 {
 }
 
 func nonResidueParity(t, p uint64) uint64 { return powMod(t%p, (p-1)/2, p) / (p - 1) }
-
-func isNonResidue(t, p uint64) bool { return nonResidueParity(t, p) != 0 }
 
 func binaryOmega(t uint64) uint64 { return ((t >> 1) ^ (t >> 2)) & 1 }
 
@@ -153,7 +151,7 @@ func SquareClass(x *Padic) (*big.Int, error) {
 			return nil, &NoValueError{Reason: "binary precision must be at least 3"}
 		}
 		unitClass.SetInt64([4]int64{1, -5, 5, -1}[x.Unit()%8/2])
-	} else if isNonResidue(x.Unit(), p) {
+	} else if nonResidueParity(x.Unit(), p) != 0 {
 		unitClass.SetUint64(leastNonResidue(p))
 	}
 	if x.Valuation()%2 != 0 {

@@ -3,6 +3,7 @@ package padic
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math/big"
 	"os"
 	"strings"
@@ -47,7 +48,7 @@ func TestSqrtIsSquareTeichmullerReplay(t *testing.T) {
 
 func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay(t *testing.T) {
 	for _, file := range []string{"hilbert", "quadratic_form"} {
-		data := fixtureValue(os.ReadFile("../tests/data/" + file + ".tsv"))
+		data := fixtureValue(fs.ReadFile(os.DirFS("../tests/data"), file+".tsv"))
 		r := replayReport{}
 		for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 			if strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
