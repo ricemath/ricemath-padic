@@ -202,7 +202,7 @@ def decode_arguments(slots: tuple[int, ...], layout: str) -> list:
 def encode_result(value: object, layout: str) -> tuple[int, ...]:
     """Encode a public result into the native runner's exact 64-bit slot patterns."""
     if layout.isupper():
-        items = cast("Iterable[object]", value)
+        items = cast("list[object] | tuple[object, ...]", value)
         return tuple(slot for item in items for slot in encode_result(item, layout.lower()))
     if layout in {"v", "t", "r"}:
         record = cast("padic.Padic | padic.Vertex | padic.RootValuation", value)
@@ -210,7 +210,7 @@ def encode_result(value: object, layout: str) -> tuple[int, ...]:
     if len(layout) > 1:
         return tuple(
             slot
-            for item, code in zip(cast("Iterable[object]", value), layout, strict=True)
+            for item, code in zip(cast("tuple[object, ...]", value), layout, strict=True)
             for slot in encode_result(item, code)
         )
     scalar = cast("int", value)
