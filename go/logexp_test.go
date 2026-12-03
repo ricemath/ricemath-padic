@@ -12,14 +12,15 @@ func TestFactorialUnitFactorialPadicBinomialPadicPrincipalUnitUnitPowerPrincipal
 		errors := 0
 		for _, a := range table.Rows {
 			p, args := parseUint(a[2]), a[3:5]
-			if file == "factorial" {
+			switch {
+			case file == "factorial":
 				p, args = parseUint(a[1]), []string{a[2], a[4]}
 				if a[0] == "binomial_padic" {
 					args = []string{a[2], a[3], a[4]}
 				}
-			} else if a[0] == "principal_unit" {
+			case a[0] == "principal_unit":
 				args = args[:1]
-			} else if a[0] == "nth_root_count" {
+			case a[0] == "nth_root_count":
 				args = args[1:]
 			}
 			got, err := evaluate(a[0], p, args)
