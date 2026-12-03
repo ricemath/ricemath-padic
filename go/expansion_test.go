@@ -108,4 +108,10 @@ func TestMahlerCoefficientsMahlerValuesReplay(t *testing.T) {
 	}
 }
 
-func expansionValuation(s string) int32 { return int32(fixtureValue(strconv.ParseInt(s, 10, 32))) }
+func expansionValuation(s string) int32 {
+	v, err := strconv.ParseInt(s, 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	return int32(v)
+}
