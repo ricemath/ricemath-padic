@@ -7,3 +7,4 @@ Confirmed tests failed on missing functions, then implemented all seven. First f
 Focused race tests pass: 923 exact conversion/digit/reconstruction rows plus 270 Mahler rows and every requested Rust property-test port. Full gate is running; checking formatter and Go lint requirements next.
 Go lint found unchecked narrowing conversions in test parsers; replaced them with bit-sized strconv parsing and exact big.Int accessors. Added invalid signed-128-bit input coverage. Redirected lint cache to /tmp because the default cache is read-only in this sandbox.
 The first full gate passed Rust, no_std, C and formatting, then stopped on staticcheck's read-only default cache. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to writable /tmp locations.
+Focused race tests still pass after input-bound tests. Adjusted test parsing to expose strconv range checks directly to gosec, without lint exceptions; the full gate rerun remains in progress.
