@@ -91,6 +91,20 @@ int32_t rm_padic_hensel_lift_general(uint64_t p, const int64_t *coeffs, size_t c
 int32_t rm_padic_newton_polygon(uint64_t p, const int64_t *coeffs, size_t coeffs_len, rm_padic_vertex *out, size_t out_len, size_t *count, rm_padic_error_detail *detail);
 int32_t rm_padic_root_valuations(uint64_t p, const int64_t *coeffs, size_t coeffs_len, rm_padic_root_valuation *out, size_t out_len, size_t *count, rm_padic_error_detail *detail);
 int32_t rm_padic_roots_in_zp(uint64_t p, const int64_t *coeffs, size_t coeffs_len, uint32_t prec, rm_padic_value *out, size_t out_len, size_t *count, rm_padic_error_detail *detail);
+int32_t rm_padic_factorial_unit(uint64_t p, uint64_t n, uint32_t prec, rm_padic_value *out, rm_padic_error_detail *detail);
+int32_t rm_padic_factorial_padic(uint64_t p, uint64_t n, uint32_t prec, rm_padic_value *out, rm_padic_error_detail *detail);
+int32_t rm_padic_binomial_padic(uint64_t p, uint64_t n, uint64_t k, uint32_t prec, rm_padic_value *out, rm_padic_error_detail *detail);
+int32_t rm_padic_principal_unit(const rm_padic_value *x, rm_padic_value *out, rm_padic_error_detail *detail);
+int32_t rm_padic_unit_power(const rm_padic_value *x, const rm_padic_value *a, rm_padic_value *out, rm_padic_error_detail *detail);
+int32_t rm_padic_principal_root(const rm_padic_value *x, uint64_t n, rm_padic_value *out, rm_padic_error_detail *detail);
+int32_t rm_padic_nth_root_count(uint64_t p, uint64_t n, uint64_t *out, rm_padic_error_detail *detail);
+int32_t rm_padic_is_nth_power(const rm_padic_value *x, uint64_t n, int32_t *out, rm_padic_error_detail *detail);
+int32_t rm_padic_nth_root(const rm_padic_value *x, uint64_t n, rm_padic_value *out, rm_padic_error_detail *detail);
+int32_t rm_padic_hilbert_symbol(const rm_padic_value *a, const rm_padic_value *b, int32_t *out, rm_padic_error_detail *detail);
+int32_t rm_padic_square_class(const rm_padic_value *x, rm_padic_int128 *out, rm_padic_error_detail *detail);
+int32_t rm_padic_form_discriminant(const rm_padic_value *diag, size_t diag_len, rm_padic_int128 *out, rm_padic_error_detail *detail);
+int32_t rm_padic_hasse_invariant(const rm_padic_value *diag, size_t diag_len, int32_t *out, rm_padic_error_detail *detail);
+int32_t rm_padic_is_isotropic(const rm_padic_value *diag, size_t diag_len, int32_t *out, rm_padic_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

@@ -67,7 +67,7 @@ fn dispatch(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> 
                 35 => gamma::factorial_padic(p,n,prec), _ => gamma::binomial_padic(p,n,k,prec) },
                 match f { 12 => &["p","a","prec"], 36 => &["p","n","k","prec"], _ => &["p","n","prec"] })?); }
         17..=21 => { let p=a.u64()?;
-            match f { 17 => { let n=a.integer()?; out.push(f64::from(core(valuation::valuation(p,n), &["p","n"])?)); },
+            match f { 17 => { let n=a.integer()?; out.push(f64::from(core(valuation(p,n), &["p","n"])?)); },
                 18 | 21 => { let n=a.integer()?; let d=a.integer()?;
                     if f==18 { out.push(f64::from(core(valuation::rational_valuation(p,n,d), &["p","num","den"])?)); }
                     else { let (n,d)=core(valuation::padic_abs(p,n,d), &["p","num","den"])?;
@@ -220,7 +220,7 @@ mod tests {
     #[test] fn valuation_and_gamma_calls() {
         use ricemath_padic::{valuation as v,gamma};
         let mut a=vec![f64::from_bits(7)]; integer(&mut a,-98);
-        check(17,&a,&[f64::from(v::valuation(7,-98).unwrap())]); integer(&mut a,343);
+        check(17,&a,&[f64::from(valuation(7,-98).unwrap())]); integer(&mut a,343);
         check(18,&a,&[f64::from(v::rational_valuation(7,-98,343).unwrap())]);
         let (n,d)=v::padic_abs(7,-98,343).unwrap(); let mut out=Vec::new();
         for v in [n,d] { let v=c::int128_from_u128(v); out.extend([f64::from_bits(v.lo),f64::from_bits(v.hi)]); } check(21,&a,&out);
