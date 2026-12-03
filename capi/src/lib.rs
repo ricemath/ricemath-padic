@@ -1411,3 +1411,88 @@ pub unsafe extern "C" fn rm_padic_roots_in_zp(p: u64, coeffs: *const i64, coeffs
         let coeffs = read_array!(coeffs,coeffs_len); let mut buffer = [Padic::zero(2,0)?;33]; let n = hensel::roots_in_zp(p,coeffs,prec,buffer.split_at_mut(out_len.min(33)).0)?;
         copy_results!(buffer,n,out,count,value_of);
     }) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `factorial_unit` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_factorial_unit(p: u64, n: u64, prec: u32, out: *mut RmPadicValue, detail: *mut RmPadicErrorDetail) -> i32 { run!(detail; [p,n,prec,out]; [false,false,false,out.is_null()]; { write!(out,value_of(&gamma::factorial_unit(p,n,prec)?)); }) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `factorial_padic` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_factorial_padic(p: u64, n: u64, prec: u32, out: *mut RmPadicValue, detail: *mut RmPadicErrorDetail) -> i32 { run!(detail; [p,n,prec,out]; [false,false,false,out.is_null()]; { write!(out,value_of(&gamma::factorial_padic(p,n,prec)?)); }) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `binomial_padic` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_binomial_padic(p: u64, n: u64, k: u64, prec: u32, out: *mut RmPadicValue, detail: *mut RmPadicErrorDetail) -> i32 { run!(detail; [p,n,k,prec,out]; [false,false,false,false,out.is_null()]; { write!(out,value_of(&gamma::binomial_padic(p,n,k,prec)?)); }) }
+
+#[rustfmt::skip]
+padic_unary!("Return the principal unit.", rm_padic_principal_unit, |x| logexp::principal_unit(x));
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `unit_power` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_unit_power(x: *const RmPadicValue, a: *const RmPadicValue, out: *mut RmPadicValue, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["x","a","out"], &[x.is_null(),a.is_null(),out.is_null()], || {
+    let x=read_value!(x,1); let a=read_value!(a,2); let r=logexp::unit_power(&x,&a).map_err(|e| fault_of(&e,&["x","a","out"]))?;
+    write!(out,value_of(&r)); Ok(()) }),detail) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `principal_root` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_principal_root(x: *const RmPadicValue, n: u64, out: *mut RmPadicValue, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["x","n","out"], &[x.is_null(),false,out.is_null()], || {
+    let x=read_value!(x,1); let r=logexp::principal_root(&x,n).map_err(|e| fault_of(&e,&["x","n","out"]))?;
+    write!(out,value_of(&r)); Ok(()) }),detail) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `nth_root_count` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_nth_root_count(p: u64, n: u64, out: *mut u64, detail: *mut RmPadicErrorDetail) -> i32 { run!(detail; [p,n,out]; [false,false,out.is_null()]; { write!(out,logexp::nth_root_count(p,n)?); }) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `is_nth_power` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_is_nth_power(x: *const RmPadicValue, n: u64, out: *mut i32, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["x","n","out"], &[x.is_null(),false,out.is_null()], || {
+    let x=read_value!(x,1); let r=logexp::is_nth_power(&x,n).map_err(|e| fault_of(&e,&["x","n","out"]))?;
+    write!(out,i32::from(r)); Ok(()) }),detail) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `nth_root` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_nth_root(x: *const RmPadicValue, n: u64, out: *mut RmPadicValue, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["x","n","out"], &[x.is_null(),false,out.is_null()], || {
+    let x=read_value!(x,1); let r=logexp::nth_root(&x,n).map_err(|e| fault_of(&e,&["x","n","out"]))?;
+    write!(out,value_of(&r)); Ok(()) }),detail) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `hilbert_symbol` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_hilbert_symbol(a: *const RmPadicValue, b: *const RmPadicValue, out: *mut i32, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["a","b","out"], &[a.is_null(),b.is_null(),out.is_null()], || {
+    let a=read_value!(a,1); let b=read_value!(b,2); let r=roots::hilbert_symbol(&a,&b).map_err(|e| fault_of(&e,&["a","b","out"]))?;
+    write!(out,i32::from(r)); Ok(()) }),detail) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `square_class` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_square_class(x: *const RmPadicValue, out: *mut RmPadicInt128, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["x","out"], &[x.is_null(),out.is_null()], || {
+    let x=read_value!(x,1); let r=roots::square_class(&x).map_err(|e| fault_of(&e,&["x","out"]))?;
+    write!(out,int128_from_i128(r)); Ok(()) }),detail) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `form_discriminant` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_form_discriminant(diag: *const RmPadicValue, diag_len: usize, out: *mut RmPadicInt128, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["diag","diag_len","out"], &[diag.is_null(),false,out.is_null()], || {
+    let inputs=&["diag","diag_len","out"];
+    if diag_len > 64 { return Err(fault_of(&Error::InvalidInput { name: "diag", reason: "must have 1 to 64 entries" },inputs)); }
+    let input=read_array!(diag,diag_len); let mut xs=[Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;64];
+    for (dest,v) in xs.iter_mut().zip(input) { *dest=padic_of(v).map_err(|e| { let mut fault=fault_of(&e,&[]); fault.code=257; fault })?; }
+    let r=roots::form_discriminant(xs.split_at(diag_len).0).map_err(|e| fault_of(&e,inputs))?;
+    write!(out,int128_from_i128(r)); Ok(()) }),detail) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `hasse_invariant` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_hasse_invariant(diag: *const RmPadicValue, diag_len: usize, out: *mut i32, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["diag","diag_len","out"], &[diag.is_null(),false,out.is_null()], || {
+    let inputs=&["diag","diag_len","out"];
+    if diag_len > 64 { return Err(fault_of(&Error::InvalidInput { name: "diag", reason: "must have 1 to 64 entries" },inputs)); }
+    let input=read_array!(diag,diag_len); let mut xs=[Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;64];
+    for (dest,v) in xs.iter_mut().zip(input) { *dest=padic_of(v).map_err(|e| { let mut fault=fault_of(&e,&[]); fault.code=257; fault })?; }
+    let r=roots::hasse_invariant(xs.split_at(diag_len).0).map_err(|e| fault_of(&e,inputs))?;
+    write!(out,i32::from(r)); Ok(()) }),detail) }
+
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Compute `is_isotropic` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
+pub unsafe extern "C" fn rm_padic_is_isotropic(diag: *const RmPadicValue, diag_len: usize, out: *mut i32, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["diag","diag_len","out"], &[diag.is_null(),false,out.is_null()], || {
+    let inputs=&["diag","diag_len","out"];
+    if diag_len > 64 { return Err(fault_of(&Error::InvalidInput { name: "diag", reason: "must have 1 to 64 entries" },inputs)); }
+    let input=read_array!(diag,diag_len); let mut xs=[Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;64];
+    for (dest,v) in xs.iter_mut().zip(input) { *dest=padic_of(v).map_err(|e| { let mut fault=fault_of(&e,&[]); fault.code=257; fault })?; }
+    let r=roots::is_isotropic(xs.split_at(diag_len).0).map_err(|e| fault_of(&e,inputs))?;
+    write!(out,i32::from(r)); Ok(()) }),detail) }
