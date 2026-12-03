@@ -1,5 +1,5 @@
 # Copyright 2026 Kevin J. Rice
-"""Exact p-adic arithmetic through the repository C library (Python 3.10+)."""
+"""Exact p-adic arithmetic, roots, logexp, valuations and gamma (Python 3.10+)."""
 
 from . import _errors, _functions, _native
 
