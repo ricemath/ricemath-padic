@@ -6,7 +6,8 @@
 |---|---|
 | 1: module ABI and 21 arithmetic, conversion, expansion and Hensel calls | Implemented |
 | 2: roots, logexp, valuation and gamma (25 calls) | Implemented |
-| 3–5: JavaScript wrapper; gate types/fixture replay; user documentation/calculator example | Planned |
+| 3: JavaScript wrapper and declarations | done |
+| 4–5: gate types/fixture replay; user documentation/calculator example | Planned |
 
 ## Module ABI
 
@@ -52,3 +53,94 @@ Call order: allocate arguments, refresh memory views, write slots, call, refresh
 | 15, 16 | `new`, `zero` | reserved | status 100 |
 
 Booleans and signed symbols use numeric f64 slots. Absolute-value fractions use two unsigned 128-bit bit patterns.
+
+## JavaScript wrapper
+
+`wasm/js/padic.js` is an ES module for Node 22 and browsers, with no imports, dependencies or I/O.
+Its exports are frozen `STATUS` (the C kinds `OK`, `INVALID_INPUT`, `NO_VALUE`, `NULL_POINTER`,
+`PANIC`, `UNKNOWN_ERROR`, plus `BAD_CALL: 100`), `PadicError`, and async `load(source)`.
+Pass an `ArrayBuffer`, a typed-array view (only its byte range is used), or a compiled
+`WebAssembly.Module`. The returned object has exactly `version`, `exports` (raw Wasm exports),
+`functionNames` (a frozen array in module order), and `f64` (the frozen named interface).
+No URL or filename is accepted; the caller supplies bytes.
+
+All 64-bit and 128-bit integers use `bigint`; valuations, precisions, degrees and multiplicities
+use `number`. Integers are written as bits, without floating-point conversion. A p-adic result is
+a frozen `{ p, unit, val, prec }`; Newton vertices are frozen `{ degree, valuation }`; root
+valuations are frozen `{ numerator, denominator, multiplicity }`. Lists and rational pairs are
+frozen arrays. Booleans are JavaScript booleans. `padic.d.ts` supplies the handwritten types
+`Padic`, `Vertex`, `RootValuation`, `Rational`, `Result`, `Functions`, and `Module`.
+
+The single member table drives all methods below. `f64.call(name, args)` takes the module's
+snake_case name and an array of the same high-level arguments as its member. Function numbers
+are looked up in `functionNames`. Memory views are made after allocation and after calls, so
+memory growth cannot leave a stale view. Results are copied before the next call.
+
+| Member | Module function | Arguments, in order |
+|---|---|---|
+| `add`, `sub`, `mul`, `div` | same | a, b |
+| `neg`, `inverse`, `log`, `exp`, `sqrt` | same | x |
+| `moritaGamma` | `morita_gamma` | x |
+| `pow` | `pow` | x, e |
+| `isSquare` | `is_square` | x |
+| `teichmuller` | `teichmuller` | p, a, prec |
+| `fromInteger` | `from_integer` | p, n, prec |
+| `fromRational` | `from_rational` | p, num, den, prec |
+| `new` | `new` (reserved; throws status 100) | p, val, unit, prec |
+| `zero` | `zero` (reserved; throws status 100) | p, abs_prec |
+| `valuation` | `valuation` | p, n |
+| `rationalValuation` | `rational_valuation` | p, num, den |
+| `factorialValuation` | `factorial_valuation` | p, n |
+| `binomialValuation` | `binomial_valuation` | p, n, k |
+| `padicAbs` | `padic_abs` | p, num, den |
+| `digits` | `digits` | x |
+| `fromDigits` | `from_digits` | p, val, digits |
+| `toRational` | `to_rational` | x |
+| `rootsModP` | `roots_mod_p` | p, coeffs |
+| `henselLift` | `hensel_lift` | p, a0, prec, coeffs |
+| `simpleRoots` | `simple_roots` | p, prec, coeffs |
+| `mahlerCoefficients` | `mahler_coefficients` | values |
+| `mahlerValues` | `mahler_values` | coeffs |
+| `henselLiftGeneral` | `hensel_lift_general` | p, a0, k, prec, coeffs |
+| `newtonPolygon` | `newton_polygon` | p, coeffs |
+| `rootValuations` | `root_valuations` | p, coeffs |
+| `rootsInZp` | `roots_in_zp` | p, prec, coeffs |
+| `factorialUnit` | `factorial_unit` | p, n, prec |
+| `factorialPadic` | `factorial_padic` | p, n, prec |
+| `binomialPadic` | `binomial_padic` | p, n, k, prec |
+| `principalUnit` | `principal_unit` | x |
+| `unitPower` | `unit_power` | x, a |
+| `principalRoot` | `principal_root` | x, n |
+| `nthRootCount` | `nth_root_count` | p, n |
+| `isNthPower` | `is_nth_power` | x, n |
+| `nthRoot` | `nth_root` | x, n |
+| `hilbertSymbol` | `hilbert_symbol` | a, b |
+| `squareClass` | `square_class` | x |
+| `formDiscriminant` | `form_discriminant` | diag |
+| `hasseInvariant` | `hasse_invariant` | diag |
+| `isIsotropic` | `is_isotropic` | diag |
+
+`PadicError extends Error` carries `status` (the full C status, including argument position),
+`code` (the C kind name, such as `invalid_input`), `input` (the detail's core field name), and
+`reason`. Unknown names throw `status: 100`, `code: 'bad_call'`, without calling any Wasm export.
+Malformed wrapper arguments also throw `bad_call`; core validation keeps its C code and detail.
+The module's `new` and `zero` are reserved; construct values with `fromInteger`, `fromRational`
+or `fromDigits` (use integer zero to construct a zero).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load } from './wasm/js/padic.js';
+const m = await load(await readFile('target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm'));
+const x = m.f64.fromInteger(7n, 10n, 4);
+console.log(m.f64.toRational(m.f64.add(x, x))); // [20n, 1n]
+```
+
+After the build above, run this example from the repository root with `node --input-type=module`.
+The following Node one-liner proves calls return the core's exact values:
+
+```sh
+node --input-type=module -e "import{readFileSync}from'node:fs';import{load}from'./wasm/js/padic.js';const m=await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm'));const x=m.f64.fromInteger(7n,10n,4);console.log(m.f64.toRational(x),m.f64.toRational(m.f64.add(x,x)));"
+```
+
+Expected output: `[ 10n, 1n ] [ 20n, 1n ]`. The project check remains `nice -n 10 tools/gate.sh`;
+success ends with `GATE GREEN`. Part 4 will add persistent wrapper replay checks to that gate.
