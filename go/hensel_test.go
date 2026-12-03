@@ -296,7 +296,14 @@ func TestHenselLiftGeneralSimpleAgreementAndPrecision(t *testing.T) {
 	}
 }
 
-func henselUint32(s string) uint32 { return uint32(fixtureValue(strconv.ParseUint(s, 10, 32))) }
+func henselUint32(s string) uint32 {
+	n, err := strconv.ParseUint(s, 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	return uint32(n)
+}
+
 func henselSigned(n uint64) int64 {
 	if n > 1<<63-1 {
 		panic("signed integer overflow")
