@@ -202,9 +202,12 @@ func TestRootsModPSimpleRootsUnityAndRejections(t *testing.T) {
 		size int
 		want string
 	}{
-		{1048583, []int64{-1, 1}, 1, "InvalidInput:p"}, {4, nil, 0, "InvalidInput:p"},
-		{7, nil, 0, "InvalidInput:coeffs"}, {7, make([]int64, 34), 0, "InvalidInput:coeffs"},
-		{7, []int64{0, 0}, 0, "InvalidInput:out"}, {7, []int64{0, 0}, 1, "NoValue"},
+		{1048583, []int64{-1, 1}, 1, "InvalidInput:p"},
+		{4, nil, 0, "InvalidInput:p"},
+		{7, nil, 0, "InvalidInput:coeffs"},
+		{7, make([]int64, 34), 0, "InvalidInput:coeffs"},
+		{7, []int64{0, 0}, 0, "InvalidInput:out"},
+		{7, []int64{0, 0}, 1, "NoValue"},
 	} {
 		_, err = RootsModP(c.p, c.c, make([]uint64, c.size))
 		convertCheck(t, errorOK(c.want, err), err)
@@ -253,5 +256,41 @@ func TestRootValuationsProductsScalingAndZeroRoots(t *testing.T) {
 			zeros = append(zeros, 0, 0)
 			convertCheck(t, slices.Equal(newtonValues(p, zeros), roots), roots)
 		}
+	}
+}
+
+func TestHenselLiftGeneralReplay(t *testing.T) {
+	report := replayReport{}
+	for _, a := range henselTable("../tests/data/general_hensel.tsv") {
+		p, c, prec := parseUint(a[2]), henselCoeffs(fields(a[3])), uint32(parseUint(a[6]))
+		x, err := HenselLiftGeneral(p, c, parseUint(a[4]), uint32(parseUint(a[5])), prec)
+		report.Rows++
+		if a[7] != "-" {
+			report.ErrorRows++
+			convertCheck(t, errorOK(a[7], err), a)
+			continue
+		}
+		convertCheck(t, err == nil && fmt.Sprint(henselRepresentative(x)) == a[8], a)
+		henselRootProperty(t, p, c, prec, x)
+	}
+	t.Logf("general_hensel.tsv: %+v", report)
+	convertCheck(t, report.Rows >= 250, report)
+}
+
+func TestHenselLiftGeneralSimpleAgreementAndPrecision(t *testing.T) {
+	for _, p := range []uint64{2, 3, 5, 7} {
+		for a := uint64(0); a < p; a++ {
+			for prec := uint32(1); prec < 8; prec++ {
+				c := []int64{-int64(a), 1}
+				x := fixtureValue(HenselLiftGeneral(p, c, a, 1, prec))
+				y := fixtureValue(HenselLift(p, c, a, prec))
+				convertCheck(t, x == y, x)
+			}
+		}
+	}
+	for prec := uint32(1); prec < 20; prec++ {
+		low := fixtureValue(HenselLiftGeneral(2, []int64{-17, 0, 1}, 1, 1, prec))
+		high := fixtureValue(HenselLiftGeneral(2, []int64{-17, 0, 1}, 1, 1, prec+1))
+		convertCheck(t, henselRepresentative(low) == henselRepresentative(high)%fixtureValuePower(2, prec), low)
 	}
 }
