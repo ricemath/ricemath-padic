@@ -12,3 +12,4 @@ Workspace clippy passes; wasm32 release builds. Running full gate and instantiat
 Node confirms imports [] and a successful memory-ABI conversion; release module size is 150472 bytes before the final framing hardening. Gate is progressing through workspace tests.
 Hardened oversized ABI allocation rejection and every wrong fixed arity; focused native tests still pass in 0.01 seconds. Full gate is in C fixture replay.
 Expanded malformed-count coverage exceeded clippy complexity; split it into a separate test without lint exceptions. All workspace tests and C replay passed in the running gate.
+Final clippy passes after splitting count tests. Workspace tests, core documentation tests, validation report, and native C exports pass; gate now checks no_std mode.
