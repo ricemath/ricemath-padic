@@ -60,8 +60,7 @@ func Sub(a, b *Padic) (Padic, error) {
 	return Add(a, &negative)
 }
 
-// Neg computes -x by replacing unit u with p^r-u at the same valuation and
-// relative precision in base-p digits. Zero stays unchanged; it cannot fail.
+// Neg computes -x with unit p^r-u, preserving r base-p digits; zero is unchanged. It cannot fail.
 func Neg(x *Padic) Padic {
 	if x.IsZero() {
 		return *x
@@ -75,8 +74,7 @@ func Neg(x *Padic) Padic {
 func Mul(a, b *Padic) (Padic, error) { return product(a, b, false) }
 
 // Div computes a/b with valuation v_a-v_b and unit u_a/u_b modulo p^r,
-// keeping the smaller relative precision in base-p digits. InvalidInputError
-// names b for different primes; NoValueError reports zero or valuation overflow.
+// keeping the smaller r base-p digits. InvalidInputError names b; NoValueError reports zero or overflow.
 func Div(a, b *Padic) (Padic, error) { return product(a, b, true) }
 
 func product(a, b *Padic, quotient bool) (Padic, error) {
@@ -113,8 +111,7 @@ func product(a, b *Padic, quotient bool) (Padic, error) {
 	return normalized(a.Prime(), v, mulMod(a.Unit(), unit, m), r)
 }
 
-// Inverse computes 1/x with valuation -v and unit u^(-1) modulo p^r,
-// preserving r base-p digits. NoValueError reports zero or no unit inverse.
+// Inverse computes p^(-v)*(u^(-1) mod p^r), preserving r base-p digits; NoValueError reports zero or no inverse.
 func Inverse(x *Padic) (Padic, error) {
 	if x.IsZero() {
 		return Padic{}, &NoValueError{Reason: "inverse of zero"}
