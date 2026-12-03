@@ -7,3 +7,4 @@ First native test fails because call is absent. Implementing strict scalar decod
 - 2026-12-03T12:59:36Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, docs/worker-notes/demand-5b80a251ef35444bbecce442d5c76c7f.md, wasm/Cargo.toml, wasm/src/lib.rs.
 Implemented all 21 dispatch calls and native comparisons; adding the six required missing C exports next.
 All five native wasm tests pass, covering 21 calls, core faults, framing, limits, and name order; clippy found one C documentation fix.
+Added six C exports, regenerated their header, and added C smoke checks; fixing strict clippy findings before the gate.

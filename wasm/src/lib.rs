@@ -1,6 +1,6 @@
 //! Plain numbered C ABI for the WebAssembly module; see docs/wasm.md.
 use core::ffi::CStr;
-use std::cell::RefCell;
+use core::cell::RefCell;
 use ricemath_padic::{Padic, Error, arith, convert, expansion, hensel};
 use ricemath_padic_capi as c;
 /// Function numbers are stable indices, including calls reserved for part 2.
@@ -59,9 +59,9 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     out.clear();
     if args.len() > LIMIT { return Err(bad()); }
     let valid = match function {
-        0..=3 => args.len()==8, 4|5|22|24 => args.len()==4, 10 => args.len()==5,
-        13 => args.len()==4, 14 => args.len()==6, 23 => args.len()>=2,
-        25|31|32 => !args.is_empty(), 26 => args.len()>=3, 27|33 => args.len()>=2,
+        0..=3 => args.len()==8, 4|5|13|22|24 => args.len()==4, 10 => args.len()==5,
+        14 => args.len()==6, 23|27|33 => args.len()>=2,
+        25|31|32 => !args.is_empty(), 26 => args.len()>=3, 
         30 => args.len()>=4, 28|29 => args.len()%4==0, _ => false,
     };
     if !valid { return Err(bad()); }
@@ -135,7 +135,7 @@ std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: V
 fn address<T>(p: *const T) -> u32 { u32::try_from(p.addr() & 0xffff_ffff).unwrap_or(0) }
 #[rustfmt::skip]
 fn run(s: &mut State, f: u32) -> i32 {
-    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| call(f,&s.args,&mut s.out)));
+    let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call(f,&s.args,&mut s.out)));
     s.detail = match result {
         Ok(Ok(())) => c::RmPadicErrorDetail { code: 0, ..empty_detail() },
         Ok(Err(Fault::Core(e))) => e.detail(),
@@ -213,7 +213,8 @@ mod tests {
         let cs=[-2_i64,0,1];
         for f in [25,26,27,30,31,32,33] {
             let mut args=vec![f64::from_bits(7)]; if f==26 || f==30 { args.push(f64::from_bits(3)); }
-            if f==30 { args.push(1.0); } if matches!(f,26|27|30|33) { args.push(4.0); }
+            if f==30 { args.push(1.0); }
+            if matches!(f,26|27|30|33) { args.push(4.0); }
             args.extend(cs.map(|n| f64::from_bits(u64::from_ne_bytes(n.to_ne_bytes())))); let mut expected=Vec::new();
             match f {
                 25 => { let mut buf=[0;32]; let n=hensel::roots_mod_p(7,&cs,&mut buf).unwrap(); expected.extend(buf.iter().take(n).map(|n| f64::from_bits(*n))); },
@@ -232,7 +233,7 @@ mod tests {
     #[test]
     fn framing_and_details() {
         let mut s=State { args:vec![],out:vec![1.0],detail:empty_detail() };
-        for f in 0..49 { assert_eq!(run(&mut s,f),if f==28 || f==29 { 257 } else { 100 }); assert!(s.out.is_empty()); }
+        for f in 0..49 { assert_eq!(run(&mut s,f),if f==28 || f==29 { 257 } else { 100 }); assert_eq!(s.out.len(),0); }
         for (f,args,inputs,err) in [
             (13,vec![f64::from_bits(4),0.0,0.0,4.0],vec!["p","n","prec"],convert::from_integer(4,0,4).unwrap_err()),
             (23,vec![f64::from_bits(4),0.0],vec!["p","val","digits"],expansion::from_digits(4,0,&[]).unwrap_err()),
@@ -241,7 +242,7 @@ mod tests {
         let x=Padic::zero(7,4).unwrap(); s.args.clear(); value(&mut s.args,x);
         assert_eq!(run(&mut s,5),c::error_code(&arith::inverse(&x).unwrap_err(),&["x"]));
         s.args=vec![f64::from_bits(7),0.0,0.0,f64::NAN]; assert_eq!(run(&mut s,13),100);
-        let mut out=vec![1.0]; assert!(call(0,&vec![0.0;LIMIT+1],&mut out).is_err()); assert!(out.is_empty());
+        let mut out=vec![1.0]; assert!(call(0,&vec![0.0;LIMIT+1],&mut out).is_err()); assert_eq!(out.len(),0);
         assert_eq!(rm_padic_wasm_args(16_777_217),0);
         assert_eq!(rm_padic_wasm_function_name(48),0);
     }
