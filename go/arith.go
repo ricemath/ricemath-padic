@@ -35,7 +35,6 @@ func Add(a, b *Padic) (Padic, error) {
 	if w >= absolute {
 		return normalized(a.Prime(), int64(absolute), 0, 0)
 	}
-	// A-w is at most the larger relative precision, hence at most 62.
 	r := uint32((int64(absolute) - int64(w)) & 63)
 	m, err := arithModulus(a.Prime(), r)
 	if err != nil {
@@ -115,8 +114,7 @@ func product(a, b *Padic, quotient bool) (Padic, error) {
 }
 
 // Inverse computes 1/x with valuation -v and unit u^(-1) modulo p^r,
-// preserving relative precision in base-p digits. NoValueError reports zero
-// or a missing unit inverse.
+// preserving r base-p digits. NoValueError reports zero or no unit inverse.
 func Inverse(x *Padic) (Padic, error) {
 	if x.IsZero() {
 		return Padic{}, &NoValueError{Reason: "inverse of zero"}

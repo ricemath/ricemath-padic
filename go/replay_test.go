@@ -45,7 +45,10 @@ func parsePadic(p uint64, field string) Padic {
 	if len(parts) != 3 {
 		panic("bad p-adic value: " + field)
 	}
-	v := fixtureValue(strconv.ParseInt(parts[0], 10, 32))
+	v, err := strconv.ParseInt(parts[0], 10, 32)
+	if err != nil {
+		panic(err)
+	}
 	r := fixtureValue(strconv.ParseUint(parts[2], 10, 32))
 	return fixtureValue(NewPadic(p, int32(v), parseUint(parts[1]), uint32(r)))
 }
@@ -139,7 +142,6 @@ func replay(t replayTesting, function string, f func(uint64, []string) ([]string
 	return report
 }
 
-// replayPadic adapts unary, binary and integer-power p-adic argument shapes.
 func replayPadic(t replayTesting, name string, f any) replayReport {
 	return replay(t, name, func(p uint64, args []string) ([]string, error) {
 		x := parsePadic(p, args[0])
