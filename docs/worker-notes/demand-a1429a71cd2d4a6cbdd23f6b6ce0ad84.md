@@ -18,3 +18,4 @@ The validation-report stage is still running in the full rerun; no test failure 
 The preceding wait completed validation, no_std tests, rustdoc, microcontroller builds and C example comparisons. The rerun reached Go static analysis with writable caches; awaiting its remaining stages.
 Go static analysis passed with zero issues after the cache adjustment. The gate is running the existing Go race tests and benchmarks before Perl and WebAssembly validation.
 Go race tests and the benchmark pass completed successfully. Cross builds and subsequent language checks are continuing; no task-file changes were necessary.
+Go cross builds passed and Perl syntax, POD and initial lint checks passed. Continuing the unchanged gate through Perl tests and the final Wasm fixture replay/example comparison.
