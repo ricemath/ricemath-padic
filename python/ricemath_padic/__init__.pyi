@@ -1,4 +1,4 @@
-"""Typed part-one public API."""
+# Copyright 2026 Kevin J. Rice
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -8,22 +8,27 @@ class Kind(IntEnum):
     NULL_POINTER = 3
     PANIC = 4
     UNKNOWN_ERROR = 5
+
 @dataclass(frozen=True)
 class Padic:
     p: int
     unit: int
     val: int
     prec: int
+
 @dataclass(frozen=True)
 class Vertex:
     degree: int
     valuation: int
+
 @dataclass(frozen=True)
 class RootValuation:
     numerator: int
     denominator: int
     multiplicity: int
+
 class LibraryNotFoundError(OSError): ...
+
 class PadicError(Exception):
     status: int
     kind: Kind
@@ -36,11 +41,13 @@ class PadicError(Exception):
     index: int
     expected_value: float
     found_value: float
+
 class InvalidInputError(PadicError, ValueError): ...
 class NoValueError(PadicError, ArithmeticError): ...
 class NullPointerError(PadicError): ...
 class PanicError(PadicError): ...
 class UnknownError(PadicError): ...
+
 def add(a: Padic, b: Padic) -> Padic: ...
 def sub(a: Padic, b: Padic) -> Padic: ...
 def neg(x: Padic) -> Padic: ...
@@ -62,5 +69,18 @@ def simple_roots(p: int, coeffs: list[int], prec: int, out: list[Padic]) -> int:
 def newton_polygon(p: int, coeffs: list[int], out: list[Vertex]) -> int: ...
 def root_valuations(p: int, coeffs: list[int], out: list[RootValuation]) -> int: ...
 def roots_in_zp(p: int, coeffs: list[int], prec: int, out: list[Padic]) -> int: ...
+
 __version__: str
-__all__: list[str]
+__all__ = [
+    "InvalidInputError",
+    "Kind",
+    "LibraryNotFoundError",
+    "NoValueError",
+    "NullPointerError",
+    "Padic",
+    "PadicError",
+    "PanicError",
+    "RootValuation",
+    "UnknownError",
+    "Vertex",
+]
