@@ -79,8 +79,6 @@ __END__
 
 Math::RiceMath::Padic::Gamma - Morita gamma and factorial units
 
-=head1 FUNCTIONS
-
 C<morita_gamma(x)> uses the signed product on Z_p, capped at p^B <= 2^20; at p = 2 precision 2 becomes 1. An unsupported prime throws InvalidInput x; negative valuation or no known digit throws NoValue. C<factorial_unit(p, n, prec)> returns n! with its p factors removed. C<factorial_padic(p, n, prec)> restores its valuation. C<binomial_padic(p, n, k, prec)> divides factorial units, supporting every u64 n and k <= n even if the individual factorial valuations exceed the cap. These three check prime p <= 2^20, then prec >= 1 with p^prec <= 2^20, then k <= n (InvalidInput). Results retain prec relative digits; valuations beyond 2^30 throw NoValue. Inputs may be decimal strings.
 
 =cut
