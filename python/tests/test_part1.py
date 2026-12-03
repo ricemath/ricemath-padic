@@ -114,6 +114,8 @@ def bits(value: object, name: str) -> list[str]:
         ]
     if isinstance(value, (list, tuple)):
         return [h for v in value for h in bits(v, name)]
+    if not isinstance(value, int):
+        raise TypeError(value)
     width = 16 if name == "to_rational" else 8
     raw = (value % (1 << (width * 8))).to_bytes(width, "little")
     return [raw[i : i + 8].hex() for i in range(0, width, 8)]
@@ -147,7 +149,9 @@ def test_native_bits(row: list[str]) -> None:
 def test_surface() -> None:
     """Given the stub, when inspected, then all exports and signatures agree."""
     stub = ast.parse((ROOT / "python/ricemath_padic/__init__.pyi").read_text())
-    declared = {n.name: n for n in stub.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    declared: dict[str, ast.FunctionDef | ast.ClassDef | ast.ImportFrom] = {
+        n.name: n for n in stub.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
+    }
     declared.update(
         {
             a.asname or a.name: n
@@ -155,9 +159,6 @@ def test_surface() -> None:
             if isinstance(n, ast.ImportFrom)
             for a in n.names
         },
-    )
-    declared["pow"] = next(
-        n for n in ast.walk(declared["_Power"]) if isinstance(n, ast.FunctionDef)
     )
     exports = next(
         n.value
@@ -169,9 +170,12 @@ def test_surface() -> None:
     equal(set(padic.__all__) <= declared.keys(), expected=True)
     for name in FUNCTIONS:
         function = getattr(padic, name)
+        declaration = declared[name]
+        if not isinstance(declaration, ast.FunctionDef):
+            raise TypeError(declaration)
         equal(
             list(inspect.signature(function).parameters),
-            [a.arg for a in declared[name].args.args if a.arg != "self"],
+            [a.arg for a in declaration.args.args],
         )
         equal(bool(function.__doc__ and function.__signature__), expected=True)
     equal(f'version = "{padic.__version__}"' in (ROOT / "Cargo.toml").read_text(), expected=True)
