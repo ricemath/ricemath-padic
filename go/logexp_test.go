@@ -1,8 +1,11 @@
 package padic
 
 import (
-	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
+	"errors"
+	"math/big"
 	"testing"
+
+	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
 )
 
 func TestLogExpReplay(t *testing.T) {
@@ -62,5 +65,62 @@ func TestPrincipalUnitUnitPowerPrincipalRootNthRootIsNthPowerReplay(t *testing.T
 		}
 		t.Logf("%s.tsv: %+v", c.file, r)
 		convertCheck(t, r.Rows == c.rows, r)
+	}
+}
+
+func integralResidue(x Padic, digits uint32) uint64 {
+	m, _ := primePower(x.Prime(), digits)
+	if x.IsZero() {
+		return 0
+	}
+	scale, _ := primePower(x.Prime(), uint32(x.Valuation()))
+	return mulMod(x.Unit(), scale, m)
+}
+
+func TestLogarithmProductExponentialSumLogarithmExponentialTeichmullerLogarithm(t *testing.T) {
+	for _, p := range []uint64{2, 3, 5} {
+		m, _ := primePower(p, 8)
+		for n := int64(1); n <= 20; n++ {
+			a, b := int64(p)*n+1, int64(p)*(n+3)-1
+			left := fixtureValue(logValue(p, a*b))
+			la := fixtureValue(logValue(p, a))
+			lb := fixtureValue(logValue(p, b))
+			convertCheck(t, integralResidue(left, 8) == (integralResidue(la, 8)+integralResidue(lb, 8))%m, left)
+			scale := int64(p)
+			if p == 2 {
+				scale *= 2
+			}
+			x := fixtureValue(FromInteger(p, big.NewInt(scale*n), 8))
+			y := fixtureValue(FromInteger(p, big.NewInt(scale*(2*n+1)), 8))
+			sum := fixtureValue(Add(&x, &y))
+			ea := fixtureValue(Exp(&x))
+			eb := fixtureValue(Exp(&y))
+			es := fixtureValue(Exp(&sum))
+			digits := uint32(min(ea.AbsolutePrecision(), eb.AbsolutePrecision(), es.AbsolutePrecision()))
+			modulus, _ := primePower(p, digits)
+			convertCheck(t, integralResidue(es, digits) == mulMod(integralResidue(ea, digits), integralResidue(eb, digits), modulus), es)
+			convertCheck(t, fixtureValue(Log(&ea)) == x, x)
+		}
+		for a := uint64(1); a < p; a++ {
+			x := fixtureValue(Teichmuller(p, a, 8))
+			convertCheck(t, fixtureValue(Log(&x)) == fixtureValue(Zero(p, 8)), x)
+		}
+	}
+}
+
+func logValue(p uint64, n int64) (Padic, error) {
+	x := fixtureValue(FromInteger(p, big.NewInt(n), 8))
+	return Log(&x)
+}
+
+func TestLogExpErrorsAndDiscBoundary(t *testing.T) {
+	z := fixtureValue(Zero(5, 4))
+	_, err := Log(&z)
+	var noValue *NoValueError
+	convertCheck(t, errors.As(err, &noValue), err)
+	for _, u := range []uint64{1, 3, 5, 7} {
+		x := fixtureValue(NewPadic(2, 1, u, 8))
+		_, e := Exp(&x)
+		convertCheck(t, errors.As(e, &noValue), e)
 	}
 }

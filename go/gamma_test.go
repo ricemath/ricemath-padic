@@ -2,6 +2,7 @@ package padic
 
 import (
 	"io/fs"
+	"math/big"
 	"os"
 	"regexp"
 	"strings"
@@ -38,4 +39,84 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range ports {
 		convertCheck(t, names[name], name)
 	}
+}
+
+func TestMoritaGammaFunctionalEquationEndpointsAndReflection(t *testing.T) {
+	for _, p := range []uint64{3, 5, 7} {
+		m, _ := primePower(p, 4)
+		for n := int64(0); n < 200; n++ {
+			x := fixtureValue(FromInteger(p, big.NewInt(n), 4))
+			next := fixtureValue(FromInteger(p, big.NewInt(n+1), 4))
+			g := fixtureValue(MoritaGamma(&x))
+			h := fixtureValue(MoritaGamma(&next))
+			factor := uint64(n)
+			if factor%p == 0 {
+				factor = 1
+			}
+			convertCheck(t, h.Unit()%m == (m-mulMod(factor, g.Unit(), m))%m && h.Valuation() == 0 && h.Precision() >= 4, n)
+			if n <= 1 {
+				want := uint64(1)
+				if n == 1 {
+					want = m - 1
+				}
+				convertCheck(t, g == fixtureValue(NewPadic(p, 0, want, 4)), g)
+			}
+		}
+		for n := int64(-10); n < 10; n++ {
+			x := fixtureValue(FromInteger(p, big.NewInt(n), 4))
+			y := fixtureValue(FromInteger(p, big.NewInt(1-n), 4))
+			g := fixtureValue(MoritaGamma(&x))
+			h := fixtureValue(MoritaGamma(&y))
+			a := ((n-1)%int64(p)+int64(p))%int64(p) + 1
+			want := uint64(1)
+			if a%2 != 0 {
+				want = m - 1
+			}
+			convertCheck(t, mulMod(g.Unit(), h.Unit(), m) == want, n)
+		}
+	}
+}
+
+func TestMoritaGammaPrecisionAndInputBoundaries(t *testing.T) {
+	x := fixtureValue(FromInteger(2, big.NewInt(3), 2))
+	convertCheck(t, fixtureValue(MoritaGamma(&x)).Precision() == 1, x)
+	for _, c := range []struct {
+		x    Padic
+		want string
+	}{
+		{fixtureValue(NewPadic(1048583, -1, 1, 1)), "InvalidInput:x"},
+		{fixtureValue(Zero(1048583, 0)), "InvalidInput:x"},
+		{fixtureValue(NewPadic(5, -1, 1, 4)), "NoValue"},
+		{fixtureValue(Zero(5, 0)), "NoValue"},
+	} {
+		_, e := MoritaGamma(&c.x)
+		convertCheck(t, errorOK(c.want, e), e)
+	}
+	x = fixtureValue(NewPadic(5, 1<<30, 1, 1))
+	convertCheck(t, fixtureValue(MoritaGamma(&x)) == fixtureValue(NewPadic(5, 0, 1, 8)), x)
+}
+
+func TestFactorialUnitFactorialPadicBinomialPadic(t *testing.T) {
+	for _, p := range []uint64{2, 3, 5, 7} {
+		for n := int64(0); n <= 30; n++ {
+			want := fixtureValue(FromInteger(p, new(big.Int).MulRange(1, n), 4))
+			got := fixtureValue(FactorialPadic(p, uint64(n), 4))
+			u := fixtureValue(FactorialUnit(p, uint64(n), 4))
+			convertCheck(t, got == want && u.Unit() == want.Unit() && u.Valuation() == 0, n)
+			for k := int64(0); k <= n; k++ {
+				want = fixtureValue(FromInteger(p, new(big.Int).Binomial(n, k), 4))
+				convertCheck(t, fixtureValue(BinomialPadic(p, uint64(n), uint64(k), 4)) == want, k)
+			}
+		}
+	}
+	for _, c := range []struct {
+		p, n, k uint64
+		r       uint32
+		want    string
+	}{{4, 0, 1, 0, "InvalidInput:p"}, {1048583, 0, 1, 1, "InvalidInput:p"}, {5, 0, 1, 0, "InvalidInput:prec"}, {5, 0, 1, 4, "InvalidInput:k"}} {
+		_, e := BinomialPadic(c.p, c.n, c.k, c.r)
+		convertCheck(t, errorOK(c.want, e), e)
+	}
+	_, e := FactorialPadic(2, ^uint64(0), 4)
+	convertCheck(t, errorOK("NoValue", e), e)
 }
