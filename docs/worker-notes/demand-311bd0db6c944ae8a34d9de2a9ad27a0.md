@@ -8,3 +8,4 @@ Focused race tests passed: 628 exact rows, 63 nth-root rows, 441 unit-power rows
 Lint rejects the requested declared PadicAbs name as stuttering; retained the existing callable alias without suppression. Added a failing RationalValuation numerator-name regression; the first test command needed the Go module working directory.
 The new numerator-name test failed with InvalidInput:n as expected; added numerator validation under its public argument name after the denominator checks. Re-running focused race tests and the gate on this final change.
 The numerator-name regression and focused race suite now pass. The gate passed the standard Rust/C tests and is running no_std checks; final Go lint uses a writable temporary cache.
+Final Go lint reports 0 issues and both formatters report no changes. The six Go files total 793 lines; all requested Rust property tests are ported. Waiting for the full gate to finish its remaining checks.
