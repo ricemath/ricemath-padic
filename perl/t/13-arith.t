@@ -80,3 +80,5 @@ subtest 'edge inputs of the Rust tests' => sub {
 };
 
 done_testing;
+
+1;
