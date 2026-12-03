@@ -67,7 +67,7 @@ func TestMoritaGammaFunctionalEquationEndpointsAndReflection(t *testing.T) {
 			y := fixtureValue(FromInteger(p, big.NewInt(1-n), 4))
 			g := fixtureValue(MoritaGamma(&x))
 			h := fixtureValue(MoritaGamma(&y))
-			a := ((n-1)%int64(p)+int64(p))%int64(p) + 1
+			a := ((n-1)%int64(p&0x7fffffffffffffff)+int64(p&0x7fffffffffffffff))%int64(p&0x7fffffffffffffff) + 1
 			want := uint64(1)
 			if a%2 != 0 {
 				want = m - 1

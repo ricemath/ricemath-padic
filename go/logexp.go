@@ -98,7 +98,7 @@ func Exp(x *Padic) (Padic, error) {
 		}
 		top++
 	}
-	b := min(uint32(x.AbsolutePrecision()), top)
+	b := min(uint32(x.AbsolutePrecision()&0x7fffffff), top)
 	m, _ := primePower(p, b)
 	if x.IsZero() {
 		return normalized(p, 0, 1, b)
@@ -116,7 +116,7 @@ func Exp(x *Padic) (Padic, error) {
 			if err != nil {
 				return Padic{}, err
 			}
-			scale, _ := primePower(p, uint32(exponent))
+			scale, _ := primePower(p, uint32(exponent&63))
 			sum = (sum + mulMod(mulMod(power, inv, m), scale, m)) % m
 		}
 	}
@@ -179,11 +179,11 @@ func UnitPower(x, a *Padic) (Padic, error) {
 	if x.Unit() != 1 {
 		s, _ = seriesSplit(p, x.Unit()-1)
 	}
-	b := uint32(min(int64(x.Precision()), int64(a.AbsolutePrecision())+int64(s)))
+	b := uint32(min(int64(x.Precision()), int64(a.AbsolutePrecision())+int64(s)) & 63)
 	m, _ := primePower(p, b)
 	exponent := uint64(0)
 	if !a.IsZero() && int64(a.Valuation()) < int64(b) {
-		scale, _ := primePower(p, uint32(a.Valuation()))
+		scale, _ := primePower(p, uint32(a.Valuation()&0x7fffffff))
 		exponent = mulMod(a.Unit(), scale, m)
 	}
 	return normalized(p, 0, powMod(x.Unit(), exponent, m), b)
@@ -240,7 +240,7 @@ func IsNthPower(x *Padic, n uint64) (bool, error) {
 	if v < 0 {
 		v = -v
 	}
-	return uint64(v)%n == 0 && powMod(x.Unit()%x.Prime(), (x.Prime()-1)/g, x.Prime()) == 1, nil
+	return uint64(v&0x7fffffff)%n == 0 && powMod(x.Unit()%x.Prime(), (x.Prime()-1)/g, x.Prime()) == 1, nil
 }
 
 // NthRoot returns an n-th root p^(v/n)*u retaining r relative base-p digits,

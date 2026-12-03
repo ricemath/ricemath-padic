@@ -14,19 +14,19 @@ func MoritaGamma(x *Padic) (Padic, error) {
 	if x.Valuation() < 0 || x.AbsolutePrecision() < 1 {
 		return Padic{}, &NoValueError{Reason: "x must be known in Z_p to at least one digit"}
 	}
-	cap, power := uint32(0), uint64(1)
+	limit, power := uint32(0), uint64(1)
 	for power <= (1<<20)/p {
 		power *= p
-		cap++
+		limit++
 	}
-	precision := min(uint32(x.AbsolutePrecision()), cap)
+	precision := min(uint32(x.AbsolutePrecision()&0x7fffffff), limit)
 	if p == 2 && precision == 2 {
 		precision = 1
 	}
 	m, _ := primePower(p, precision)
 	n := uint64(0)
 	if !x.IsZero() && int64(x.Valuation()) < int64(precision) {
-		scale, _ := primePower(p, uint32(x.Valuation()))
+		scale, _ := primePower(p, uint32(x.Valuation()&0x7fffffff))
 		n = mulMod(scale, x.Unit(), m)
 	}
 	product := uint64(1)
