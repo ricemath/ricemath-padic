@@ -20,3 +20,4 @@ Cleared stale detail fields on oversized allocations; the retry uses writable li
 Final native tests and clippy pass after stale-detail fix; rebuilt wasm and checked its detail bytes in Node. Gate retry is progressing with writable caches.
 Latest release artifact: 150831 bytes; WebAssembly.Module.imports is []; final Node check confirms status 100 and cleared detail field for an oversized argument list.
 Gate retry passed workspace tests, all six final wasm tests, C fixture replay, and 56 core doctests; continuing its no_std and language-port checks.
+Gate retry passed no_std tests/builds, generated-header check, C smoke, and both C examples; now executing Go static analysis with writable caches.
