@@ -27,3 +27,4 @@ Gate passed Go cross builds and Perl syntax/POD checks, then found a pre-existin
 The Perl lint-only fix now passes perlcritic. Checking its tests and perltidy while the final full gate reruns; wasm code is unchanged.
 Perl arithmetic replay passes all 15 tests (1456 rows). The manual formatter check initially lacked PERL5LIB; reran with the same Perl environment as the gate.
 Perltidy found pre-existing layout differences in Arith.pm and the arithmetic test; applied only its formatting output under the packet waiver. Final gate will run all Perl tests after these fixes.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN using writable cache environment variables. Six wasm unit tests pass; wasm32 release is 150831 bytes with imports []; Node ABI checks pass. Included only the permitted Perl lint/format repairs; no core signatures or behavior changed.
