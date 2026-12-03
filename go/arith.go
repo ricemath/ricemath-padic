@@ -44,7 +44,6 @@ func Add(a, b *Padic) (Padic, error) {
 	sum := uint64(0)
 	for _, x := range []*Padic{a, b} {
 		if !x.IsZero() && x.Valuation() < absolute {
-			// Included operands have 0 <= v-w < A-w <= 62.
 			shift := uint64((int64(x.Valuation()) - int64(w)) & 63)
 			sum = (sum + mulMod(x.Unit(), powMod(a.Prime(), shift, m), m)) % m
 		}
@@ -68,7 +67,6 @@ func Neg(x *Padic) Padic {
 	if x.IsZero() {
 		return *x
 	}
-	// Negation preserves the checked normal form.
 	m, _ := primePower(x.Prime(), x.Precision())
 	return Padic{p: x.p, val: x.val, unit: m - x.unit, prec: x.prec}
 }
@@ -107,9 +105,10 @@ func product(a, b *Padic, quotient bool) (Padic, error) {
 	}
 	unit := b.Unit()
 	if quotient {
-		unit, err = reciprocal(unit, m)
-		if err != nil {
-			return Padic{}, err
+		var ok bool
+		unit, ok = invMod(unit, m)
+		if !ok {
+			return Padic{}, &NoValueError{Reason: "unit has no inverse"}
 		}
 	}
 	return normalized(a.Prime(), v, mulMod(a.Unit(), unit, m), r)
@@ -125,7 +124,6 @@ func Inverse(x *Padic) (Padic, error) {
 	return unitPower(x, -int64(x.Valuation()), -1)
 }
 
-// powerValuation bounds e*v before multiplying, including e=MinInt64.
 func powerValuation(v int32, e int64) (int64, error) {
 	if v == 0 {
 		return 0, nil
@@ -165,19 +163,12 @@ func unitPower(x *Padic, v, e int64) (Padic, error) {
 	unit := x.Unit()
 	exponent := uint64(e & math.MaxInt64)
 	if e < 0 {
-		unit, err = reciprocal(unit, m)
-		if err != nil {
-			return Padic{}, err
+		var ok bool
+		unit, ok = invMod(unit, m)
+		if !ok {
+			return Padic{}, &NoValueError{Reason: "unit has no inverse"}
 		}
 		exponent = uint64((^e)&math.MaxInt64) + 1
 	}
 	return normalized(x.Prime(), v, powMod(unit, exponent, m), x.Precision())
-}
-
-func reciprocal(u, m uint64) (uint64, error) {
-	unit, ok := invMod(u, m)
-	if !ok {
-		return 0, &NoValueError{Reason: "unit has no inverse"}
-	}
-	return unit, nil
 }

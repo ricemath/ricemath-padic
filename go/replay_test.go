@@ -11,7 +11,6 @@ import (
 	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
 )
 
-// fields splits a semicolon list; '-' is the empty list.
 func fields(text string) []string {
 	if text == "-" {
 		return []string{}
@@ -19,7 +18,6 @@ func fields(text string) []string {
 	return strings.Split(text, ";")
 }
 
-// parseInt reads a signed 128-bit argument.
 func parseInt(field string) *big.Int {
 	n, ok := new(big.Int).SetString(field, 10)
 	limit := new(big.Int).Lsh(big.NewInt(1), 127)
@@ -29,7 +27,6 @@ func parseInt(field string) *big.Int {
 	return n
 }
 
-// fixtureValue unwraps a parsed fixture field; malformed fixtures fail immediately.
 func fixtureValue[T any](value T, err error) T {
 	if err != nil {
 		panic(err)
@@ -37,10 +34,8 @@ func fixtureValue[T any](value T, err error) T {
 	return value
 }
 
-// parseUint reads an unsigned 64-bit argument.
 func parseUint(field string) uint64 { return fixtureValue(strconv.ParseUint(field, 10, 64)) }
 
-// parsePadic reads v:u:r at p, or v:u:r@q at the explicitly supplied prime q.
 func parsePadic(p uint64, field string) Padic {
 	body, q, other := strings.Cut(field, "@")
 	if other {
@@ -55,34 +50,25 @@ func parsePadic(p uint64, field string) Padic {
 	return fixtureValue(NewPadic(p, int32(v), parseUint(parts[1]), uint32(r)))
 }
 
-// show prints a p-adic result as v:u:r; the prime is the row prime.
 func show(x Padic) []string {
 	return []string{fmt.Sprintf("%d:%d:%d", x.Valuation(), x.Unit(), x.Precision())}
 }
 
-// one prints one number, or 1/0 for a boolean.
 func one(v any) []string {
 	text := fmt.Sprint(v)
-	switch text {
-	case "true":
-		text = "1"
-	case "false":
-		text = "0"
+	if b, ok := map[string]string{"true": "1", "false": "0"}[text]; ok {
+		text = b
 	}
 	return []string{text}
 }
 
-// pair prints the numerator and denominator as separate fields.
 func pair(a, b any) []string { return []string{fmt.Sprint(a), fmt.Sprint(b)} }
 
 type replayTesting interface {
-	Helper()
 	Errorf(string, ...any)
 }
 
-// finish reports all failures in one diagnostic starting with 'failed rows'.
 func finish(t replayTesting, failures []string) {
-	t.Helper()
 	if len(failures) != 0 {
 		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
 	}
@@ -94,7 +80,6 @@ type replayReport struct {
 	WorstError             uint64
 }
 
-// errorOK compares both the error variant and the InvalidInput argument name.
 func errorOK(want string, got error) bool {
 	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
 		var invalid *InvalidInputError
@@ -106,7 +91,6 @@ func errorOK(want string, got error) bool {
 // replay checks exact field-count and text equality against O and available X.
 // Error rows check variant and input name; no rows is a failure.
 func replay(t replayTesting, function string, f func(uint64, []string) ([]string, error)) replayReport {
-	t.Helper()
 	report := replayReport{}
 	table := fixtureValue(fixture.Read("../tests/fixtures/exact.tsv"))
 	cf, cc, cp, ca := table.Col("function"), table.Col("case"), table.Col("p"), table.Col("args")
@@ -133,18 +117,15 @@ func replay(t replayTesting, function string, f func(uint64, []string) ([]string
 			failures = append(failures, fmt.Sprintf("%s: expected a value, got the error %v", at, err))
 			continue
 		}
-		for _, route := range []struct {
-			name string
-			col  int
-		}{{"O", co}, {"X", cx}} {
-			if route.name == "X" {
-				if r[route.col] == "-" {
+		for i, col := range []int{co, cx} {
+			if i == 1 {
+				if r[col] == "-" {
 					continue
 				}
 				report.XRows++
 			}
-			if !slices.Equal(got, fields(r[route.col])) {
-				failures = append(failures, fmt.Sprintf("%s: route %s: got %v, want %s", at, route.name, got, r[route.col]))
+			if !slices.Equal(got, fields(r[col])) {
+				failures = append(failures, fmt.Sprintf("%s: route %s: got %v, want %s", at, []string{"O", "X"}[i], got, r[col]))
 			}
 		}
 	}
