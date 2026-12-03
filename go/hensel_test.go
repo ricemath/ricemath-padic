@@ -18,7 +18,7 @@ func henselCoeffs(a []string) []int64 {
 }
 
 func henselRepresentative(x Padic) uint64 {
-	power, _ := primePower(x.Prime(), uint32(x.Valuation()))
+	power, _ := primePower(x.Prime(), convertPrecision(fmt.Sprint(x.Valuation())))
 	return x.Unit() * power
 }
 
@@ -54,12 +54,14 @@ func henselReplay(name string, p uint64, a []string) ([]string, error) {
 		out := make([]Padic, parseUint(a[1]))
 		op := map[string]func(uint64, []int64, uint32, []Padic) (int, error){"simple_roots": SimpleRoots, "roots_in_zp": RootsInZp}[name]
 		n, err := op(p, henselCoeffs(a[2:]), convertPrecision(a[0]), out)
-  result := make([]string, n)
-  for i,x := range out[:n] {
-   result[i] = fmt.Sprint(henselRepresentative(x))
-   if name == "simple_roots" { result[i] = show(x)[0] }
-  }
-  return result, err
+		result := make([]string, n)
+		for i, x := range out[:n] {
+			result[i] = fmt.Sprint(henselRepresentative(x))
+			if name == "simple_roots" {
+				result[i] = show(x)[0]
+			}
+		}
+		return result, err
 	}
 }
 
@@ -72,7 +74,7 @@ func TestRootsModPHenselLiftSimpleRootsReplay(t *testing.T) {
 }
 
 func TestHenselLiftGeneralNewtonPolygonRootValuationsRootsInZpReplay(t *testing.T) {
- for file, rows := range map[string]int{"newton":324,"roots_in_zp":60,"general_hensel":304} {
+	for file, rows := range map[string]int{"newton": 324, "roots_in_zp": 60, "general_hensel": 304} {
 		data := fixtureValue(os.ReadFile("../tests/data/" + file + ".tsv"))
 		report := replayReport{}
 		for _, line := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n") {
@@ -80,15 +82,13 @@ func TestHenselLiftGeneralNewtonPolygonRootValuationsRootsInZpReplay(t *testing.
 				continue
 			}
 			a := strings.Split(line, "\t")
-   errorCol := len(a)-2
-   got, err := henselReplay(a[0], parseUint(a[2]), append(slices.Clone(a[4:errorCol]), fields(a[3])...))
+			errorCol := len(a) - 2
+			got, err := henselReplay(a[0], parseUint(a[2]), append(slices.Clone(a[4:errorCol]), fields(a[3])...))
 			report.Rows++
 			if a[errorCol] != "-" {
 				report.ErrorRows++
-				convertCheck(t, errorOK(a[errorCol], err), line)
-			} else {
-				convertCheck(t, err == nil && strings.Join(got, ";") == strings.Join(fields(a[errorCol+1]), ";"), line)
 			}
+			convertCheck(t, a[errorCol] == "-" && err == nil && strings.Join(got, ";") == strings.Join(fields(a[errorCol+1]), ";") || errorOK(a[errorCol], err), line)
 		}
 		t.Logf("%s.tsv: %+v", file, report)
 		convertCheck(t, report.Rows == rows, report)
