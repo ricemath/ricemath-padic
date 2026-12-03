@@ -10,6 +10,7 @@ use Math::RiceMath::Padic::Padic;
 use Math::RiceMath::Padic::Arith;
 use Math::RiceMath::Padic::Convert;
 use Math::RiceMath::Padic::Expansion;
+use Math::RiceMath::Padic::Hensel;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
@@ -18,6 +19,7 @@ our @EXPORT_OK = qw(
     Math::RiceMath::Padic::Arith
     Math::RiceMath::Padic::Convert
     Math::RiceMath::Padic::Expansion
+    Math::RiceMath::Padic::Hensel
 );
 
 1;
@@ -50,6 +52,10 @@ L<Math::RiceMath::Padic::Convert> makes values from integers and fractions
 (C<from_integer>, C<from_rational>). L<Math::RiceMath::Padic::Expansion> holds
 C<digits>, C<from_digits>, C<to_rational>, C<mahler_coefficients> and
 C<mahler_values>.
+
+L<Math::RiceMath::Padic::Hensel> holds C<roots_mod_p>, C<hensel_lift>,
+C<hensel_lift_general>, C<simple_roots>, C<newton_polygon>, C<root_valuations>
+and C<roots_in_zp> for exact polynomial roots and slopes.
 
 =head1 LICENSE
 
