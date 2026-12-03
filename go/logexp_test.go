@@ -44,27 +44,29 @@ func rootResult(name string, p uint64, x Padic, arg string) ([]string, error) {
 	}
 }
 
-func TestPrincipalUnitUnitPowerPrincipalRootNthRootIsNthPowerReplay(t *testing.T) {
-	for _, c := range []struct {
-		file string
-		rows int
-	}{{"nth_root", 63}, {"unit_power", 441}} {
-		table := fixtureValue(fixture.Read("../tests/data/" + c.file + ".tsv"))
-		r := replayReport{}
-		for _, a := range table.Rows {
-			p := parseUint(a[2])
-			x := parsePadic(p, a[3])
-			got, e := rootResult(a[0], p, x, a[4])
-			r.Rows++
-			if a[5] != "-" {
-				r.ErrorRows++
-				convertCheck(t, errorOK(a[5], e), a)
-			} else {
-				convertCheck(t, e == nil && len(got) == 1 && got[0] == a[6], a)
-			}
+func replayData(t *testing.T, file string, wantRows int, eval func([]string) ([]string, error)) {
+	table := fixtureValue(fixture.Read("../tests/data/" + file + ".tsv"))
+	r := replayReport{}
+	for _, a := range table.Rows {
+		got, e := eval(a)
+		r.Rows++
+		if a[5] != "-" {
+			r.ErrorRows++
+			convertCheck(t, errorOK(a[5], e), a)
+		} else {
+			convertCheck(t, e == nil && len(got) == 1 && got[0] == a[6], a)
 		}
-		t.Logf("%s.tsv: %+v", c.file, r)
-		convertCheck(t, r.Rows == c.rows, r)
+	}
+	t.Logf("%s.tsv: %+v", file, r)
+	convertCheck(t, r.Rows == wantRows, r)
+}
+
+func TestPrincipalUnitUnitPowerPrincipalRootNthRootIsNthPowerReplay(t *testing.T) {
+	for file, rows := range map[string]int{"nth_root": 63, "unit_power": 441} {
+		replayData(t, file, rows, func(a []string) ([]string, error) {
+			p := parseUint(a[2])
+			return rootResult(a[0], p, parsePadic(p, a[3]), a[4])
+		})
 	}
 }
 

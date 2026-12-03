@@ -83,27 +83,18 @@ func TestMoritaGammaPrecisionAndInputBoundaries(t *testing.T) {
 	convertCheck(t, fixtureValue(MoritaGamma(&x)) == fixtureValue(NewPadic(5, 0, 1, 8)), x)
 }
 
-func TestFactorialUnitFactorialPadicBinomialPadic(t *testing.T) {
-	for _, p := range []uint64{2, 3, 5, 7} {
-		for n := int64(0); n <= 30; n++ {
-			want, got, u := fixtureValue(FromInteger(p, new(big.Int).MulRange(1, n), 4)), fixtureValue(FactorialPadic(p, uint64(n), 4)), fixtureValue(FactorialUnit(p, uint64(n), 4))
-			convertCheck(t, got == want && u.Unit() == want.Unit() && u.Valuation() == 0, n)
-			for k := int64(0); k <= n; k++ {
-				want = fixtureValue(FromInteger(p, new(big.Int).Binomial(n, k), 4))
-				convertCheck(t, fixtureValue(BinomialPadic(p, uint64(n), uint64(k), 4)) == want, k)
-			}
+func TestFactorialUnitFactorialPadicBinomialPadicReplay(t *testing.T) {
+	replayData(t, "factorial", 617, func(a []string) ([]string, error) {
+		p, n, k, r := parseUint(a[1]), parseUint(a[2]), parseUint(a[3]), convertPrecision(a[4])
+		var y Padic
+		var err error
+		if a[0] == "binomial_padic" {
+			y, err = BinomialPadic(p, n, k, r)
+		} else {
+			y, err = map[string]func(uint64, uint64, uint32) (Padic, error){"factorial_unit": FactorialUnit, "factorial_padic": FactorialPadic}[a[0]](p, n, r)
 		}
-	}
-	for _, c := range []struct {
-		p, n, k uint64
-		r       uint32
-		want    string
-	}{{4, 0, 1, 0, "InvalidInput:p"}, {1048583, 0, 1, 1, "InvalidInput:p"}, {5, 0, 1, 0, "InvalidInput:prec"}, {5, 0, 1, 4, "InvalidInput:k"}} {
-		_, e := BinomialPadic(c.p, c.n, c.k, c.r)
-		convertCheck(t, errorOK(c.want, e), e)
-	}
-	_, e := FactorialPadic(2, ^uint64(0), 4)
-	convertCheck(t, errorOK("NoValue", e), e)
+		return show(y), err
+	})
 }
 
 func gammaAt(p uint64, n int64) Padic {
