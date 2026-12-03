@@ -186,6 +186,7 @@ Node. Missing Node or the target produces `SKIPPED:` for this step.
 
 Validation replayed 6,821 fixture rows with equal bits in 34.27 seconds. Removing
 `Functions.add` made the types checker fail; swapping subtraction arguments only
-for WebAssembly made replay fail. Both mutations were restored. Isolated gate-step
+for WebAssembly made replay fail with 122 differences in 35.56 seconds. Both
+mutations were restored. Isolated gate-step
 checks with Node absent and with the target absent each printed `SKIPPED:` and
 ended with `GATE GREEN`.
