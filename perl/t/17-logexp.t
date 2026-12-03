@@ -8,22 +8,14 @@ use Fixture                          ();
 use Math::RiceMath::Padic::Logexp    ();
 use Math::RiceMath::Padic::Valuation ();
 use Math::RiceMath::Padic::Gamma     ();
-my $P      = 'Math::RiceMath::Padic::Padic';
-my @groups = (
-    [   Logexp =>
-            qw(log exp principal_unit unit_power principal_root nth_root_count is_nth_power nth_root)
-    ],
-    [   Valuation =>
-            qw(valuation rational_valuation factorial_valuation binomial_valuation padic_abs)
-    ],
-    [ Gamma => qw(morita_gamma factorial_unit factorial_padic binomial_padic) ]
-);
-my %api;
-
-for my $g (@groups) {
-    my ( $m, @f ) = @{$g};
-    $api{$_} = "Math::RiceMath::Padic::$m"->can($_) for @f;
-}
+my $P     = 'Math::RiceMath::Padic::Padic';
+my @names = qw(log exp principal_unit unit_power principal_root nth_root_count is_nth_power
+    nth_root valuation rational_valuation factorial_valuation binomial_valuation padic_abs
+    morita_gamma factorial_unit factorial_padic binomial_padic);
+my %api = map {
+    $_ => Math::RiceMath::Padic::Logexp->can($_) // Math::RiceMath::Padic::Valuation->can($_)
+        // Math::RiceMath::Padic::Gamma->can($_)
+} @names;
 
 sub value {
     my ( $p, $s ) = @_;
@@ -68,8 +60,6 @@ for my $file (qw(fixtures/exact data/unit_power data/nth_root data/factorial)) {
     }
 }
 my @counts = ( 99, 112, 35, 245, 161, 10, 10, 43, 93, 44, 62, 55, 44, 119, 193, 189, 235 );
-my @names;
-for my $g (@groups) { my ( $module, @functions ) = @{$g}; push @names, @functions }
 is( $count{ $names[$_] }, $counts[$_], "$names[$_] all rows replayed" ) for 0 .. $#names;
 subtest 'Rust edge inputs' => sub {
     my $x   = $P->new( 5, 0, 6, 5 );

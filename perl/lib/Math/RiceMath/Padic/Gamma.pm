@@ -74,7 +74,9 @@ sub binomial_padic {
     return $P->normalized( $p, 0 + binomial_valuation( $p, $n, $k )->bstr, $u, $prec );
 }
 1;
-__END__ =head1 NAME
+__END__
+
+=head1 NAME
 
 Math::RiceMath::Padic::Gamma - Morita gamma and factorial units
 

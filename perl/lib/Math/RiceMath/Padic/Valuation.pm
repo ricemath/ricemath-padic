@@ -4,6 +4,7 @@ use warnings;
 use Exporter 'import';
 use Math::BigInt ();
 use Math::RiceMath::Padic::Padic;
+my $P = 'Math::RiceMath::Padic::Padic';
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(valuation rational_valuation factorial_valuation binomial_valuation padic_abs);
 
@@ -55,7 +56,9 @@ sub padic_abs {
     return $v >= 0 ? [ 1, $power ] : [ $power, 1 ];
 }
 1;
-__END__ =head1 NAME
+__END__
+
+=head1 NAME
 
 Math::RiceMath::Padic::Valuation - exact valuations and norms
 
