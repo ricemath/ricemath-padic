@@ -12,9 +12,7 @@
 
 ## Module ABI
 
-Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-padic-wasm`.
-Artifact: `target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm`; imports: `[]`.
-Exports include linear `memory`; addresses are u32 byte offsets. All functions below have prefix `rm_padic_wasm_`.
+Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-padic-wasm`. Artifact: `target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm`; imports: `[]`. Exports include linear `memory`; addresses are u32 byte offsets. All functions below have prefix `rm_padic_wasm_`.
 
 | Export | Arguments | Result |
 |---|---|---|
@@ -24,26 +22,15 @@ Exports include linear `memory`; addresses are u32 byte offsets. All functions b
 | `function_count`, `function_name` | none / function: u32 | 48 / static NUL-terminated name address (zero if unknown) |
 | `status_name`, `version` | status: i32 / none | static NUL-terminated status kind / version address |
 
-Call order: allocate arguments, refresh memory views, write slots, call, refresh views, read status/results/detail.
-Copy results before another `args` or `call`; both invalidate results. Lists and detail are thread-local.
-Malformed counts/scalars, reserved or unknown numbers, and lists above 16777216 slots give 100 and no results; all errors clear results.
-Core codes are `kind + 256 * (C argument position + 1)`; see [C detail layout and fields](c-api.md).
-Panics are contained on native hosts; wasm uses the target's panic strategy. Arithmetic delegates to the Rust core.
-Slot types: `U` = u64 bits via `f64::from_bits`; `I` = i64 bits; `J` = i128 bits, low u64 then high u64, two's complement.
-The wrapper will expose bit slots as BigInt. Small u32/i32 integers use integral numeric f64 values in range.
-`V` = `[p: U, unit: U, val: i32, prec: u32]`; rational = `[numerator: J, denominator: J]`.
-Vertex = `[degree: u32, valuation: u32]`; root valuation = `[numerator: I, denominator: U, multiplicity: u32]`.
-Lists are consecutive records, with no result count prefix. Input slices take remaining slots; no implemented call takes two slices.
-Polynomial coefficients ascend by degree; digits are lowest first. Numbers follow C export order (six appended exports), then 14 reserved names.
+Call order: allocate arguments, refresh memory views, write slots, call, refresh views, read status/results/detail. Copy results before another `args` or `call`; both invalidate results. Lists and detail are thread-local. Malformed counts/scalars, reserved or unknown numbers, and lists above 16777216 slots give 100 and no results; all errors clear results.
+Core codes are `kind + 256 * (C argument position + 1)`; see [C detail layout and fields](c-api.md). Panics are contained on native hosts; wasm uses the target's panic strategy. Arithmetic delegates to the Rust core. Slot types: `U` = u64 bits via `f64::from_bits`; `I` = i64 bits; `J` = i128 bits, low u64 then high u64, two's complement.
+The wrapper will expose bit slots as BigInt. Small u32/i32 integers use integral numeric f64 values in range. `V` = `[p: U, unit: U, val: i32, prec: u32]`; rational = `[numerator: J, denominator: J]`. Vertex = `[degree: u32, valuation: u32]`; root valuation = `[numerator: I, denominator: U, multiplicity: u32]`.
+Lists are consecutive records, with no result count prefix. Input slices take remaining slots; no implemented call takes two slices. Polynomial coefficients ascend by degree; digits are lowest first. Numbers follow C export order (six appended exports), then 14 reserved names.
 
 | Number | Name | Argument slots | Result slots |
 |---|---|---|---|
-| 0 | `add` | a: V, b: V | V |
-| 1 | `sub` | a: V, b: V | V |
-| 2 | `mul` | a: V, b: V | V |
-| 3 | `div` | a: V, b: V | V |
-| 4 | `neg` | x: V | V |
-| 5 | `inverse` | x: V | V |
+| 0, 1, 2, 3 | `add`, `sub`, `mul`, `div` | a: V, b: V | V |
+| 4, 5 | `neg`, `inverse` | x: V | V |
 | 10 | `pow` | x: V, e: I | V |
 | 13 | `from_integer` | p: U, n: J, prec: u32 | V |
 | 14 | `from_rational` | p: U, num: J, den: J, prec: u32 | V |
@@ -53,8 +40,7 @@ Polynomial coefficients ascend by degree; digits are lowest first. Numbers follo
 | 25 | `roots_mod_p` | p: U, coeffs: I[] | U[] |
 | 26 | `hensel_lift` | p: U, a0: U, prec: u32, coeffs: I[] | V |
 | 27 | `simple_roots` | p: U, prec: u32, coeffs: I[] | V[] |
-| 28 | `mahler_coefficients` | values: V[] | V[] |
-| 29 | `mahler_values` | coeffs: V[] | V[] |
+| 28, 29 | `mahler_coefficients`, `mahler_values` | values / coeffs: V[] | V[] |
 | 30 | `hensel_lift_general` | p: U, a0: U, k: u32, prec: u32, coeffs: I[] | V |
 | 31 | `newton_polygon` | p: U, coeffs: I[] | vertex[] |
 | 32 | `root_valuations` | p: U, coeffs: I[] | root valuation[] |
