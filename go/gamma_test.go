@@ -66,7 +66,7 @@ func TestMoritaGammaFunctionalEquation(t *testing.T) {
 			if factor%p == 0 {
 				factor = 1
 			}
-			convertCheck(t, h.Unit()%m == (m-factor*g.Unit()%m)%m && h.Valuation() == 0 && h.Precision() >= 4, p, n)
+			convertCheck(t, h.Unit()%m == (m-factor*g.Unit()%m)%m && h.Valuation() == 0 && h.Precision() >= 4, []any{p, n})
 		}
 	}
 }
@@ -80,7 +80,7 @@ func TestMoritaGammaEndpointsAndReflection(t *testing.T) {
 			if n == 1 {
 				want = m - 1
 			}
-			convertCheck(t, fixtureValue(MoritaGamma(&x)) == fixtureValue(NewPadic(p, 0, want, 4)), p, n)
+			convertCheck(t, fixtureValue(MoritaGamma(&x)) == fixtureValue(NewPadic(p, 0, want, 4)), []any{p, n})
 		}
 		if p == 3 {
 			continue
@@ -94,7 +94,7 @@ func TestMoritaGammaEndpointsAndReflection(t *testing.T) {
 			if a%2 != 0 {
 				want = m - 1
 			}
-			convertCheck(t, g.Unit()*h.Unit()%m == want, p, n)
+			convertCheck(t, g.Unit()*h.Unit()%m == want, []any{p, n})
 		}
 	}
 }

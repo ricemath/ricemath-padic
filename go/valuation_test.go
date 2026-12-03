@@ -64,9 +64,9 @@ func TestValuationIdentities(t *testing.T) {
 		for a := int64(1); a < 60; a++ {
 			for _, b := range []int64{1, 6, 25, 98, 1024} {
 				va, vb := fixtureValue(Valuation(p, big.NewInt(a))), fixtureValue(Valuation(p, big.NewInt(b)))
-				convertCheck(t, fixtureValue(Valuation(p, big.NewInt(a*b))) == va+vb, a, b)
+				convertCheck(t, fixtureValue(Valuation(p, big.NewInt(a*b))) == va+vb, [2]int64{a, b})
 				vs := fixtureValue(Valuation(p, big.NewInt(a+b)))
-				convertCheck(t, vs >= min(va, vb) && (va == vb || vs == min(va, vb)), a, b)
+				convertCheck(t, vs >= min(va, vb) && (va == vb || vs == min(va, vb)), [2]int64{a, b})
 			}
 		}
 	}
@@ -93,11 +93,11 @@ func TestFactorialValuationAndBinomialValuation(t *testing.T) {
 				q.Quo(q, prime)
 				want++
 			}
-			convertCheck(t, fixtureValue(FactorialValuation(p, uint64(n))) == want, n, p)
+			convertCheck(t, fixtureValue(FactorialValuation(p, uint64(n))) == want, []any{n, p})
 			for k := int64(0); k <= n; k++ {
 				left := fixtureValue(BinomialValuation(p, uint64(n), uint64(k)))
 				right := fixtureValue(BinomialValuation(p, uint64(n), uint64(n-k)))
-				convertCheck(t, left == right, n, k, p)
+				convertCheck(t, left == right, []any{n, k, p})
 			}
 		}
 	}
