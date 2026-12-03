@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Replay every native fixture row through the public Python package with equal bits."""
 
@@ -5,6 +6,7 @@ import os
 import struct
 from collections import deque
 from collections.abc import Callable
+from dataclasses import astuple
 from pathlib import Path
 from typing import NamedTuple
 
@@ -12,16 +14,56 @@ import pytest
 import ricemath_padic as padic
 
 # Stable numbers from wasm/src/lib.rs; constructors 15 and 16 have no fixture rows.
-FUNCTION_NAMES = (
-    "add sub mul div neg inverse log exp morita_gamma sqrt pow is_square "
-    "teichmuller from_integer from_rational new zero valuation rational_valuation "
-    "factorial_valuation binomial_valuation padic_abs digits from_digits to_rational "
-    "roots_mod_p hensel_lift simple_roots mahler_coefficients mahler_values "
-    "hensel_lift_general newton_polygon root_valuations roots_in_zp factorial_unit "
-    "factorial_padic binomial_padic principal_unit unit_power principal_root "
-    "nth_root_count is_nth_power nth_root hilbert_symbol square_class "
-    "form_discriminant hasse_invariant is_isotropic"
-).split()
+FUNCTION_NAMES = [
+    "add",
+    "sub",
+    "mul",
+    "div",
+    "neg",
+    "inverse",
+    "log",
+    "exp",
+    "morita_gamma",
+    "sqrt",
+    "pow",
+    "is_square",
+    "teichmuller",
+    "from_integer",
+    "from_rational",
+    "new",
+    "zero",
+    "valuation",
+    "rational_valuation",
+    "factorial_valuation",
+    "binomial_valuation",
+    "padic_abs",
+    "digits",
+    "from_digits",
+    "to_rational",
+    "roots_mod_p",
+    "hensel_lift",
+    "simple_roots",
+    "mahler_coefficients",
+    "mahler_values",
+    "hensel_lift_general",
+    "newton_polygon",
+    "root_valuations",
+    "roots_in_zp",
+    "factorial_unit",
+    "factorial_padic",
+    "binomial_padic",
+    "principal_unit",
+    "unit_power",
+    "principal_root",
+    "nth_root_count",
+    "is_nth_power",
+    "nth_root",
+    "hilbert_symbol",
+    "square_class",
+    "form_discriminant",
+    "hasse_invariant",
+    "is_isotropic",
+]
 
 
 class Function(NamedTuple):
@@ -100,10 +142,21 @@ class Row(NamedTuple):
     field: str
 
 
+def require(condition: object, message: str) -> None:
+    """Fail an exact replay check with context.
+
+    Raises:
+        AssertionError: The replay condition does not hold.
+
+    """
+    if not condition:
+        raise AssertionError(message)
+
+
 def decode_row(line: str) -> Row:
     """Decode one tab-separated R line without calling the package."""
     marker, kind, number, case, inputs, expected, status, field = line.split("\t")
-    assert marker == "R", f"expected an R line: {line}"
+    require(marker == "R", f"expected an R line: {line}")
 
     def slots(text: str) -> tuple[int, ...]:
         return () if text == "-" else tuple(int(h, 16) for h in text.split(","))
@@ -114,12 +167,12 @@ def decode_row(line: str) -> Row:
 def read_results() -> tuple[list[Row], int]:
     """Read the required native replay output, including its terminal row count."""
     path = os.environ.get("RICEMATH_PADIC_RESULTS")
-    assert path, "RICEMATH_PADIC_RESULTS must name the native fixture_results.tsv"
+    require(path, "RICEMATH_PADIC_RESULTS must name the native fixture_results.tsv")
     lines = Path(path).read_text().splitlines()
     rows = [decode_row(line) for line in lines if line.startswith("R\t")]
     ends = [int(line[4:]) for line in lines if line.startswith("END ")]
-    assert len(ends) == 1, "expected exactly one END count"
-    assert lines[-1] == f"END {ends[0]}", "END must terminate the replay file"
+    require(len(ends) == 1, "expected exactly one END count")
+    require(lines[-1] == f"END {ends[0]}", "END must terminate the replay file")
     return rows, ends[0]
 
 
@@ -140,7 +193,7 @@ def decode_arguments(slots: tuple[int, ...], layout: str) -> list:
         return int.from_bytes(raw, "little", signed=code in "ij")
 
     args = [take(code) for code in layout]
-    assert not remaining, f"unconsumed slots for {layout}"
+    require(not remaining, f"unconsumed slots for {layout}")
     return args
 
 
@@ -148,12 +201,8 @@ def encode_result(value: object, layout: str) -> tuple[int, ...]:
     """Encode a public result into the native runner's exact 64-bit slot patterns."""
     if layout.isupper():
         return tuple(slot for item in value for slot in encode_result(item, layout.lower()))
-    if layout == "v":
-        return encode_result((value.p, value.unit, value.val, value.prec), "uuss")
-    if layout == "t":
-        return encode_result((value.degree, value.valuation), "ss")
-    if layout == "r":
-        return encode_result((value.numerator, value.denominator, value.multiplicity), "ius")
+    if layout in {"v", "t", "r"}:
+        return encode_result(astuple(value), {"v": "uuss", "t": "ss", "r": "ius"}[layout])
     if len(layout) > 1:
         return tuple(
             slot
@@ -180,39 +229,46 @@ def compare_row(row: Row) -> None:
     try:
         result = function.call(*args)
     except padic.PadicError as error:
-        assert (error.status, error.name or "-") == (row.status, row.field), (
-            f"fault {(error.status, error.name)} != {(row.status, row.field)}"
+        require(
+            (error.status, error.name or "-") == (row.status, row.field),
+            f"fault {(error.status, error.name)} != {(row.status, row.field)}",
         )
-        assert not row.expected, "an error row must have empty result bits"
+        require(not row.expected, "an error row must have empty result bits")
     else:
-        assert (row.status, row.field) == (0, "-"), f"unexpected success: {result}"
+        require((row.status, row.field) == (0, "-"), f"unexpected success: {result}")
         actual = encode_result(output[:result] if output is not None else result, function.output)
-        assert actual == row.expected, f"bits {actual} != {row.expected}"
+        require(actual == row.expected, f"bits {actual} != {row.expected}")
 
 
 def test_fixture_rows_replay() -> None:
     """Given native rows, when replayed, then all status, detail and result bits agree."""
     rows, _ = read_results()
-    assert rows, "native replay must contain R lines"
+    require(rows, "native replay must contain R lines")
     differences = []
     for row in rows:
         try:
             compare_row(row)
         except AssertionError as error:
             differences.append(f"{row.kind} {FUNCTION_NAMES[row.number]} case {row.case}: {error}")
-    assert not differences, f"{len(differences)} differences; first ten:\n" + "\n".join(
-        differences[:10]
+    require(
+        not differences,
+        f"{len(differences)} differences; first ten:\n"
+        + "\n".join(
+            differences[:10],
+        ),
     )
 
 
 def test_every_function_covered() -> None:
     """Given native rows, when counted, then every function is mapped and END agrees."""
     rows, end = read_results()
-    assert len(rows) == end, f"R count {len(rows)} != END {end}"
-    assert set(FUNCTIONS) == set(FUNCTION_NAMES) - {"new", "zero"}
+    require(len(rows) == end, f"R count {len(rows)} != END {end}")
+    require(set(FUNCTIONS) == set(FUNCTION_NAMES) - {"new", "zero"}, "replay assertion failed")
     numbers = {row.number for row in rows}
-    assert numbers == set(range(len(FUNCTION_NAMES))) - {15, 16}
-    assert all(callable(FUNCTIONS[FUNCTION_NAMES[n]].call) for n in numbers)
+    require(numbers == set(range(len(FUNCTION_NAMES))) - {15, 16}, "replay assertion failed")
+    require(
+        all(callable(FUNCTIONS[FUNCTION_NAMES[n]].call) for n in numbers), "replay assertion failed"
+    )
 
 
 def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:
