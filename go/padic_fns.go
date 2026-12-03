@@ -91,6 +91,7 @@ func (x Padic) Unit() uint64 { return x.unit }
 func (x Padic) Precision() uint32 { return x.prec }
 
 // AbsolutePrecision returns v+r, the error exponent in powers of p; it cannot fail.
+// The stored precision is at most 62 since p>=2 and p^r<=2^62.
 func (x Padic) AbsolutePrecision() int32 { return x.val + int32(x.prec&63) }
 
 // IsZero reports u=0, meaning zero to the stored base-p precision; it cannot fail.

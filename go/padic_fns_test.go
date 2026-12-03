@@ -10,7 +10,9 @@ import (
 )
 
 // Rust-to-Go coverage: Padic::new -> NewPadic, Padic::zero -> Zero;
-// accessors and normalized -> same camelCase names; Rust unit tests -> tests below.
+// prime/valuation/unit/precision -> Prime/Valuation/Unit/Precision;
+// absolute_precision/is_zero/normalized -> AbsolutePrecision/IsZero/normalized.
+// new_checks_in_order/accessors_and_normal_form -> tests below.
 func TestPadicNewChecksInOrder(t *testing.T) {
 	for _, c := range []struct {
 		p    uint64
