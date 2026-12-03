@@ -3,6 +3,15 @@
 from dataclasses import dataclass
 from enum import IntEnum
 from typing import Literal, Protocol
+from ._errors import (
+    InvalidInputError as InvalidInputError,
+    NoValueError as NoValueError,
+    NullPointerError as NullPointerError,
+    PadicError as PadicError,
+    PanicError as PanicError,
+    UnknownError as UnknownError,
+)
+from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 class Kind(IntEnum):
     INVALID_INPUT = 1
@@ -28,27 +37,6 @@ class RootValuation:
     numerator: int
     denominator: int
     multiplicity: int
-
-class LibraryNotFoundError(OSError): ...
-
-class PadicError(Exception):
-    status: int
-    kind: Kind
-    kind_name: str
-    name: str
-    reason: str
-    position: int | None
-    expected: int
-    found: int
-    index: int
-    expected_value: float
-    found_value: float
-
-class InvalidInputError(PadicError, ValueError): ...
-class NoValueError(PadicError, ArithmeticError): ...
-class NullPointerError(PadicError): ...
-class PanicError(PadicError): ...
-class UnknownError(PadicError): ...
 
 def add(a: Padic, b: Padic) -> Padic: ...
 def sub(a: Padic, b: Padic) -> Padic: ...
@@ -78,37 +66,4 @@ def roots_in_zp(p: int, coeffs: list[int], prec: int, out: list[Padic]) -> int: 
 
 __version__: str
 
-__all__ = [
-    "InvalidInputError",
-    "Kind",
-    "LibraryNotFoundError",
-    "NoValueError",
-    "NullPointerError",
-    "Padic",
-    "PadicError",
-    "PanicError",
-    "RootValuation",
-    "UnknownError",
-    "Vertex",
-    "add",
-    "digits",
-    "div",
-    "from_digits",
-    "from_integer",
-    "from_rational",
-    "hensel_lift",
-    "hensel_lift_general",
-    "inverse",
-    "mahler_coefficients",
-    "mahler_values",
-    "mul",
-    "neg",
-    "newton_polygon",
-    "pow",
-    "root_valuations",
-    "roots_in_zp",
-    "roots_mod_p",
-    "simple_roots",
-    "sub",
-    "to_rational",
-]
+__all__ = []

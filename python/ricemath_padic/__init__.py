@@ -11,44 +11,7 @@ _EXPORTS = {
     "LibraryNotFoundError": _native.LibraryNotFoundError,
     **_functions.PUBLIC,
 }
-__all__ = [
-    "InvalidInputError",
-    "Kind",
-    "LibraryNotFoundError",
-    "NoValueError",
-    "NullPointerError",
-    "Padic",
-    "PadicError",
-    "PanicError",
-    "RootValuation",
-    "UnknownError",
-    "Vertex",
-    "add",
-    "digits",
-    "div",
-    "from_digits",
-    "from_integer",
-    "from_rational",
-    "hensel_lift",
-    "hensel_lift_general",
-    "inverse",
-    "mahler_coefficients",
-    "mahler_values",
-    "mul",
-    "neg",
-    "newton_polygon",
-    "pow",
-    "root_valuations",
-    "roots_in_zp",
-    "roots_mod_p",
-    "simple_roots",
-    "sub",
-    "to_rational",
-]
+__all__: list[str] = []
+__all__[:] = sorted(_EXPORTS)
 globals().update(_EXPORTS)
 __version__ = _native.LIB.rm_padic_version().decode()
-
-
-def __getattr__(name: str) -> object:
-    """Resolve the table-generated public API."""
-    return _EXPORTS[name]
