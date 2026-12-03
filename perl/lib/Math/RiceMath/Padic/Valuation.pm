@@ -56,7 +56,6 @@ sub padic_abs {
 }
 1;
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Padic::Valuation - exact valuations and norms

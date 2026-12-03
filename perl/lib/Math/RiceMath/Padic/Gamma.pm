@@ -74,7 +74,6 @@ sub binomial_padic {
 }
 1;
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Padic::Gamma - Morita gamma and factorial units

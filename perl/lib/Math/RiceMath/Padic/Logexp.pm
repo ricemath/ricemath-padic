@@ -25,12 +25,10 @@ sub _split {
     return ( $v, $n );
 }
 
-# Strip factors using integer division before the shared constructor sees the unit.
 sub _normal {
     my ( $p, $u, $r ) = @_;
-    my $v = 0;
-    while ( $u && $u % $p == 0 ) { $u /= $p; $v++; $r-- }
-    return $P->normalized( $p, $v, $u, $r );
+    my ( $v, $unit ) = $u ? _split( $p, $u ) : ( 0, 0 );
+    return $P->normalized( $p, $v, $unit, $r - $v );
 }
 
 sub log {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- public Rust API name
@@ -40,8 +38,7 @@ sub log {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- public Rust 
     my $m = _mod( $p, $r );
     my $w = $p == 2 ? ( $r == 1 ? 1 : $u % 4 == 1 ? $u : $m - $u ) : _pow( $u, $p - 1, $m );
     return $P->zero( $p, $r ) if $w == 1;
-    my ( $s,     $unit ) = _split( $p, $w - 1 );
-    my ( $power, $sum )  = ( 1, 0 );
+    my ( $s, $unit, $power, $sum ) = ( _split( $p, $w - 1 ), 1, 0 );
 
     for my $k ( 1 .. 2 * $r + 70 ) {
         $power = _mul( $power, $unit, $m );
@@ -61,8 +58,7 @@ sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- public Rust 
     my $top = 0;
     $top++ while defined $P->can('_prime_power')->( $p, $top + 1 );
     my $b = $x->absolute_precision < $top ? $x->absolute_precision : $top;
-    my $m = _mod( $p, $b );
-    my ( $power, $fu, $fv, $sum ) = ( 1, 1, 0, 1 );
+    my ( $m, $power, $fu, $fv, $sum ) = ( _mod( $p, $b ), 1, 1, 0, 1 );
     return $P->normalized( $p, 0, 1, $b ) if $x->is_zero;
 
     for my $k ( 1 .. 2 * $b + 1 ) {
@@ -152,7 +148,6 @@ sub nth_root {
 }
 1;
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Padic::Logexp - exact logarithms, powers and roots
