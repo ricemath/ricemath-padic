@@ -103,7 +103,12 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
+ATTR = re.compile(r"#!?\[")
+LINT = re.compile(r"\b(allow|expect)\s*\(")
+QUOTED = re.compile(
+    r'r(?P<hashes>\#*)".*?"(?P=hashes)|"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/',
+    re.DOTALL,
+)
 
 
 def files(root: pathlib.Path, suffixes: set[str]) -> list[pathlib.Path]:
@@ -174,14 +179,20 @@ def rule_2(root: pathlib.Path, faults: list[str]) -> None:
 def attributes(text: str) -> list[tuple[str, str]]:
     """Return (kind, attribute text) of each allow or expect lint attribute."""
     out = []
-    for m in ATTR.finditer(text):
-        depth, i = 0, m.end() - 1
-        while i < len(text):
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
-            if depth == 0:
-                break
-            i += 1
-        out.append((m.group(1), text[m.end() : i]))
+    # Keep offsets into the original text while hiding delimiters in strings and comments.
+    masked = QUOTED.sub(lambda match: " " * len(match.group()), text)
+    for attribute in ATTR.finditer(masked):
+        depth, end = 1, attribute.end()
+        while end < len(masked) and depth:
+            depth += {"[": 1, "]": -1}.get(masked[end], 0)
+            end += 1
+        # A conditional attribute can contain several lint attributes, including nested ones.
+        for lint in LINT.finditer(masked, attribute.end(), end):
+            depth, i = 1, lint.end()
+            while i < end and depth:
+                depth += {"(": 1, ")": -1}.get(masked[i], 0)
+                i += 1
+            out.append((lint.group(1), text[lint.end() : i - 1]))
     return out
 
 
