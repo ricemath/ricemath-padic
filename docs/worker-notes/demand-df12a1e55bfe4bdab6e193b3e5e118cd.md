@@ -2,3 +2,4 @@ Start: gate fact shows ok 56 passed yet flagged failed; run tools/gate.sh to see
 - 2026-12-03T08:49:39Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-df12a1e55bfe4bdab6e193b3e5e118cd.md.
 - 2026-12-03T08:50:41Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-df12a1e55bfe4bdab6e193b3e5e118cd.md.
 - 2026-12-03T08:51:48Z launcher: no commit for 60 s; 219 s elapsed. Files changed so far: docs/worker-notes/demand-df12a1e55bfe4bdab6e193b3e5e118cd.md.
+- 2026-12-03T08:52:49Z launcher: no commit for 60 s; 280 s elapsed. Files changed so far: docs/worker-notes/demand-df12a1e55bfe4bdab6e193b3e5e118cd.md.
