@@ -118,7 +118,10 @@ func TestFromIntegerValidationAndOwnership(t *testing.T) {
 }
 
 func convertPrecision(s string) uint32 {
-	v := fixtureValue(strconv.ParseUint(s, 10, 32))
+	v, err := strconv.ParseUint(s, 10, 32)
+	if err != nil {
+		panic(err)
+	}
 	return uint32(v)
 }
 
