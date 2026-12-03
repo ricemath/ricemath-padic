@@ -15,3 +15,4 @@ Workspace tests pass; gate running no_std checks. Generated header and formattin
 Gate passed Rust/no_std/C checks, then staticcheck cache hit read-only filesystem; rerunning with XDG_CACHE_HOME under /tmp, no gate changes.
 - 2026-12-03T13:28:58Z launcher: no commit for 60 s; 753 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/include/ricemath_padic.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/wasm.md, docs/worker-notes/demand-5b80a251ef35444bbecce442d5c76c7f.md, perl/lib/Math/RiceMath/Padic/Arith.pm, perl/t/13-arith.t, tools/gen_capi.py.
 Rerun with temporary tool cache passes workspace tests and reaches validation/no_std checks; no source failures.
+Temporary cache resolves staticcheck; Rust/no_std, generated header, 105 C smoke checks and Go lint pass; final Go/Perl gate steps running.
