@@ -22,3 +22,4 @@ Go cross builds passed and Perl syntax, POD and initial lint checks passed. Cont
 Perl lint and perltidy completed successfully. The Perl test suite is running and completed files are passing; final WebAssembly checks are still pending.
 Perl arithmetic replay (1456 rows) and conversion replay (1193 rows) passed. Waiting for the remaining existing Perl suites and WebAssembly checks; all implementation and focused validation work is complete.
 All 6291 Perl tests passed. The final Wasm build and declaration check passed; native/Wasm fixture replay and the documentation example comparison are the last checks.
+Finished: the full gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME under target/gate-cache. Wasm fixture replay and the documented example comparison passed; the deliberate changed-number failure was restored and recorded above. Final whitespace check passed; all work is ready for the launcher.
