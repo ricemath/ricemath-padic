@@ -9,8 +9,8 @@ use Math::RiceMath::Padic::Error;
 
 our $VERSION = '0.1.0';
 
-use constant MAX_MODULUS   => 1 << 62;
-use constant MAX_VALUATION => 1 << 30;
+use constant MAX_MODULUS   => 1 << 62;    ## no critic (ValuesAndExpressions::ProhibitConstantPragma) -- public constant of the API
+use constant MAX_VALUATION => 1 << 30;    ## no critic (ValuesAndExpressions::ProhibitConstantPragma) -- public constant of the API
 
 my @BASES = ( 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 );
 
@@ -121,12 +121,12 @@ sub normalized {
     return bless { p => $p, val => $val, unit => $unit, prec => $prec }, $class;
 }
 
-sub prime               { return $_[0]{p} }
-sub valuation           { return $_[0]{val} }
-sub unit                { return $_[0]{unit} }
-sub precision           { return $_[0]{prec} }
-sub absolute_precision  { return $_[0]{val} + $_[0]{prec} }
-sub is_zero             { return $_[0]{unit} == 0 ? 1 : 0 }
+sub prime { my ($self) = @_; return $self->{p} }
+sub valuation { my ($self) = @_; return $self->{val} }
+sub unit { my ($self) = @_; return $self->{unit} }
+sub precision { my ($self) = @_; return $self->{prec} }
+sub absolute_precision { my ($self) = @_; return $self->{val} + $self->{prec} }
+sub is_zero { my ($self) = @_; return $self->{unit} == 0 ? 1 : 0 }
 
 1;
 

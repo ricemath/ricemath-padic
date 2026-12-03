@@ -11,8 +11,10 @@ our $VERSION = '0.1.0';
 sub read_rows {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
     my ( @columns, @rows );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ m{\A\#}msx;
         my @f = split /\t/msx, $line, -1;
@@ -22,7 +24,6 @@ sub read_rows {
         @row{@columns} = map { $_ eq q{-} ? undef : $_ } @f;
         push @rows, \%row;
     }
-    close $fh or croak "close: $!";
     return \@rows;
 }
 
