@@ -174,4 +174,18 @@ else
   prove -I perl/lib -r perl/t
 fi
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; WebAssembly module"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host; WebAssembly module"
+else
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-padic-wasm
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm target/wasm/padic.wasm
+  node wasm/tests/check-types.mjs target/wasm/padic.wasm
+  cargo run --offline --locked $J --quiet -p ricemath-padic-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm/padic.wasm target/wasm/fixture_results.tsv
+fi
+
 printf '\nGATE GREEN\n'
