@@ -1,6 +1,8 @@
 //! Plain numbered C ABI for the WebAssembly module; see docs/wasm.md.
 use core::{cell::RefCell, ffi::CStr};
-use ricemath_padic::{Error, Padic, arith, convert, expansion, gamma, hensel, logexp, roots, valuation};
+use ricemath_padic::{
+    Error, Padic, arith, convert, expansion, gamma, hensel, logexp, roots, valuation,
+};
 use ricemath_padic_capi as c;
 /// Function numbers are stable indices, covering every exported core operation.
 #[rustfmt::skip]
