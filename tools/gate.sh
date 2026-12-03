@@ -188,4 +188,16 @@ else
   node wasm/tests/replay.mjs target/wasm/padic.wasm target/wasm/fixture_results.tsv
 fi
 
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; WebAssembly example"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host; WebAssembly example"
+else
+  node wasm/js/example.mjs target/wasm/padic.wasm > target/wasm/example.actual
+  awk 'f==1 && $0=="```text" {f=2; next} f==2 && $0=="```" {exit} f==2 {print} index($0,"<!-- expected output of wasm/js/example.mjs -->")==1 {f=1}' docs/wasm.md > target/wasm/example.expected
+  test -s target/wasm/example.expected
+  diff -u target/wasm/example.expected target/wasm/example.actual
+fi
+
 printf '\nGATE GREEN\n'
