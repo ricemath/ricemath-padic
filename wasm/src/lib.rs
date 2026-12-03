@@ -5,14 +5,10 @@ use ricemath_padic_capi as c;
 /// Function numbers are stable indices, including calls reserved for part 2.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 48] = [
-    c"add", c"sub", c"mul", c"div", c"neg", c"inverse",
-    c"log", c"exp", c"morita_gamma", c"sqrt", c"pow", c"is_square",
-    c"teichmuller", c"from_integer", c"from_rational", c"new", c"zero", c"valuation",
-    c"rational_valuation", c"factorial_valuation", c"binomial_valuation", c"padic_abs", c"digits", c"from_digits",
-    c"to_rational", c"roots_mod_p", c"hensel_lift", c"simple_roots", c"mahler_coefficients", c"mahler_values",
-    c"hensel_lift_general", c"newton_polygon", c"root_valuations", c"roots_in_zp", c"factorial_unit", c"factorial_padic",
-    c"binomial_padic", c"principal_unit", c"unit_power", c"principal_root", c"nth_root_count", c"is_nth_power",
-    c"nth_root", c"hilbert_symbol", c"square_class", c"form_discriminant", c"hasse_invariant", c"is_isotropic",
+    c"add", c"sub", c"mul", c"div", c"neg", c"inverse", c"log", c"exp", c"morita_gamma", c"sqrt", c"pow", c"is_square",
+    c"teichmuller", c"from_integer", c"from_rational", c"new", c"zero", c"valuation", c"rational_valuation", c"factorial_valuation", c"binomial_valuation", c"padic_abs", c"digits", c"from_digits",
+    c"to_rational", c"roots_mod_p", c"hensel_lift", c"simple_roots", c"mahler_coefficients", c"mahler_values", c"hensel_lift_general", c"newton_polygon", c"root_valuations", c"roots_in_zp", c"factorial_unit", c"factorial_padic",
+    c"binomial_padic", c"principal_unit", c"unit_power", c"principal_root", c"nth_root_count", c"is_nth_power", c"nth_root", c"hilbert_symbol", c"square_class", c"form_discriminant", c"hasse_invariant", c"is_isotropic",
 ];
 /// Malformed ABI input or a core error with C-compatible detail.
 #[rustfmt::skip] #[derive(Debug)]
@@ -48,14 +44,10 @@ fn core<T>(r: Result<T, Error>, inputs: &[&str]) -> Result<T, Fault> { r.map_err
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> { out.clear();
     if args.len() > LIMIT { return Err(bad()); }
     let valid = match function { 0..=3 => args.len()==8, 4|5|13|22|24 => args.len()==4, 10 => args.len()==5,
-        14 => args.len()==6, 23|27|33 => args.len()>=2,
-        25|31|32 => !args.is_empty(), 26 => args.len()>=3, 
+        14 => args.len()==6, 23|27|33 => args.len()>=2, 25|31|32 => !args.is_empty(), 26 => args.len()>=3,
         30 => args.len()>=4, 28|29 => args.len()%4==0, _ => false, };
     if !valid { return Err(bad()); }
-    let mut staged = Vec::new();
-    dispatch(function, &mut Input(args), &mut staged)?;
-    *out = staged;
-    Ok(()) }
+    let mut staged = Vec::new(); dispatch(function, &mut Input(args), &mut staged)?; *out = staged; Ok(()) }
 #[rustfmt::skip]
 fn dispatch(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> { match f { 0..=5 | 10 => { let x = a.value(1)?;
             let r = match f {
@@ -123,20 +115,17 @@ macro_rules! export {
 }
 export! {
 rm_padic_wasm_args(count: u32) -> u32, "Zero the argument list; return zero above the limit.",
-    STATE.with_borrow_mut(|s| {
-        s.args.clear(); s.out.clear(); s.rejected = count > 16_777_216;
+    STATE.with_borrow_mut(|s| { s.args.clear(); s.out.clear(); s.rejected = count > 16_777_216;
         if s.rejected { return 0; }
-        s.args.resize(usize::try_from(count).unwrap_or(0), 0.0); address(s.args.as_ptr())
-    });
-rm_padic_wasm_call(function: u32) -> i32, "Dispatch the current arguments; return status.",
-    STATE.with_borrow_mut(|s| run(s, function));
+        s.args.resize(usize::try_from(count).unwrap_or(0), 0.0); address(s.args.as_ptr()) });
+rm_padic_wasm_call(function: u32) -> i32, "Dispatch the current arguments; return status.", STATE.with_borrow_mut(|s| run(s, function));
 rm_padic_wasm_result_ptr() -> u32, "Result address until the next mutation.", STATE.with_borrow(|s| address(s.out.as_ptr()));
 rm_padic_wasm_result_len() -> u32, "Number of result slots.", STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0));
 rm_padic_wasm_error_ptr() -> u32, "Address of the current C error detail.", STATE.with_borrow(|s| address(&raw const s.detail));
 rm_padic_wasm_function_count() -> u32, "Function count, including reserved calls.", 48;
 rm_padic_wasm_function_name(function: u32) -> u32, "Static function name; zero if unknown.",
     FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |s| address(s.as_ptr()));
-rm_padic_wasm_status_name(status: i32) -> u32, "Static status kind name; 100 is bad_call.",
+rm_padic_wasm_status_name(status: i32) -> u32, "Static status kind name; 100 is `bad_call`.",
     if status == 100 { address(c"bad_call".as_ptr()) } else { address(c::rm_padic_error_kind_name(status)) };
 rm_padic_wasm_version() -> u32, "Static NUL-terminated crate version.", address(c::rm_padic_version());
 }
@@ -193,15 +182,12 @@ mod tests {
         assert_eq!(s.detail.field,c::fault_of(&arith::inverse(&x).unwrap_err(),&["x"]).detail().field);
         s.args=vec![f64::from_bits(7),0.0,0.0,f64::NAN]; assert_eq!(run(&mut s,13),100);
         let mut out=vec![1.0]; assert!(call(0,&vec![0.0;LIMIT+1],&mut out).is_err()); assert_eq!(out.len(),0);
-        assert_eq!(rm_padic_wasm_args(16_777_217),0);
-        assert_eq!(rm_padic_wasm_call(28),100);
-        rm_padic_wasm_args(0); }
+        assert_eq!(rm_padic_wasm_args(16_777_217),0); assert_eq!(rm_padic_wasm_call(28),100); rm_padic_wasm_args(0); }
     #[test] fn wrong_fixed_counts() { for f in [0,4,10,13,14,22,24] { for n in 0..10 { let args=vec![0.0;n];
                 let required=match f { 0=>8, 10=>5, 14=>6, _=>4 };
                 if n!=required { let mut out=vec![1.0]; assert!(matches!(call(f,&args,&mut out),Err(Fault::BadCall(_)))); assert_eq!(out.len(),0); } } }
         assert_eq!(rm_padic_wasm_function_name(48),0); }
     #[test] fn names_match_exports() { let header=include_str!("../../capi/include/ricemath_padic.h");
         let exported: Vec<_>=header.lines().filter(|s| s.starts_with("int32_t rm_padic_") && !s.contains("error_kind(")).collect();
-        assert_eq!(exported.len()+14,FUNCTION_NAMES.len());
-        assert_eq!(rm_padic_wasm_function_count(),48);
+        assert_eq!(exported.len()+14,FUNCTION_NAMES.len()); assert_eq!(rm_padic_wasm_function_count(),48);
         for (name,line) in FUNCTION_NAMES.iter().zip(exported) { assert!(line.contains(&format!("rm_padic_{}(",name.to_str().unwrap()))); } } }
