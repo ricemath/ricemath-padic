@@ -13,3 +13,4 @@ C fixture replay and generated validation report passed. Gate now running no_std
 Gate passed Rust, no_std, docs, and C checks, then staticcheck hit a read-only default cache. Retrying with tool caches under /tmp, without repository changes.
 Staticcheck passes with XDG_CACHE_HOME under /tmp. Full gate restarted with the working cache configuration; source and tests unchanged.
 Gate rerun passed lint and Rust/C tests again; validation-report comparison in progress. Awaiting remaining no_std and Go checks.
+Gate passed no_std, docs, C, Go build/vet/format, staticcheck, golangci-lint (0 issues), race tests and benchmarks. Cross builds are the final running step.
