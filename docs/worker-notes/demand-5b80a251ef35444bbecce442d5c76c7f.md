@@ -14,3 +14,4 @@ Hardened oversized ABI allocation rejection and every wrong fixed arity; focused
 Expanded malformed-count coverage exceeded clippy complexity; split it into a separate test without lint exceptions. All workspace tests and C replay passed in the running gate.
 Final clippy passes after splitting count tests. Workspace tests, core documentation tests, validation report, and native C exports pass; gate now checks no_std mode.
 Final wasm artifact is 150584 bytes with imports []; Node verifies oversize and wrong-count status 100. Six focused native tests pass; gate reached C99 smoke and cross-target checks.
+Final focused clippy is clean; C99 smoke passed 105 checks, no_std C target and static/shared examples pass. Gate now runs the existing Go and Perl checks.
