@@ -1375,7 +1375,8 @@ macro_rules! padic_mahler {
                 for (dest,v) in xs.iter_mut().zip(input) { *dest = padic_of(v).map_err(|e| { let mut fault = fault_of(&e,&[]); fault.code = 257; fault })?; }
                 let mut buffer = xs; let n = expansion::$function(xs.split_at(len).0,buffer.split_at_mut(out_len.min(64)).0).map_err(|e| fault_of(&e,inputs))?;
                 copy_results!(buffer,n,out,count,value_of); Ok(())
-            }),detail) } }; }
+            }),detail) } };
+}
 #[rustfmt::skip]
 padic_mahler!("Compute Mahler coefficients of at most 64 values.", rm_padic_mahler_coefficients, mahler_coefficients, "values");
 #[rustfmt::skip]
