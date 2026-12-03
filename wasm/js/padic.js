@@ -95,7 +95,7 @@ function encode(type, value) {
  */
 export async function load(source) {
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
-    source instanceof ArrayBuffer ? source : new Uint8Array(source.buffer, source.byteOffset, source.byteLength));
+    source instanceof ArrayBuffer ? source : new Uint8Array(new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
   const instance = await WebAssembly.instantiate(module, {});
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports['memory']);
@@ -151,7 +151,7 @@ export async function load(source) {
     return read(result);
   };
   const f64 = Object.freeze(Object.assign({ call }, Object.fromEntries(members.map(([member, name]) =>
-    [member, (...args /** @type {unknown[]} */) => call(name, args)]))));
+    [member, /** @param {unknown[]} args */ (...args) => call(name, args)]))));
   return { version: text(abi('version')), exports, functionNames,
-    f64: /** @type {import('./padic.js').Functions} */ (f64) };
+    f64: /** @type {import('./padic.js').Functions} */ (/** @type {unknown} */ (f64)) };
 }
