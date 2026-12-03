@@ -9,17 +9,15 @@ func seriesSplit(p, k uint64) (uint32, uint64) {
 	return v, k
 }
 
-func seriesInverse(u, m uint64) (uint64, error) {
-	inverse, ok := invMod(u, m)
-	if !ok {
-		return 0, &NoValueError{Reason: "the series denominator is not a unit"}
-	}
-	return inverse, nil
+// Callers strip all p factors or validate coprimality, so every inverse exists.
+func seriesInverse(u, m uint64) uint64 {
+	inverse, _ := invMod(u, m)
+	return inverse
 }
 
-func log1p(p, t uint64, r uint32) (uint64, error) {
+func log1p(p, t uint64, r uint32) uint64 {
 	if t == 0 {
-		return 0, nil
+		return 0
 	}
 	m, _ := primePower(p, r)
 	s, unit := seriesSplit(p, t)
@@ -29,10 +27,7 @@ func log1p(p, t uint64, r uint32) (uint64, error) {
 		v, denominator := seriesSplit(p, uint64(k))
 		exponent := k*s - v
 		if exponent < r {
-			inv, err := seriesInverse(denominator, m)
-			if err != nil {
-				return 0, err
-			}
+			inv := seriesInverse(denominator, m)
 			scale, _ := primePower(p, exponent)
 			term := mulMod(mulMod(power, inv, m), scale, m)
 			if k%2 == 1 {
@@ -42,12 +37,12 @@ func log1p(p, t uint64, r uint32) (uint64, error) {
 			}
 		}
 	}
-	return sum, nil
+	return sum
 }
 
 // Log returns the Iwasawa logarithm, log(p)=log(-1)=0, using the unit part
 // and the series sum (-1)^(k+1)t^k/k. Its absolute precision is the input
-// relative count of base-p digits. NoValueError reports zero or a nonunit denominator.
+// relative count of base-p digits. NoValueError reports zero.
 func Log(x *Padic) (Padic, error) {
 	if x.IsZero() {
 		return Padic{}, &NoValueError{Reason: "the logarithm of zero is not defined"}
@@ -65,15 +60,9 @@ func Log(x *Padic) (Padic, error) {
 	} else {
 		w = powMod(u, p-1, m)
 	}
-	value, err := log1p(p, w-1, r)
-	if err != nil {
-		return Padic{}, err
-	}
+	value := log1p(p, w-1, r)
 	if p != 2 {
-		inv, e := seriesInverse(p-1, m)
-		if e != nil {
-			return Padic{}, e
-		}
+		inv := seriesInverse(p-1, m)
 		value = mulMod(value, inv, m)
 	}
 	return normalized(p, 0, value, r)
@@ -112,10 +101,7 @@ func Exp(x *Padic) (Padic, error) {
 		factorialVal += v
 		exponent := int64(k)*int64(x.Valuation()) - int64(factorialVal)
 		if exponent < int64(b) {
-			inv, err := seriesInverse(factorialUnit, m)
-			if err != nil {
-				return Padic{}, err
-			}
+			inv := seriesInverse(factorialUnit, m)
 			scale, _ := primePower(p, uint32(exponent&63))
 			sum = (sum + mulMod(mulMod(power, inv, m), scale, m)) % m
 		}
@@ -141,10 +127,7 @@ func PrincipalUnit(x *Padic) (Padic, error) {
 		if err != nil {
 			return Padic{}, err
 		}
-		inv, err := seriesInverse(w.Unit(), m)
-		if err != nil {
-			return Padic{}, err
-		}
+		inv := seriesInverse(w.Unit(), m)
 		value = mulMod(u, inv, m)
 	}
 	return normalized(p, 0, value, r)
@@ -200,10 +183,7 @@ func PrincipalRoot(x *Padic, n uint64) (Padic, error) {
 		return Padic{}, &InvalidInputError{Name: "n", Reason: "must be positive and coprime to p"}
 	}
 	m, _ := primePower(x.Prime(), x.Precision())
-	inv, err := seriesInverse(n, m)
-	if err != nil {
-		return Padic{}, err
-	}
+	inv := seriesInverse(n, m)
 	return normalized(x.Prime(), 0, powMod(x.Unit(), inv, m), x.Precision())
 }
 

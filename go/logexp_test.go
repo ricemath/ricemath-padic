@@ -82,9 +82,7 @@ func TestLogarithmProductExponentialSumLogarithmExponentialTeichmullerLogarithm(
 		m, _ := primePower(p, 8)
 		for n := int64(1); n <= 20; n++ {
 			a, b := int64(p&0x7fffffffffffffff)*n+1, int64(p&0x7fffffffffffffff)*(n+3)-1
-			left := fixtureValue(logValue(p, a*b))
-			la := fixtureValue(logValue(p, a))
-			lb := fixtureValue(logValue(p, b))
+			left, la, lb := fixtureValue(logValue(p, a*b)), fixtureValue(logValue(p, a)), fixtureValue(logValue(p, b))
 			convertCheck(t, integralResidue(left, 8) == (integralResidue(la, 8)+integralResidue(lb, 8))%m, left)
 			scale := int64(p & 0x7fffffffffffffff)
 			if p == 2 {
@@ -93,9 +91,7 @@ func TestLogarithmProductExponentialSumLogarithmExponentialTeichmullerLogarithm(
 			x := fixtureValue(FromInteger(p, big.NewInt(scale*n), 8))
 			y := fixtureValue(FromInteger(p, big.NewInt(scale*(2*n+1)), 8))
 			sum := fixtureValue(Add(&x, &y))
-			ea := fixtureValue(Exp(&x))
-			eb := fixtureValue(Exp(&y))
-			es := fixtureValue(Exp(&sum))
+			ea, eb, es := fixtureValue(Exp(&x)), fixtureValue(Exp(&y)), fixtureValue(Exp(&sum))
 			digits := uint32(min(ea.AbsolutePrecision(), eb.AbsolutePrecision(), es.AbsolutePrecision()) & 63)
 			modulus, _ := primePower(p, digits)
 			convertCheck(t, integralResidue(es, digits) == mulMod(integralResidue(ea, digits), integralResidue(eb, digits), modulus), es)
