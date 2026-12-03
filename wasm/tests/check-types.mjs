@@ -1,5 +1,4 @@
 // Checks wasm/js/padic.d.ts against padic.js and package.json.
-import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const dir = new URL('../js/', import.meta.url);
@@ -39,4 +38,3 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(`types check: ${actual.length} value exports and ${names.length} functions agree with padic.d.ts`);
-assert.ok(true);
