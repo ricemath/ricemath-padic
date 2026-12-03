@@ -9,3 +9,4 @@ Reused exact integer helpers for splitting and root quotient, and simplified nor
 Current code remains above 400 lines; retained all fixtures and public API checks while avoiding compressed or generated source.
 Kept the prescribed PadicAbs export as a function value to satisfy the unchanged revive stutter rule; checking the full gate with a writable lint cache.
 - 2026-12-03T10:12:38Z launcher: no commit for 60 s; 500 s elapsed. Files changed so far: docs/worker-notes/demand-311bd0db6c944ae8a34d9de2a9ad27a0.md, docs/worker-notes/demand-f22d945b398745b1bc116b58e782f16a.md, go/gamma.go, go/gamma_test.go, go/logexp.go, go/logexp_test.go, go/valuation.go, go/valuation_test.go, perl/MANIFEST, perl/lib/Math/RiceMath/Padic.pm, perl/lib/Math/RiceMath/Padic/Error.pm, perl/lib/Math/RiceMath/Padic/Padic.pm.
+Six Go files are 532 lines versus the required 400; all 17 exported functions and fixture routes are retained. Full gate still running.
