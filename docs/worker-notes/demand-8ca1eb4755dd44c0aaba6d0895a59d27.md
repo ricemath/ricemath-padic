@@ -2,3 +2,4 @@ Implement the seven Go conversion and expansion functions from the repository Ru
 Write failing Go tests first, reuse the fixture replay helper, and preserve error validation order.
 Keep implementation changes to the four assigned Go files; this required note records progress.
 Run focused Go tests and the declared project gate; leave git writes to the launcher.
+Read Rust definitions and existing Go helpers; wrote replay and property tests first. The 923 exact rows cover five functions; Mahler has a separate generated table, which the new tests also replay.
