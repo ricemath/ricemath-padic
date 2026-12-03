@@ -1,12 +1,10 @@
 package padic
 
+import "math/big"
+
 func seriesSplit(p, k uint64) (uint32, uint64) {
-	v := uint32(0)
-	for k != 0 && k%p == 0 {
-		k /= p
-		v++
-	}
-	return v, k
+	v, u := splitValuation(p, new(big.Int).SetUint64(k))
+	return v, u.Uint64()
 }
 
 // series sums log(1+t) or exp(t), removing p factors before inverting denominators.
@@ -143,11 +141,7 @@ func NthRootCount(p, n uint64) (uint64, error) {
 	if n == 0 || n%p == 0 {
 		return 0, &InvalidInputError{Name: "n", Reason: "must be positive and coprime to p"}
 	}
-	a, b := n, p-1
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a, nil
+	return new(big.Int).GCD(nil, nil, new(big.Int).SetUint64(n), new(big.Int).SetUint64(p-1)).Uint64(), nil
 }
 
 // IsNthPower tests n|v and u^((p-1)/gcd(n,p-1))=1 mod p, a dimensionless predicate. NoValueError checks zero first; InvalidInputError checks p then n.
@@ -159,11 +153,8 @@ func IsNthPower(x *Padic, n uint64) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	v := int64(x.Valuation())
-	if v < 0 {
-		v = -v
-	}
-	return uint64(v&0x7fffffff)%n == 0 && powMod(x.Unit()%x.Prime(), (x.Prime()-1)/g, x.Prime()) == 1, nil
+	v := new(big.Int).Abs(big.NewInt(int64(x.val))).Uint64()
+	return v%n == 0 && powMod(x.unit%x.p, (x.p-1)/g, x.p) == 1, nil
 }
 
 // NthRoot returns an n-th root p^(v/n)*u retaining r relative base-p digits, choosing the smallest odd-prime root residue and retaining binary sign. NoValueError reports zero or a non-power; InvalidInputError checks p then n.
@@ -195,12 +186,7 @@ func NthRoot(x *Padic, n uint64) (Padic, error) {
 		torsion = w.Unit()
 	}
 	root, _ := PrincipalRoot(&principal, n)
-	v := int64(x.Valuation())
-	if n > uint64(maxValuation) {
-		v = 0
-	} else {
-		v /= int64(n)
-	}
+	v := new(big.Int).Quo(big.NewInt(int64(x.val)), new(big.Int).SetUint64(n)).Int64()
 	return normalized(p, v, mulMod(torsion, root.Unit(), m), r)
 }
 
@@ -216,10 +202,6 @@ func cappedPrecision(x *Padic, limit uint64) uint32 {
 
 // integralResidue requires an integral input, and avoids forming p^v when v >= digits.
 func integralResidue(x Padic, digits uint32) uint64 {
-	if x.IsZero() || int64(x.Valuation()) >= int64(digits) {
-		return 0
-	}
-	m, _ := primePower(x.Prime(), digits)
-	scale, _ := primePower(x.Prime(), uint32(x.Valuation()&0x7fffffff))
-	return mulMod(x.Unit(), scale, m)
+	m, _ := primePower(x.p, digits)
+	return mulMod(x.unit, powMod(x.p, uint64(x.val&0x7fffffff), m), m)
 }

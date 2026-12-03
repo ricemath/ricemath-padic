@@ -72,9 +72,7 @@ func BinomialValuation(p, n, k uint64) (uint64, error) {
 }
 
 // PadicAbs returns |num/den|_p=p^(-v) as an exact dimensionless fraction. InvalidInputError checks p and signed-i128 inputs, then nonzero den; NoValueError reports a norm outside u128. Zero has norm 0/1.
-var PadicAbs = padicAbs
-
-func padicAbs(p uint64, num, den *big.Int) (*big.Int, *big.Int, error) {
+func PadicAbs(p uint64, num, den *big.Int) (*big.Int, *big.Int, error) {
 	if err := checkFraction(p, num, den); err != nil {
 		return nil, nil, err
 	}
@@ -85,16 +83,11 @@ func padicAbs(p uint64, num, den *big.Int) (*big.Int, *big.Int, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	e := int64(v)
-	if e < 0 {
-		e = -e
-	}
-	pk := new(big.Int).Exp(new(big.Int).SetUint64(p), big.NewInt(e), nil)
-	if pk.BitLen() > 128 {
+	base := new(big.Int).SetUint64(p)
+	a := new(big.Int).Exp(base, big.NewInt(max(-int64(v), 0)), nil)
+	b := new(big.Int).Exp(base, big.NewInt(max(int64(v), 0)), nil)
+	if max(a.BitLen(), b.BitLen()) > 128 {
 		return nil, nil, &NoValueError{Reason: "p^|v| does not fit u128"}
 	}
-	if v >= 0 {
-		return big.NewInt(1), pk, nil
-	}
-	return pk, big.NewInt(1), nil
+	return a, b, nil
 }
