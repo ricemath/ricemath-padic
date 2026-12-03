@@ -27,24 +27,11 @@ class PadicError(Exception):
         super().__init__(self.reason)
 
 
-class InvalidInputError(PadicError, ValueError):
-    """An input violates the core contract."""
-
-
-class NoValueError(PadicError, ArithmeticError):
-    """The requested numeric result cannot be represented or determined."""
-
-
-class NullPointerError(PadicError):
-    """A required C pointer is null."""
-
-
-class PanicError(PadicError):
-    """The C boundary contained a panic."""
-
-
-class UnknownError(PadicError):
-    """The C boundary reported an unknown error."""
+InvalidInputError = type("InvalidInputError", (PadicError, ValueError), {})
+NoValueError = type("NoValueError", (PadicError, ArithmeticError), {})
+NullPointerError = type("NullPointerError", (PadicError,), {})
+PanicError = type("PanicError", (PadicError,), {})
+UnknownError = type("UnknownError", (PadicError,), {})
 
 
 def check(code: int, detail: c.Structure) -> None:
