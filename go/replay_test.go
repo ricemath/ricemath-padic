@@ -111,18 +111,11 @@ func errorOK(want string, got error) bool {
 func replay(t replayTesting, function string, f func(uint64, []string) ([]string, error)) replayReport {
 	t.Helper()
 	report := replayReport{}
-	table, err := fixture.Read("../tests/fixtures/exact.tsv")
-	if err != nil {
-		finish(t, []string{err.Error()})
-		report.WorstError = 1
-		return report
-	}
+	table := fixtureValue(fixture.Read("../tests/fixtures/exact.tsv"))
 	cf, cc, cp, ca := table.Col("function"), table.Col("case"), table.Col("p"), table.Col("args")
 	ce, co, cx := table.Col("error"), table.Col("o"), table.Col("x")
 	if cf < 0 || cc < 0 || cp < 0 || ca < 0 || ce < 0 || co < 0 || cx < 0 {
-		finish(t, []string{"exact.tsv: missing column"})
-		report.WorstError = 1
-		return report
+		panic("exact.tsv: missing column")
 	}
 	var failures []string
 	for _, r := range table.Rows {

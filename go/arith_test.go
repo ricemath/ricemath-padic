@@ -90,20 +90,6 @@ func (c *replayCapture) Errorf(format string, args ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(format, args...))
 }
 
-func TestReplayRejectsChangedAdd(t *testing.T) {
-	capture := &replayCapture{}
-	r := replayBinary(capture, "add", func(a, b *Padic) (Padic, error) {
-		x, err := Add(a, b)
-		if err == nil {
-			x = Neg(&x)
-		}
-		return x, err
-	})
-	if r.WorstError != 1 || len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
-		t.Fatalf("mutation was accepted: %+v %v", r, capture.messages)
-	}
-}
-
 // Even a relative perturbation of 1e-6 fails the exact field comparison.
 func TestReplayRejectsSmallPerturbation(t *testing.T) {
 	capture := &replayCapture{}

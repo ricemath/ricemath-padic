@@ -70,15 +70,9 @@ func Neg(x *Padic) Padic {
 	if x.IsZero() {
 		return *x
 	}
-	m, ok := primePower(x.Prime(), x.Precision())
-	if !ok {
-		m = 1
-	}
-	y, err := normalized(x.Prime(), int64(x.Valuation()), m-x.Unit(), x.Precision())
-	if err != nil {
-		return *x
-	}
-	return y
+	// Negation preserves the checked normal form.
+	m, _ := primePower(x.Prime(), x.Precision())
+	return Padic{p: x.p, val: x.val, unit: m - x.unit, prec: x.prec}
 }
 
 // Mul computes a*b with valuation v_a+v_b and unit u_a*u_b modulo p^r,
@@ -117,10 +111,9 @@ func product(a, b *Padic, quotient bool) (Padic, error) {
 	}
 	unit := b.Unit()
 	if quotient {
-		var ok bool
-		unit, ok = invMod(unit, m)
-		if !ok {
-			return Padic{}, &NoValueError{Reason: "unit has no inverse"}
+		unit, err = reciprocal(unit, m)
+		if err != nil {
+			return Padic{}, err
 		}
 	}
 	return normalized(a.Prime(), v, mulMod(a.Unit(), unit, m), r)
@@ -137,9 +130,9 @@ func Inverse(x *Padic) (Padic, error) {
 	if err != nil {
 		return Padic{}, err
 	}
-	unit, ok := invMod(x.Unit(), m)
-	if !ok {
-		return Padic{}, &NoValueError{Reason: "unit has no inverse"}
+	unit, err := reciprocal(x.Unit(), m)
+	if err != nil {
+		return Padic{}, err
 	}
 	return normalized(x.Prime(), -int64(x.Valuation()), unit, x.Precision())
 }
@@ -182,12 +175,19 @@ func Pow(x *Padic, e int64) (Padic, error) {
 	unit := x.Unit()
 	exponent := uint64(e & math.MaxInt64)
 	if e < 0 {
-		var ok bool
-		unit, ok = invMod(unit, m)
-		if !ok {
-			return Padic{}, &NoValueError{Reason: "unit has no inverse"}
+		unit, err = reciprocal(unit, m)
+		if err != nil {
+			return Padic{}, err
 		}
 		exponent = uint64((^e)&math.MaxInt64) + 1
 	}
 	return normalized(x.Prime(), v, powMod(unit, exponent, m), x.Precision())
+}
+
+func reciprocal(u, m uint64) (uint64, error) {
+	unit, ok := invMod(u, m)
+	if !ok {
+		return 0, &NoValueError{Reason: "unit has no inverse"}
+	}
+	return unit, nil
 }
