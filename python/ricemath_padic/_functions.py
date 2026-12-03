@@ -3,7 +3,7 @@
 
 import ctypes as c
 from collections.abc import Callable
-from dataclasses import astuple, make_dataclass
+from dataclasses import astuple, is_dataclass, make_dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
@@ -21,33 +21,19 @@ RootValuation = make_dataclass(
 RESULTS = {Value: Padic, CVertex: Vertex, CRootValuation: RootValuation}
 FUNCTIONS = dict(
     item.split(":")
-    for item in [
-        "add:a,b",
-        "sub:a,b",
-        "neg:x",
-        "mul:a,b",
-        "div:a,b",
-        "inverse:x",
-        "pow:x,e",
-        "from_integer:p,n,prec",
-        "from_rational:p,num,den,prec",
-        "digits:x,out",
-        "from_digits:p,val,digits",
-        "to_rational:x",
-        "mahler_coefficients:values,out",
-        "mahler_values:coeffs,out",
-        "roots_mod_p:p,coeffs,out",
-        "hensel_lift:p,coeffs,a0,prec",
-        "hensel_lift_general:p,coeffs,a0,k,prec",
-        "simple_roots:p,coeffs,prec,out",
-        "newton_polygon:p,coeffs,out",
-        "root_valuations:p,coeffs,out",
-        "roots_in_zp:p,coeffs,prec,out",
-    ]
+    for item in (
+        "add:a,b sub:a,b neg:x "
+        "mul:a,b div:a,b inverse:x "
+        "pow:x,e from_integer:p,n,prec from_rational:p,num,den,prec "
+        "digits:x,out from_digits:p,val,digits to_rational:x "
+        "mahler_coefficients:values,out mahler_values:coeffs,out roots_mod_p:p,coeffs,out "
+        "hensel_lift:p,coeffs,a0,prec hensel_lift_general:p,coeffs,a0,k,prec simple_roots:p,coeffs,prec,out "
+        "newton_polygon:p,coeffs,out root_valuations:p,coeffs,out roots_in_zp:p,coeffs,prec,out "
+    ).split()
 )
 
 
-def integer(value: int, kind: type) -> object:
+def integer(value: int, kind: type) -> int:
     """Convert exactly; reject values that ctypes would silently wrap.
 
     Raises:
@@ -62,11 +48,15 @@ def integer(value: int, kind: type) -> object:
     return value
 
 
-def convert(value: object, kind: type) -> object:
+def convert(value: object, kind: type) -> c.Structure | int:
     """Marshal a scalar, signed int128, or frozen result struct."""
     if kind is Value:
+        assert is_dataclass(value) and not isinstance(value, type)
         fields = astuple(value)
-        return Value(*(integer(v, t) for v, (_, t) in zip(fields, Value._fields_, strict=True)))
+        return Value(
+            *(integer(v, t) for v, t in zip(fields, (f[1] for f in Value._fields_), strict=True))
+        )
+    assert isinstance(value, int)
     if kind is Int128:
         bits = value.to_bytes(16, "little", signed=True)
         return Int128.from_buffer_copy(bits)
@@ -76,10 +66,10 @@ def convert(value: object, kind: type) -> object:
 def result(value: object) -> object:
     """Convert a C result to an immutable Python value."""
     kind = type(value)
-    if kind is Int128:
+    if isinstance(value, Int128):
         return int.from_bytes(bytes(value), "little", signed=True)
-    if kind in RESULTS:
-        return RESULTS[kind](*(getattr(value, n) for n, _ in kind._fields_))
+    if isinstance(value, c.Structure) and kind in RESULTS:
+        return RESULTS[type(value)](*(getattr(value, f[0]) for f in value._fields_))
     return value
 
 
@@ -109,7 +99,9 @@ def factory(name: str, parameters: str) -> Callable:
                 wire.extend((buffer, len(value)))
                 next(types)
             elif kind in {c.POINTER(Value), c.POINTER(Int128)}:
-                wire.append(c.byref(convert(value, kind._type_)))
+                converted = convert(value, kind._type_)
+                assert isinstance(converted, c.Structure)
+                wire.append(c.byref(converted))
             else:
                 wire.append(convert(value, kind))
         if not outputs:
@@ -127,8 +119,12 @@ def factory(name: str, parameters: str) -> Callable:
         return values[0] if len(values) == 1 else values
 
     function.__name__ = name
-    function.__doc__ = f"Call {name}({parameters}); fill out and return its count when supplied."
-    function.__signature__ = signature
+    setattr(
+        function,
+        "__doc__",
+        f"Call {name}({parameters}); fill out and return its count when supplied.",
+    )
+    setattr(function, "__signature__", signature)
     return function
 
 
