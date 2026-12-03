@@ -58,6 +58,13 @@ fn core<T>(r: Result<T, Error>, inputs: &[&str]) -> Result<T, Fault> { r.map_err
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
     if args.len() > LIMIT { return Err(bad()); }
+    let valid = match function {
+        0..=3 => args.len()==8, 4|5|22|24 => args.len()==4, 10 => args.len()==5,
+        13 => args.len()==4, 14 => args.len()==6, 23 => args.len()>=2,
+        25|31|32 => !args.is_empty(), 26 => args.len()>=3, 27|33 => args.len()>=2,
+        30 => args.len()>=4, 28|29 => args.len()%4==0, _ => false,
+    };
+    if !valid { return Err(bad()); }
     let mut staged = Vec::new();
     dispatch(function, &mut Input(args), &mut staged)?;
     *out = staged;
@@ -225,7 +232,7 @@ mod tests {
     #[test]
     fn framing_and_details() {
         let mut s=State { args:vec![],out:vec![1.0],detail:empty_detail() };
-        for f in 0..49 { assert_eq!(run(&mut s,f),100); assert!(s.out.is_empty()); }
+        for f in 0..49 { assert_eq!(run(&mut s,f),if f==28 || f==29 { 257 } else { 100 }); assert!(s.out.is_empty()); }
         for (f,args,inputs,err) in [
             (13,vec![f64::from_bits(4),0.0,0.0,4.0],vec!["p","n","prec"],convert::from_integer(4,0,4).unwrap_err()),
             (23,vec![f64::from_bits(4),0.0],vec!["p","val","digits"],expansion::from_digits(4,0,&[]).unwrap_err()),
