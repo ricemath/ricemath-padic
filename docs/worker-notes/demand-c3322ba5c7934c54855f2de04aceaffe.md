@@ -20,3 +20,6 @@ Writable caches resolved the Go tooling failure: staticcheck and golangci-lint p
 Go race tests passed (28.6 seconds); cross builds are running before Perl verification. No task code changed during the gate retry.
 Go cross builds and Perl syntax/POD checks passed. Final Perl lint, formatting, and full prove suite are the remaining gate checks.
 Every Perl file passed perlcritic and perltidy. Full prove is active; its first distribution and value tests passed.
+Full prove passed arithmetic (1456 rows) and conversion (1193 rows); remaining polynomial/root/logexp replay tests are running before the new checks.
+Full prove passed Hensel (1446 rows) and roots. Final status review shows no generated distribution files in the checkout; awaiting the final logarithm/gamma replay and gate result.
+COMPLETE: gate exited 0 with final line GATE GREEN using temporary writable lint caches. All 9 Perl test files passed (6291 assertions), including 20-docs.t and 21-dist.t. README adds exactly one line, diff whitespace checks pass, and no distribution artifacts remain in the checkout.
