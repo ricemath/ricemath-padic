@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """Table-driven wrappers preserving Rust argument names and output buffers."""
 
 import ctypes as c
@@ -6,20 +7,42 @@ from dataclasses import astuple, make_dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import LIB, Detail, Int128, RootValuation as CRootValuation, Value, Vertex as CVertex
+from ._native import LIB, Detail, Int128, Value
+from ._native import RootValuation as CRootValuation
+from ._native import Vertex as CVertex
 
 Padic = make_dataclass("Padic", [(n, int) for n in ("p", "unit", "val", "prec")], frozen=True)
 Vertex = make_dataclass("Vertex", [(n, int) for n in ("degree", "valuation")], frozen=True)
-RootValuation = make_dataclass("RootValuation", [(n, int) for n in
-                              ("numerator", "denominator", "multiplicity")], frozen=True)
+RootValuation = make_dataclass(
+    "RootValuation", [(n, int) for n in ("numerator", "denominator", "multiplicity")], frozen=True
+)
 RESULTS = {Value: Padic, CVertex: Vertex, CRootValuation: RootValuation}
-FUNCTIONS = dict(item.split(":") for item in """
-add:a,b sub:a,b neg:x mul:a,b div:a,b inverse:x pow:x,e
-from_integer:p,n,prec from_rational:p,num,den,prec digits:x,out from_digits:p,val,digits
-to_rational:x mahler_coefficients:values,out mahler_values:coeffs,out roots_mod_p:p,coeffs,out
-hensel_lift:p,coeffs,a0,prec hensel_lift_general:p,coeffs,a0,k,prec simple_roots:p,coeffs,prec,out
-newton_polygon:p,coeffs,out root_valuations:p,coeffs,out roots_in_zp:p,coeffs,prec,out
-""".split())
+FUNCTIONS = dict(
+    item.split(":")
+    for item in [
+        "add:a,b",
+        "sub:a,b",
+        "neg:x",
+        "mul:a,b",
+        "div:a,b",
+        "inverse:x",
+        "pow:x,e",
+        "from_integer:p,n,prec",
+        "from_rational:p,num,den,prec",
+        "digits:x,out",
+        "from_digits:p,val,digits",
+        "to_rational:x",
+        "mahler_coefficients:values,out",
+        "mahler_values:coeffs,out",
+        "roots_mod_p:p,coeffs,out",
+        "hensel_lift:p,coeffs,a0,prec",
+        "hensel_lift_general:p,coeffs,a0,k,prec",
+        "simple_roots:p,coeffs,prec,out",
+        "newton_polygon:p,coeffs,out",
+        "root_valuations:p,coeffs,out",
+        "roots_in_zp:p,coeffs,prec,out",
+    ]
+)
 
 
 def integer(value: int, kind: type) -> object:
@@ -27,6 +50,7 @@ def integer(value: int, kind: type) -> object:
 
     Raises:
         OverflowError: The integer does not fit the C argument.
+
     """
     width = c.sizeof(kind) * 8
     signed = kind(-1).value < 0
@@ -95,7 +119,7 @@ def factory(name: str, parameters: str) -> Callable:
         check(native(*wire, c.byref(detail)), detail)
         if "out" in bound:
             target, buffer, count = outputs[0]
-            target[:count.value] = [result(buffer[i]) for i in range(count.value)]
+            target[: count.value] = [result(buffer[i]) for i in range(count.value)]
             return count.value
         values = tuple(result(v) for v in outputs)
         return values[0] if len(values) == 1 else values

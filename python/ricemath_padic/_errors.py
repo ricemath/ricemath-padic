@@ -1,9 +1,11 @@
+# Copyright 2026 Kevin J. Rice
 """Per-call C fault metadata and Python exception classes."""
 
 from enum import IntEnum
 
 from ._native import LIB, Detail
 
+POSITION_BASE = 1 << 8
 Kind = IntEnum("Kind", "INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR")
 
 
@@ -17,7 +19,7 @@ class PadicError(Exception):
         self.kind_name = LIB.rm_padic_error_kind_name(status).decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >= POSITION_BASE else None
         for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
@@ -49,6 +51,7 @@ def check(code: int, detail: Detail) -> None:
 
     Raises:
         PadicError: The status indicates failure.
+
     """
     if code:
         classes = (InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError)
