@@ -122,7 +122,7 @@ fn main() {
             };
             let p: u64 = num(col[if has_case { 2 } else { 1 }]);
             let case = if has_case { col[1] } else { "-" };
-            let fields: Vec<&str> = arg_cols.iter().flat_map(|&i| col[i].split(';')).filter(|s| *s != "-").collect();
+            let fields: Vec<&str> = arg_cols.iter().flat_map(|&i| col[i].split(';')).filter(|s| !matches!(*s, "-" | "")).collect();
             let args = encode(name, p, &fields);
             let mut out = Vec::new();
             let (status, field) = match call(u32::try_from(number).unwrap_or(0), &args, &mut out) {
