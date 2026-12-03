@@ -12,3 +12,4 @@ Kept the prescribed PadicAbs export as a function value to satisfy the unchanged
 Six Go files are 532 lines versus the required 400; all 17 exported functions and fixture routes are retained. Full gate still running.
 Optional property ports omitted for size: logarithm_product, exponential_sum, logarithm_exponential, teichmuller_logarithm, valuation_identities, factorial_and_binomial, functional_equation, endpoints_and_reflection. Boundary ports must be preserved separately.
 Gate reached Go staticcheck after passing Rust/C checks; staticcheck failed on its read-only global cache. Rerunning with temporary caches, without changing gate configuration.
+Focused race tests passed on the final implementation and restored boundary tests: 628 exact rows, 1121 supplemental rows, and 46-function coverage. Final count: 399 production lines plus 165 test lines.
