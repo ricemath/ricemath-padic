@@ -2,7 +2,7 @@ package padic
 
 func seriesSplit(p, k uint64) (uint32, uint64) {
 	v := uint32(0)
-	for k%p == 0 {
+	for k != 0 && k%p == 0 {
 		k /= p
 		v++
 	}
@@ -11,86 +11,57 @@ func seriesSplit(p, k uint64) (uint32, uint64) {
 
 // Series denominators have all p factors removed; validated root indices are coprime to p.
 
-func log1p(p, t uint64, r uint32) uint64 {
-	if t == 0 {
-		return 0
-	}
+// series sums log(1+t) or exp(t), removing p factors before inverting denominators.
+func series(p, u uint64, v, r uint32, exponential bool) uint64 {
 	m, _ := primePower(p, r)
-	s, unit := seriesSplit(p, t)
-	power, sum := uint64(1), uint64(0)
+	power, denominator, sum, valuation := uint64(1), uint64(1), uint64(0), uint32(0)
+	if exponential {
+		sum = 1
+	}
 	for k := uint32(1); k <= 2*r+70; k++ {
-		power = mulMod(power, unit, m)
-		v, denominator := seriesSplit(p, uint64(k))
-		exponent := k*s - v
+		power = mulMod(power, u, m)
+		w, d := seriesSplit(p, uint64(k))
+		if exponential {
+			denominator = mulMod(denominator, d, m)
+			valuation += w
+		} else {
+			denominator, valuation = d, w
+		}
+		exponent := k*v - valuation
 		if exponent < r {
 			inv, _ := invMod(denominator, m)
 			scale, _ := primePower(p, exponent)
 			term := mulMod(mulMod(power, inv, m), scale, m)
-			if k%2 == 1 {
-				sum = (sum + term) % m
-			} else {
-				sum = (sum + m - term) % m
+			if !exponential && k%2 == 0 {
+				term = m - term
 			}
+			sum = (sum + term) % m
 		}
 	}
 	return sum
 }
 
-// Log returns the Iwasawa logarithm, log(p)=log(-1)=0, using the unit part and the series sum (-1)^(k+1)t^k/k. Its absolute precision is the input relative count of base-p digits. NoValueError reports zero.
+// Log returns log(p^v*u)=log(u/omega(u)), with r absolute base-p digits. NoValueError reports zero.
 func Log(x *Padic) (Padic, error) {
 	if x.IsZero() {
 		return Padic{}, &NoValueError{Reason: "the logarithm of zero is not defined"}
 	}
-	p, r, u := x.Prime(), x.Precision(), x.Unit()
-	m, _ := primePower(p, r)
-	w := uint64(1)
-	if p == 2 {
-		if r != 1 {
-			w = u
-			if u%4 != 1 {
-				w = m - u
-			}
-		}
-	} else {
-		w = powMod(u, p-1, m)
-	}
-	value := log1p(p, w-1, r)
-	if p != 2 {
-		inv, _ := invMod(p-1, m)
-		value = mulMod(value, inv, m)
-	}
-	return normalized(p, 0, value, r)
+	principal, _ := PrincipalUnit(x)
+	v, u := seriesSplit(x.p, principal.unit-1)
+	return normalized(x.p, 0, series(x.p, u, v, x.prec, false), x.prec)
 }
 
-// Exp returns sum x^k/k!, a unit with min(A,top) relative base-p digits, where p^top<=2^62. NoValueError reports valuation below 1 (odd p) or 2 (p=2), including a zero whose error exponent is below that bound.
+// Exp returns sum x^k/k!, with min(A,top) base-p digits, p^top<=2^62. NoValueError reports v<1 (odd p) or v<2 (p=2).
 func Exp(x *Padic) (Padic, error) {
-	p, lowest := x.Prime(), int32(1)
-	if p == 2 {
+	lowest := int32(1)
+	if x.p == 2 {
 		lowest = 2
 	}
-	if x.Valuation() < lowest {
+	if x.val < lowest {
 		return Padic{}, &NoValueError{Reason: "the input is outside the exponential convergence disc"}
 	}
 	b := cappedPrecision(x, maxModulus)
-	m, _ := primePower(p, b)
-	if x.IsZero() {
-		return normalized(p, 0, 1, b)
-	}
-	power, factorialUnit, sum := uint64(1), uint64(1), uint64(1)
-	factorialVal := uint32(0)
-	for k := uint32(1); k <= 2*b+1; k++ {
-		power = mulMod(power, x.Unit(), m)
-		v, u := seriesSplit(p, uint64(k))
-		factorialUnit = mulMod(factorialUnit, u, m)
-		factorialVal += v
-		exponent := int64(k)*int64(x.Valuation()) - int64(factorialVal)
-		if exponent < int64(b) {
-			inv, _ := invMod(factorialUnit, m)
-			scale, _ := primePower(p, uint32(exponent&63))
-			sum = (sum + mulMod(mulMod(power, inv, m), scale, m)) % m
-		}
-	}
-	return normalized(p, 0, sum, b)
+	return normalized(x.p, 0, series(x.p, x.unit, uint32(x.val&0x7fffffff), b, true), b)
 }
 
 // PrincipalUnit returns u/omega(u) at odd p, or the sign of u congruent to 1 mod 4 at 2, retaining r relative base-p digits. NoValueError reports zero.
@@ -106,10 +77,7 @@ func PrincipalUnit(x *Padic) (Padic, error) {
 			value = m - u
 		}
 	} else {
-		w, err := Teichmuller(p, u%p, r)
-		if err != nil {
-			return Padic{}, err
-		}
+		w, _ := Teichmuller(p, u%p, r)
 		inv, _ := invMod(w.Unit(), m)
 		value = mulMod(u, inv, m)
 	}
@@ -207,10 +175,7 @@ func NthRoot(x *Padic, n uint64) (Padic, error) {
 	}
 	p, r := x.Prime(), x.Precision()
 	m, _ := primePower(p, r)
-	principal, err := PrincipalUnit(x)
-	if err != nil {
-		return Padic{}, err
-	}
+	principal, _ := PrincipalUnit(x)
 	torsion := uint64(1)
 	if p == 2 {
 		if r != 1 && x.Unit()%4 != 1 {
@@ -224,16 +189,10 @@ func NthRoot(x *Padic, n uint64) (Padic, error) {
 		if b == p {
 			return Padic{}, &NoValueError{Reason: "no root residue exists"}
 		}
-		w, e := Teichmuller(p, b, r)
-		if e != nil {
-			return Padic{}, e
-		}
+		w, _ := Teichmuller(p, b, r)
 		torsion = w.Unit()
 	}
-	root, err := PrincipalRoot(&principal, n)
-	if err != nil {
-		return Padic{}, err
-	}
+	root, _ := PrincipalRoot(&principal, n)
 	v := int64(x.Valuation())
 	if n > uint64(maxValuation) {
 		v = 0
