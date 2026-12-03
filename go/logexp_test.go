@@ -70,15 +70,6 @@ func TestPrincipalUnitUnitPowerPrincipalRootNthRootIsNthPowerReplay(t *testing.T
 	}
 }
 
-func integralResidue(x Padic, digits uint32) uint64 {
-	m, _ := primePower(x.Prime(), digits)
-	if x.IsZero() {
-		return 0
-	}
-	scale, _ := primePower(x.Prime(), uint32(x.Valuation()&0x7fffffff))
-	return mulMod(x.Unit(), scale, m)
-}
-
 func TestLogarithmProductExponentialSumLogarithmExponentialTeichmullerLogarithm(t *testing.T) {
 	for _, p := range []uint64{2, 3, 5} {
 		m, _ := primePower(p, 8)

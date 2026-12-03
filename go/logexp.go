@@ -71,14 +71,7 @@ func Exp(x *Padic) (Padic, error) {
 	if x.Valuation() < lowest {
 		return Padic{}, &NoValueError{Reason: "the input is outside the exponential convergence disc"}
 	}
-	top := uint32(0)
-	for {
-		if _, ok := primePower(p, top+1); !ok {
-			break
-		}
-		top++
-	}
-	b := min(uint32(x.AbsolutePrecision()&0x7fffffff), top)
+	b := cappedPrecision(x, maxModulus)
 	m, _ := primePower(p, b)
 	if x.IsZero() {
 		return normalized(p, 0, 1, b)
@@ -152,11 +145,7 @@ func UnitPower(x, a *Padic) (Padic, error) {
 	}
 	b := uint32(min(int64(x.Precision()), int64(a.AbsolutePrecision())+int64(s)) & 63)
 	m, _ := primePower(p, b)
-	exponent := uint64(0)
-	if !a.IsZero() && int64(a.Valuation()) < int64(b) {
-		scale, _ := primePower(p, uint32(a.Valuation()&0x7fffffff))
-		exponent = mulMod(a.Unit(), scale, m)
-	}
+	exponent := integralResidue(*a, b)
 	return normalized(p, 0, powMod(x.Unit(), exponent, m), b)
 }
 
@@ -252,4 +241,24 @@ func NthRoot(x *Padic, n uint64) (Padic, error) {
 		v /= int64(n)
 	}
 	return normalized(p, v, mulMod(torsion, root.Unit(), m), r)
+}
+
+// cappedPrecision requires positive absolute precision.
+func cappedPrecision(x *Padic, limit uint64) uint32 {
+	top, power := uint32(0), uint64(1)
+	for power <= limit/x.Prime() {
+		power *= x.Prime()
+		top++
+	}
+	return min(uint32(x.AbsolutePrecision()&0x7fffffff), top)
+}
+
+// integralResidue requires an integral input, and avoids forming p^v when v >= digits.
+func integralResidue(x Padic, digits uint32) uint64 {
+	if x.IsZero() || int64(x.Valuation()) >= int64(digits) {
+		return 0
+	}
+	m, _ := primePower(x.Prime(), digits)
+	scale, _ := primePower(x.Prime(), uint32(x.Valuation()&0x7fffffff))
+	return mulMod(x.Unit(), scale, m)
 }

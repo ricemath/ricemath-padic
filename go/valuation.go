@@ -23,8 +23,11 @@ func RationalValuation(p uint64, num, den *big.Int) (int32, error) {
 		return 0, err
 	}
 	v, err := Valuation(p, num)
+	if err != nil {
+		return 0, err
+	}
 	w, _ := splitValuation(p, den)
-	return int32(v&127) - int32(w&127), err
+	return int32(v&127) - int32(w&127), nil
 }
 
 func checkFraction(p uint64, num, den *big.Int) error {
