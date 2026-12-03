@@ -1,9 +1,10 @@
 # Copyright 2026 Kevin J. Rice
 """Per-call C fault metadata and Python exception classes."""
 
+import ctypes as c
 from enum import IntEnum
 
-from ._native import LIB, Detail
+from ._native import LIB
 
 POSITION_BASE = 1 << 8
 Kind = IntEnum("Kind", "INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR")
@@ -12,11 +13,11 @@ Kind = IntEnum("Kind", "INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
 class PadicError(Exception):
     """A C failure, including only the numeric fields marked by the detail mask."""
 
-    def __init__(self, status: int, detail: Detail) -> None:
+    def __init__(self, status: int, detail: c.Structure) -> None:
         """Copy the detail so subsequent calls cannot change this exception."""
         self.status = status
         self.kind = Kind(status & 255)
-        self.kind_name = LIB.rm_padic_error_kind_name(status).decode()
+        setattr(self, "kind_name", LIB.rm_padic_error_kind_name(status).decode())
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
         self.position = (status >> 8) - 1 if status >= POSITION_BASE else None
@@ -46,7 +47,7 @@ class UnknownError(PadicError):
     """The C boundary reported an unknown error."""
 
 
-def check(code: int, detail: Detail) -> None:
+def check(code: int, detail: c.Structure) -> None:
     """Raise the exception matching a nonzero C status.
 
     Raises:
