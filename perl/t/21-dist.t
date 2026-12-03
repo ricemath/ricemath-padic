@@ -1,7 +1,8 @@
 package main;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp         qw(croak);
+use Archive::Tar ();
 use Test2::V0;
 use File::Copy qw(copy);
 use File::Path qw(make_path);
@@ -44,6 +45,15 @@ for my $command (
 }
 my @archives = glob 'Math-RiceMath-Padic-*.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball produced outside the source tree' );
+my $archive = Archive::Tar->new;
+if ( $archive->read( $archives[0], 1 ) ) {
+    my %packed = map { $_ => 1 } $archive->list_files;
+    my $prefix = $archives[0] =~ s/\.tar\.gz\z//msxr;
+    ok( $packed{"$prefix/$_"}, "$_ included in tarball" ) for @files;
+}
+else {
+    fail('distribution tarball is readable');
+}
 chdir $cwd or croak "restore directory: $!";
 done_testing;
 1;

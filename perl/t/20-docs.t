@@ -10,7 +10,7 @@ use Math::RiceMath::Padic ();
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
-    local $/;
+    local $/ = undef;
     my $text = <$fh>;
     close $fh or croak "close $path: $!";
     return $text;
@@ -21,8 +21,8 @@ my $doc    = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my ($code) = $doc =~ m{```perl\n(.*?)```}msx;
 is( $code, read_text($script), 'document Perl block equals the example script' );
-my ($expected)
-    = $doc =~ m{<!--\ expected\ output\ of\ perl/examples/example\.pl\ -->\n\n```text\n(.*?)```}msx;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $doc =~ m{\Q$marker\E\n\n```text\n(.*?)```}msx;
 ok( defined $expected, 'expected output marker has a text block' );
 open my $run, '-|', $^X, "-I$root/perl/lib", $script or croak "run example: $!";
 my @actual = <$run>;

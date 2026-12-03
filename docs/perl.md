@@ -185,6 +185,7 @@ this document and checks all export names. `21-dist.t` runs `perl Makefile.PL`,
 The following block is exactly `perl/examples/example.pl`:
 
 ```perl
+package main;
 use strict;
 use warnings;
 use Carp                             qw(croak);
@@ -204,9 +205,9 @@ printf "v_5(250): %d\n", valuation( 5, 250 );
 my $root = hensel_lift( 5, [ -1, 0, 1 ], 1, 4 );
 printf "lift of x^2 - 1: unit=%d precision=%d\n", $root->unit, $root->precision;
 
-eval { valuation( 5, 0 ) };
-my $error = $@;
-if ( ref $error && $error->isa('Math::RiceMath::Padic::Error::NoValue') ) {
+my $succeeded = eval { valuation( 5, 0 ); 1 };
+my $error     = $@;
+if ( !$succeeded && ref $error && $error->isa('Math::RiceMath::Padic::Error::NoValue') ) {
     printf "caught: %s\n", $error->kind;
 }
 else {
