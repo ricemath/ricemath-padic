@@ -1471,8 +1471,8 @@ pub unsafe extern "C" fn rm_padic_square_class(x: *const RmPadicValue, out: *mut
 #[doc = "Compute `form_discriminant` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
 pub unsafe extern "C" fn rm_padic_form_discriminant(diag: *const RmPadicValue, diag_len: usize, out: *mut RmPadicInt128, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["diag","diag_len","out"], &[diag.is_null(),false,out.is_null()], || {
     let inputs=&["diag","diag_len","out"];
-    if diag_len > 64 { return Err(fault_of(&Error::InvalidInput { name: "diag", reason: "must have 1 to 64 entries" },inputs)); }
-    let input=read_array!(diag,diag_len); let mut xs=[Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;64];
+    if diag_len > 8 { return Err(fault_of(&Error::InvalidInput { name: "diag", reason: "must contain 1 to 8 entries" },inputs)); }
+    let input=read_array!(diag,diag_len); let mut xs=[Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;8];
     for (dest,v) in xs.iter_mut().zip(input) { *dest=padic_of(v).map_err(|e| { let mut fault=fault_of(&e,&[]); fault.code=257; fault })?; }
     let r=roots::form_discriminant(xs.split_at(diag_len).0).map_err(|e| fault_of(&e,inputs))?;
     write!(out,int128_from_i128(r)); Ok(()) }),detail) }
@@ -1481,8 +1481,8 @@ pub unsafe extern "C" fn rm_padic_form_discriminant(diag: *const RmPadicValue, d
 #[doc = "Compute `hasse_invariant` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
 pub unsafe extern "C" fn rm_padic_hasse_invariant(diag: *const RmPadicValue, diag_len: usize, out: *mut i32, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["diag","diag_len","out"], &[diag.is_null(),false,out.is_null()], || {
     let inputs=&["diag","diag_len","out"];
-    if diag_len > 64 { return Err(fault_of(&Error::InvalidInput { name: "diag", reason: "must have 1 to 64 entries" },inputs)); }
-    let input=read_array!(diag,diag_len); let mut xs=[Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;64];
+    if diag_len > 8 { return Err(fault_of(&Error::InvalidInput { name: "diag", reason: "must contain 1 to 8 entries" },inputs)); }
+    let input=read_array!(diag,diag_len); let mut xs=[Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;8];
     for (dest,v) in xs.iter_mut().zip(input) { *dest=padic_of(v).map_err(|e| { let mut fault=fault_of(&e,&[]); fault.code=257; fault })?; }
     let r=roots::hasse_invariant(xs.split_at(diag_len).0).map_err(|e| fault_of(&e,inputs))?;
     write!(out,i32::from(r)); Ok(()) }),detail) }
@@ -1491,8 +1491,8 @@ pub unsafe extern "C" fn rm_padic_hasse_invariant(diag: *const RmPadicValue, dia
 #[doc = "Compute `is_isotropic` with the core.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes; outputs and optional detail must not overlap inputs or each other."]
 pub unsafe extern "C" fn rm_padic_is_isotropic(diag: *const RmPadicValue, diag_len: usize, out: *mut i32, detail: *mut RmPadicErrorDetail) -> i32 { finish(call_fault(&["diag","diag_len","out"], &[diag.is_null(),false,out.is_null()], || {
     let inputs=&["diag","diag_len","out"];
-    if diag_len > 64 { return Err(fault_of(&Error::InvalidInput { name: "diag", reason: "must have 1 to 64 entries" },inputs)); }
-    let input=read_array!(diag,diag_len); let mut xs=[Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;64];
+    if diag_len > 8 { return Err(fault_of(&Error::InvalidInput { name: "diag", reason: "must contain 1 to 8 entries" },inputs)); }
+    let input=read_array!(diag,diag_len); let mut xs=[Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;8];
     for (dest,v) in xs.iter_mut().zip(input) { *dest=padic_of(v).map_err(|e| { let mut fault=fault_of(&e,&[]); fault.code=257; fault })?; }
     let r=roots::is_isotropic(xs.split_at(diag_len).0).map_err(|e| fault_of(&e,inputs))?;
     write!(out,i32::from(r)); Ok(()) }),detail) }
