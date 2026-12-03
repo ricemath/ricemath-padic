@@ -152,9 +152,8 @@ fields rather than using a tolerance. Overflow produces an error, never a wrappe
 
 From the repository root, run `nice -n 10 tools/gate.sh`. The Go tests replay
 `tests/fixtures/exact.tsv` and these tables under `tests/data/`:
-`mahler.tsv`, `general_hensel.tsv`, `newton_polygon.tsv`, `roots_in_zp.tsv`, `hilbert.tsv`,
-`quadratic_forms.tsv`, `factorial_unit.tsv`, `principal_unit.tsv`, `unit_power.tsv`,
-`principal_root.tsv`, and `nth_root.tsv`.
+`mahler.tsv`, `general_hensel.tsv`, `newton.tsv`, `roots_in_zp.tsv`, `hilbert.tsv`,
+`quadratic_form.tsv`, `factorial.tsv`, `unit_power.tsv`, and `nth_root.tsv`.
 
 The Go gate steps use the commands below. Optional lint tools run when installed. The gate uses
 `GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=` and checks that no `require` or `go.sum`
