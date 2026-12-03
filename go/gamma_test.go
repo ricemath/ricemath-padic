@@ -2,6 +2,7 @@ package padic
 
 import (
 	"io/fs"
+	"math/big"
 	"os"
 	"regexp"
 	"strings"
@@ -52,4 +53,48 @@ func TestMoritaGammaPrecisionAndInputBoundaries(t *testing.T) {
 	}
 	x = fixtureValue(NewPadic(5, 1<<30, 1, 1))
 	convertCheck(t, fixtureValue(MoritaGamma(&x)) == fixtureValue(NewPadic(5, 0, 1, 8)), x)
+}
+
+func TestMoritaGammaFunctionalEquation(t *testing.T) {
+	for _, p := range []uint64{3, 5, 7} {
+		m, _ := primePower(p, 4)
+		for n := int64(1); n < 200; n++ {
+			x := fixtureValue(FromInteger(p, big.NewInt(n), 4))
+			next := fixtureValue(FromInteger(p, big.NewInt(n+1), 4))
+			g, h := fixtureValue(MoritaGamma(&x)), fixtureValue(MoritaGamma(&next))
+			factor := uint64(n)
+			if factor%p == 0 {
+				factor = 1
+			}
+			convertCheck(t, h.Unit()%m == (m-factor*g.Unit()%m)%m && h.Valuation() == 0 && h.Precision() >= 4, p, n)
+		}
+	}
+}
+
+func TestMoritaGammaEndpointsAndReflection(t *testing.T) {
+	for _, p := range []uint64{3, 5, 7} {
+		m, _ := primePower(p, 4)
+		for n := int64(0); n <= 1; n++ {
+			x := fixtureValue(FromInteger(p, big.NewInt(n), 4))
+			want := uint64(1)
+			if n == 1 {
+				want = m - 1
+			}
+			convertCheck(t, fixtureValue(MoritaGamma(&x)) == fixtureValue(NewPadic(p, 0, want, 4)), p, n)
+		}
+		if p == 3 {
+			continue
+		}
+		for n := int64(-10); n < 10; n++ {
+			x := fixtureValue(FromInteger(p, big.NewInt(n), 4))
+			y := fixtureValue(FromInteger(p, big.NewInt(1-n), 4))
+			g, h := fixtureValue(MoritaGamma(&x)), fixtureValue(MoritaGamma(&y))
+			a := ((n-1)%int64(p)+int64(p))%int64(p) + 1
+			want := uint64(1)
+			if a%2 != 0 {
+				want = m - 1
+			}
+			convertCheck(t, g.Unit()*h.Unit()%m == want, p, n)
+		}
+	}
 }

@@ -53,7 +53,7 @@ func TestLogExpErrorsAndDiscBoundary(t *testing.T) {
 // logexpResidue reduces independently with integer arithmetic at a known precision.
 func logexpResidue(t *testing.T, x Padic, digits uint32) uint64 {
 	t.Helper()
-	convertCheck(t, x.AbsolutePrecision() >= int64(digits) && x.Valuation() >= 0, x)
+	convertCheck(t, int64(x.AbsolutePrecision()) >= int64(digits) && x.Valuation() >= 0, x)
 	m := new(big.Int).Exp(new(big.Int).SetUint64(x.Prime()), new(big.Int).SetUint64(uint64(digits)), nil)
 	scale := new(big.Int).Exp(new(big.Int).SetUint64(x.Prime()), big.NewInt(int64(x.Valuation())), m)
 	return new(big.Int).Mod(new(big.Int).Mul(scale, new(big.Int).SetUint64(x.Unit())), m).Uint64()
