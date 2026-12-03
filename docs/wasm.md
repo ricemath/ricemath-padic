@@ -7,7 +7,8 @@
 | 1: module ABI and 21 arithmetic, conversion, expansion and Hensel calls | Implemented |
 | 2: roots, logexp, valuation and gamma (25 calls) | Implemented |
 | 3: JavaScript wrapper and declarations | done |
-| 4–5: gate types/fixture replay; user documentation/calculator example | Planned |
+| 4: gate types/fixture replay | Implemented |
+| 5: user documentation/calculator example | Planned |
 
 ## Module ABI
 
@@ -182,3 +183,9 @@ and calls the same numbered dispatcher. It rejects unexpected errors and `BadCal
 then writes one `R` line per row and a final `END` count. The gate writes this stream
 to `target/wasm/fixture_results.tsv` and compares it with WebAssembly results under
 Node. Missing Node or the target produces `SKIPPED:` for this step.
+
+Validation replayed 6,821 fixture rows with equal bits in 34.27 seconds. Removing
+`Functions.add` made the types checker fail; swapping subtraction arguments only
+for WebAssembly made replay fail. Both mutations were restored. Isolated gate-step
+checks with Node absent and with the target absent each printed `SKIPPED:` and
+ended with `GATE GREEN`.
