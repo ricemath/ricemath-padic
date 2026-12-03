@@ -111,8 +111,7 @@ func generalDerivative(p uint64, c []int64, a0 uint64) (uint32, error) {
 }
 
 // HenselLiftGeneral lifts when v_p(f(a0))>2d, d=v_p(f'(a0)); prec counts absolute base-p digits.
-// InvalidInputError checks p, coeffs, k, a0<p^k, then prec and p^(prec+2d)<=2^62.
-// NoValueError means a zero derivative, failed Hensel condition, or signed 128-bit overflow.
+// InvalidInputError checks p, coeffs, k, a0<p^k, then prec and p^(prec+2d)<=2^62; NoValueError means zero derivatives, failed conditions or i128 overflow.
 func HenselLiftGeneral(p uint64, coeffs []int64, a0 uint64, k, prec uint32) (Padic, error) {
 	return henselLift(p, coeffs, a0, k, prec, false)
 }
