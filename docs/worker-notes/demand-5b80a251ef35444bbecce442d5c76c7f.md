@@ -7,3 +7,4 @@ Shared C Mahler wrappers and grouped reserved ABI table rows; preserving every f
 Consolidated C Mahler boundary and Wasm export macros; removed redundant count checks after framing validation. Focused test and formatter checks next.
 - 2026-12-03T13:21:56Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/include/ricemath_padic.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/wasm.md, docs/worker-notes/demand-5b80a251ef35444bbecce442d5c76c7f.md, perl/lib/Math/RiceMath/Padic/Arith.pm, perl/t/13-arith.t, tools/gen_capi.py.
 All six native tests and formatter check pass; reducing compact binding blocks and duplicate ABI table rows, keeping existing coverage.
+Gate running; generated header matches after macro parser boundary fix. Consolidated error-detail creation and retained all assertions.

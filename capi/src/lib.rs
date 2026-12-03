@@ -1382,24 +1382,16 @@ padic_mahler!("Compute Mahler coefficients of at most 64 values.", rm_padic_mahl
 #[rustfmt::skip]
 padic_mahler!("Compute Mahler values of at most 64 coefficients.", rm_padic_mahler_values, mahler_values, "coeffs");
 
-/// Lift a root satisfying the general Hensel condition.
-/// # Safety
-/// All non-null pointers must be aligned and valid for typed reads or writes.
-/// Coefficients have `coeffs_len` entries; outputs and optional detail must not overlap.
-#[rustfmt::skip]
-#[unsafe(no_mangle)]
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Lift a root satisfying the general Hensel condition.\n# Safety\nAll non-null pointers must be aligned and valid for typed reads or writes. Coefficients have `coeffs_len` entries; outputs and optional detail must not overlap."]
 pub unsafe extern "C" fn rm_padic_hensel_lift_general(p: u64, coeffs: *const i64, coeffs_len: usize,
     a0: u64, k: u32, prec: u32, out: *mut RmPadicValue, detail: *mut RmPadicErrorDetail) -> i32 { run!(detail; [p,coeffs,coeffs_len,a0,k,prec,out];
         [false,coeffs.is_null(),false,false,false,false,out.is_null()]; { let coeffs = read_array!(coeffs,coeffs_len);
         write!(out,value_of(&hensel::hensel_lift_general(p,coeffs,a0,k,prec)?));
     }) }
 
-/// Return `newton_polygon` in field order.
-/// # Safety
-/// All non-null pointers must be aligned and valid for the stated lengths.
-/// Outputs and optional detail storage must not overlap any input or each other.
-#[rustfmt::skip]
-#[unsafe(no_mangle)]
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Return `newton_polygon` in field order.\n# Safety\nAll non-null pointers must be aligned and valid for the stated lengths. Outputs and optional detail storage must not overlap any input or each other."]
 pub unsafe extern "C" fn rm_padic_newton_polygon(p: u64, coeffs: *const i64, coeffs_len: usize,
     out: *mut RmPadicVertex, out_len: usize, count: *mut usize, detail: *mut RmPadicErrorDetail) -> i32 {
     run!(detail; [p,coeffs,coeffs_len,out,out_len,count]; [false,coeffs.is_null(),false,out.is_null(),false,count.is_null()]; {
@@ -1407,12 +1399,8 @@ pub unsafe extern "C" fn rm_padic_newton_polygon(p: u64, coeffs: *const i64, coe
         copy_results!(buffer,n,out,count,|v: &(u32,u32)| RmPadicVertex { degree: v.0, valuation: v.1 });
     }) }
 
-/// Return `root_valuations` in field order.
-/// # Safety
-/// All non-null pointers must be aligned and valid for the stated lengths.
-/// Outputs and optional detail storage must not overlap any input or each other.
-#[rustfmt::skip]
-#[unsafe(no_mangle)]
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Return `root_valuations` in field order.\n# Safety\nAll non-null pointers must be aligned and valid for the stated lengths. Outputs and optional detail storage must not overlap any input or each other."]
 pub unsafe extern "C" fn rm_padic_root_valuations(p: u64, coeffs: *const i64, coeffs_len: usize,
     out: *mut RmPadicRootValuation, out_len: usize, count: *mut usize, detail: *mut RmPadicErrorDetail) -> i32 {
     run!(detail; [p,coeffs,coeffs_len,out,out_len,count]; [false,coeffs.is_null(),false,out.is_null(),false,count.is_null()]; {
@@ -1420,12 +1408,8 @@ pub unsafe extern "C" fn rm_padic_root_valuations(p: u64, coeffs: *const i64, co
         copy_results!(buffer,n,out,count,|v: &(i64,u64,u32)| RmPadicRootValuation { numerator: v.0, denominator: v.1, multiplicity: v.2 });
     }) }
 
-/// Return `roots_in_zp` in field order.
-/// # Safety
-/// All non-null pointers must be aligned and valid for the stated lengths.
-/// Outputs and optional detail storage must not overlap any input or each other.
-#[rustfmt::skip]
-#[unsafe(no_mangle)]
+#[rustfmt::skip] #[unsafe(no_mangle)]
+#[doc = "Return `roots_in_zp` in field order.\n# Safety\nAll non-null pointers must be aligned and valid for the stated lengths. Outputs and optional detail storage must not overlap any input or each other."]
 pub unsafe extern "C" fn rm_padic_roots_in_zp(p: u64, coeffs: *const i64, coeffs_len: usize,
     prec: u32, out: *mut RmPadicValue, out_len: usize, count: *mut usize, detail: *mut RmPadicErrorDetail) -> i32 {
     run!(detail; [p,coeffs,coeffs_len,prec,out,out_len,count]; [false,coeffs.is_null(),false,false,out.is_null(),false,count.is_null()]; {

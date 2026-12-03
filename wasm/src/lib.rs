@@ -1,6 +1,5 @@
 //! Plain numbered C ABI for the WebAssembly module; see docs/wasm.md.
-use core::cell::RefCell;
-use core::ffi::CStr;
+use core::{cell::RefCell, ffi::CStr};
 use ricemath_padic::{Error, Padic, arith, convert, expansion, hensel};
 use ricemath_padic_capi as c;
 /// Function numbers are stable indices, including calls reserved for part 2.
@@ -16,12 +15,10 @@ pub const FUNCTION_NAMES: [&CStr; 48] = [
     c"nth_root", c"hilbert_symbol", c"square_class", c"form_discriminant", c"hasse_invariant", c"is_isotropic",
 ];
 /// Malformed ABI input or a core error with C-compatible detail.
-#[derive(Debug)]
+#[rustfmt::skip] #[derive(Debug)]
 pub enum Fault {
-    /// Invalid framing, count, scalar, or unimplemented function number.
-    BadCall(&'static str),
-    /// Original C fault, including field, reason, and argument position.
-    Core(c::Fault),
+    #[doc = "Invalid framing, count, scalar, or unimplemented function number."] BadCall(&'static str),
+    #[doc = "Original C fault with field, reason and argument position."] Core(c::Fault),
 }
 const LIMIT: usize = 16_777_216;
 #[rustfmt::skip]
@@ -89,8 +86,7 @@ fn polynomial(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault
     match f { 26 | 30 => value(out,core(if f == 26 { hensel::hensel_lift(p,&cs,a0,prec) } else { hensel::hensel_lift_general(p,&cs,a0,k,prec) },inputs)?),
         25 => { let mut buf = [0;32]; let n = core(hensel::roots_mod_p(p,&cs,&mut buf), &["p","coeffs","coeffs_len","out"])?; out.extend(buf.iter().take(n).map(|v| f64::from_bits(*v))); },
         27 | 33 => { let mut buf = [core(Padic::zero(2,0), &[])?;32];
-            let n = core(if f == 27 { hensel::simple_roots(p,&cs,prec,&mut buf) }
-                else { hensel::roots_in_zp(p,&cs,prec,&mut buf) }, inputs)?;
+            let n = core(if f == 27 { hensel::simple_roots(p,&cs,prec,&mut buf) } else { hensel::roots_in_zp(p,&cs,prec,&mut buf) }, inputs)?;
             for x in buf.into_iter().take(n) { value(out,x); } },
         31 => { let mut buf = [(0,0);33]; let n = core(hensel::newton_polygon(p,&cs,&mut buf), &["p","coeffs","coeffs_len","out"])?; for (x,y) in buf.into_iter().take(n) { out.extend([f64::from(x),f64::from(y)]); } },
         _ => { let mut buf = [(0,0,0);33];
@@ -101,22 +97,19 @@ fn polynomial(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault
 pub const RM_PADIC_WASM_BAD_CALL: i32 = 100;
 #[rustfmt::skip]
 struct State { rejected: bool, args: Vec<f64>, out: Vec<f64>, detail: c::RmPadicErrorDetail }
-fn empty_detail() -> c::RmPadicErrorDetail {
-    c::fault_of(&Error::NoValue { reason: "" }, &[]).detail()
-}
-std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { rejected: false, args: Vec::new(), out: Vec::new(), detail: c::RmPadicErrorDetail { code: 0, ..empty_detail() } }); }
+#[rustfmt::skip]
+fn detail(code: i32, reason: &'static str) -> c::RmPadicErrorDetail { c::RmPadicErrorDetail { code, ..c::fault_of(&Error::NoValue { reason }, &[]).detail() } }
+std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { rejected: false, args: Vec::new(), out: Vec::new(), detail: detail(0, "") }); }
 fn address<T>(p: *const T) -> u32 {
     u32::try_from(p.addr() & 0xffff_ffff).unwrap_or(0)
 }
 #[rustfmt::skip]
-fn run(s: &mut State, f: u32) -> i32 { if s.rejected { s.out.clear(); s.detail = c::RmPadicErrorDetail { code: 100,
-        ..c::fault_of(&Error::NoValue { reason: "argument list exceeds limit" }, &[]).detail() }; return 100; }
+fn run(s: &mut State, f: u32) -> i32 { if s.rejected { s.out.clear(); s.detail = detail(100, "argument list exceeds limit"); return 100; }
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call(f,&s.args,&mut s.out)));
-    s.detail = match result { Ok(Ok(())) => c::RmPadicErrorDetail { code: 0, ..empty_detail() },
+    s.detail = match result { Ok(Ok(())) => detail(0, ""),
         Ok(Err(Fault::Core(e))) => e.detail(),
-        Ok(Err(Fault::BadCall(reason))) => c::RmPadicErrorDetail { code: 100,
-            ..c::fault_of(&Error::NoValue { reason }, &[]).detail() },
-        Err(_) => c::RmPadicErrorDetail { code: c::RM_PADIC_PANIC, ..empty_detail() } };
+        Ok(Err(Fault::BadCall(reason))) => detail(100, reason),
+        Err(_) => detail(c::RM_PADIC_PANIC, "") };
     if s.detail.code != 0 { s.out.clear(); }
     s.detail.code }
 // All exports share the same plain ABI; state remains private to the current thread.
@@ -154,8 +147,7 @@ mod tests {
     fn bits(v: &[f64]) -> Vec<u64> { v.iter().map(|x| x.to_bits()).collect() }
     fn check(f: u32, args: &[f64], expected: &[f64]) { let mut out = vec![1.0]; call(f,args,&mut out).unwrap(); assert_eq!(bits(&out),bits(expected)); }
     // Given valid calls, when dispatched, then every result slot equals the direct core bits.
-    #[test]
-    fn arithmetic_and_conversion() { let x = convert::from_integer(7,10,4).unwrap(); let y = convert::from_integer(7,3,4).unwrap();
+    #[test] fn arithmetic_and_conversion() { let x = convert::from_integer(7,10,4).unwrap(); let y = convert::from_integer(7,3,4).unwrap();
         let mut a=Vec::new(); value(&mut a,x); let mut b=a.clone(); value(&mut b,y);
         for (f,r) in [(0,arith::add(&x,&y)),(1,arith::sub(&x,&y)),(2,arith::mul(&x,&y)),
             (3,arith::div(&x,&y)),(4,Ok(arith::neg(&x))),(5,arith::inverse(&x)),(10,arith::pow(&x,-3))] { let mut args=if f<4 { b.clone() } else { a.clone() };
@@ -163,21 +155,17 @@ mod tests {
             let mut out=Vec::new(); value(&mut out,r.unwrap()); check(f,&args,&out); }
         for f in [13,14] { let mut args=vec![f64::from_bits(7)]; integer(&mut args,i128::MIN+1);
             if f==14 { integer(&mut args,3); } args.push(4.0);
-            let r=if f==13 { convert::from_integer(7,i128::MIN+1,4) }
-                else { convert::from_rational(7,i128::MIN+1,3,4) };
+            let r=if f==13 { convert::from_integer(7,i128::MIN+1,4) } else { convert::from_rational(7,i128::MIN+1,3,4) };
             let mut out=Vec::new(); value(&mut out,r.unwrap()); check(f,&args,&out); } }
-    #[test]
-    fn expansion_calls() { let x=convert::from_integer(7,10,4).unwrap(); let mut args=Vec::new(); value(&mut args,x);
+    #[test] fn expansion_calls() { let x=convert::from_integer(7,10,4).unwrap(); let mut args=Vec::new(); value(&mut args,x);
         let mut ds=[0;62]; let n=expansion::digits(&x,&mut ds).unwrap(); let expected: Vec<_>=ds.iter().take(n).map(|d| f64::from_bits(*d)).collect(); check(22,&args,&expected);
         let mut input=vec![f64::from_bits(7),0.0]; input.extend(&expected); check(23,&input,&args);
         let (n,d)=expansion::to_rational(&x).unwrap(); let mut out=Vec::new(); integer(&mut out,n); integer(&mut out,d); check(24,&args,&out);
         let xs=[x,arith::neg(&x)]; let mut input=Vec::new(); for v in xs { value(&mut input,v); }
         for f in [28,29] { let mut ys=xs;
-            let n=if f==28 { expansion::mahler_coefficients(&xs,&mut ys) }
-                else { expansion::mahler_values(&xs,&mut ys) }.unwrap();
+            let n=if f==28 { expansion::mahler_coefficients(&xs,&mut ys) } else { expansion::mahler_values(&xs,&mut ys) }.unwrap();
             let mut expected=Vec::new(); for v in ys.into_iter().take(n) { value(&mut expected,v); } check(f,&input,&expected); } }
-    #[test]
-    fn polynomial_calls() { let cs=[-2_i64,0,1];
+    #[test] fn polynomial_calls() { let cs=[-2_i64,0,1];
         for f in [25,26,27,30,31,32,33] { let mut args=vec![f64::from_bits(7)]; if f==26 || f==30 { args.push(f64::from_bits(3)); }
             if f==30 { args.push(1.0); }
             if matches!(f,26|27|30|33) { args.push(4.0); }
@@ -193,8 +181,7 @@ mod tests {
                     for (n,d,m) in buf.into_iter().take(n) { expected.extend([f64::from_bits(u64::from_ne_bytes(n.to_ne_bytes())),f64::from_bits(d),f64::from(m)]); } },
             } check(f,&args,&expected); } }
     // Given malformed lists or core errors, when run, then status/detail agree and results are empty.
-    #[test]
-    fn framing_and_details() { let mut s=State { rejected:false, args:vec![],out:vec![1.0],detail:empty_detail() };
+    #[test] fn framing_and_details() { let mut s=State { rejected:false, args:vec![],out:vec![1.0],detail:detail(0, "") };
         for f in 0..49 { assert_eq!(run(&mut s,f),if f==28 || f==29 { 257 } else { 100 }); assert_eq!(s.out.len(),0); }
         for (f,args,inputs,err) in [
             (13,vec![f64::from_bits(4),0.0,0.0,4.0],vec!["p","n","prec"],convert::from_integer(4,0,4).unwrap_err()),
@@ -209,13 +196,11 @@ mod tests {
         assert_eq!(rm_padic_wasm_args(16_777_217),0);
         assert_eq!(rm_padic_wasm_call(28),100);
         rm_padic_wasm_args(0); }
-    #[test]
-    fn wrong_fixed_counts() { for f in [0,4,10,13,14,22,24] { for n in 0..10 { let args=vec![0.0;n];
+    #[test] fn wrong_fixed_counts() { for f in [0,4,10,13,14,22,24] { for n in 0..10 { let args=vec![0.0;n];
                 let required=match f { 0=>8, 10=>5, 14=>6, _=>4 };
                 if n!=required { let mut out=vec![1.0]; assert!(matches!(call(f,&args,&mut out),Err(Fault::BadCall(_)))); assert_eq!(out.len(),0); } } }
         assert_eq!(rm_padic_wasm_function_name(48),0); }
-    #[test]
-    fn names_match_exports() { let header=include_str!("../../capi/include/ricemath_padic.h");
+    #[test] fn names_match_exports() { let header=include_str!("../../capi/include/ricemath_padic.h");
         let exported: Vec<_>=header.lines().filter(|s| s.starts_with("int32_t rm_padic_") && !s.contains("error_kind(")).collect();
         assert_eq!(exported.len()+14,FUNCTION_NAMES.len());
         assert_eq!(rm_padic_wasm_function_count(),48);

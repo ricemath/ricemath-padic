@@ -42,18 +42,12 @@ static void check_added_exports(void) {
     const int64_t cs[3] = {-2, 0, 1};
     rm_padic_vertex vertices[3]; rm_padic_root_valuation slopes[3];
     size_t n = 0;
-    CHECK(rm_padic_mahler_coefficients(xs, 2, ys, 2, &n, NULL) == 0);
-    CHECK(n == 2 && ys[1].unit == 1);
-    CHECK(rm_padic_mahler_values(ys, 2, restored, 2, &n, NULL) == 0);
-    CHECK(n == 2 && same(restored[1], xs[1]));
-    CHECK(rm_padic_hensel_lift_general(7, cs, 3, 3, 1, 4, &root, NULL) == 0);
-    CHECK(root.prec == 4);
-    CHECK(rm_padic_newton_polygon(7, cs, 3, vertices, 3, &n, NULL) == 0);
-    CHECK(n == 2 && vertices[1].degree == 2);
-    CHECK(rm_padic_root_valuations(7, cs, 3, slopes, 3, &n, NULL) == 0);
-    CHECK(n == 1 && slopes[0].numerator == 0 && slopes[0].multiplicity == 2);
-    CHECK(rm_padic_roots_in_zp(7, cs, 3, 4, ys, 2, &n, NULL) == 0);
-    CHECK(n == 2);
+    CHECK(rm_padic_mahler_coefficients(xs, 2, ys, 2, &n, NULL) == 0); CHECK(n == 2 && ys[1].unit == 1);
+    CHECK(rm_padic_mahler_values(ys, 2, restored, 2, &n, NULL) == 0); CHECK(n == 2 && same(restored[1], xs[1]));
+    CHECK(rm_padic_hensel_lift_general(7, cs, 3, 3, 1, 4, &root, NULL) == 0); CHECK(root.prec == 4);
+    CHECK(rm_padic_newton_polygon(7, cs, 3, vertices, 3, &n, NULL) == 0); CHECK(n == 2 && vertices[1].degree == 2);
+    CHECK(rm_padic_root_valuations(7, cs, 3, slopes, 3, &n, NULL) == 0); CHECK(n == 1 && slopes[0].numerator == 0 && slopes[0].multiplicity == 2);
+    CHECK(rm_padic_roots_in_zp(7, cs, 3, 4, ys, 2, &n, NULL) == 0); CHECK(n == 2);
 }
 int main(void) {
     rm_padic_value a = {5, 417, -1, 4}; rm_padic_value b = {5, 2, -1, 4}; rm_padic_value out = a; rm_padic_value temp = a;
