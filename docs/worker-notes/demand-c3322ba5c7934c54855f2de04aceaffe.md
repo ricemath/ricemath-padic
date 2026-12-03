@@ -5,3 +5,4 @@ Added both checks first: docs check fails on missing docs and dist check fails o
 - 2026-12-03T16:15:57Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-c3322ba5c7934c54855f2de04aceaffe.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
 Wrote the full API document, generated its example blocks from the running script, and added the README sentence and MANIFEST entries. Focused tests exposed an overly strict package-name match; adjusted it.
 All new Perl files pass perlcritic and perltidy. Focused tests pass (100 assertions); tar contents are checked. A temporary output mutation was rejected by name as example output line 4 and restored.
+The output mutation test passed. The full gate is running; README is kept to one added sentence and distribution artifacts remain outside the checkout.
