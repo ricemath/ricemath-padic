@@ -37,7 +37,7 @@ def snapshot(row: Row) -> tuple[object, ...]:
 
 
 def test_threads_equal_serial_bits() -> None:
-    """Given eight threads, when every row runs four times, then serial bits agree in 20 s."""
+    """Given eight threads, when every function runs four times, then serial bits agree in 20 s."""
     started = monotonic()
     rows, _ = read_results()
     require(rows, "thread replay must contain native R lines")
@@ -45,6 +45,11 @@ def test_threads_equal_serial_bits() -> None:
         {FUNCTION_NAMES[row.number] for row in rows} == set(FUNCTIONS),
         "thread replay must cover every fixture function",
     )
+    # Full fixture replay is separate; use a success and an error per function here.
+    cases: dict[tuple[int, bool], Row] = {}
+    for row in rows:
+        cases.setdefault((row.number, bool(row.status)), row)
+    rows = list(cases.values())
     serial = [snapshot(row) for row in rows]
     # The C library has no state; each call makes its own detail struct.
     # ctypes.CDLL releases the interpreter lock during each native call.

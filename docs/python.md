@@ -129,8 +129,9 @@ The C library has no shared mutable state. Each Python call creates its own C de
 argument storage and output buffer. `ctypes.CDLL` releases the Python interpreter lock during
 the native call. Share immutable input records freely; give each concurrent call its own output
 list. The test `python/tests/test_threads.py::test_threads_equal_serial_bits` uses
-`ThreadPoolExecutor(max_workers=8)` to run every native fixture R line four times, comparing
-with serial results and requiring completion within 20 seconds. Errors match by class, status,
+`ThreadPoolExecutor(max_workers=8)` to run every function four times using its first success
+and error R lines (where present), comparing with serial results and requiring completion
+within 20 seconds. Errors match by class, status,
 name and copied detail fields.
 
 ## Equal bits
