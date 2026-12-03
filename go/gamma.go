@@ -2,10 +2,7 @@ package padic
 
 import "slices"
 
-// MoritaGamma returns Gamma_p(n)=(-1)^n product(j<n, p does not divide j),
-// extended to Z_p. The result is a unit with B=min(A,cap) base-p digits,
-// p^cap<=2^20; binary B=2 becomes 1. InvalidInputError checks x prime<=2^20
-// first; NoValueError reports negative valuation or absolute precision below 1.
+// MoritaGamma returns Gamma_p(n)=(-1)^n product(j<n, p does not divide j), extended to Z_p. The result is a unit with B=min(A,cap) base-p digits, p^cap<=2^20; binary B=2 becomes 1. InvalidInputError checks x prime<=2^20 first; NoValueError reports negative valuation or absolute precision below 1.
 func MoritaGamma(x *Padic) (Padic, error) {
 	p := x.Prime()
 	if p > 1<<20 {
@@ -41,8 +38,7 @@ func MoritaGamma(x *Padic) (Padic, error) {
 	return normalized(p, 0, product, precision)
 }
 
-// FactorialUnit returns n!/p^v_p(n!), a unit modulo p^prec with prec base-p
-// digits. InvalidInputError checks prime p<=2^20, then positive prec with p^prec<=2^20.
+// FactorialUnit returns n!/p^v_p(n!), a unit modulo p^prec with prec base-p digits. InvalidInputError checks prime p<=2^20, then positive prec with p^prec<=2^20.
 func FactorialUnit(p, n uint64, prec uint32) (Padic, error) {
 	if err := checkPrime("p", p); err != nil {
 		return Padic{}, err
@@ -82,8 +78,7 @@ func FactorialUnit(p, n uint64, prec uint32) (Padic, error) {
 	return normalized(p, 0, unit, prec)
 }
 
-// FactorialPadic returns n! = p^v*u with prec relative base-p digits.
-// InvalidInputError checks p then prec as FactorialUnit; NoValueError reports v>2^30.
+// FactorialPadic returns n! = p^v*u with prec relative base-p digits. InvalidInputError checks p then prec as FactorialUnit; NoValueError reports v>2^30.
 func FactorialPadic(p, n uint64, prec uint32) (Padic, error) {
 	unit, err := FactorialUnit(p, n, prec)
 	if err != nil {
@@ -99,9 +94,7 @@ func FactorialPadic(p, n uint64, prec uint32) (Padic, error) {
 	return normalized(p, int64(val), unit.Unit(), prec)
 }
 
-// BinomialPadic returns C(n,k)=p^v*u with prec relative base-p digits.
-// InvalidInputError checks p, prec, then k<=n; NoValueError reports v>2^30
-// or a factorial unit without an inverse.
+// BinomialPadic returns C(n,k)=p^v*u with prec relative base-p digits. InvalidInputError checks p, prec, then k<=n; NoValueError reports v>2^30 or a factorial unit without an inverse.
 func BinomialPadic(p, n, k uint64, prec uint32) (Padic, error) {
 	numerator, err := FactorialUnit(p, n, prec)
 	if err != nil {

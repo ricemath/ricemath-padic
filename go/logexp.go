@@ -9,11 +9,7 @@ func seriesSplit(p, k uint64) (uint32, uint64) {
 	return v, k
 }
 
-// Callers strip all p factors or validate coprimality, so every inverse exists.
-func seriesInverse(u, m uint64) uint64 {
-	inverse, _ := invMod(u, m)
-	return inverse
-}
+// Series denominators have all p factors removed; validated root indices are coprime to p.
 
 func log1p(p, t uint64, r uint32) uint64 {
 	if t == 0 {
@@ -27,7 +23,7 @@ func log1p(p, t uint64, r uint32) uint64 {
 		v, denominator := seriesSplit(p, uint64(k))
 		exponent := k*s - v
 		if exponent < r {
-			inv := seriesInverse(denominator, m)
+			inv, _ := invMod(denominator, m)
 			scale, _ := primePower(p, exponent)
 			term := mulMod(mulMod(power, inv, m), scale, m)
 			if k%2 == 1 {
@@ -40,9 +36,7 @@ func log1p(p, t uint64, r uint32) uint64 {
 	return sum
 }
 
-// Log returns the Iwasawa logarithm, log(p)=log(-1)=0, using the unit part
-// and the series sum (-1)^(k+1)t^k/k. Its absolute precision is the input
-// relative count of base-p digits. NoValueError reports zero.
+// Log returns the Iwasawa logarithm, log(p)=log(-1)=0, using the unit part and the series sum (-1)^(k+1)t^k/k. Its absolute precision is the input relative count of base-p digits. NoValueError reports zero.
 func Log(x *Padic) (Padic, error) {
 	if x.IsZero() {
 		return Padic{}, &NoValueError{Reason: "the logarithm of zero is not defined"}
@@ -62,15 +56,13 @@ func Log(x *Padic) (Padic, error) {
 	}
 	value := log1p(p, w-1, r)
 	if p != 2 {
-		inv := seriesInverse(p-1, m)
+		inv, _ := invMod(p-1, m)
 		value = mulMod(value, inv, m)
 	}
 	return normalized(p, 0, value, r)
 }
 
-// Exp returns sum x^k/k!, a unit with min(A,top) relative base-p digits,
-// where p^top<=2^62. NoValueError reports valuation below 1 (odd p) or 2
-// (p=2), including a zero whose error exponent is below that bound.
+// Exp returns sum x^k/k!, a unit with min(A,top) relative base-p digits, where p^top<=2^62. NoValueError reports valuation below 1 (odd p) or 2 (p=2), including a zero whose error exponent is below that bound.
 func Exp(x *Padic) (Padic, error) {
 	p := x.Prime()
 	lowest := int32(1)
@@ -101,7 +93,7 @@ func Exp(x *Padic) (Padic, error) {
 		factorialVal += v
 		exponent := int64(k)*int64(x.Valuation()) - int64(factorialVal)
 		if exponent < int64(b) {
-			inv := seriesInverse(factorialUnit, m)
+			inv, _ := invMod(factorialUnit, m)
 			scale, _ := primePower(p, uint32(exponent&63))
 			sum = (sum + mulMod(mulMod(power, inv, m), scale, m)) % m
 		}
@@ -109,8 +101,7 @@ func Exp(x *Padic) (Padic, error) {
 	return normalized(p, 0, sum, b)
 }
 
-// PrincipalUnit returns u/omega(u) at odd p, or the sign of u congruent to
-// 1 mod 4 at 2, retaining r relative base-p digits. NoValueError reports zero.
+// PrincipalUnit returns u/omega(u) at odd p, or the sign of u congruent to 1 mod 4 at 2, retaining r relative base-p digits. NoValueError reports zero.
 func PrincipalUnit(x *Padic) (Padic, error) {
 	if x.IsZero() {
 		return Padic{}, &NoValueError{Reason: "zero has no principal unit"}
@@ -127,7 +118,7 @@ func PrincipalUnit(x *Padic) (Padic, error) {
 		if err != nil {
 			return Padic{}, err
 		}
-		inv := seriesInverse(w.Unit(), m)
+		inv, _ := invMod(w.Unit(), m)
 		value = mulMod(u, inv, m)
 	}
 	return normalized(p, 0, value, r)
@@ -144,9 +135,7 @@ func checkPrincipal(x *Padic) error {
 	return nil
 }
 
-// UnitPower returns x^a for a principal unit, with B=min(r_x,A_a+v_p(u-1))
-// relative base-p digits. NoValueError checks the principal base first, then
-// integral a; InvalidInputError named a reports differing primes before integrality.
+// UnitPower returns x^a for a principal unit, with B=min(r_x,A_a+v_p(u-1)) relative base-p digits. NoValueError checks the principal base first, then integral a; InvalidInputError named a reports differing primes before integrality.
 func UnitPower(x, a *Padic) (Padic, error) {
 	if err := checkPrincipal(x); err != nil {
 		return Padic{}, err
@@ -172,9 +161,7 @@ func UnitPower(x, a *Padic) (Padic, error) {
 	return normalized(p, 0, powMod(x.Unit(), exponent, m), b)
 }
 
-// PrincipalRoot returns x^(n^-1 mod p^r), a principal unit with r base-p
-// digits. NoValueError checks the principal base first; InvalidInputError
-// named n requires a positive index coprime to p.
+// PrincipalRoot returns x^(n^-1 mod p^r), a principal unit with r base-p digits. NoValueError checks the principal base first; InvalidInputError named n requires a positive index coprime to p.
 func PrincipalRoot(x *Padic, n uint64) (Padic, error) {
 	if err := checkPrincipal(x); err != nil {
 		return Padic{}, err
@@ -183,12 +170,11 @@ func PrincipalRoot(x *Padic, n uint64) (Padic, error) {
 		return Padic{}, &InvalidInputError{Name: "n", Reason: "must be positive and coprime to p"}
 	}
 	m, _ := primePower(x.Prime(), x.Precision())
-	inv := seriesInverse(n, m)
+	inv, _ := invMod(n, m)
 	return normalized(x.Prime(), 0, powMod(x.Unit(), inv, m), x.Precision())
 }
 
-// NthRootCount returns gcd(n,p-1), a dimensionless count of roots of unity.
-// InvalidInputError checks prime p<=2^20, then positive n coprime to p.
+// NthRootCount returns gcd(n,p-1), a dimensionless count of roots of unity. InvalidInputError checks prime p<=2^20, then positive n coprime to p.
 func NthRootCount(p, n uint64) (uint64, error) {
 	if err := checkPrime("p", p); err != nil {
 		return 0, err
@@ -206,8 +192,7 @@ func NthRootCount(p, n uint64) (uint64, error) {
 	return a, nil
 }
 
-// IsNthPower tests n|v and u^((p-1)/gcd(n,p-1))=1 mod p, a dimensionless
-// predicate. NoValueError checks zero first; InvalidInputError checks p then n.
+// IsNthPower tests n|v and u^((p-1)/gcd(n,p-1))=1 mod p, a dimensionless predicate. NoValueError checks zero first; InvalidInputError checks p then n.
 func IsNthPower(x *Padic, n uint64) (bool, error) {
 	if x.IsZero() {
 		return false, &NoValueError{Reason: "zero has no nonzero root"}
@@ -223,9 +208,7 @@ func IsNthPower(x *Padic, n uint64) (bool, error) {
 	return uint64(v&0x7fffffff)%n == 0 && powMod(x.Unit()%x.Prime(), (x.Prime()-1)/g, x.Prime()) == 1, nil
 }
 
-// NthRoot returns an n-th root p^(v/n)*u retaining r relative base-p digits,
-// choosing the smallest odd-prime root residue and retaining binary sign.
-// NoValueError reports zero or a non-power; InvalidInputError checks p then n.
+// NthRoot returns an n-th root p^(v/n)*u retaining r relative base-p digits, choosing the smallest odd-prime root residue and retaining binary sign. NoValueError reports zero or a non-power; InvalidInputError checks p then n.
 func NthRoot(x *Padic, n uint64) (Padic, error) {
 	ok, err := IsNthPower(x, n)
 	if err != nil {

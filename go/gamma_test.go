@@ -86,9 +86,7 @@ func TestMoritaGammaPrecisionAndInputBoundaries(t *testing.T) {
 func TestFactorialUnitFactorialPadicBinomialPadic(t *testing.T) {
 	for _, p := range []uint64{2, 3, 5, 7} {
 		for n := int64(0); n <= 30; n++ {
-			want := fixtureValue(FromInteger(p, new(big.Int).MulRange(1, n), 4))
-			got := fixtureValue(FactorialPadic(p, uint64(n), 4))
-			u := fixtureValue(FactorialUnit(p, uint64(n), 4))
+			want, got, u := fixtureValue(FromInteger(p, new(big.Int).MulRange(1, n), 4)), fixtureValue(FactorialPadic(p, uint64(n), 4)), fixtureValue(FactorialUnit(p, uint64(n), 4))
 			convertCheck(t, got == want && u.Unit() == want.Unit() && u.Valuation() == 0, n)
 			for k := int64(0); k <= n; k++ {
 				want = fixtureValue(FromInteger(p, new(big.Int).Binomial(n, k), 4))
