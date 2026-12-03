@@ -73,11 +73,8 @@ func tonelli(u, p uint64) uint64 {
 // IsSquare tests even valuation and Euler's criterion (u=1 mod 8 at 2); zero is square.
 // Base-p precision is unchanged; NoValueError means fewer than three binary digits at even valuation.
 func IsSquare(x *Padic) (bool, error) {
-	if x.IsZero() {
-		return true, nil
-	}
-	if x.Valuation()%2 != 0 {
-		return false, nil
+	if x.IsZero() || x.Valuation()%2 != 0 {
+		return x.IsZero(), nil
 	}
 	if x.Prime() == 2 {
 		if x.Precision() < 3 {
@@ -116,7 +113,9 @@ func leastNonResidue(p uint64) uint64 {
 	return n
 }
 
-func isNonResidue(t, p uint64) bool { return powMod(t%p, (p-1)/2, p) != 1 }
+func nonResidueParity(t, p uint64) uint64 { return powMod(t%p, (p-1)/2, p) / (p - 1) }
+
+func isNonResidue(t, p uint64) bool { return nonResidueParity(t, p) != 0 }
 
 func binaryOmega(t uint64) uint64 { return ((t >> 1) ^ (t >> 2)) & 1 }
 
@@ -139,13 +138,7 @@ func HilbertSymbol(a, b *Padic) (int8, error) {
 		}
 		sum = (u%4)/2*((v%4)/2) + al*binaryOmega(v) + be*binaryOmega(u)
 	} else {
-		sum = al * be * (((p - 1) / 2) % 2)
-		if isNonResidue(u, p) {
-			sum += be
-		}
-		if isNonResidue(v, p) {
-			sum += al
-		}
+		sum = al*be*(((p-1)/2)%2) + be*nonResidueParity(u, p) + al*nonResidueParity(v, p)
 	}
 	return 1 - 2*int8(sum%2), nil
 }
@@ -256,10 +249,7 @@ func IsIsotropic(diag []Padic) (bool, error) {
 	switch len(diag) {
 	case 2:
 		class, err := SquareClass(&minusOne)
-		if err != nil {
-			return false, err
-		}
-		return d.Cmp(class) == 0, nil
+		return err == nil && d.Cmp(class) == 0, err
 	case 3:
 		minusD, err := FromRational(p, new(big.Int).Neg(d), big.NewInt(1), first.Precision())
 		if err != nil {

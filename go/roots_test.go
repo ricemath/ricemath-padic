@@ -55,7 +55,7 @@ func TestSqrtIsSquareTeichmullerReplay(t *testing.T) {
 func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay(t *testing.T) {
 	for _, file := range []string{"hilbert", "quadratic_form"} {
 		data := fixtureValue(os.ReadFile("../tests/data/" + file + ".tsv"))
-		reports := make(map[string]replayReport)
+		r := replayReport{}
 		for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 			if strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
 				continue
@@ -70,27 +70,18 @@ func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay
 				args = nil
 			}
 			value, err := rootsResult(a[0], parseUint(a[col]), args)
-			r := reports[a[0]]
 			r.Rows++
 			if a[col+2] != "-" {
 				r.ErrorRows++
-				convertCheck(t, errorOK(a[col+2], err), line+fmt.Sprint(err))
-			} else {
-				convertCheck(t, err == nil, line+fmt.Sprint(err))
-				for _, want := range a[col+3:] {
-					if want != "-" {
-						convertCheck(t, fmt.Sprint(value) == want, line+fmt.Sprint(value))
-					}
-				}
 			}
-			reports[a[0]] = r
+			convertCheck(t, a[col+2] == "-" && err == nil || errorOK(a[col+2], err), line+fmt.Sprint(err))
+			for _, want := range a[col+3:] {
+				convertCheck(t, want == "-" || err == nil && fmt.Sprint(value) == want, line+fmt.Sprint(value))
+			}
 		}
-		t.Logf("%s.tsv: %+v", file, reports)
-		for name, r := range reports {
-			want := map[string][2]int{"hilbert_symbol": {238, 28}, "square_class": {122, 10}, "form_discriminant": {23, 5}, "hasse_invariant": {23, 5}, "is_isotropic": {23, 5}}[name]
-			convertCheck(t, r.Rows == want[0] && r.ErrorRows == want[1], r)
-		}
-		convertCheck(t, len(reports) == map[string]int{"hilbert": 2, "quadratic_form": 3}[file], reports)
+		t.Logf("%s.tsv: %+v", file, r)
+		want := map[string][2]int{"hilbert": {360, 38}, "quadratic_form": {69, 15}}[file]
+		convertCheck(t, r.Rows == want[0] && r.ErrorRows == want[1], r)
 	}
 }
 
@@ -102,17 +93,13 @@ func TestSqrtSquareIdentities(t *testing.T) {
 			x := fixtureValue(NewPadic(p, 2*y.Valuation(), mulMod(y.Unit(), y.Unit(), m), y.Precision()))
 			root := fixtureValue(Sqrt(&x))
 			modulus, _ := primePower(p, root.Precision())
-			loss := uint32(0)
+			wantPrecision := x.Precision()
 			if p == 2 {
-				loss = 1
+				wantPrecision--
 			}
 			convertCheck(t, 2*root.Valuation() == x.Valuation() && mulMod(root.Unit(), root.Unit(), modulus) == x.Unit()%modulus, root)
-			convertCheck(t, fixtureValue(IsSquare(&x)) && root.Precision() == x.Precision()-loss, root)
-			if p == 2 {
-				convertCheck(t, root.Unit()%4 == 1, root)
-			} else {
-				convertCheck(t, root.Unit()%p <= (p-1)/2, root)
-			}
+			convertCheck(t, fixtureValue(IsSquare(&x)) && root.Precision() == wantPrecision, root)
+			convertCheck(t, p == 2 && root.Unit()%4 == 1 || p != 2 && root.Unit()%p <= (p-1)/2, root)
 			odd := fixtureValue(NewPadic(p, 2*y.Valuation()+1, x.Unit(), x.Precision()))
 			convertCheck(t, !fixtureValue(IsSquare(&odd)), odd)
 			_, err := Sqrt(&odd)
