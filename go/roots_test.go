@@ -158,9 +158,11 @@ func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay
 				convertCheck(t, errorOK(a[errorCol], err), line+": "+fmt.Sprint(err))
 			} else {
 				convertCheck(t, err == nil && got == a[errorCol+1], line+": "+got+" "+fmt.Sprint(err))
-				for _, want := range a[errorCol+2:] {
+				for route, want := range a[errorCol+2:] {
 					if want != "-" {
-						report.XRows++
+						if file == "hilbert" && route == 1 {
+							report.XRows++
+						}
 						convertCheck(t, got == want, line)
 					}
 				}
@@ -168,7 +170,14 @@ func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay
 			reports[name] = report
 		}
 		t.Logf("%s.tsv: %+v", file, reports)
-		convertCheck(t, len(reports) > 0, reports)
+		if file == "hilbert" {
+			convertCheck(t, len(reports) == 2 && reports["hilbert_symbol"].Rows == 238 && reports["hilbert_symbol"].ErrorRows == 28 && reports["square_class"].Rows == 122 && reports["square_class"].ErrorRows == 10, reports)
+		} else {
+			convertCheck(t, len(reports) == 3, reports)
+			for _, r := range reports {
+				convertCheck(t, r.Rows == 23 && r.ErrorRows == 5, r)
+			}
+		}
 	}
 }
 
