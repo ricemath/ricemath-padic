@@ -86,8 +86,7 @@ func TestMoritaGammaPrecisionAndInputBoundaries(t *testing.T) {
 func TestFactorialUnitFactorialPadicBinomialPadicReplay(t *testing.T) {
 	replayData(t, "factorial", 617, func(a []string) ([]string, error) {
 		p, n, k, r := parseUint(a[1]), parseUint(a[2]), parseUint(a[3]), convertPrecision(a[4])
-		var y Padic
-		var err error
+		y, err := Padic{}, error(nil)
 		if a[0] == "binomial_padic" {
 			y, err = BinomialPadic(p, n, k, r)
 		} else {
