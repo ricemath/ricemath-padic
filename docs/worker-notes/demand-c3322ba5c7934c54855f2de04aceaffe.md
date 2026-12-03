@@ -3,3 +3,4 @@ Will first add tests that fail for the missing documentation and example, then i
 Will verify focused Perl tests, lint, README scope, and the project gate without changing shared code.
 Added both checks first: docs check fails on missing docs and dist check fails on absent MANIFEST entries; distribution commands succeeded in a temporary copy.
 - 2026-12-03T16:15:57Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-c3322ba5c7934c54855f2de04aceaffe.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
+Wrote the full API document, generated its example blocks from the running script, and added the README sentence and MANIFEST entries. Focused tests exposed an overly strict package-name match; adjusted it.

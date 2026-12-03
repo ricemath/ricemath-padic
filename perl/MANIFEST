@@ -21,3 +21,6 @@ lib/Math/RiceMath/Padic/Logexp.pm
 lib/Math/RiceMath/Padic/Valuation.pm
 lib/Math/RiceMath/Padic/Gamma.pm
 t/17-logexp.t
+examples/example.pl
+t/20-docs.t
+t/21-dist.t
