@@ -3,37 +3,94 @@ package padic
 import (
 	"errors"
 	"fmt"
-	"io/fs"
 	"math/big"
 	"os"
 	"strings"
 	"testing"
 )
 
+func rootsResult(name string, p uint64, args []string) (any, error) {
+	if name == "teichmuller" {
+		return Teichmuller(p, parseUint(args[0]), convertPrecision(args[1]))
+	}
+	diag := make([]Padic, len(args))
+	for i, a := range args {
+		diag[i] = parsePadic(p, a)
+	}
+	switch name {
+	case "sqrt":
+		return Sqrt(&diag[0])
+	case "is_square":
+		return IsSquare(&diag[0])
+	case "hilbert_symbol":
+		return HilbertSymbol(&diag[0], &diag[1])
+	case "square_class":
+		return SquareClass(&diag[0])
+	case "form_discriminant":
+		return FormDiscriminant(diag)
+	case "hasse_invariant":
+		return HasseInvariant(diag)
+	default:
+		return IsIsotropic(diag)
+	}
+}
+
 func TestSqrtIsSquareTeichmullerReplay(t *testing.T) {
 	for _, c := range []struct {
 		name         string
 		rows, errors int
-	}{
-		{"sqrt", 205, 66}, {"is_square", 205, 8}, {"teichmuller", 138, 31},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			r := replay(t, c.name, func(p uint64, a []string) ([]string, error) {
-				if c.name == "teichmuller" {
-					x, err := Teichmuller(p, parseUint(a[0]), convertPrecision(a[1]))
-					return show(x), err
-				}
-				x := parsePadic(p, a[0])
-				if c.name == "is_square" {
-					b, err := IsSquare(&x)
-					return one(b), err
-				}
-				y, err := Sqrt(&x)
-				return show(y), err
-			})
-			t.Logf("exact.tsv %s: %+v", c.name, r)
-			convertCheck(t, r.Rows == c.rows && r.ErrorRows == c.errors && r.WorstError == 0, r)
+	}{{"sqrt", 205, 66}, {"is_square", 205, 8}, {"teichmuller", 138, 31}} {
+		r := replay(t, c.name, func(p uint64, a []string) ([]string, error) {
+			value, err := rootsResult(c.name, p, a)
+			if x, ok := value.(Padic); ok {
+				return show(x), err
+			}
+			return one(value), err
 		})
+		t.Logf("exact.tsv %s: %+v", c.name, r)
+		convertCheck(t, r.Rows == c.rows && r.ErrorRows == c.errors && r.WorstError == 0, r)
+	}
+}
+
+func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay(t *testing.T) {
+	for _, file := range []string{"hilbert", "quadratic_form"} {
+		data := fixtureValue(os.ReadFile("../tests/data/" + file + ".tsv"))
+		reports := make(map[string]replayReport)
+		for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+			if strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
+				continue
+			}
+			a := strings.Split(line, "\t")
+			col := 1
+			if file == "hilbert" {
+				col = 2
+			}
+			args := fields(a[col+1])
+			if a[col+1] == "" {
+				args = nil
+			}
+			value, err := rootsResult(a[0], parseUint(a[col]), args)
+			r := reports[a[0]]
+			r.Rows++
+			if a[col+2] != "-" {
+				r.ErrorRows++
+				convertCheck(t, errorOK(a[col+2], err), line+fmt.Sprint(err))
+			} else {
+				convertCheck(t, err == nil, line+fmt.Sprint(err))
+				for _, want := range a[col+3:] {
+					if want != "-" {
+						convertCheck(t, fmt.Sprint(value) == want, line+fmt.Sprint(value))
+					}
+				}
+			}
+			reports[a[0]] = r
+		}
+		t.Logf("%s.tsv: %+v", file, reports)
+		for name, r := range reports {
+			want := map[string][2]int{"hilbert_symbol": {238, 28}, "square_class": {122, 10}, "form_discriminant": {23, 5}, "hasse_invariant": {23, 5}, "is_isotropic": {23, 5}}[name]
+			convertCheck(t, r.Rows == want[0] && r.ErrorRows == want[1], r)
+		}
+		convertCheck(t, len(reports) == map[string]int{"hilbert": 2, "quadratic_form": 3}[file], reports)
 	}
 }
 
@@ -105,80 +162,3 @@ func TestSqrtIsSquareLowBinaryPrecisionAndZero(t *testing.T) {
 		convertCheck(t, fixtureValue(IsSquare(&z)), z)
 	}
 }
-
-func rootsDataResult(name string, p uint64, a []string) (string, error) {
-	diag := make([]Padic, len(a))
-	for i, s := range a {
-		diag[i] = parsePadic(p, s)
-	}
-	switch name {
-	case "hilbert_symbol":
-		v, err := HilbertSymbol(&diag[0], &diag[1])
-		return fmt.Sprint(v), err
-	case "square_class":
-		v, err := SquareClass(&diag[0])
-		return fmt.Sprint(v), err
-	case "form_discriminant":
-		v, err := FormDiscriminant(diag)
-		return fmt.Sprint(v), err
-	case "hasse_invariant":
-		v, err := HasseInvariant(diag)
-		return fmt.Sprint(v), err
-	case "is_isotropic":
-		v, err := IsIsotropic(diag)
-		return fmt.Sprint(v), err
-	default:
-		panic("unknown roots fixture function")
-	}
-}
-
-func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay(t *testing.T) {
-	for _, file := range []string{"hilbert", "quadratic_form"} {
-		data := fixtureValue(fs.ReadFile(os.DirFS("../tests/data"), file+".tsv"))
-		reports := make(map[string]replayReport)
-		for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
-			if strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
-				continue
-			}
-			a := strings.Split(line, "\t")
-			name := a[0]
-			pcol, argcol := 1, 2
-			if file == "hilbert" {
-				pcol, argcol = 2, 3
-			}
-			args := fields(a[argcol])
-			if a[argcol] == "" {
-				args = nil
-			}
-			got, err := rootsDataResult(name, parseUint(a[pcol]), args)
-			report := reports[name]
-			report.Rows++
-			errorCol := argcol + 1
-			if a[errorCol] != "-" {
-				report.ErrorRows++
-				convertCheck(t, errorOK(a[errorCol], err), line+": "+fmt.Sprint(err))
-			} else {
-				convertCheck(t, err == nil && got == a[errorCol+1], line+": "+got+" "+fmt.Sprint(err))
-				for route, want := range a[errorCol+2:] {
-					if want != "-" {
-						if file == "hilbert" && route == 1 {
-							report.XRows++
-						}
-						convertCheck(t, got == want, line)
-					}
-				}
-			}
-			reports[name] = report
-		}
-		t.Logf("%s.tsv: %+v", file, reports)
-		if file == "hilbert" {
-			convertCheck(t, len(reports) == 2 && reports["hilbert_symbol"].Rows == 238 && reports["hilbert_symbol"].ErrorRows == 28 && reports["square_class"].Rows == 122 && reports["square_class"].ErrorRows == 10, reports)
-		} else {
-			convertCheck(t, len(reports) == 3, reports)
-			for _, r := range reports {
-				convertCheck(t, r.Rows == 23 && r.ErrorRows == 5, r)
-			}
-		}
-	}
-}
-
