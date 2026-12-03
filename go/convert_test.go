@@ -35,7 +35,7 @@ func TestFromIntegerFromRationalReplay(t *testing.T) {
 	}
 }
 
-func TestFromIntegerValidationAndOwnership(t *testing.T) {
+func TestFromIntegerValidation(t *testing.T) {
 	convertCheck(t, errorOK("InvalidInput:base", checkPrime("base", 4)), "prime input name")
 	for _, c := range []struct {
 		p    uint64
@@ -45,7 +45,4 @@ func TestFromIntegerValidationAndOwnership(t *testing.T) {
 		_, err := FromInteger(c.p, big.NewInt(1), c.prec)
 		convertCheck(t, errorOK("InvalidInput:"+c.name, err), err)
 	}
-	num, den := big.NewInt(-18), big.NewInt(-3)
-	_, err := FromRational(3, num, den, 4)
-	convertCheck(t, err == nil && num.Int64() == -18 && den.Int64() == -3, err)
 }

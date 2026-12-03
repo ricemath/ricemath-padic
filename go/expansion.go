@@ -19,9 +19,8 @@ func Digits(x *Padic, out []uint64) (int, error) {
 }
 
 // FromDigits constructs p^val*sum digits[i]*p^i modulo p^(val+len(digits)).
-// Precision counts base-p digits. InvalidInputError checks p, |val| <= 2^30,
-// then nonempty digits below p with p^len <= 2^62. NoValueError reports a
-// normalized valuation outside the bound.
+// Precision counts base-p digits. InvalidInputError checks p, |val| <= 2^30, then nonempty digits below p with p^len <= 2^62.
+// NoValueError reports a normalized valuation outside the bound.
 func FromDigits(p uint64, val int32, digits []uint64) (Padic, error) {
 	if err := checkPrime("p", p); err != nil {
 		return Padic{}, err
@@ -126,15 +125,13 @@ func loadExpansion(input, out []Padic, what string) (int, error) {
 }
 
 // MahlerCoefficients writes a_k = Delta^k f(0) for 1 to 64 values of one prime.
-// Each difference keeps the smaller absolute precision in base-p digits.
-// InvalidInputError checks values then out; NoValueError reports arithmetic overflow.
+// Differences keep the smaller absolute precision in base-p digits; InvalidInputError checks values then out; NoValueError reports overflow.
 func MahlerCoefficients(values, out []Padic) (int, error) {
 	return mahlerTransform(values, out, "values", false)
 }
 
 // MahlerValues writes f(j) = sum_k C(j,k)*coeffs[k] for 1 to 64 coefficients
-// of one prime. Each sum keeps the smaller absolute precision in base-p digits.
-// InvalidInputError checks coeffs then out; NoValueError reports arithmetic overflow.
+// of one prime, keeping the smaller absolute precision in base-p digits; InvalidInputError checks coeffs then out; NoValueError reports overflow.
 func MahlerValues(coeffs, out []Padic) (int, error) {
 	return mahlerTransform(coeffs, out, "coeffs", true)
 }

@@ -4,3 +4,4 @@ Will run focused Go tests and the declared project gate; no git writes.
 Inspected Rust definitions and Go replays; reducing repeated Mahler code and square-root implementation first.
 Focused tests exposed inverse Mahler traversal ordering; corrected the shared loop. Omitted defining_relations and rational_roundtrip property ports to meet the enforced budget; replays remain.
 Gate passed Rust/C checks, then staticcheck could not write its default cache; rerunning with writable temporary caches.
+Gate Go lint required explicit checked parser conversions and the shared prime-name test; fixed both within budget and validating again.
