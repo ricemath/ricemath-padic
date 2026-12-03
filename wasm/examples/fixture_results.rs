@@ -7,78 +7,24 @@ use ricemath_padic_wasm::{FUNCTION_NAMES, Fault, call};
 
 /// Per file: type, text, has case column, argument columns, error column.
 type Src = (&'static str, &'static str, bool, &'static [usize], usize);
-const FILES: [Src; 10] = [
-    (
-        "exact",
-        include_str!("../../tests/fixtures/exact.tsv"),
-        true,
-        &[3],
-        4,
-    ),
-    (
-        "factorial",
-        include_str!("../../tests/data/factorial.tsv"),
-        false,
-        &[2, 3, 4],
-        5,
-    ),
-    (
-        "general_hensel",
-        include_str!("../../tests/data/general_hensel.tsv"),
-        true,
-        &[4, 5, 6, 3],
-        7,
-    ),
-    (
-        "hilbert",
-        include_str!("../../tests/data/hilbert.tsv"),
-        true,
-        &[3],
-        4,
-    ),
-    (
-        "mahler",
-        include_str!("../../tests/data/mahler.tsv"),
-        true,
-        &[4],
-        5,
-    ),
-    (
-        "newton",
-        include_str!("../../tests/data/newton.tsv"),
-        true,
-        &[3],
-        5,
-    ),
-    (
-        "nth_root",
-        include_str!("../../tests/data/nth_root.tsv"),
-        true,
-        &[3, 4],
-        5,
-    ),
-    (
-        "quadratic_form",
-        include_str!("../../tests/data/quadratic_form.tsv"),
-        false,
-        &[2],
-        3,
-    ),
-    (
-        "roots_in_zp",
-        include_str!("../../tests/data/roots_in_zp.tsv"),
-        true,
-        &[4, 3],
-        6,
-    ),
-    (
-        "unit_power",
-        include_str!("../../tests/data/unit_power.tsv"),
-        true,
-        &[3, 4],
-        5,
-    ),
-];
+// Keep fixture metadata together; expand each path with include_str! at compile time.
+macro_rules! fixtures {
+    ($($kind:literal, $path:literal, $case:literal, $args:expr, $error:literal);* $(;)?) => {
+        [$(($kind, include_str!($path), $case, $args, $error)),*]
+    };
+}
+const FILES: [Src; 10] = fixtures! {
+    "exact", "../../tests/fixtures/exact.tsv", true, &[3], 4;
+    "factorial", "../../tests/data/factorial.tsv", false, &[2, 3, 4], 5;
+    "general_hensel", "../../tests/data/general_hensel.tsv", true, &[4, 5, 6, 3], 7;
+    "hilbert", "../../tests/data/hilbert.tsv", true, &[3], 4;
+    "mahler", "../../tests/data/mahler.tsv", true, &[4], 5;
+    "newton", "../../tests/data/newton.tsv", true, &[3], 5;
+    "nth_root", "../../tests/data/nth_root.tsv", true, &[3, 4], 5;
+    "quadratic_form", "../../tests/data/quadratic_form.tsv", false, &[2], 3;
+    "roots_in_zp", "../../tests/data/roots_in_zp.tsv", true, &[4, 3], 6;
+    "unit_power", "../../tests/data/unit_power.tsv", true, &[3, 4], 5;
+};
 
 /// Argument layout per function name: p prime, u u64, i i64, j i128, s small number, v p-adic,
 /// x skipped field; a capital letter takes all remaining fields.
