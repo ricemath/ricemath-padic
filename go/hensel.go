@@ -42,9 +42,8 @@ func evaluatePolynomial(c *[33]uint64, x, m uint64) (uint64, uint64) {
 	return value, derivative
 }
 
-// RootsModP returns ascending residues t with sum(coeffs[i]*t^i)=0 mod p.
-// Residues have one base-p digit. InvalidInputError checks p (prime <=2^20),
-// coeffs (1..33), then out (room for the degree); NoValueError means all coefficients vanish mod p.
+// RootsModP returns ascending t with sum(coeffs[i]*t^i)=0 mod p, in base-p digits.
+// InvalidInputError checks prime p<=2^20, coeffs (1..33), then out; NoValueError means all coefficients vanish mod p.
 func RootsModP(p uint64, coeffs []int64, out []uint64) (int, error) {
 	return enumerateRoots(p, coeffs, 1, out, false, func(t uint64) (uint64, error) { return t, nil })
 }
@@ -70,9 +69,8 @@ func enumerateRoots[T any](p uint64, coeffs []int64, prec uint32, out []T, simpl
 	return count, nil
 }
 
-// HenselLift uses t <- t-f(t)/f'(t) modulo p^prec to lift a simple root.
-// prec is absolute base-p precision. InvalidInputError checks p, coeffs, a0<p,
-// then prec; NoValueError means a0 is not a simple root modulo p.
+// HenselLift uses t <- t-f(t)/f'(t) modulo p^prec; prec counts absolute base-p digits.
+// InvalidInputError checks p, coeffs, a0<p, then prec; NoValueError means a0 is not a simple root modulo p.
 func HenselLift(p uint64, coeffs []int64, a0 uint64, prec uint32) (Padic, error) {
 	return henselLift(p, coeffs, a0, 1, prec, true)
 }
@@ -112,10 +110,9 @@ func generalDerivative(p uint64, c []int64, a0 uint64) (uint32, error) {
 	return v, nil
 }
 
-// HenselLiftGeneral lifts when e=v_p(f(a0))>2d, d=v_p(f'(a0)).
-// prec counts absolute base-p digits. InvalidInputError checks p, coeffs, k,
-// a0<p^k, then prec and p^(prec+2d)<=2^62. NoValueError means a zero derivative,
-// a failed Hensel condition, or exceeded signed 128-bit arithmetic capacity.
+// HenselLiftGeneral lifts when v_p(f(a0))>2d, d=v_p(f'(a0)); prec counts absolute base-p digits.
+// InvalidInputError checks p, coeffs, k, a0<p^k, then prec and p^(prec+2d)<=2^62.
+// NoValueError means a zero derivative, failed Hensel condition, or signed 128-bit overflow.
 func HenselLiftGeneral(p uint64, coeffs []int64, a0 uint64, k, prec uint32) (Padic, error) {
 	return henselLift(p, coeffs, a0, k, prec, false)
 }
@@ -187,9 +184,8 @@ func prepareRoots(p uint64, c []int64, prec uint32, size int) ([33]uint64, error
 	return reduced, nil
 }
 
-// SimpleRoots lifts each simple root of sum(coeffs[i]*x^i), ordered modulo p.
-// prec counts absolute base-p digits. InvalidInputError checks p (prime <=2^20),
-// coeffs, prec, then out; NoValueError means every coefficient vanishes mod p.
+// SimpleRoots lifts simple roots of sum(coeffs[i]*x^i), ordered modulo p; prec counts absolute base-p digits.
+// InvalidInputError checks prime p<=2^20, coeffs, prec, then out; NoValueError means every coefficient vanishes mod p.
 func SimpleRoots(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) {
 	return enumerateRoots(p, coeffs, prec, out, true, func(t uint64) (Padic, error) { return HenselLift(p, coeffs, t, prec) })
 }
@@ -210,10 +206,8 @@ func polygonTurn(a, b, c Vertex) int64 {
 		(int64(b.Valuation)-int64(a.Valuation))*(int64(c.Index)-int64(a.Index))
 }
 
-// NewtonPolygon returns the lower hull of (i,v_p(coeffs[i])) in index order,
-// omitting zeros and collinear interior points. Valuations count powers of p.
-// InvalidInputError checks prime p, 1..33 coefficients not all zero, then
-// out capacity of at least len(coeffs).
+// NewtonPolygon returns the lower hull of (i,v_p(coeffs[i])), omitting zero coefficients and collinear interiors.
+// Valuations count powers of p. InvalidInputError checks prime p, coeffs (1..33, not all zero), then out>=len(coeffs).
 func NewtonPolygon(p uint64, coeffs []int64, out []Vertex) (int, error) {
 	if err := checkPolynomial(p, coeffs, false); err != nil {
 		return 0, err
@@ -240,26 +234,22 @@ func NewtonPolygon(p uint64, coeffs []int64, out []Vertex) (int, error) {
 	return count, nil
 }
 
-// RootValuations returns minus each Newton polygon slope as a reduced fraction,
-// in ascending order, with horizontal length as multiplicity. Units are powers
-// of p. InvalidInputError checks p, coeffs, then out as NewtonPolygon does.
+// RootValuations returns negative Newton slopes as ascending reduced fractions, with horizontal lengths as multiplicities.
+// Units are powers of p. InvalidInputError checks p, coeffs, then out as NewtonPolygon does.
 func RootValuations(p uint64, coeffs []int64, out []RootValuation) (int, error) {
 	var vertices [33]Vertex
-	capacity := min(len(out), len(vertices))
-	size, err := NewtonPolygon(p, coeffs, vertices[:capacity])
+	size, err := NewtonPolygon(p, coeffs, vertices[:min(len(out), len(vertices))])
 	if err != nil {
 		return 0, err
 	}
-	count := 0
 	for i := size - 1; i > 0; i-- {
 		a, b := vertices[i-1], vertices[i]
 		numerator := int64(a.Valuation) - int64(b.Valuation)
 		width := b.Index - a.Index
 		slope := new(big.Rat).SetFrac(big.NewInt(numerator), big.NewInt(int64(width)))
-		out[count] = RootValuation{slope.Num().Int64(), slope.Denom().Uint64(), width}
-		count++
+		out[size-1-i] = RootValuation{slope.Num().Int64(), slope.Denom().Uint64(), width}
 	}
-	return count, nil
+	return max(size-1, 0), nil
 }
 
 func classDerivative(p uint64, c []int64, a, value, derivative uint64) (uint32, error) {
@@ -269,12 +259,9 @@ func classDerivative(p uint64, c []int64, a, value, derivative uint64) (uint32, 
 	return generalDerivative(p, c, a)
 }
 
-// RootsInZp finds all roots of sum(coeffs[i]*x^i) in Z_p, including nonunit
-// derivatives, ordered by successive base-p digits. prec is absolute precision;
-// distinct roots may coincide at this precision. InvalidInputError checks p
-// (prime <=2^20), coeffs, prec, then out. NoValueError means a repeated root,
-// all coefficients divisible by p, or an unresolved class; excess lift precision
-// returns InvalidInputError named prec.
+// RootsInZp finds roots of sum(coeffs[i]*x^i) in Z_p in successive digit order, including nonunit derivatives.
+// prec counts absolute base-p digits; distinct roots may coincide. InvalidInputError checks prime p<=2^20, coeffs, prec, then out.
+// NoValueError means repeated roots, all coefficients divisible by p, or unresolved classes; excess lift precision is InvalidInputError:prec.
 func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) {
 	if _, err := prepareRoots(p, coeffs, prec, len(out)); err != nil {
 		return 0, err
@@ -301,6 +288,7 @@ func rootsInClass(p uint64, coeffs []int64, reduced *[33]uint64, prec uint32, mo
 		if err != nil {
 			return 0, err
 		}
+		var n int
 		if j > d {
 			// d < j and p^j <= modulus guarantee that p^d fits.
 			divisor, _ := primePower(p, d)
@@ -311,17 +299,14 @@ func rootsInClass(p uint64, coeffs []int64, reduced *[33]uint64, prec uint32, mo
 				return 0, &InvalidInputError{Name: "out", Reason: "too short"}
 			}
 			out[count], err = HenselLiftGeneral(p, coeffs, a, j, prec)
-			if err != nil {
-				return 0, err
-			}
-			count++
+			n = 1
 		} else {
-			n, err := rootsInClass(p, coeffs, reduced, prec, modulus, a, next, j+1, out[count:])
-			if err != nil {
-				return 0, err
-			}
-			count += n
+			n, err = rootsInClass(p, coeffs, reduced, prec, modulus, a, next, j+1, out[count:])
 		}
+		if err != nil {
+			return 0, err
+		}
+		count += n
 	}
 	return count, nil
 }

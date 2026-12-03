@@ -3,6 +3,7 @@ package padic
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -73,7 +74,7 @@ func TestRootsModPHenselLiftSimpleRootsReplay(t *testing.T) {
 }
 
 func TestHenselLiftGeneralNewtonPolygonRootValuationsRootsInZpReplay(t *testing.T) {
-	for file, rows := range map[string]int{"newton": 323, "roots_in_zp": 59, "general_hensel": 250} {
+	for file, rows := range map[string]int{"newton": 324, "roots_in_zp": 60, "general_hensel": 304} {
 		data := fixtureValue(os.ReadFile("../tests/data/" + file + ".tsv"))
 		report := replayReport{}
 		for _, line := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n") {
@@ -81,27 +82,18 @@ func TestHenselLiftGeneralNewtonPolygonRootValuationsRootsInZpReplay(t *testing.
 				continue
 			}
 			a := strings.Split(line, "\t")
-			args, errorCol := []string{a[4]}, 5
-			switch file {
-			case "roots_in_zp":
-				args, errorCol = []string{a[4], a[5]}, 6
-			case "general_hensel":
-				args, errorCol = []string{a[4], a[5], a[6]}, 7
-			}
+			errorCol := len(a) - 2
+			args := slices.Clone(a[4:errorCol])
 			got, err := henselReplay(a[0], parseUint(a[2]), append(args, fields(a[3])...))
 			report.Rows++
 			if a[errorCol] != "-" {
 				report.ErrorRows++
 				convertCheck(t, errorOK(a[errorCol], err), line)
 			} else {
-				want := a[errorCol+1]
-				if want == "-" {
-					want = ""
-				}
-				convertCheck(t, err == nil && strings.Join(got, ";") == want, line)
+				convertCheck(t, err == nil && strings.Join(got, ";") == strings.Join(fields(a[errorCol+1]), ";"), line)
 			}
 		}
 		t.Logf("%s.tsv: %+v", file, report)
-		convertCheck(t, report.Rows >= rows, report)
+		convertCheck(t, report.Rows == rows, report)
 	}
 }
