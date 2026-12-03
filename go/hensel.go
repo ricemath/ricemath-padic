@@ -193,8 +193,7 @@ func SimpleRoots(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error
 // Vertex is a Newton polygon point (coefficient index, valuation in powers of p).
 type Vertex struct{ Index, Valuation uint32 }
 
-// RootValuation is a reduced valuation Numerator/Denominator in powers of p,
-// with Count roots over the algebraic closure; zero roots are omitted.
+// RootValuation is a reduced valuation Numerator/Denominator in powers of p, with Count roots; zero roots are omitted.
 type RootValuation struct {
 	Numerator   int64
 	Denominator uint64
@@ -212,10 +211,10 @@ func NewtonPolygon(p uint64, coeffs []int64, out []Vertex) (int, error) {
 	if err := checkPolynomial(p, coeffs, false); err != nil {
 		return 0, err
 	}
-	if !slices.ContainsFunc(coeffs, func(c int64) bool { return c != 0 }) {
+	switch {
+	case !slices.ContainsFunc(coeffs, func(c int64) bool { return c != 0 }):
 		return 0, &InvalidInputError{Name: "coeffs", Reason: "must not be identically zero"}
-	}
-	if len(out) < len(coeffs) {
+	case len(out) < len(coeffs):
 		return 0, &InvalidInputError{Name: "out", Reason: "must have room for every coefficient"}
 	}
 	count := 0
@@ -263,8 +262,7 @@ func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) 
 	return rootsInClass(p, coeffs, &reduced, prec, modulus, 0, 1, 1, out)
 }
 
-// Each recursive call refines one residue class by its next base-p digit.
-// step <= modulus bounds recursion to 63 frames, before the Rust depth limit.
+// Refine successive base-p digits; step <= modulus bounds recursion to 63 frames, before the Rust depth limit.
 func rootsInClass(p uint64, coeffs []int64, reduced *[33]uint64, prec uint32, modulus, parent, step uint64, j uint32, out []Padic) (int, error) {
 	count := 0
 	for digit := uint64(0); digit < p; digit++ {
