@@ -1,5 +1,7 @@
 //! Native replay of every fixture row through `call`; prints one `R` line per row and `END <count>`.
 //! Line: R, type, function number, case, argument bits, result bits, status, detail field or `-`.
+use std::io::{self, Write};
+
 use ricemath_padic_capi as c;
 use ricemath_padic_wasm::{FUNCTION_NAMES, Fault, call};
 
@@ -113,10 +115,10 @@ fn layout(name: &str) -> &'static str {
 }
 
 fn fail(text: &str) -> ! {
-    eprintln!("fixture_results: {text}");
+    let _ = writeln!(io::stderr().lock(), "fixture_results: {text}");
     std::process::exit(1)
 }
-fn num<T: std::str::FromStr>(s: &str) -> T {
+fn num<T: core::str::FromStr>(s: &str) -> T {
     s.parse()
         .unwrap_or_else(|_| fail(&format!("bad number {s:?}")))
 }
@@ -126,14 +128,14 @@ fn bits(n: i64) -> f64 {
 fn push_value(out: &mut Vec<f64>, p: u64, s: &str) {
     let (body, q) = s.split_once('@').map_or((s, p), |(b, q)| (b, num(q)));
     let f: Vec<&str> = body.split(':').collect();
-    if f.len() != 3 {
+    let [val, unit, prec] = f.as_slice() else {
         fail(&format!("bad value {s:?}"));
-    }
+    };
     out.extend([
         f64::from_bits(q),
-        f64::from_bits(num(f[1])),
-        f64::from(num::<i32>(f[0])),
-        f64::from(num::<u32>(f[2])),
+        f64::from_bits(num(unit)),
+        f64::from(num::<i32>(val)),
+        f64::from(num::<u32>(prec)),
     ]);
 }
 fn encode(name: &str, p: u64, fields: &[&str]) -> Vec<f64> {
@@ -181,7 +183,15 @@ fn hex(v: &[f64]) -> String {
         .join(",")
 }
 
-fn main() {
+fn column<'a>(columns: &[&'a str], index: usize) -> &'a str {
+    columns
+        .get(index)
+        .copied()
+        .unwrap_or_else(|| fail("missing column"))
+}
+
+fn main() -> io::Result<()> {
+    let mut stdout = io::stdout().lock();
     let mut count = 0_usize;
     for (kind, text, has_case, arg_cols, err_col) in FILES {
         let mut named = false;
@@ -190,19 +200,19 @@ fn main() {
             .filter(|l| !l.starts_with('#') && !l.is_empty())
         {
             let col: Vec<&str> = line.split('\t').collect();
-            if col[0] == "function" && !named {
+            if column(&col, 0) == "function" && !named {
                 named = true;
                 continue;
             }
-            let name = col[0];
+            let name = column(&col, 0);
             let Some(number) = FUNCTION_NAMES.iter().position(|n| n.to_str() == Ok(name)) else {
                 fail(&format!("{kind}: unknown function {name}"))
             };
-            let p: u64 = num(col[if has_case { 2 } else { 1 }]);
-            let case = if has_case { col[1] } else { "-" };
+            let p: u64 = num(column(&col, if has_case { 2 } else { 1 }));
+            let case = if has_case { column(&col, 1) } else { "-" };
             let fields: Vec<&str> = arg_cols
                 .iter()
-                .flat_map(|&i| col[i].split(';'))
+                .flat_map(|&i| column(&col, i).split(';'))
                 .filter(|s| !matches!(*s, "-" | ""))
                 .collect();
             let args = encode(name, p, &fields);
@@ -216,13 +226,13 @@ fn main() {
                         .field
                         .iter()
                         .take_while(|b| **b != 0)
-                        .map(|b| b.cast_unsigned())
+                        .map(|b| u8::from_ne_bytes(b.to_ne_bytes()))
                         .collect();
                     let f = String::from_utf8_lossy(&f).into_owned();
                     (d.code, if f.is_empty() { "-".to_string() } else { f })
                 }
             };
-            let want = col[err_col];
+            let want = column(&col, err_col);
             let ok = match (want, status) {
                 ("InvalidInput:out", _) => true, // the module has fixed output buffers: no caller size
                 ("-", s) => s == 0,
@@ -236,13 +246,14 @@ fn main() {
                     "{kind} {name} case {case}: expected {want}, got status {status} field {field}"
                 ));
             }
-            println!(
+            writeln!(
+                stdout,
                 "R\t{kind}\t{number}\t{case}\t{}\t{}\t{status}\t{field}",
                 hex(&args),
                 hex(&out)
-            );
+            )?;
             count += 1;
         }
     }
-    println!("END {count}");
+    writeln!(stdout, "END {count}")
 }
