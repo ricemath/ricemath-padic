@@ -159,6 +159,9 @@ def test_surface() -> None:
     declared["pow"] = next(
         n for n in ast.walk(declared["_Power"]) if isinstance(n, ast.FunctionDef)
     )
+    exports = next(n.value for n in stub.body if isinstance(n, ast.Assign)
+                   and any(isinstance(t, ast.Name) and t.id == "__all__" for t in n.targets))
+    equal(ast.literal_eval(exports), padic.__all__)
     equal(set(padic.__all__) <= declared.keys(), expected=True)
     for name in FUNCTIONS:
         function = getattr(padic, name)
