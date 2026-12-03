@@ -11,3 +11,4 @@ Workspace tests and all 56 core doctests passed, including native Wasm unit test
 Validation-report comparison passed, and no_std tests are running successfully. The existing validation-report example emitted one unfulfilled dead_code lint expectation warning; it did not fail the gate and is outside this row's paths.
 No_std tests, rustdoc with warnings denied, the microcontroller build and the C smoke test all passed. The gate continues through C documentation, Go, Perl and WebAssembly checks.
 The gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Rerunning the unchanged full gate with XDG_CACHE_HOME under target/gate-cache so optional tools can write their caches within the checkout.
+- 2026-12-03T17:05:47Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-a1429a71cd2d4a6cbdd23f6b6ce0ad84.md, tools/gate.sh, wasm/js/example.mjs.
