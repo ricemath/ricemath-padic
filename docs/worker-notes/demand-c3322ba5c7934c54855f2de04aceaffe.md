@@ -10,3 +10,5 @@ Scope review against the starting merge confirms exactly the six task files plus
 The gate has passed Rust workspace tests so far, including the changed README link checks; waiting for remaining no_std, C, Go, and Perl steps.
 No new edits are needed after the scope and lint review. The full gate remains active in the C API replay test; focused documentation and distribution checks are already green.
 Full gate: workspace tests and doctests passed; validation report and the remaining gate stages are in progress. No distribution artifacts were created in perl/.
+The validation report check passed; no_std tests are running successfully. The report example emitted an existing unfulfilled lint-expectation warning, with no gate failure.
+Gate stopped at Go staticcheck because its default cache is read-only. Rust, no_std, documentation, microcontroller builds, and C checks passed. Rerunning with temporary writable lint cache environment variables; no project settings change.
