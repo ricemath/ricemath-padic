@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Given C bindings, verify exact Rust bits, fault details, and the typed surface."""
 
 import ast
