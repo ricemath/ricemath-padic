@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Given Rust replay bits, verify roots, logexp, valuation, gamma and C faults."""
 
@@ -9,7 +10,7 @@ from collections import Counter
 import pytest
 import ricemath_padic as padic
 from ricemath_padic._native import LIB, Detail, Int128, Value
-from test_part1 import NAMES, ROWS, bits, decode, equal
+from test_part1 import MINIMUM_CASES, NAMES, ROWS, bits, decode, equal
 
 SIGNATURES = (
     "sqrt:x is_square:x teichmuller:p,a,prec hilbert_symbol:a,b square_class:x "
@@ -42,8 +43,13 @@ LAYOUTS = {
     "binomial_padic": "uuus",
 }
 SMALL = {
-    "is_square", "hilbert_symbol", "hasse_invariant", "is_isotropic",
-    "is_nth_power", "valuation", "rational_valuation",
+    "is_square",
+    "hilbert_symbol",
+    "hasse_invariant",
+    "is_isotropic",
+    "is_nth_power",
+    "valuation",
+    "rational_valuation",
 }
 PREDICATES = {"is_square", "is_nth_power", "is_isotropic"}
 WIDE = {"padic_abs", "square_class", "form_discriminant"}
@@ -65,8 +71,10 @@ def test_native_bits(row: list[str]) -> None:
             (error.status, error.name, error.position),
             (code, field.strip("-"), (code >> 8) - 1 if code >> 8 else None),
         )
-        equal(isinstance(error, padic.InvalidInputError if code & 255 == 1 else padic.NoValueError),
-              expected=True)
+        equal(
+            isinstance(error, padic.InvalidInputError if code & 255 == 1 else padic.NoValueError),
+            expected=True,
+        )
         equal(bool(error.reason), expected=True)
         return
     actual = getattr(padic, name)(*args)
@@ -86,15 +94,19 @@ def test_surface(name: str, parameters: str) -> None:
     equal(list(inspect.signature(function).parameters), parameters.split(","))
     equal(name in padic.__all__, expected=True)
     counts = Counter(NAMES[int(row[2])] for row in CASES if row[6] == "0")
-    equal(counts[name] >= 2, expected=True)
+    equal(counts[name] >= MINIMUM_CASES, expected=True)
 
 
 @pytest.mark.parametrize(
     ("name", "inputs", "wire", "error_class"),
     [
         ("teichmuller", [4, 1, 3], [4, 1, 3], padic.InvalidInputError),
-        ("principal_root", [padic.Padic(5, 1, 0, 3), 0],
-         [Value(5, 1, 0, 3), 0], padic.InvalidInputError),
+        (
+            "principal_root",
+            [padic.Padic(5, 1, 0, 3), 0],
+            [Value(5, 1, 0, 3), 0],
+            padic.InvalidInputError,
+        ),
         ("valuation", [2, 0], [2, Int128()], padic.NoValueError),
         ("factorial_padic", [4, 1, 3], [4, 1, 3], padic.InvalidInputError),
     ],
@@ -110,5 +122,10 @@ def test_error_detail(name: str, inputs: list, wire: list, error_class: type[Exc
     padic.factorial_valuation(5, 10)
     equal(
         (caught.value.status, caught.value.name, caught.value.reason, caught.value.position),
-        (code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1 if code >> 8 else None),
+        (
+            code,
+            detail.field.decode(),
+            detail.reason.decode(),
+            (code >> 8) - 1 if code >> 8 else None,
+        ),
     )
