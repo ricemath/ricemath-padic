@@ -6,3 +6,4 @@ Consolidated fixture invocation through the existing public-function registry; b
 - 2026-12-03T10:08:26Z launcher: no commit for 60 s; 248 s elapsed. Files changed so far: docs/worker-notes/demand-311bd0db6c944ae8a34d9de2a9ad27a0.md, docs/worker-notes/demand-f22d945b398745b1bc116b58e782f16a.md, go/gamma.go, go/gamma_test.go, go/logexp.go, go/logexp_test.go, go/valuation.go, go/valuation_test.go, perl/MANIFEST, perl/lib/Math/RiceMath/Padic.pm, perl/lib/Math/RiceMath/Padic/Error.pm, perl/lib/Math/RiceMath/Padic/Padic.pm.
 Restored the Rust logarithm operation order; the common series now retains each original iteration bound.
 Reused exact integer helpers for splitting and root quotient, and simplified norm construction; fixed a fixture-dispatch lint finding.
+Current code remains above 400 lines; retained all fixtures and public API checks while avoiding compressed or generated source.
