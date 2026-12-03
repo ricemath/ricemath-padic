@@ -17,3 +17,4 @@ Gate retry continues through Rust workspace validation with no failures; writabl
 Retry passed workspace tests and doctests and advanced to report/no_std validation. Continuing until the gate terminates.
 No_std retry remains green so far. Waiting for the Go cache retry and final Perl prove step; all task files are ready for handoff.
 Writable caches resolved the Go tooling failure: staticcheck and golangci-lint passed with zero issues. Gate is in Go race tests before final Perl lint and prove.
+Go race tests passed (28.6 seconds); cross builds are running before Perl verification. No task code changed during the gate retry.
