@@ -54,14 +54,12 @@ func henselReplay(name string, p uint64, a []string) ([]string, error) {
 		out := make([]Padic, parseUint(a[1]))
 		op := map[string]func(uint64, []int64, uint32, []Padic) (int, error){"simple_roots": SimpleRoots, "roots_in_zp": RootsInZp}[name]
 		n, err := op(p, henselCoeffs(a[2:]), convertPrecision(a[0]), out)
-		result := make([]string, n)
-		for i, x := range out[:n] {
-			result[i] = show(x)[0]
-			if name == "roots_in_zp" {
-				result[i] = fmt.Sprint(henselRepresentative(x))
-			}
-		}
-		return result, err
+  result := make([]string, n)
+  for i,x := range out[:n] {
+   result[i] = fmt.Sprint(henselRepresentative(x))
+   if name == "simple_roots" { result[i] = show(x)[0] }
+  }
+  return result, err
 	}
 }
 
@@ -74,7 +72,7 @@ func TestRootsModPHenselLiftSimpleRootsReplay(t *testing.T) {
 }
 
 func TestHenselLiftGeneralNewtonPolygonRootValuationsRootsInZpReplay(t *testing.T) {
-	for file, rows := range map[string]int{"newton": 324, "roots_in_zp": 60, "general_hensel": 304} {
+ for file, rows := range map[string]int{"newton":324,"roots_in_zp":60,"general_hensel":304} {
 		data := fixtureValue(os.ReadFile("../tests/data/" + file + ".tsv"))
 		report := replayReport{}
 		for _, line := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n") {
@@ -82,9 +80,8 @@ func TestHenselLiftGeneralNewtonPolygonRootValuationsRootsInZpReplay(t *testing.
 				continue
 			}
 			a := strings.Split(line, "\t")
-			errorCol := len(a) - 2
-			args := slices.Clone(a[4:errorCol])
-			got, err := henselReplay(a[0], parseUint(a[2]), append(args, fields(a[3])...))
+   errorCol := len(a)-2
+   got, err := henselReplay(a[0], parseUint(a[2]), append(slices.Clone(a[4:errorCol]), fields(a[3])...))
 			report.Rows++
 			if a[errorCol] != "-" {
 				report.ErrorRows++
