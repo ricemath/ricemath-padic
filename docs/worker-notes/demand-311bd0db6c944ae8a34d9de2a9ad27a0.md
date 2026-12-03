@@ -14,3 +14,4 @@ Focused final-source race tests passed (628 exact.tsv rows, 63 nth-root rows, 44
 Recorded NEEDS_OWNER.json for the explicit 800-line packet exception versus the 400-line automatic post-check. The fixed plan is unchanged; no property-test ports were omitted. The gate retry uses only writable temporary caches.
 Final diff whitespace check passed; waiting for the complete gate retry. All source changes are within the six assigned Go files; the only additional files are the mandated worker notes and owner-question record.
 The gate retry has passed the earlier cache failure point and continues through the project checks. No further source changes are planned while the owner resolves the contradictory limits.
+Gate retry is progressing through Rust tests and the generated validation report; Go race and focused criterion tests are green. The source remains at 762 lines and the 400/800 policy conflict is recorded for the owner.
