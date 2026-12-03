@@ -1,7 +1,0 @@
-PADIC-PERL-2-ERRORS-PADIC: Perl error classes, fixture reader and Padic type
-
-Replayed fixture rows: 0 (src/padic.rs has no function row in exact.tsv; the
-test reads all 4313 rows and checks that none belongs to this module).
-The Rust unit tests of padic.rs are ported as Test2::V0 subtests.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
