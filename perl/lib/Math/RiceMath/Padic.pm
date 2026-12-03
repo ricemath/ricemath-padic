@@ -12,6 +12,9 @@ use Math::RiceMath::Padic::Convert;
 use Math::RiceMath::Padic::Expansion;
 use Math::RiceMath::Padic::Hensel;
 use Math::RiceMath::Padic::Roots;
+use Math::RiceMath::Padic::Logexp;
+use Math::RiceMath::Padic::Valuation;
+use Math::RiceMath::Padic::Gamma;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
@@ -22,6 +25,9 @@ our @EXPORT_OK = qw(
     Math::RiceMath::Padic::Expansion
     Math::RiceMath::Padic::Hensel
     Math::RiceMath::Padic::Roots
+    Math::RiceMath::Padic::Logexp
+    Math::RiceMath::Padic::Valuation
+    Math::RiceMath::Padic::Gamma
 );
 
 1;
@@ -61,6 +67,9 @@ its POD describes all seven functions.
 L<Math::RiceMath::Padic::Roots> holds C<sqrt>, C<is_square>, C<teichmuller>,
 C<hilbert_symbol>, C<square_class>, C<form_discriminant>, C<hasse_invariant>
 and C<is_isotropic>; its POD gives their inputs, precision and errors.
+
+The 17 new functions are documented in L<Math::RiceMath::Padic::Logexp>,
+L<Math::RiceMath::Padic::Valuation> and L<Math::RiceMath::Padic::Gamma>.
 
 =head1 LICENSE
 
