@@ -45,33 +45,20 @@ func TestMoritaGammaFunctionalEquationEndpointsAndReflection(t *testing.T) {
 	for _, p := range []uint64{3, 5, 7} {
 		m, _ := primePower(p, 4)
 		for n := int64(0); n < 200; n++ {
-			x := fixtureValue(FromInteger(p, big.NewInt(n), 4))
-			next := fixtureValue(FromInteger(p, big.NewInt(n+1), 4))
-			g := fixtureValue(MoritaGamma(&x))
-			h := fixtureValue(MoritaGamma(&next))
+			g, h := gammaAt(p, n), gammaAt(p, n+1)
 			factor := uint64(n)
 			if factor%p == 0 {
 				factor = 1
 			}
 			convertCheck(t, h.Unit()%m == (m-mulMod(factor, g.Unit(), m))%m && h.Valuation() == 0 && h.Precision() >= 4, n)
 			if n <= 1 {
-				want := uint64(1)
-				if n == 1 {
-					want = m - 1
-				}
-				convertCheck(t, g == fixtureValue(NewPadic(p, 0, want, 4)), g)
+				convertCheck(t, g == fixtureValue(NewPadic(p, 0, powMod(m-1, uint64(n), m), 4)), g)
 			}
 		}
 		for n := int64(-10); n < 10; n++ {
-			x := fixtureValue(FromInteger(p, big.NewInt(n), 4))
-			y := fixtureValue(FromInteger(p, big.NewInt(1-n), 4))
-			g := fixtureValue(MoritaGamma(&x))
-			h := fixtureValue(MoritaGamma(&y))
+			g, h := gammaAt(p, n), gammaAt(p, 1-n)
 			a := ((n-1)%int64(p&0x7fffffffffffffff)+int64(p&0x7fffffffffffffff))%int64(p&0x7fffffffffffffff) + 1
-			want := uint64(1)
-			if a%2 != 0 {
-				want = m - 1
-			}
+			want := powMod(m-1, uint64(a&127), m)
 			convertCheck(t, mulMod(g.Unit(), h.Unit(), m) == want, n)
 		}
 	}
@@ -119,4 +106,9 @@ func TestFactorialUnitFactorialPadicBinomialPadic(t *testing.T) {
 	}
 	_, e := FactorialPadic(2, ^uint64(0), 4)
 	convertCheck(t, errorOK("NoValue", e), e)
+}
+
+func gammaAt(p uint64, n int64) Padic {
+	x := fixtureValue(FromInteger(p, big.NewInt(n), 4))
+	return fixtureValue(MoritaGamma(&x))
 }
