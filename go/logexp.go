@@ -27,10 +27,10 @@ func series(p, u uint64, v, r uint32, exponential bool) uint64 {
 		} else {
 			denominator, valuation = d, w
 		}
-		exponent := k*v - valuation
-		if exponent < r {
+		exponent := int64(k)*int64(v) - int64(valuation)
+		if exponent < int64(r) {
 			inv, _ := invMod(denominator, m)
-			scale, _ := primePower(p, exponent)
+			scale, _ := primePower(p, uint32(exponent&63))
 			term := mulMod(mulMod(power, inv, m), scale, m)
 			if !exponential && k%2 == 0 {
 				term = m - term
