@@ -244,19 +244,11 @@ func RootValuations(p uint64, coeffs []int64, out []RootValuation) (int, error) 
 	}
 	for i := size - 1; i > 0; i-- {
 		a, b := vertices[i-1], vertices[i]
-		numerator := int64(a.Valuation) - int64(b.Valuation)
 		width := b.Index - a.Index
-		slope := new(big.Rat).SetFrac(big.NewInt(numerator), big.NewInt(int64(width)))
+		slope := new(big.Rat).SetFrac(big.NewInt(int64(a.Valuation)-int64(b.Valuation)), big.NewInt(int64(width)))
 		out[size-1-i] = RootValuation{slope.Num().Int64(), slope.Denom().Uint64(), width}
 	}
 	return max(size-1, 0), nil
-}
-
-func classDerivative(p uint64, c []int64, a, value, derivative uint64) (uint32, error) {
-	if derivative == 0 && value != 0 {
-		return 64, nil
-	}
-	return generalDerivative(p, c, a)
 }
 
 // RootsInZp finds roots of sum(coeffs[i]*x^i) in Z_p in successive digit order, including nonunit derivatives.
@@ -284,7 +276,10 @@ func rootsInClass(p uint64, coeffs []int64, reduced *[33]uint64, prec uint32, mo
 		if value%next != 0 {
 			continue
 		}
-		d, err := classDerivative(p, coeffs, a, value, derivative)
+		d, err := uint32(64), error(nil)
+		if derivative != 0 || value == 0 {
+			d, err = generalDerivative(p, coeffs, a)
+		}
 		if err != nil {
 			return 0, err
 		}

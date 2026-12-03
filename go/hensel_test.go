@@ -16,7 +16,7 @@ func henselCoeffs(a []string) []int64 {
 	}
 	return c
 }
-func henselUint32(s string) uint32 { return uint32(fixtureValue(strconv.ParseUint(s, 10, 32))) }
+
 func henselRepresentative(x Padic) uint64 {
 	power, _ := primePower(x.Prime(), uint32(x.Valuation()))
 	return x.Unit() * power
@@ -33,10 +33,10 @@ func henselStrings[T any](out []T, n int, err error) ([]string, error) {
 func henselReplay(name string, p uint64, a []string) ([]string, error) {
 	switch name {
 	case "hensel_lift":
-		x, err := HenselLift(p, henselCoeffs(a[2:]), parseUint(a[0]), henselUint32(a[1]))
+		x, err := HenselLift(p, henselCoeffs(a[2:]), parseUint(a[0]), convertPrecision(a[1]))
 		return show(x), err
 	case "hensel_lift_general":
-		x, err := HenselLiftGeneral(p, henselCoeffs(a[3:]), parseUint(a[0]), henselUint32(a[1]), henselUint32(a[2]))
+		x, err := HenselLiftGeneral(p, henselCoeffs(a[3:]), parseUint(a[0]), convertPrecision(a[1]), convertPrecision(a[2]))
 		return one(henselRepresentative(x)), err
 	case "roots_mod_p":
 		out := make([]uint64, parseUint(a[0]))
@@ -53,7 +53,7 @@ func henselReplay(name string, p uint64, a []string) ([]string, error) {
 	default:
 		out := make([]Padic, parseUint(a[1]))
 		op := map[string]func(uint64, []int64, uint32, []Padic) (int, error){"simple_roots": SimpleRoots, "roots_in_zp": RootsInZp}[name]
-		n, err := op(p, henselCoeffs(a[2:]), henselUint32(a[0]), out)
+		n, err := op(p, henselCoeffs(a[2:]), convertPrecision(a[0]), out)
 		result := make([]string, n)
 		for i, x := range out[:n] {
 			result[i] = show(x)[0]
