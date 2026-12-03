@@ -29,7 +29,7 @@ func TestArithReplay(t *testing.T) {
 		}
 		total += r.Rows
 	}
-	if total != 1456 {
+	if total != 1456 || len(pair(1, 9)) != 2 || one(true)[0] != "1" || one(false)[0] != "0" || one(-3)[0] != "-3" {
 		t.Fatalf("total rows = %d", total)
 	}
 }
