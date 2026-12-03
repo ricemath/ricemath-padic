@@ -19,3 +19,4 @@ Gate stopped because staticcheck tried writing its cache outside the writable ch
 Cleared stale detail fields on oversized allocations; the retry uses writable lint caches. No dependency or public core behavior changed.
 Final native tests and clippy pass after stale-detail fix; rebuilt wasm and checked its detail bytes in Node. Gate retry is progressing with writable caches.
 Latest release artifact: 150831 bytes; WebAssembly.Module.imports is []; final Node check confirms status 100 and cleared detail field for an oversized argument list.
+Gate retry passed workspace tests, all six final wasm tests, C fixture replay, and 56 core doctests; continuing its no_std and language-port checks.
