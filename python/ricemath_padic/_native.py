@@ -38,28 +38,26 @@ Detail = structure(
 )
 TYPES.update(dict(zip("vjdtr", (Value, Int128, Detail, Vertex, RootValuation), strict=True)))
 TYPES.update({k.upper(): c.POINTER(v) for k, v in tuple(TYPES.items())})
-PROTOTYPES = tuple(
-    tuple(item.split(":"))
-    for item in (
-        "add:VVVD:i sub:VVVD:i mul:VVVD:i "
-        "div:VVVD:i neg:VVD:i inverse:VVD:i "
-        "log:VVD:i exp:VVD:i morita_gamma:VVD:i "
-        "sqrt:VVD:i pow:VlVD:i is_square:VID:i "
-        "teichmuller:uusVD:i from_integer:uJsVD:i from_rational:uJJsVD:i "
-        "new:uiusVD:i zero:uiVD:i valuation:uJSD:i "
-        "rational_valuation:uJJID:i factorial_valuation:uuUD:i binomial_valuation:uuuUD:i "
-        "padic_abs:uJJJJD:i digits:VUzZD:i from_digits:uiUzVD:i "
-        "to_rational:VJJD:i roots_mod_p:uLzUzZD:i hensel_lift:uLzusVD:i "
-        "simple_roots:uLzsVzZD:i error_kind:i:i error_kind_name:i:c "
-        "version::c mahler_coefficients:VzVzZD:i mahler_values:VzVzZD:i "
-        "hensel_lift_general:uLzussVD:i newton_polygon:uLzTzZD:i root_valuations:uLzRzZD:i "
-        "roots_in_zp:uLzsVzZD:i factorial_unit:uusVD:i factorial_padic:uusVD:i "
-        "binomial_padic:uuusVD:i principal_unit:VVD:i unit_power:VVVD:i "
-        "principal_root:VuVD:i nth_root_count:uuUD:i is_nth_power:VuID:i "
-        "nth_root:VuVD:i hilbert_symbol:VVID:i square_class:VJD:i "
-        "form_discriminant:VzJD:i hasse_invariant:VzID:i is_isotropic:VzID:i "
-    ).split()
+PROTOTYPE_TABLE = (
+    "add:VVVD:i sub:VVVD:i mul:VVVD:i "
+    "div:VVVD:i neg:VVD:i inverse:VVD:i "
+    "log:VVD:i exp:VVD:i morita_gamma:VVD:i "
+    "sqrt:VVD:i pow:VlVD:i is_square:VID:i "
+    "teichmuller:uusVD:i from_integer:uJsVD:i from_rational:uJJsVD:i "
+    "new:uiusVD:i zero:uiVD:i valuation:uJSD:i "
+    "rational_valuation:uJJID:i factorial_valuation:uuUD:i binomial_valuation:uuuUD:i "
+    "padic_abs:uJJJJD:i digits:VUzZD:i from_digits:uiUzVD:i "
+    "to_rational:VJJD:i roots_mod_p:uLzUzZD:i hensel_lift:uLzusVD:i "
+    "simple_roots:uLzsVzZD:i error_kind:i:i error_kind_name:i:c "
+    "version::c mahler_coefficients:VzVzZD:i mahler_values:VzVzZD:i "
+    "hensel_lift_general:uLzussVD:i newton_polygon:uLzTzZD:i root_valuations:uLzRzZD:i "
+    "roots_in_zp:uLzsVzZD:i factorial_unit:uusVD:i factorial_padic:uusVD:i "
+    "binomial_padic:uuusVD:i principal_unit:VVD:i unit_power:VVVD:i "
+    "principal_root:VuVD:i nth_root_count:uuUD:i is_nth_power:VuID:i "
+    "nth_root:VuVD:i hilbert_symbol:VVID:i square_class:VJD:i "
+    "form_discriminant:VzJD:i hasse_invariant:VzID:i is_isotropic:VzID:i "
 )
+PROTOTYPES = tuple(tuple(item.split(":")) for item in PROTOTYPE_TABLE.split())
 
 
 def load() -> c.CDLL:
@@ -88,7 +86,7 @@ def load() -> c.CDLL:
     for name, args, result in PROTOTYPES:
         function = getattr(library, "rm_padic_" + name)
         function.argtypes = [TYPES[t] for t in args]
-        setattr(function, "restype", TYPES[result])
+        function.restype = TYPES[result]
     return library
 
 

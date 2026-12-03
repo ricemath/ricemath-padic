@@ -19,18 +19,16 @@ RootValuation = make_dataclass(
     frozen=True,
 )
 RESULTS = {Value: Padic, CVertex: Vertex, CRootValuation: RootValuation}
-FUNCTIONS = dict(
-    item.split(":")
-    for item in (
-        "add:a,b sub:a,b neg:x "
-        "mul:a,b div:a,b inverse:x "
-        "pow:x,e from_integer:p,n,prec from_rational:p,num,den,prec "
-        "digits:x,out from_digits:p,val,digits to_rational:x "
-        "mahler_coefficients:values,out mahler_values:coeffs,out roots_mod_p:p,coeffs,out "
-        "hensel_lift:p,coeffs,a0,prec hensel_lift_general:p,coeffs,a0,k,prec simple_roots:p,coeffs,prec,out "
-        "newton_polygon:p,coeffs,out root_valuations:p,coeffs,out roots_in_zp:p,coeffs,prec,out "
-    ).split()
+FUNCTION_TABLE = (
+    "add:a,b sub:a,b neg:x "
+    "mul:a,b div:a,b inverse:x "
+    "pow:x,e from_integer:p,n,prec from_rational:p,num,den,prec "
+    "digits:x,out from_digits:p,val,digits to_rational:x "
+    "mahler_coefficients:values,out mahler_values:coeffs,out roots_mod_p:p,coeffs,out "
+    "hensel_lift:p,coeffs,a0,prec hensel_lift_general:p,coeffs,a0,k,prec simple_roots:p,coeffs,prec,out "
+    "newton_polygon:p,coeffs,out root_valuations:p,coeffs,out roots_in_zp:p,coeffs,prec,out "
 )
+FUNCTIONS = dict(item.split(":", 1) for item in FUNCTION_TABLE.split())
 
 
 def integer(value: int, kind: type) -> int:
@@ -51,12 +49,14 @@ def integer(value: int, kind: type) -> int:
 def convert(value: object, kind: type) -> c.Structure | int:
     """Marshal a scalar, signed int128, or frozen result struct."""
     if kind is Value:
-        assert is_dataclass(value) and not isinstance(value, type)
+        if not is_dataclass(value) or isinstance(value, type):
+            raise TypeError
         fields = astuple(value)
         return Value(
-            *(integer(v, t) for v, t in zip(fields, (f[1] for f in Value._fields_), strict=True))
+            *(integer(v, t) for v, t in zip(fields, (f[1] for f in Value._fields_), strict=True)),
         )
-    assert isinstance(value, int)
+    if not isinstance(value, int):
+        raise TypeError
     if kind is Int128:
         bits = value.to_bytes(16, "little", signed=True)
         return Int128.from_buffer_copy(bits)
@@ -100,7 +100,8 @@ def factory(name: str, parameters: str) -> Callable:
                 next(types)
             elif kind in {c.POINTER(Value), c.POINTER(Int128)}:
                 converted = convert(value, kind._type_)
-                assert isinstance(converted, c.Structure)
+                if not isinstance(converted, c.Structure):
+                    raise TypeError
                 wire.append(c.byref(converted))
             else:
                 wire.append(convert(value, kind))
@@ -119,12 +120,8 @@ def factory(name: str, parameters: str) -> Callable:
         return values[0] if len(values) == 1 else values
 
     function.__name__ = name
-    setattr(
-        function,
-        "__doc__",
-        f"Call {name}({parameters}); fill out and return its count when supplied.",
-    )
-    setattr(function, "__signature__", signature)
+    function.__dict__.update(__doc__=f"Call {name}({parameters}).", __signature__=signature)
+    function.__doc__ = function.__dict__["__doc__"]
     return function
 
 

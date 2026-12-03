@@ -17,7 +17,7 @@ class PadicError(Exception):
         """Copy the detail so subsequent calls cannot change this exception."""
         self.status = status
         self.kind = Kind(status & 255)
-        setattr(self, "kind_name", LIB.rm_padic_error_kind_name(status).decode())
+        self.kind_name = LIB.rm_padic_error_kind_name(status).decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
         self.position = (status >> 8) - 1 if status >= POSITION_BASE else None
