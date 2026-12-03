@@ -87,7 +87,7 @@ fn encode(name: &str, p: u64, fields: &[&str]) -> Vec<f64> {
         match t {
             'u' => out.push(f64::from_bits(num(s))),
             'i' => out.push(bits(num(s))),
-            's' => out.push(f64::from(num::<i32>(s))),
+            's' => out.push(num::<f64>(s)),
             'j' => {
                 let v = c::int128_from_i128(num(s));
                 out.extend([f64::from_bits(v.lo), f64::from_bits(v.hi)]);
