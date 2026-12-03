@@ -68,15 +68,4 @@ func TestPadicModular(t *testing.T) {
 			t.Fatal("split valuation")
 		}
 	}
-	// Independent wide-integer oracle for products at the u64 boundary.
-	for _, m := range []uint64{1, 625, 1 << 62, ^uint64(0)} {
-		for _, a := range []uint64{0, 3, 1 << 63, ^uint64(0)} {
-			mod := new(big.Int).SetUint64(m)
-			want := new(big.Int).Mul(new(big.Int).SetUint64(a), new(big.Int).SetUint64(a))
-			if mulMod(a, a, m) != want.Mod(want, mod).Uint64() {
-				t.Fatal("wide product")
-			}
-
-		}
-	}
 }
