@@ -1,5 +1,7 @@
 package padic
 
+import "math"
+
 func samePrime(a, b *Padic) error {
 	if a.Prime() != b.Prime() {
 		return &InvalidInputError{Name: "b", Reason: "must have the same prime as a"}
@@ -34,7 +36,8 @@ func Add(a, b *Padic) (Padic, error) {
 	if w >= absolute {
 		return normalized(a.Prime(), int64(absolute), 0, 0)
 	}
-	r := uint32(int64(absolute) - int64(w))
+	// A-w is at most the larger relative precision, hence at most 62.
+	r := uint32((int64(absolute) - int64(w)) & 63)
 	m, err := arithModulus(a.Prime(), r)
 	if err != nil {
 		return Padic{}, err
@@ -42,7 +45,8 @@ func Add(a, b *Padic) (Padic, error) {
 	sum := uint64(0)
 	for _, x := range []*Padic{a, b} {
 		if !x.IsZero() && x.Valuation() < absolute {
-			shift := uint64(int64(x.Valuation()) - int64(w))
+			// Included operands have 0 <= v-w < A-w <= 62.
+			shift := uint64((int64(x.Valuation()) - int64(w)) & 63)
 			sum = (sum + mulMod(x.Unit(), powMod(a.Prime(), shift, m), m)) % m
 		}
 	}
@@ -184,14 +188,14 @@ func Pow(x *Padic, e int64) (Padic, error) {
 		return Padic{}, err
 	}
 	unit := x.Unit()
-	exponent := uint64(e)
+	exponent := uint64(e & math.MaxInt64)
 	if e < 0 {
 		var ok bool
 		unit, ok = invMod(unit, m)
 		if !ok {
 			return Padic{}, &NoValueError{Reason: "unit has no inverse"}
 		}
-		exponent = uint64(-(e + 1)) + 1
+		exponent = uint64((^e)&math.MaxInt64) + 1
 	}
 	return normalized(x.Prime(), v, powMod(unit, exponent, m), x.Precision())
 }
