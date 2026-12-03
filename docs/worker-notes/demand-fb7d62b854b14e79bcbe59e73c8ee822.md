@@ -10,3 +10,4 @@ Focused race tests pass: all five tests, fixture replay 0.12 seconds. Four Go fi
 Full Rust and C unit tests passed; gate continues through replay and no_std checks. Dependency comparison also shows an existing AGENTS.md change, which this task did not edit.
 Gate waiting on existing C fixture replay; no failure reported. Implementation unchanged after focused tests except coverage-map and precision-invariant comments.
 C fixture replay and generated validation report passed. Gate now running no_std suite, then documentation and Go cross builds.
+Gate passed Rust, no_std, docs, and C checks, then staticcheck hit a read-only default cache. Retrying with tool caches under /tmp, without repository changes.
