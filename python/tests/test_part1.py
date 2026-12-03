@@ -65,7 +65,7 @@ ROWS = [
         os.environ.get(
             "RICEMATH_PADIC_RESULTS",
             ROOT / "target/python/fixture_results.tsv",
-        )
+        ),
     )
     .read_text()
     .splitlines()
@@ -86,7 +86,7 @@ def decode(text: str, layout: str) -> list:
                 [
                     decode(",".join(v[::-1].hex() for v in rest[i : i + width]), code.lower())[0]
                     for i in range(0, len(rest), width)
-                ]
+                ],
             )
             break
         if code == "v":
@@ -100,7 +100,7 @@ def decode(text: str, layout: str) -> list:
             output.append(
                 int(struct.unpack("<d", raw)[0])
                 if code == "s"
-                else int.from_bytes(raw, "little", signed=code in "ij")
+                else int.from_bytes(raw, "little", signed=code in "ij"),
             )
     return output
 
@@ -196,12 +196,10 @@ def test_surface() -> None:
     for name in padic.__all__:
         if name not in declared:
             raise AssertionError
-        if name in FUNCTIONS:
-            if not (
-                list(inspect.signature(getattr(padic, name)).parameters)
-                == [arg.arg for arg in declared[name].args.args]
-            ):
-                raise AssertionError
+        if name in FUNCTIONS and list(inspect.signature(getattr(padic, name)).parameters) != [
+            arg.arg for arg in declared[name].args.args
+        ]:
+            raise AssertionError
     if f'version = "{padic.__version__}"' not in (ROOT / "Cargo.toml").read_text():
         raise AssertionError
     if not (set(FUNCTIONS) == {NAMES[int(row[2])] for row in CASES}):
