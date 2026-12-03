@@ -17,10 +17,7 @@ func MoritaGamma(x *Padic) (Padic, error) {
 	}
 	m, _ := primePower(p, precision)
 	n := integralResidue(*x, precision)
-	product := uint64(1)
-	if n%2 != 0 {
-		product = m - 1
-	}
+	product := powMod(m-1, n%2, m)
 	for j := uint64(1); j < n; j++ {
 		if j%p != 0 {
 			product = mulMod(product, j, m)
@@ -46,16 +43,12 @@ func FactorialUnit(p, n uint64, prec uint32) (Padic, error) {
 		block = m - 1
 	}
 	unit := uint64(1)
-	var remainders [64]uint64
-	for i := range remainders {
-		if n == 0 {
-			break
-		}
-		remainders[i] = n % m
+	remainders := make([]uint64, 0, 64)
+	for ; n > 0; n /= p {
+		remainders = append(remainders, n%m)
 		unit = mulMod(unit, powMod(block, n/m, m), m)
-		n /= p
 	}
-	slices.Sort(remainders[:])
+	slices.Sort(remainders)
 	j, prefix := uint64(0), uint64(1)
 	for _, remainder := range remainders {
 		for j < remainder {

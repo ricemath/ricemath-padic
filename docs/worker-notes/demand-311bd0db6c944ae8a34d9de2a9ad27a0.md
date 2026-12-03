@@ -7,3 +7,4 @@ Consolidated fixture invocation through the existing public-function registry; b
 Restored the Rust logarithm operation order; the common series now retains each original iteration bound.
 Reused exact integer helpers for splitting and root quotient, and simplified norm construction; fixed a fixture-dispatch lint finding.
 Current code remains above 400 lines; retained all fixtures and public API checks while avoiding compressed or generated source.
+Kept the prescribed PadicAbs export as a function value to satisfy the unchanged revive stutter rule; checking the full gate with a writable lint cache.
