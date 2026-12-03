@@ -4,3 +4,4 @@ I will verify fixture replays, API parity, focused race tests, and the repositor
 Only the assigned Go files and this required worker note will be changed.
 The merged files contain all requested implementations and property ports; focused race tests and the first gate run are in progress.
 Corrected PadicAbs from a mutable exported function variable to the required public function; checking lint compatibility and the existing replay tests.
+Focused race tests passed: 628 exact rows, 63 nth-root rows, 441 unit-power rows, 617 factorial rows, and 46-function API parity. The full gate continues; Go lint is checking the public-function correction.
