@@ -208,3 +208,21 @@ func checkArithPowerLaw(t *testing.T, a *Padic) {
 		}
 	}
 }
+
+// Even a relative perturbation of 1e-6 fails the exact field comparison.
+func TestReplayRejectsSmallPerturbation(t *testing.T) {
+	capture := &replayCapture{}
+	r := replay(capture, "add", func(p uint64, args []string) ([]string, error) {
+		a, b := parsePadic(p, args[0]), parsePadic(p, args[1])
+		x, err := Add(&a, &b)
+		if err != nil {
+			return nil, err
+		}
+		unit := new(big.Rat).SetInt(new(big.Int).SetUint64(x.Unit()))
+		unit.Mul(unit, big.NewRat(1_000_001, 1_000_000))
+		return []string{fmt.Sprintf("%d:%s:%d", x.Valuation(), unit.RatString(), x.Precision())}, nil
+	})
+	if r.WorstError != 1 || len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
+		t.Fatal("small perturbation was accepted")
+	}
+}
