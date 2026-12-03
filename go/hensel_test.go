@@ -2,6 +2,7 @@ package padic
 
 import (
 	"fmt"
+	"io/fs"
 	"math/big"
 	"os"
 	"slices"
@@ -27,7 +28,7 @@ func TestRootsModPHenselLiftSimpleRootsReplay(t *testing.T) {
 	} {
 		r := replay(t, c.name, func(p uint64, a []string) ([]string, error) {
 			if c.name == "hensel_lift" {
-				x, err := HenselLift(p, henselCoeffs(a[2:]), parseUint(a[0]), uint32(parseUint(a[1])))
+				x, err := HenselLift(p, henselCoeffs(a[2:]), parseUint(a[0]), henselUint32(a[1]))
 				return show(x), err
 			}
 			if c.name == "roots_mod_p" {
@@ -40,7 +41,7 @@ func TestRootsModPHenselLiftSimpleRootsReplay(t *testing.T) {
 				return result, err
 			}
 			out := make([]Padic, parseUint(a[1]))
-			n, err := SimpleRoots(p, henselCoeffs(a[2:]), uint32(parseUint(a[0])), out)
+			n, err := SimpleRoots(p, henselCoeffs(a[2:]), henselUint32(a[0]), out)
 			result := make([]string, n)
 			for i, x := range out[:n] {
 				result[i] = show(x)[0]
@@ -54,7 +55,7 @@ func TestRootsModPHenselLiftSimpleRootsReplay(t *testing.T) {
 
 // henselTable reads headerless generated data without discarding its first row.
 func henselTable(path string) [][]string {
-	data := fixtureValue(os.ReadFile(path))
+	data := fixtureValue(fs.ReadFile(os.DirFS("../tests/data"), path))
 	rows := make([][]string, 0)
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if !strings.HasPrefix(line, "#") {
@@ -66,8 +67,8 @@ func henselTable(path string) [][]string {
 
 func TestNewtonPolygonRootValuationsReplay(t *testing.T) {
 	report := replayReport{}
-	for _, a := range henselTable("../tests/data/newton.tsv") {
-		p, c, size := parseUint(a[2]), henselCoeffs(fields(a[3])), int(parseUint(a[4]))
+	for _, a := range henselTable("newton.tsv") {
+		p, c, size := parseUint(a[2]), henselCoeffs(fields(a[3])), fixtureValue(strconv.Atoi(a[4]))
 		var result []string
 		var err error
 		if a[0] == "newton_polygon" {
@@ -101,7 +102,7 @@ func henselRepresentative(x Padic) uint64 {
 	if x.IsZero() {
 		return 0
 	}
-	power := fixtureValuePower(x.Prime(), uint32(x.Valuation()))
+	power := fixtureValuePower(x.Prime(), henselUint32(fmt.Sprint(x.Valuation())))
 	return x.Unit() * power
 }
 
@@ -123,13 +124,13 @@ func henselRootProperty(t *testing.T, p uint64, c []int64, prec uint32, x Padic)
 		value.Add(value, big.NewInt(c[i]))
 		value.Mod(value, m)
 	}
-	convertCheck(t, value.Sign() == 0 && x.AbsolutePrecision() == int32(prec), x)
+	convertCheck(t, value.Sign() == 0 && int64(x.AbsolutePrecision()) == int64(prec), x)
 }
 
 func TestRootsInZpReplayAndProperties(t *testing.T) {
 	report := replayReport{}
-	for _, a := range henselTable("../tests/data/roots_in_zp.tsv") {
-		p, c, prec := parseUint(a[2]), henselCoeffs(fields(a[3])), uint32(parseUint(a[4]))
+	for _, a := range henselTable("roots_in_zp.tsv") {
+		p, c, prec := parseUint(a[2]), henselCoeffs(fields(a[3])), henselUint32(a[4])
 		out := make([]Padic, parseUint(a[5]))
 		n, err := RootsInZp(p, c, prec, out)
 		report.Rows++
@@ -227,7 +228,7 @@ func TestRootValuationsProductsScalingAndZeroRoots(t *testing.T) {
 			for _, k := range ks {
 				next := make([]int64, len(c)+1)
 				for i, a := range c {
-					next[i] -= a * int64(fixtureValuePower(p, k))
+					next[i] -= a * henselSigned(fixtureValuePower(p, k))
 					next[i+1] += a
 				}
 				c = next
@@ -237,14 +238,14 @@ func TestRootValuationsProductsScalingAndZeroRoots(t *testing.T) {
 			for _, v := range roots {
 				convertCheck(t, v.Denominator == 1, v)
 				for range v.Count {
-					expanded = append(expanded, uint32(v.Numerator))
+					expanded = append(expanded, henselUint32(fmt.Sprint(v.Numerator)))
 				}
 			}
 			convertCheck(t, slices.Equal(expanded, ks), roots)
 			scaled, shifted := make([]int64, len(c)), make([]int64, len(c))
 			for i, a := range c {
-				scaled[i] = a * int64(p)
-				shifted[i] = a * int64(fixtureValuePower(p, uint32(i)))
+				scaled[i] = a * henselSigned(p)
+				shifted[i] = a * henselSigned(fixtureValuePower(p, henselUint32(fmt.Sprint(i))))
 			}
 			convertCheck(t, slices.Equal(newtonValues(p, scaled), roots), roots)
 			wanted := slices.Clone(roots)
@@ -261,9 +262,9 @@ func TestRootValuationsProductsScalingAndZeroRoots(t *testing.T) {
 
 func TestHenselLiftGeneralReplay(t *testing.T) {
 	report := replayReport{}
-	for _, a := range henselTable("../tests/data/general_hensel.tsv") {
-		p, c, prec := parseUint(a[2]), henselCoeffs(fields(a[3])), uint32(parseUint(a[6]))
-		x, err := HenselLiftGeneral(p, c, parseUint(a[4]), uint32(parseUint(a[5])), prec)
+	for _, a := range henselTable("general_hensel.tsv") {
+		p, c, prec := parseUint(a[2]), henselCoeffs(fields(a[3])), henselUint32(a[6])
+		x, err := HenselLiftGeneral(p, c, parseUint(a[4]), henselUint32(a[5]), prec)
 		report.Rows++
 		if a[7] != "-" {
 			report.ErrorRows++
@@ -293,4 +294,12 @@ func TestHenselLiftGeneralSimpleAgreementAndPrecision(t *testing.T) {
 		high := fixtureValue(HenselLiftGeneral(2, []int64{-17, 0, 1}, 1, 1, prec+1))
 		convertCheck(t, henselRepresentative(low) == henselRepresentative(high)%fixtureValuePower(2, prec), low)
 	}
+}
+
+func henselUint32(s string) uint32 { return uint32(fixtureValue(strconv.ParseUint(s, 10, 32))) }
+func henselSigned(n uint64) int64 {
+	if n > 1<<63-1 {
+		panic("signed integer overflow")
+	}
+	return int64(n)
 }
