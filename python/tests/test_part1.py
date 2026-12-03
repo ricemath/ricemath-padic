@@ -17,7 +17,7 @@ import pytest
 import ricemath_padic as padic
 from ricemath_padic._errors import check
 from ricemath_padic._functions import FUNCTIONS
-from ricemath_padic._native import LIB, PROTOTYPES, Detail, Int128
+from ricemath_padic._native import LIB, PROTOTYPES, Detail, Int128, Value
 
 POSITION_BASE, MINIMUM_CASES = 1 << 8, 2
 ROOT = Path(__file__).resolve().parents[2]
@@ -202,3 +202,41 @@ def test_detail(mask: int) -> None:
     )
     for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
         equal(hasattr(caught.value, name), bool(mask & (1 << bit)))
+
+
+@pytest.mark.parametrize(
+    ("name", "inputs", "wire"),
+    [
+        (
+            "add",
+            [padic.Padic(5, 1, 0, 3), padic.Padic(7, 1, 0, 3)],
+            [Value(5, 1, 0, 3), Value(7, 1, 0, 3)],
+        ),
+        ("from_integer", [4, 1, 3], [4, Int128(1, 0), 3]),
+        ("from_digits", [5, 0, [5]], [5, 0, (c.c_uint64 * 1)(5), 1]),
+        ("hensel_lift", [5, [], 0, 3], [5, (c.c_int64 * 1)(), 0, 0, 3]),
+    ],
+)
+def test_error_reason(name: str, inputs: list, wire: list) -> None:
+    """Given an error per module, when wrapped, then the exact C detail survives."""
+    detail, output = Detail(), Value()
+    native = [c.byref(v) if isinstance(v, c.Structure) else v for v in wire]
+    code = getattr(LIB, "rm_padic_" + name)(*native, c.byref(output), c.byref(detail))
+    with pytest.raises(padic.InvalidInputError) as caught:
+        getattr(padic, name)(*inputs)
+    equal(
+        (caught.value.status, caught.value.name, caught.value.reason, caught.value.position),
+        (
+            code,
+            detail.field.decode(),
+            detail.reason.decode(),
+            (code >> 8) - 1 if code >> 8 else None,
+        ),
+    )
+
+
+@pytest.mark.parametrize("value", [-(1 << 127) - 1, 1 << 127])
+def test_integer_overflow(value: int) -> None:
+    """Given oversized integer bits, when marshalled, then they cannot silently wrap."""
+    with pytest.raises(OverflowError):
+        padic.from_integer(5, value, 3)
