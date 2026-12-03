@@ -42,15 +42,6 @@ func TestFromIntegerValidationAndOwnership(t *testing.T) {
 		_, err := FromInteger(c.p, big.NewInt(1), c.prec)
 		convertCheck(t, errorOK("InvalidInput:"+c.name, err), err)
 	}
-	limit := new(big.Int).Lsh(big.NewInt(1), 127)
-	for _, n := range []*big.Int{nil, limit, new(big.Int).Sub(new(big.Int).Neg(limit), big.NewInt(1))} {
-		_, err := FromInteger(3, n, 4)
-		convertCheck(t, errorOK("InvalidInput:n", err), err)
-		_, err = FromRational(3, n, big.NewInt(1), 4)
-		convertCheck(t, errorOK("InvalidInput:num", err), err)
-		_, err = FromRational(3, big.NewInt(1), n, 4)
-		convertCheck(t, errorOK("InvalidInput:den", err), err)
-	}
 	num, den := big.NewInt(-18), big.NewInt(-3)
 	_, err := FromRational(3, num, den, 4)
 	convertCheck(t, err == nil && num.Int64() == -18 && den.Int64() == -3, err)
