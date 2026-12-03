@@ -90,12 +90,10 @@ func primePower(p uint64, n uint32) (uint64, bool) {
 	return acc, true
 }
 
-// residue accepts signed integers, including the full Rust i128 domain.
 func residue(n *big.Int, m uint64) uint64 {
 	return new(big.Int).Mod(n, new(big.Int).SetUint64(m)).Uint64()
 }
 
-// splitValuation preserves n and supports the full Rust u128 domain.
 func splitValuation(p uint64, n *big.Int) (uint32, *big.Int) {
 	v, unit := uint32(0), new(big.Int).Set(n)
 	q, r, divisor := new(big.Int), new(big.Int), new(big.Int).SetUint64(p)

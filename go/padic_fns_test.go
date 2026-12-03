@@ -18,20 +18,7 @@ func TestPadicNewChecksInOrder(t *testing.T) {
 		u    uint64
 		r    uint32
 		name string
-	}{
-		{4, 0, 1, 1, "p"},
-		{4, maxValuation + 1, 0, 9, "p"},
-		{5, maxValuation + 1, 1, 1, "val"},
-		{5, -maxValuation, 1, 1, ""},
-		{5, 0, 0, 1, "prec"},
-		{5, 0, 1, 0, "prec"},
-		{2, 0, 1, 63, "prec"},
-		{2, 0, 1, 62, ""},
-		{5, 0, 25, 2, "unit"},
-		{5, 0, 10, 3, "unit"},
-		{5, -1 << 31, 1, 1, "val"},
-		{5, 0, 25, 0, "prec"},
-	} {
+	}{{4, 0, 1, 1, "p"}, {4, maxValuation + 1, 0, 9, "p"}, {5, maxValuation + 1, 1, 1, "val"}, {5, -maxValuation, 1, 1, ""}, {5, 0, 0, 1, "prec"}, {5, 0, 1, 0, "prec"}, {2, 0, 1, 63, "prec"}, {2, 0, 1, 62, ""}, {5, 0, 25, 2, "unit"}, {5, 0, 10, 3, "unit"}, {5, -1 << 31, 1, 1, "val"}, {5, 0, 25, 0, "prec"}} {
 		_, err := NewPadic(c.p, c.v, c.u, c.r)
 		checkPadicError(t, err, c.name)
 	}
