@@ -56,5 +56,6 @@ def test_threads_equal_serial_bits() -> None:
                 f"thread mismatch: {row.kind} {FUNCTION_NAMES[row.number]} case {row.case}",
             )
     require(
-        monotonic() - started < TIME_LIMIT, "serial and concurrent replay must finish within 20 s"
+        monotonic() - started < TIME_LIMIT,
+        "serial and concurrent replay must finish within 20 s",
     )
