@@ -14,20 +14,18 @@ func TestArithReplay(t *testing.T) {
 	for _, c := range []struct {
 		name         string
 		rows, errors int
-		run          func(replayTesting, string) replayReport
+		f            any
 	}{
-		{"add", 140, 1, func(t replayTesting, n string) replayReport { return replayBinary(t, n, Add) }},
-		{"sub", 140, 1, func(t replayTesting, n string) replayReport { return replayBinary(t, n, Sub) }},
-		{"neg", 112, 0, func(t replayTesting, n string) replayReport {
-			return replayUnary(t, n, func(x *Padic) (Padic, error) { return Neg(x), nil })
-		}},
-		{"mul", 140, 3, func(t replayTesting, n string) replayReport { return replayBinary(t, n, Mul) }},
-		{"div", 140, 16, func(t replayTesting, n string) replayReport { return replayBinary(t, n, Div) }},
-		{"inverse", 112, 16, func(t replayTesting, n string) replayReport { return replayUnary(t, n, Inverse) }},
-		{"pow", 672, 264, func(t replayTesting, n string) replayReport { return replayPower(t, n, Pow) }},
+		{"add", 140, 1, Add},
+		{"sub", 140, 1, Sub},
+		{"neg", 112, 0, Neg},
+		{"mul", 140, 3, Mul},
+		{"div", 140, 16, Div},
+		{"inverse", 112, 16, Inverse},
+		{"pow", 672, 264, Pow},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			r := c.run(t, c.name)
+			r := replayPadic(t, c.name, c.f)
 			t.Logf("exact.tsv %s: %+v", c.name, r)
 			if r.Rows != c.rows || r.ErrorRows != c.errors || r.XRows != 0 || r.WorstError != 0 {
 				t.Fatalf("unexpected report: %+v", r)
@@ -64,14 +62,14 @@ func TestPowExtremePowersAndPrecision(t *testing.T) {
 	}
 	x := parsePadic(3, "-2:2:4")
 	zero := parsePadic(3, "-1:0:0")
-	got, err := Add(&x, &zero)
-	if err != nil || got != parsePadic(3, "-2:2:1") {
-		t.Fatal("addition absolute precision")
-	}
 	negative := Neg(&x)
-	got, err = Add(&x, &negative)
-	if err != nil || got != parsePadic(3, "2:0:0") {
-		t.Fatal("cancellation precision")
+	for _, c := range []struct {
+		b    Padic
+		want string
+	}{{zero, "-2:2:1"}, {negative, "2:0:0"}} {
+		if got := fixtureValue(Add(&x, &c.b)); got != parsePadic(3, c.want) {
+			t.Fatalf("addition precision: %+v", got)
+		}
 	}
 	for _, c := range []struct {
 		x Padic
