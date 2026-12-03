@@ -146,34 +146,12 @@ __END__
 
 Math::RiceMath::Padic::Expansion - digits, fractions and Mahler coefficients
 
-=head1 DESCRIPTION
-
-A port of C<src/expansion.rs>. An output buffer is an array ref written in place.
-
 =head1 FUNCTIONS
 
-=head2 digits( $x, \@out )
-
-Writes the base-p digits of the unit, lowest first; gives their count.
-
-=head2 from_digits( $p, $val, \@digits )
-
-The value C<p^$val * sum d_i p^i> known modulo C<p^($val + @digits)>.
-
-=head2 to_rational($x)
-
-Rational reconstruction; gives C<($num, $den)> as L<Math::BigInt> values.
-
-=head2 mahler_coefficients( \@values, \@out )
-
-Forward differences of C<f(0) .. f(n-1)> in C<@out>; gives C<n>.
-
-=head2 mahler_values( \@coeffs, \@out )
-
-The inverse of C<mahler_coefficients>.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0
+Port of C<src/expansion.rs>; an output buffer is an array ref written in place.
+C<digits($x,\@out)> gives the base-p digit count; C<from_digits($p,$val,\@digits)>
+builds a value; C<to_rational($x)> gives C<($num,$den)> as L<Math::BigInt>;
+C<mahler_coefficients(\@values,\@out)> and C<mahler_values(\@coeffs,\@out)> are
+inverse and give C<n>.
 
 =cut
