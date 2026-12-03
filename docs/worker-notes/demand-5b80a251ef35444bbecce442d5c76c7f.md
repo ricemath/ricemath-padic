@@ -17,3 +17,4 @@ Gate passed Rust/no_std/C checks, then staticcheck cache hit read-only filesyste
 Rerun with temporary tool cache passes workspace tests and reaches validation/no_std checks; no source failures.
 Temporary cache resolves staticcheck; Rust/no_std, generated header, 105 C smoke checks and Go lint pass; final Go/Perl gate steps running.
 - 2026-12-03T13:32:00Z launcher: no commit for 60 s; 934 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/include/ricemath_padic.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/wasm.md, docs/worker-notes/demand-5b80a251ef35444bbecce442d5c76c7f.md, perl/lib/Math/RiceMath/Padic/Arith.pm, perl/t/13-arith.t, tools/gen_capi.py.
+Finished: six native Wasm tests pass; gate exits 0 with GATE GREEN using temporary cache; release Wasm imports [], size 150531 bytes; additions stay below 400 lines.
