@@ -5,7 +5,7 @@
 import os
 import struct
 from collections import deque
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from dataclasses import astuple
 from pathlib import Path
 from typing import NamedTuple, cast
