@@ -29,7 +29,8 @@ class FailError(Exception):
         self.kind = kind
 
 
-Fail = FailError
+Fail = FailError  # The name that the generators catch.
+__all__ = ["Fail"]
 
 
 def no_value() -> FailError:
