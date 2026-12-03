@@ -30,7 +30,9 @@ FUNCTION_TABLE = (
     "simple_roots:p,coeffs,prec,out "
     "newton_polygon:p,coeffs,out root_valuations:p,coeffs,out roots_in_zp:p,coeffs,prec,out "
 )
-FUNCTIONS = dict((n, p) for n, p in (item.split(":", 1) for item in FUNCTION_TABLE.split()))
+FUNCTIONS: dict[str, str] = {
+    item.partition(":")[0]: item.partition(":")[2] for item in FUNCTION_TABLE.split()
+}
 
 
 def integer(value: int, kind: type) -> int:
