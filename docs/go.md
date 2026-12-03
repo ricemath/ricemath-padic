@@ -1,8 +1,7 @@
 # Go library (`go/`)
 
-The pure Go package `padic` ports every public function of the Rust crate. It uses only the
-standard library and has no cgo requirement. Results are exact, at the same stated precision.
-It is not published.
+The pure Go package `padic` ports every public function of the Rust crate. It uses only the standard library and has no cgo requirement.
+Results are exact, at the same stated precision. It is not published.
 
 ## Status
 
@@ -20,31 +19,29 @@ It is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-padic-rust/go`,
-and the package name is `padic`. Import it with:
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-padic-rust/go`, and the package name is `padic`. Import it with:
 
 ```go
 import padic "github.com/ricemath/ricemath-padic-rust/go"
 ```
 
-Since the module is not published, clone the repository and add a local replacement to your
-application’s `go.mod` (adjust the path to your clone):
+Since the module is not published, clone the repository and add a local replacement to your application’s `go.mod` (adjust the path to your
+clone):
 
 ```gomod
 require github.com/ricemath/ricemath-padic-rust/go v0.0.0
 replace github.com/ricemath/ricemath-padic-rust/go => ../ricemath-padic-rust/go
 ```
 
-The port has no third-party module dependency. Integer inputs represented by `*big.Int`
-use `math/big` from the standard library; for example, `big.NewInt(1)`.
+The port has no third-party module dependency. Integer inputs represented by `*big.Int` use `math/big` from the standard library; for
+example, `big.NewInt(1)`.
 
 ## API
 
-All numbers are dimensionless. Valuations count powers of the prime `p`; precision counts
-base-p digits. A nonzero `Padic` is `p^v*u + O(p^(v+r))`, where `0 < u < p^r`, `p` does not
-divide `u`, and `r >= 1`. A zero is `O(p^a)`, stored with valuation `a`, unit 0 and precision 0.
-The bounds are `p^r <= 2^62` and `|v| <= 2^30`. Construct values with `NewPadic` or `Zero`;
-the Go zero value of `Padic` is not a valid p-adic number.
+All numbers are dimensionless. Valuations count powers of the prime `p`; precision counts base-p digits. A nonzero `Padic` is `p^v*u +
+O(p^(v+r))`, where `0 < u < p^r`, `p` does not divide `u`, and `r >= 1`. A zero is `O(p^a)`, stored with valuation `a`, unit 0 and precision
+0. The bounds are `p^r <= 2^62` and `|v| <= 2^30`. Construct values with `NewPadic` or `Zero`; the Go zero value of `Padic` is not a valid
+p-adic number.
 
 | Rust function | Go function | Result and units |
 |---|---|---|
@@ -115,49 +112,44 @@ the Go zero value of `Padic` is not a valid p-adic number.
 | `MAX_MODULUS`, `MAX_VALUATION` | no exported Go constants | bounds 2^62 and 2^30 |
 | `i128`, `u128` | `*big.Int` | checked to the corresponding Rust range |
 
-Polynomial coefficients are `[]int64`, lowest degree first; degree is at most 32. Output
-arrays become caller-owned slices. Functions that fill slices return a count; only that prefix
-holds results. `NewtonPolygon` and `RootValuations` require output capacity at least the number
-of coefficients. `RootValuation` represents Numerator/Denominator powers of p, with Count roots.
-Integer input pointers must be nonnil and within the signed 128-bit range where Rust takes i128.
-`FromInteger` and `FromRational` leave their integer inputs unchanged; returned big integers are
-independently owned. See the function comments for input checks and precision rules.
+Polynomial coefficients are `[]int64`, lowest degree first; degree is at most 32. Output arrays become caller-owned slices. Functions that
+fill slices return a count; only that prefix holds results. `NewtonPolygon` and `RootValuations` require output capacity at least the number
+of coefficients. `RootValuation` represents Numerator/Denominator powers of p, with Count roots. Integer input pointers must be nonnil and
+within the signed 128-bit range where Rust takes i128. `FromInteger` and `FromRational` leave their integer inputs unchanged; returned big
+integers are independently owned. See the function comments for input checks and precision rules.
 
 ## Errors
 
-Fallible functions return a result and an `error`. Check the error before using the result.
-Two sentinels identify categories: `ErrInvalidInput` and `ErrNoValue`. Use
-`errors.Is(err, padic.ErrInvalidInput)` or `errors.Is(err, padic.ErrNoValue)`, including through
-wrapped errors. Use `errors.As` with `var detail *padic.InvalidInputError` to read `Name` and
-`Reason`, or with `var detail *padic.NoValueError` to read `Reason`.
+Fallible functions return a result and an `error`. Check the error before using the result. Two sentinels identify categories:
+`ErrInvalidInput` and `ErrNoValue`. Use `errors.Is(err, padic.ErrInvalidInput)` or `errors.Is(err, padic.ErrNoValue)`, including through
+wrapped errors. Use `errors.As` with `var detail *padic.InvalidInputError` to read `Name` and `Reason`, or with `var detail
+*padic.NoValueError` to read `Reason`.
 
 The error texts match Rust `Display`:
 
 - `invalid input {name}: {reason}` for `InvalidInputError`.
 - `no value: {reason}` for `NoValueError`.
 
-Arguments are checked in Rust order. Invalid primes, precision or output slices give invalid-input
-errors. Infinite valuations, division by zero, unavailable roots and results outside the supported
-bounds give no-value errors. The error example below shows both category matching and detail access.
+Arguments are checked in Rust order. Invalid primes, precision or output slices give invalid-input errors. Infinite valuations, division by
+zero, unavailable roots and results outside the supported bounds give no-value errors. The error example below shows both category matching
+and detail access.
 
 ## Results
 
-Go functions follow the steps of the Rust code and retain its integer widths and range bounds.
-Go has no native i128/u128, so standard-library `big.Int` carries those integers, with range checks;
-modular products use `math/bits` for full 128-bit multiplication. There are no floating-point
-results or approximations in this API. Tests replay the same fixture rows as Rust, comparing exact
-fields rather than using a tolerance. Overflow produces an error, never a wrapped answer.
+Go functions follow the steps of the Rust code and retain its integer widths and range bounds. Go has no native i128/u128, so
+standard-library `big.Int` carries those integers, with range checks; modular products use `math/bits` for full 128-bit multiplication.
+There are no floating-point results or approximations in this API. Tests replay the same fixture rows as Rust, comparing exact fields rather
+than using a tolerance. Overflow produces an error, never a wrapped answer.
 
 ## Tests
 
-From the repository root, run `nice -n 10 tools/gate.sh`. The Go tests replay
-`tests/fixtures/exact.tsv` and these tables under `tests/data/`:
-`mahler.tsv`, `general_hensel.tsv`, `newton.tsv`, `roots_in_zp.tsv`, `hilbert.tsv`,
-`quadratic_form.tsv`, `factorial.tsv`, `unit_power.tsv`, and `nth_root.tsv`.
+From the repository root, run `nice -n 10 tools/gate.sh`. The Go tests replay `tests/fixtures/exact.tsv` and these tables under
+`tests/data/`: `mahler.tsv`, `general_hensel.tsv`, `newton.tsv`, `roots_in_zp.tsv`, `hilbert.tsv`, `quadratic_form.tsv`, `factorial.tsv`,
+`unit_power.tsv`, and `nth_root.tsv`.
 
-The Go gate steps use the commands below. Optional lint tools run when installed. The gate uses
-`GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=` and checks that no `require` or `go.sum`
-is present in the library. Race tests need a C compiler, but the pure Go library does not use cgo.
+The Go gate steps use the commands below. Optional lint tools run when installed. The gate uses `GOTOOLCHAIN=local GOPROXY=off GOWORK=off
+GOFLAGS=` and checks that no `require` or `go.sum` is present in the library. Race tests need a C compiler, but the pure Go library does not
+use cgo.
 
 ```sh
 (cd go && go build ./... && go vet ./...)
@@ -173,9 +165,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 ```
 
-The lint configuration is `go/.golangci.yml`. Without a C compiler the gate runs ordinary tests
-with `CGO_ENABLED=0` instead of race tests. The s390x build checks a big-endian target.
-To run just the examples and document checks:
+The lint configuration is `go/.golangci.yml`. Without a C compiler the gate runs ordinary tests with `CGO_ENABLED=0` instead of race tests.
+The s390x build checks a big-endian target. To run just the examples and document checks:
 
 ```sh
 cd go && go test -race -run 'Example|Docs' -v ./...
@@ -183,12 +174,10 @@ cd go && go test -race -run 'Example|Docs' -v ./...
 
 ## Example
 
-`go/example_test.go` contains five executable examples using the first successful fixture row
-for each function in `exact.tsv`, and the first error row for `valuation`. Integer output is
-printed exactly, without rounding. The two marked snippets below use the imports `fmt`, `errors`,
-`math/big` and `github.com/ricemath/ricemath-padic-rust/go` (package `padic`).
-`TestDocsGoHoldsTheExample` checks their code and combined output against this document;
-`TestDocsGoNamesEveryFunction` checks all 46 function names and the required sections.
+`go/example_test.go` contains five executable examples using the first successful fixture row for each function in `exact.tsv`, and the
+first error row for `valuation`. Integer output is printed exactly, without rounding. The two marked snippets below use the imports `fmt`,
+`errors`, `math/big` and `github.com/ricemath/ricemath-padic-rust/go` (package `padic`). `TestDocsGoHoldsTheExample` checks their code and
+combined output against this document; `TestDocsGoNamesEveryFunction` checks all 46 function names and the required sections.
 
 ```go
 a, err := padic.NewPadic(2, -2, 153, 10)
