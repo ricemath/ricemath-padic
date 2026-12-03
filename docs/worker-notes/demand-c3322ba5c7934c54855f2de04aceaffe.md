@@ -14,3 +14,4 @@ The validation report check passed; no_std tests are running successfully. The r
 Gate stopped at Go staticcheck because its default cache is read-only. Rust, no_std, documentation, microcontroller builds, and C checks passed. Rerunning with temporary writable lint cache environment variables; no project settings change.
 The gate retry uses writable caches under /tmp and is progressing. The documentation, example, test, and MANIFEST contents remain unchanged after focused verification.
 Gate retry continues through Rust workspace validation with no failures; writable lint-cache override is in place for the Go stage.
+Retry passed workspace tests and doctests and advanced to report/no_std validation. Continuing until the gate terminates.
