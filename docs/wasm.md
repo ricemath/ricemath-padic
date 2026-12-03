@@ -65,6 +65,12 @@ The gate runs this example and compares its output with the following block.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+fromRational {"p":"7","unit":"11205","val":0,"prec":5}
+add {"p":"7","unit":"5603","val":0,"prec":5}
+digits ["5","4","4","4","4"]
+henselLift {"p":"7","unit":"2166","val":0,"prec":4}
+valuation 5
+error status=257 code=invalid_input input=p reason=must be a prime
 ```
 
 ## Module ABI
