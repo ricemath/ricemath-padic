@@ -8,3 +8,4 @@ Start: gate fact shows ok 56 passed yet flagged failed; run tools/gate.sh to see
 - 2026-12-03T08:55:53Z launcher: no commit for 60 s; 465 s elapsed. Files changed so far: docs/worker-notes/demand-df12a1e55bfe4bdab6e193b3e5e118cd.md.
 - 2026-12-03T08:56:55Z launcher: no commit for 60 s; 526 s elapsed. Files changed so far: docs/worker-notes/demand-df12a1e55bfe4bdab6e193b3e5e118cd.md.
 Fixed perlcritic findings in Error.pm (croak, arg unpacking, no-critic with reason); perl tests pass; perlcritic/perltidy not runnable here.
+- 2026-12-03T08:58:31Z launcher: no commit for 62 s; 622 s elapsed. Files changed so far: docs/worker-notes/demand-df12a1e55bfe4bdab6e193b3e5e118cd.md, perl/lib/Math/RiceMath/Padic/Error.pm.
