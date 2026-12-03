@@ -789,12 +789,12 @@ def frac_log1p(p: int, t: Fraction, r: int) -> Fraction:
 
 
 def exp_prec(p: int, a: int) -> int:
-    """The absolute precision of exp: min(a, max_precision(p))."""
+    """Return the absolute precision of exp: min(a, max_precision(p))."""
     return min(a, max_precision(p))
 
 
 def exp(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
-    """exp(x) for v(x) >= 1 (p odd) or >= 2 (p = 2), to absolute precision min(v + r, max)."""
+    """Return exp of x for v(x) >= 1 (p odd) or >= 2 (p = 2), to precision min(v + r, max)."""
     v, u, r = x
     lowest = 2 if p == 2 else 1
     if u == 0:
@@ -840,8 +840,9 @@ def exp_s(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
 
 
 def gamma_prec(p: int, a: int) -> int:
-    """The absolute precision of the gamma result: min(a, largest b with p^b <= 2^20); 2 -> 1
-    for p = 2.
+    """Return the absolute precision of the gamma result.
+
+    It is min(a, largest b with p^b <= 2^20); 2 -> 1 for p = 2.
     """
     cap = 0
     while p ** (cap + 1) <= GAMMA_MODULUS:
@@ -876,8 +877,10 @@ def morita_gamma(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
 
 
 def morita_gamma_s(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
-    """Route S: the recursion Gamma(t + 1) = -t Gamma(t) (or -Gamma(t) when p | t) from
-    Gamma(0) = 1, run to the representative n + p^b.
+    """Route S: the gamma recursion.
+
+    Gamma(t + 1) = -t Gamma(t) (or -Gamma(t) when p | t) from Gamma(0) = 1, run to the
+    representative n + p^b.
     """
     if p > GAMMA_MODULUS:
         reject("x")
