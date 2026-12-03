@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_padic.h"
 TYPES = {"u64": "uint64_t", "i64": "int64_t", "u32": "uint32_t", "i32": "int32_t",
          "usize": "size_t", "f64": "double", "c_char": "char",
+         "RmPadicVertex": "rm_padic_vertex", "RmPadicRootValuation": "rm_padic_root_valuation",
          "RmPadicValue": "rm_padic_value", "RmPadicInt128": "rm_padic_int128",
          "RmPadicErrorDetail": "rm_padic_error_detail"}
 INFALLIBLE = {"rm_padic_error_kind", "rm_padic_error_kind_name", "rm_padic_version"}
