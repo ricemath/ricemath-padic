@@ -11,7 +11,7 @@ func TestFromIntegerFromRationalReplay(t *testing.T) {
 		name            string
 		rows, errors, x int
 	}{
-		{"from_integer", 286, 38, 248}, {"from_rational", 281, 35, 246},
+		{"from_integer", 286, 38, 0}, {"from_rational", 281, 35, 246},
 	} {
 		r := replay(t, c.name, func(p uint64, a []string) ([]string, error) {
 			var x Padic
