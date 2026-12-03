@@ -136,7 +136,7 @@ func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay
 		data := fixtureValue(os.ReadFile("../tests/data/" + file + ".tsv"))
 		reports := make(map[string]replayReport)
 		for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
-			if strings.HasPrefix(line, "#") {
+			if strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
 				continue
 			}
 			a := strings.Split(line, "\t")
@@ -145,7 +145,11 @@ func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay
 			if file == "hilbert" {
 				pcol, argcol = 2, 3
 			}
-			got, err := rootsDataResult(name, parseUint(a[pcol]), fields(a[argcol]))
+			args := fields(a[argcol])
+			if a[argcol] == "" {
+				args = nil
+			}
+			got, err := rootsDataResult(name, parseUint(a[pcol]), args)
 			report := reports[name]
 			report.Rows++
 			errorCol := argcol + 1
@@ -154,14 +158,68 @@ func TestHilbertSymbolSquareClassFormDiscriminantHasseInvariantIsIsotropicReplay
 				convertCheck(t, errorOK(a[errorCol], err), line+": "+fmt.Sprint(err))
 			} else {
 				convertCheck(t, err == nil && got == a[errorCol+1], line+": "+got+" "+fmt.Sprint(err))
-				if len(a) > errorCol+2 && a[errorCol+2] != "-" {
-					report.XRows++
-					convertCheck(t, got == a[errorCol+2], line)
+				for _, want := range a[errorCol+2:] {
+					if want != "-" {
+						report.XRows++
+						convertCheck(t, got == want, line)
+					}
 				}
 			}
 			reports[name] = report
 		}
 		t.Logf("%s.tsv: %+v", file, reports)
 		convertCheck(t, len(reports) > 0, reports)
+	}
+}
+
+func TestHilbertSymbolSquareClassFormDiscriminantValidation(t *testing.T) {
+	z := fixtureValue(Zero(2, 0))
+	low := fixtureValue(NewPadic(2, 1, 1, 1))
+	other := fixtureValue(NewPadic(3, 0, 1, 1))
+	_, err := HilbertSymbol(&z, &other)
+	var invalid *InvalidInputError
+	convertCheck(t, errors.As(err, &invalid) && invalid.Name == "b", err)
+	for _, diag := range [][]Padic{nil, make([]Padic, 9), {z, other}, {low, other}} {
+		for _, op := range []string{"form_discriminant", "hasse_invariant", "is_isotropic"} {
+			var err error
+			switch op {
+			case "form_discriminant":
+				_, err = FormDiscriminant(diag)
+			case "hasse_invariant":
+				_, err = HasseInvariant(diag)
+			default:
+				_, err = IsIsotropic(diag)
+			}
+			convertCheck(t, errors.As(err, &invalid) && invalid.Name == "diag", err)
+		}
+	}
+	for _, x := range []Padic{z, low} {
+		_, err := SquareClass(&x)
+		var noValue *NoValueError
+		convertCheck(t, errors.As(err, &noValue), err)
+		_, err = HilbertSymbol(&x, &x)
+		convertCheck(t, errors.As(err, &noValue), err)
+	}
+	for _, v := range []int32{-maxValuation, maxValuation} {
+		a := fixtureValue(NewPadic(3, v, 1, 1))
+		b := fixtureValue(NewPadic(3, -v, 1, 1))
+		_, err := FormDiscriminant([]Padic{a, a})
+		convertCheck(t, errors.Is(err, ErrNoValue), err)
+		ab := fixtureValue(Mul(&a, &b))
+		convertCheck(t, fixtureValue(FormDiscriminant([]Padic{a, b})).Cmp(fixtureValue(FormDiscriminant([]Padic{ab}))) == 0, "valuation cancellation")
+	}
+}
+
+func TestTeichmullerValidationOrder(t *testing.T) {
+	for _, c := range []struct {
+		p, a uint64
+		prec uint32
+		name string
+	}{
+		{4, 4, 0, "p"}, {5, 5, 0, "a"}, {5, 0, 0, "prec"}, {2, 1, 63, "prec"},
+	} {
+		_, err := Teichmuller(c.p, c.a, c.prec)
+		var invalid *InvalidInputError
+		convertCheck(t, errors.As(err, &invalid) && invalid.Name == c.name, err)
 	}
 }
