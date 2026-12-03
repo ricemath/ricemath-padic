@@ -51,7 +51,7 @@ static void check_added_exports(void) {
 static void check_remaining_exports(void) {
     rm_padic_value x = {7, 8, 0, 5}; rm_padic_value y = {7, 1, 2, 5}; rm_padic_value out = x;
     rm_padic_value diag[2] = {x, y}; rm_padic_int128 cls = {0, 0};
-    int32_t result = 0; uint64_t count = 0;
+    int32_t result = 0; uint64_t count = 0; rm_padic_error_detail detail;
     CHECK(rm_padic_factorial_unit(7, 20, 5, &out, NULL) == 0);
     CHECK(rm_padic_factorial_padic(7, 20, 5, &out, NULL) == 0);
     CHECK(rm_padic_binomial_padic(7, 20, 6, 5, &out, NULL) == 0);
@@ -66,6 +66,13 @@ static void check_remaining_exports(void) {
     CHECK(rm_padic_form_discriminant(diag, 2, &cls, NULL) == 0);
     CHECK(rm_padic_hasse_invariant(diag, 2, &result, NULL) == 0);
     CHECK(rm_padic_is_isotropic(diag, 2, &result, NULL) == 0);
+    out = x;
+    CHECK(rm_padic_nth_root(&x, 0, &out, &detail) == 513);
+    CHECK(detail.code == 513 && strcmp(detail.field, "n") == 0 && same(out, x));
+    CHECK(rm_padic_unit_power(&x, NULL, &out, &detail) == 515);
+    CHECK(strcmp(detail.field, "a") == 0 && same(out, x));
+    CHECK(rm_padic_form_discriminant(diag, 0, &cls, &detail) == 257);
+    CHECK(strcmp(detail.field, "diag") == 0);
 }
 int main(void) {
     rm_padic_value a = {5, 417, -1, 4}; rm_padic_value b = {5, 2, -1, 4}; rm_padic_value out = a; rm_padic_value temp = a;
