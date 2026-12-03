@@ -1,7 +1,6 @@
 package padic
 
 import (
-	"errors"
 	"math/big"
 	"slices"
 	"strconv"
@@ -40,9 +39,7 @@ func TestDigitsFromDigitsToRationalReplay(t *testing.T) {
 			}
 		})
 		t.Logf("exact.tsv %s: %+v", c.name, r)
-		if r.Rows != c.rows || r.ErrorRows != c.errors || r.XRows != 0 || r.WorstError != 0 {
-			t.Fatalf("unexpected report: %+v", r)
-		}
+		convertCheck(t, r == (replayReport{c.rows, c.errors, 0, 0}), r)
 	}
 }
 
@@ -53,13 +50,9 @@ func TestDigitsFromDigitsRoundtrip(t *testing.T) {
 			out := make([]uint64, 63)
 			out[62] = 999
 			count, err := Digits(&x, out)
-			if err != nil {
-				t.Fatal(err)
-			}
+			convertCheck(t, err == nil, err)
 			y, err := FromDigits(p, x.Valuation(), out[:count])
-			if err != nil || y != x || out[62] != 999 {
-				t.Fatal(x, y, err)
-			}
+			convertCheck(t, err == nil && y == x && out[62] == 999, x)
 		}
 	}
 }
@@ -77,17 +70,11 @@ func TestToRationalRoundtrip(t *testing.T) {
 				}
 				x := fixtureValue(FromRational(p, big.NewInt(a), big.NewInt(b), prec))
 				num, den, err := ToRational(&x)
-				if err != nil {
-					t.Fatal(p, a, b, err)
-				}
-				if num.Cmp(big.NewInt(a)) != 0 || den.Cmp(big.NewInt(b)) != 0 {
-					t.Fatal(p, a, b, num, den)
-				}
+				convertCheck(t, err == nil, err)
+				convertCheck(t, num.Cmp(big.NewInt(a)) == 0 && den.Cmp(big.NewInt(b)) == 0, x)
 				if !x.IsZero() {
 					y := fixtureValue(FromRational(p, num, den, x.Precision()))
-					if x != y {
-						t.Fatal(x, y)
-					}
+					convertCheck(t, x == y, x)
 				}
 			}
 		}
@@ -97,15 +84,11 @@ func TestToRationalRoundtrip(t *testing.T) {
 func TestToRationalZeroAndOverflow(t *testing.T) {
 	z := fixtureValue(Zero(3, 4))
 	n, d, err := ToRational(&z)
-	if err != nil || n.Sign() != 0 || d.Cmp(big.NewInt(1)) != 0 {
-		t.Fatal(n, d, err)
-	}
+	convertCheck(t, err == nil && n.Sign() == 0 && d.Cmp(big.NewInt(1)) == 0, err)
 	for _, v := range []int32{130, -130, maxValuation, -maxValuation} {
 		x := fixtureValue(NewPadic(2, v, 1, 10))
 		_, _, err := ToRational(&x)
-		if !errors.Is(err, ErrNoValue) {
-			t.Fatal(v, err)
-		}
+		convertCheck(t, errorOK("NoValue", err), err)
 	}
 }
 
@@ -134,33 +117,19 @@ func TestMahlerCoefficientsMahlerValuesReplay(t *testing.T) {
 			wantErr := row[table.Col("error")]
 			if wantErr != "-" {
 				report.ErrorRows++
-				if !errorOK(wantErr, err) {
-					t.Fatalf("%s %s: %v", op.name, row[1], err)
-				}
+				convertCheck(t, errorOK(wantErr, err), row)
 				continue
 			}
-			if err != nil {
-				t.Fatal(op.name, row[1], err)
-			}
+			convertCheck(t, err == nil, err)
 			got := make([]string, n)
 			for i, x := range out[:n] {
 				got[i] = show(x)[0]
 			}
-			if !slices.Equal(got, fields(row[table.Col("o")])) {
-				t.Fatalf("%s %s: %v", op.name, row[1], got)
-			}
+			convertCheck(t, slices.Equal(got, fields(row[table.Col("o")])), row)
 		}
 		t.Logf("mahler.tsv %s: %+v", op.name, report)
-		if report.Rows < 100 {
-			t.Fatal(report)
-		}
+		convertCheck(t, report.Rows >= 100, report)
 	}
 }
 
-func expansionValuation(s string) int32 {
-	v, err := strconv.ParseInt(s, 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return int32(v)
-}
+func expansionValuation(s string) int32 { return int32(fixtureValue(strconv.ParseInt(s, 10, 32))) }
