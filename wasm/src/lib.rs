@@ -326,6 +326,9 @@ mod tests {
         assert_eq!(rm_padic_wasm_args(16_777_217),0);
         assert_eq!(rm_padic_wasm_call(28),100);
         rm_padic_wasm_args(0);
+    }
+    #[test]
+    fn wrong_fixed_counts() {
         for f in [0,4,10,13,14,22,24] {
             for n in 0..10 { let args=vec![0.0;n];
                 let required=match f { 0=>8, 10=>5, 14=>6, _=>4 };
