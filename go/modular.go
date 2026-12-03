@@ -55,26 +55,21 @@ func isPrime(n uint64) bool {
 	}
 	s := bits.TrailingZeros64(n - 1)
 	d := (n - 1) >> s
+bases:
 	for _, b := range bases {
-		if !primeWitness(b, d, n, s) {
-			return false
+		y := powMod(b, d, n)
+		if y == 1 || y == n-1 {
+			continue
 		}
+		for i := 1; i < s; i++ {
+			y = mulMod(y, y, n)
+			if y == n-1 {
+				continue bases
+			}
+		}
+		return false
 	}
 	return true
-}
-
-func primeWitness(b, d, n uint64, s int) bool {
-	y := powMod(b, d, n)
-	if y == 1 || y == n-1 {
-		return true
-	}
-	for i := 1; i < s; i++ {
-		y = mulMod(y, y, n)
-		if y == n-1 {
-			return true
-		}
-	}
-	return false
 }
 
 func checkPrime(name string, p uint64) error {

@@ -1,5 +1,7 @@
 package padic
 
+import "errors"
+
 const (
 	maxModulus   uint64 = 1 << 62
 	maxValuation int32  = 1 << 30
@@ -46,7 +48,8 @@ func NewPadic(p uint64, val int32, unit uint64, prec uint32) (Padic, error) {
 // the error argument name is absolute_precision, matching the Rust API.
 func Zero(p uint64, absolutePrecision int32) (Padic, error) {
 	x, err := NewPadic(p, absolutePrecision, 0, 0)
-	if invalid, ok := err.(*InvalidInputError); ok && invalid.Name == "val" {
+	var invalid *InvalidInputError
+	if errors.As(err, &invalid) && invalid.Name == "val" {
 		return Padic{}, &InvalidInputError{Name: "absolute_precision", Reason: invalid.Reason}
 	}
 	return x, err
@@ -60,10 +63,6 @@ func normalized(p uint64, val int64, res uint64, prec uint32) (Padic, error) {
 	}
 	unit := res % m
 	if unit == 0 {
-		// Check before addition so an extreme int64 cannot wrap.
-		if val > int64(maxValuation)-int64(prec) {
-			return Padic{}, &NoValueError{Reason: "the valuation is outside +-MAX_VALUATION"}
-		}
 		val += int64(prec)
 		prec = 0
 	} else {
@@ -92,7 +91,7 @@ func (x Padic) Unit() uint64 { return x.unit }
 func (x Padic) Precision() uint32 { return x.prec }
 
 // AbsolutePrecision returns v+r, the error exponent in powers of p; it cannot fail.
-func (x Padic) AbsolutePrecision() int32 { return x.val + int32(x.prec) }
+func (x Padic) AbsolutePrecision() int32 { return x.val + int32(x.prec&63) }
 
 // IsZero reports u=0, meaning zero to the stored base-p precision; it cannot fail.
 func (x Padic) IsZero() bool { return x.unit == 0 }
