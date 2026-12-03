@@ -356,7 +356,7 @@ def neg_s(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
     return reduce_fraction(p, -Fraction(x[1]) * Fraction(p) ** x[0], abs_prec(x))
 
 
-def mul_s(p: int, a: tuple[int, int, int], b: tuple[int, int, int], inverse_b: bool) -> tuple:
+def mul_s(p: int, a: tuple[int, int, int], b: tuple[int, int, int], *, inverse_b: bool) -> tuple:
     """Route S of mul and div: the unit parts as fractions, the precision min(r_a, r_b)."""
     if b[1] == 0 and inverse_b:
         raise no_value()
@@ -438,7 +438,7 @@ def from_digits(p: int, val: int, ds: list[int]) -> tuple[int, int, int]:
 
 
 def isqrt(n: int) -> int:
-    """The integer square root."""
+    """Return the integer square root."""
     if n < 2:
         return n
     x = n
@@ -506,12 +506,12 @@ def poly_eval(coeffs: list[int], t: int, m: int) -> int:
 
 
 def deriv(coeffs: list[int]) -> list[int]:
-    """The derivative coefficients."""
+    """Return the derivative coefficients."""
     return [i * c for i, c in enumerate(coeffs)][1:] or [0]
 
 
 def roots_mod_p(p: int, coeffs: list[int], out_len: int) -> list[int]:
-    """The roots of f modulo p, ascending, by trial."""
+    """Return the roots of f modulo p, ascending, by trial."""
     check_p(p)
     if p > MAX_TRIAL_PRIME:
         reject("p")
@@ -548,7 +548,7 @@ def lift_s(p: int, coeffs: list[int], a0: int, prec: int) -> tuple[int, int, int
 
 
 def hensel_lift(p: int, coeffs: list[int], a0: int, prec: int) -> tuple[int, int, int]:
-    """The root of f in Z_p that is a0 modulo p (a simple root), to absolute precision prec."""
+    """Return the root of f in Z_p that is a0 modulo p (a simple root), to precision prec."""
     check_p(p)
     check_coeffs(coeffs)
     if a0 >= p:
@@ -583,7 +583,7 @@ def legendre(a: int, p: int) -> int:
 
 
 def sqrt(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
-    """The square root with the stated root choice."""
+    """Return the square root with the stated root choice."""
     v, u, r = x
     if u == 0:
         return (-((-v) // 2), 0, 0)
@@ -606,7 +606,7 @@ def sqrt(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
 
 
 def sqrt2_lift(u: int, r: int) -> int:
-    """The root y = 1 mod 4 of y^2 = u modulo 2^(r-1) (u = 1 mod 8), bit by bit."""
+    """Return the root y = 1 mod 4 of y^2 = u modulo 2^(r-1) (u = 1 mod 8), bit by bit."""
     y = 1
     for k in range(3, r):
         if (y * y - u) % 2 ** (k + 1):
@@ -615,7 +615,7 @@ def sqrt2_lift(u: int, r: int) -> int:
 
 
 def tonelli(a: int, p: int) -> int:
-    """A square root of the residue a modulo the odd prime p (Tonelli-Shanks)."""
+    """Return a square root of the residue a modulo the odd prime p (Tonelli-Shanks)."""
     q, s = p - 1, 0
     while q % 2 == 0:
         q //= 2
@@ -662,16 +662,19 @@ def sqrt_s(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
 
 
 def verified_sqrt(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
-    """Route S for large moduli: the route O root, accepted only when y^2 = u modulo p^r and
-    the root choice holds.
+    """Route S for large moduli: check the route O root.
+
+    The root is accepted only when y^2 = u modulo p^r and the root choice holds.
     """
-    v, u, r = x
+    _, u, r = x
     out = sqrt(p, x)
     y = out[1]
     if p == 2:
-        assert (y * y - u) % 2**r == 0 and y % 4 == 1
+        assert (y * y - u) % 2**r == 0
+        assert y % 4 == 1
     else:
-        assert (y * y - u) % p**r == 0 and y % p <= (p - 1) // 2
+        assert (y * y - u) % p**r == 0
+        assert y % p <= (p - 1) // 2
     return out
 
 
@@ -721,7 +724,7 @@ def teichmuller_s(p: int, a: int, prec: int) -> tuple[int, int, int]:
 
 
 def log(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
-    """The Iwasawa logarithm (log p = 0) of the unit part, to absolute precision r."""
+    """Return the Iwasawa logarithm (log p = 0) of the unit part, to absolute precision r."""
     _, u, r = x
     if u == 0:
         raise no_value()
