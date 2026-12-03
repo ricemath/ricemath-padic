@@ -252,10 +252,7 @@ def test_fixture_rows_replay() -> None:
             differences.append(f"{row.kind} {FUNCTION_NAMES[row.number]} case {row.case}: {error}")
     require(
         not differences,
-        f"{len(differences)} differences; first ten:\n"
-        + "\n".join(
-            differences[:10],
-        ),
+        f"{len(differences)} differences; first ten:\n" + "\n".join(differences[:10]),
     )
 
 
@@ -263,11 +260,18 @@ def test_every_function_covered() -> None:
     """Given native rows, when counted, then every function is mapped and END agrees."""
     rows, end = read_results()
     require(len(rows) == end, f"R count {len(rows)} != END {end}")
-    require(set(FUNCTIONS) == set(FUNCTION_NAMES) - {"new", "zero"}, "replay assertion failed")
-    numbers = {row.number for row in rows}
-    require(numbers == set(range(len(FUNCTION_NAMES))) - {15, 16}, "replay assertion failed")
     require(
-        all(callable(FUNCTIONS[FUNCTION_NAMES[n]].call) for n in numbers), "replay assertion failed"
+        set(FUNCTIONS) == set(FUNCTION_NAMES) - {"new", "zero"},
+        "function table or fixture coverage differs from the stable ABI",
+    )
+    numbers = {row.number for row in rows}
+    require(
+        numbers == set(range(len(FUNCTION_NAMES))) - {15, 16},
+        "function table or fixture coverage differs from the stable ABI",
+    )
+    require(
+        all(callable(FUNCTIONS[FUNCTION_NAMES[n]].call) for n in numbers),
+        "function table or fixture coverage differs from the stable ABI",
     )
 
 
