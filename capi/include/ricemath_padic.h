@@ -86,7 +86,7 @@ typedef struct rm_padic_vertex { uint32_t degree; uint32_t valuation; } rm_padic
 typedef struct rm_padic_root_valuation { int64_t numerator; uint64_t denominator; uint32_t multiplicity; } rm_padic_root_valuation;
 /* exports */
 int32_t rm_padic_mahler_coefficients(const rm_padic_value *values, size_t len, rm_padic_value *out, size_t out_len, size_t *count, rm_padic_error_detail *detail);
-int32_t rm_padic_mahler_values(const rm_padic_value *coeffs, size_t len, rm_padic_value *out, size_t out_len, size_t *count, rm_padic_error_detail *detail);
+int32_t rm_padic_mahler_values(const rm_padic_value *values, size_t len, rm_padic_value *out, size_t out_len, size_t *count, rm_padic_error_detail *detail);
 int32_t rm_padic_hensel_lift_general(uint64_t p, const int64_t *coeffs, size_t coeffs_len, uint64_t a0, uint32_t k, uint32_t prec, rm_padic_value *out, rm_padic_error_detail *detail);
 int32_t rm_padic_newton_polygon(uint64_t p, const int64_t *coeffs, size_t coeffs_len, rm_padic_vertex *out, size_t out_len, size_t *count, rm_padic_error_detail *detail);
 int32_t rm_padic_root_valuations(uint64_t p, const int64_t *coeffs, size_t coeffs_len, rm_padic_root_valuation *out, size_t out_len, size_t *count, rm_padic_error_detail *detail);

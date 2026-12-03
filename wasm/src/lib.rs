@@ -166,29 +166,32 @@ fn run(s: &mut State, f: u32) -> i32 {
 }
 // All exports share the same plain ABI; state remains private to the current thread.
 macro_rules! export {
-    ($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:expr) => {
+    ($($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:expr;)*) => { $(
         #[doc=$doc]
         #[unsafe(no_mangle)]
         pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
+        )*
     };
 }
-export!(rm_padic_wasm_args(count: u32) -> u32, "Zero the argument list; return zero above the limit.",
+export! {
+rm_padic_wasm_args(count: u32) -> u32, "Zero the argument list; return zero above the limit.",
     STATE.with_borrow_mut(|s| {
         s.args.clear(); s.out.clear(); s.rejected = count > 16_777_216;
         if s.rejected { return 0; }
         s.args.resize(usize::try_from(count).unwrap_or(0), 0.0); address(s.args.as_ptr())
-    }));
-export!(rm_padic_wasm_call(function: u32) -> i32, "Dispatch the current arguments; return status.",
-    STATE.with_borrow_mut(|s| run(s, function)));
-export!(rm_padic_wasm_result_ptr() -> u32, "Result address until the next mutation.", STATE.with_borrow(|s| address(s.out.as_ptr())));
-export!(rm_padic_wasm_result_len() -> u32, "Number of result slots.", STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)));
-export!(rm_padic_wasm_error_ptr() -> u32, "Address of the current C error detail.", STATE.with_borrow(|s| address(&raw const s.detail)));
-export!(rm_padic_wasm_function_count() -> u32, "Function count, including reserved calls.", 48);
-export!(rm_padic_wasm_function_name(function: u32) -> u32, "Static function name; zero if unknown.",
-    FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |s| address(s.as_ptr())));
-export!(rm_padic_wasm_status_name(status: i32) -> u32, "Static status kind name; 100 is bad_call.",
-    if status == 100 { address(c"bad_call".as_ptr()) } else { address(c::rm_padic_error_kind_name(status)) });
-export!(rm_padic_wasm_version() -> u32, "Static NUL-terminated crate version.", address(c::rm_padic_version()));
+    });
+rm_padic_wasm_call(function: u32) -> i32, "Dispatch the current arguments; return status.",
+    STATE.with_borrow_mut(|s| run(s, function));
+rm_padic_wasm_result_ptr() -> u32, "Result address until the next mutation.", STATE.with_borrow(|s| address(s.out.as_ptr()));
+rm_padic_wasm_result_len() -> u32, "Number of result slots.", STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0));
+rm_padic_wasm_error_ptr() -> u32, "Address of the current C error detail.", STATE.with_borrow(|s| address(&raw const s.detail));
+rm_padic_wasm_function_count() -> u32, "Function count, including reserved calls.", 48;
+rm_padic_wasm_function_name(function: u32) -> u32, "Static function name; zero if unknown.",
+    FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |s| address(s.as_ptr()));
+rm_padic_wasm_status_name(status: i32) -> u32, "Static status kind name; 100 is bad_call.",
+    if status == 100 { address(c"bad_call".as_ptr()) } else { address(c::rm_padic_error_kind_name(status)) };
+rm_padic_wasm_version() -> u32, "Static NUL-terminated crate version.", address(c::rm_padic_version());
+}
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
