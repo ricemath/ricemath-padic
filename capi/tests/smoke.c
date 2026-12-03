@@ -47,6 +47,33 @@ static void check_added_exports(void) {
     CHECK(rm_padic_root_valuations(7, cs, 3, slopes, 3, &n, NULL) == 0); CHECK(n == 1 && slopes[0].numerator == 0 && slopes[0].multiplicity == 2);
     CHECK(rm_padic_roots_in_zp(7, cs, 3, 4, ys, 2, &n, NULL) == 0); CHECK(n == 2);
 }
+/* Given valid calls, when the added C exports run, then each succeeds with typed output. */
+static void check_remaining_exports(void) {
+    rm_padic_value x = {7, 8, 0, 5}; rm_padic_value y = {7, 1, 2, 5}; rm_padic_value out = x;
+    rm_padic_value diag[2] = {x, y}; rm_padic_int128 cls = {0, 0};
+    int32_t result = 0; uint64_t count = 0; rm_padic_error_detail detail;
+    CHECK(rm_padic_factorial_unit(7, 20, 5, &out, NULL) == 0);
+    CHECK(rm_padic_factorial_padic(7, 20, 5, &out, NULL) == 0);
+    CHECK(rm_padic_binomial_padic(7, 20, 6, 5, &out, NULL) == 0);
+    CHECK(rm_padic_principal_unit(&x, &out, NULL) == 0);
+    CHECK(rm_padic_unit_power(&x, &y, &out, NULL) == 0);
+    CHECK(rm_padic_principal_root(&x, 2, &out, NULL) == 0);
+    CHECK(rm_padic_nth_root_count(7, 2, &count, NULL) == 0);
+    CHECK(rm_padic_is_nth_power(&x, 2, &result, NULL) == 0);
+    CHECK(rm_padic_nth_root(&x, 2, &out, NULL) == 0);
+    CHECK(rm_padic_hilbert_symbol(&x, &y, &result, NULL) == 0);
+    CHECK(rm_padic_square_class(&x, &cls, NULL) == 0);
+    CHECK(rm_padic_form_discriminant(diag, 2, &cls, NULL) == 0);
+    CHECK(rm_padic_hasse_invariant(diag, 2, &result, NULL) == 0);
+    CHECK(rm_padic_is_isotropic(diag, 2, &result, NULL) == 0);
+    out = x;
+    CHECK(rm_padic_nth_root(&x, 0, &out, &detail) == 513);
+    CHECK(detail.code == 513 && strcmp(detail.field, "n") == 0 && same(out, x));
+    CHECK(rm_padic_unit_power(&x, NULL, &out, &detail) == 515);
+    CHECK(strcmp(detail.field, "a") == 0 && same(out, x));
+    CHECK(rm_padic_form_discriminant(diag, 0, &cls, &detail) == 257);
+    CHECK(strcmp(detail.field, "diag") == 0);
+}
 int main(void) {
     rm_padic_value a = {5, 417, -1, 4}; rm_padic_value b = {5, 2, -1, 4}; rm_padic_value out = a; rm_padic_value temp = a;
     rm_padic_value values[2] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
@@ -65,6 +92,7 @@ int main(void) {
     size_t count = 99;
     check_layout();
     check_added_exports();
+    check_remaining_exports();
     CHECK(rm_padic_new(5, -1, 417, 4, &out, NULL) == 0);
     CHECK(same(out, a));
     CHECK(rm_padic_zero(7, 3, &out, NULL) == 0);
