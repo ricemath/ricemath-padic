@@ -414,7 +414,6 @@ func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) 
 			if count == len(out) {
 				return 0, &InvalidInputError{Name: "out", Reason: "too short"}
 			}
-			var err error
 			out[count], err = HenselLiftGeneral(p, coeffs, a, j, prec)
 			if err != nil {
 				return 0, err
