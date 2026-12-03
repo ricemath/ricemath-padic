@@ -151,8 +151,14 @@ func generalDerivative(p uint64, c []int64, a0 uint64) (uint32, error) {
 	lower := new(big.Int).Neg(limit)
 	for i := len(c) - 1; i >= 0; i-- {
 		derivative.Mul(derivative, x)
+		if derivative.Cmp(lower) < 0 || derivative.Cmp(limit) >= 0 {
+			return 0, &NoValueError{Reason: "derivative valuation exceeds arithmetic capacity"}
+		}
 		derivative.Add(derivative, value)
 		value.Mul(value, x)
+		if value.Cmp(lower) < 0 || value.Cmp(limit) >= 0 {
+			return 0, &NoValueError{Reason: "derivative valuation exceeds arithmetic capacity"}
+		}
 		value.Add(value, big.NewInt(c[i]))
 		if derivative.Cmp(lower) < 0 || derivative.Cmp(limit) >= 0 || value.Cmp(lower) < 0 || value.Cmp(limit) >= 0 {
 			return 0, &NoValueError{Reason: "derivative valuation exceeds arithmetic capacity"}
