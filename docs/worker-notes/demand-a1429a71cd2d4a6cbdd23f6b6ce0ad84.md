@@ -13,3 +13,4 @@ No_std tests, rustdoc with warnings denied, the microcontroller build and the C 
 The gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Rerunning the unchanged full gate with XDG_CACHE_HOME under target/gate-cache so optional tools can write their caches within the checkout.
 - 2026-12-03T17:05:47Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-a1429a71cd2d4a6cbdd23f6b6ce0ad84.md, tools/gate.sh, wasm/js/example.mjs.
 The full gate rerun is progressing with caches redirected into the checkout. All task edits remain unchanged while verification runs.
+The rerun has passed the C fixture replay and workspace doctests and is checking the validation report again. The cache-only environment adjustment has introduced no source changes.
