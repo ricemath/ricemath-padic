@@ -5,6 +5,7 @@ import ctypes as c
 from collections.abc import Callable
 from dataclasses import astuple, is_dataclass, make_dataclass
 from inspect import Parameter, Signature
+from typing import cast
 
 from ._errors import check
 from ._native import LIB, Detail, Int128, Value
@@ -25,10 +26,13 @@ FUNCTION_TABLE = (
     "pow:x,e from_integer:p,n,prec from_rational:p,num,den,prec "
     "digits:x,out from_digits:p,val,digits to_rational:x "
     "mahler_coefficients:values,out mahler_values:coeffs,out roots_mod_p:p,coeffs,out "
-    "hensel_lift:p,coeffs,a0,prec hensel_lift_general:p,coeffs,a0,k,prec simple_roots:p,coeffs,prec,out "
+    "hensel_lift:p,coeffs,a0,prec hensel_lift_general:p,coeffs,a0,k,prec "
+    "simple_roots:p,coeffs,prec,out "
     "newton_polygon:p,coeffs,out root_valuations:p,coeffs,out roots_in_zp:p,coeffs,prec,out "
 )
-FUNCTIONS = dict(item.split(":", 1) for item in FUNCTION_TABLE.split())
+FUNCTIONS: dict[str, str] = {
+    n: p for n, p in (item.split(":", 1) for item in FUNCTION_TABLE.split())
+}
 
 
 def integer(value: int, kind: type) -> int:
@@ -100,9 +104,7 @@ def factory(name: str, parameters: str) -> Callable:
                 next(types)
             elif kind in {c.POINTER(Value), c.POINTER(Int128)}:
                 converted = convert(value, kind._type_)
-                if not isinstance(converted, c.Structure):
-                    raise TypeError
-                wire.append(c.byref(converted))
+                wire.append(c.byref(cast("c.Structure", converted)))
             else:
                 wire.append(convert(value, kind))
         if not outputs:
