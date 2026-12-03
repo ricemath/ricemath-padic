@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/padic",
+  "private": true,
+  "type": "module",
+  "main": "./padic.js",
+  "types": "./padic.d.ts",
+  "exports": { ".": { "types": "./padic.d.ts", "import": "./padic.js" } },
+  "license": "MIT OR Apache-2.0"
+}
