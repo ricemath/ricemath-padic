@@ -3,3 +3,4 @@ Preserve API, tests, documentation and declared scope.
 Inspect current diff, refactor repeated code, then run focused tests and project gate.
 Located task base and additions: Wasm 350 lines, ABI docs 103, C exports 121; refactoring repeated bindings while preserving checks.
 - 2026-12-03T13:19:55Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/include/ricemath_padic.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/wasm.md, docs/worker-notes/demand-5b80a251ef35444bbecce442d5c76c7f.md, perl/lib/Math/RiceMath/Padic/Arith.pm, perl/t/13-arith.t, tools/gen_capi.py.
+Shared C Mahler wrappers and grouped reserved ABI table rows; preserving every function number and all six native tests.

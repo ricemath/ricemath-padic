@@ -12,44 +12,29 @@
 
 ## Module ABI
 
-Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-padic-wasm`.
-The artifact is `target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm`.
-It has no imports. It exports linear `memory` and these C functions (addresses are u32 byte offsets):
+Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-padic-wasm`.
+Artifact: `target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm`; imports: `[]`.
+Exports include linear `memory`; addresses are u32 byte offsets. All functions below have prefix `rm_padic_wasm_`.
 
-| Export (`rm_padic_wasm_` prefix) | Arguments | Result |
+| Export | Arguments | Result |
 |---|---|---|
-| `args` | count: u32 | zeroed f64 argument list address; zero above 16777216 slots |
-| `call` | function: u32 | status: i32 |
-| `result_ptr`, `result_len` | none | result address / number of f64 slots |
-| `error_ptr` | none | C error-detail address |
-| `function_count` | none | 48 (includes reserved calls) |
-| `function_name` | function: u32 | static NUL-terminated UTF-8 name address; zero if unknown |
-| `status_name` | status: i32 | static NUL-terminated status kind name address |
-| `version` | none | static NUL-terminated version address |
+| `args` | count: u32 | zeroed f64 arguments address; zero above 16777216 slots |
+| `call` | function: u32 | i32 status: 0 success, C error code, or 100 (`bad_call`) |
+| `result_ptr`, `result_len`, `error_ptr` | none | result address, f64 slot count, C detail address |
+| `function_count`, `function_name` | none / function: u32 | 48 / static NUL-terminated name address (zero if unknown) |
+| `status_name`, `version` | status: i32 / none | static NUL-terminated status kind / version address |
 
-Call order: allocate arguments, refresh memory views, write slots, call the function number,
-then read status, result and detail. Refresh views after every allocating operation, since memory
-can grow. Copy results before another `args` or `call`; both invalidate previous results.
-Each thread has its own lists and detail. A failed call leaves an empty result list.
-Arguments and results are limited to 16777216 slots. Count/framing errors, unknown numbers and
-reserved calls give status 100 (`bad_call`); success is 0. Core errors use the C library's
-`kind + 256 * (argument position + 1)` code. Positions follow the C argument list, including lengths.
-The detail struct has the layout documented in [c-api.md](c-api.md), including field and reason.
-Panics are contained on native hosts; wasm uses the target's panic strategy.
-
-Slot types: `U` is u64 carried by `f64::from_bits`; `I` is the same 64 bits interpreted as i64.
-`J` is i128 in two slots (low u64 then high u64, two's complement).
-Small integers (`u32`, `i32`) use numeric f64 values and must be integral and in range.
-Never numerically convert a bit slot: the wrapper will expose these values as BigInt.
-`V` is a Padic record in C field order: `[p: U, unit: U, val: i32, prec: u32]`.
-A returned rational is `[numerator: J, denominator: J]`.
-Newton vertices are `[degree: u32, valuation: u32]`; root valuations are
-`[numerator: I, denominator: U, multiplicity: u32]`.
-Lists contain consecutive records, without a result count prefix. Input slices occupy the
-remaining slots after the scalar arguments; no implemented call takes two slices.
-Polynomial coefficients are ascending in degree. Digits are lowest first.
-All arithmetic delegates directly to the Rust core. The six new C exports are appended after
-the original 28; the remaining 14 names follow module and declaration order.
+Call order: allocate arguments, refresh memory views, write slots, call, refresh views, read status/results/detail.
+Copy results before another `args` or `call`; both invalidate results. Lists and detail are thread-local.
+Malformed counts/scalars, reserved or unknown numbers, and lists above 16777216 slots give 100 and no results; all errors clear results.
+Core codes are `kind + 256 * (C argument position + 1)`; see [C detail layout and fields](c-api.md).
+Panics are contained on native hosts; wasm uses the target's panic strategy. Arithmetic delegates to the Rust core.
+Slot types: `U` = u64 bits via `f64::from_bits`; `I` = i64 bits; `J` = i128 bits, low u64 then high u64, two's complement.
+The wrapper will expose bit slots as BigInt. Small u32/i32 integers use integral numeric f64 values in range.
+`V` = `[p: U, unit: U, val: i32, prec: u32]`; rational = `[numerator: J, denominator: J]`.
+Vertex = `[degree: u32, valuation: u32]`; root valuation = `[numerator: I, denominator: U, multiplicity: u32]`.
+Lists are consecutive records, with no result count prefix. Input slices take remaining slots; no implemented call takes two slices.
+Polynomial coefficients ascend by degree; digits are lowest first. Numbers follow C export order (six appended exports), then 14 reserved names.
 
 | Number | Name | Argument slots | Result slots |
 |---|---|---|---|
@@ -59,22 +44,9 @@ the original 28; the remaining 14 names follow module and declaration order.
 | 3 | `div` | a: V, b: V | V |
 | 4 | `neg` | x: V | V |
 | 5 | `inverse` | x: V | V |
-| 6 | `log` | reserved for part 2 | status 100 |
-| 7 | `exp` | reserved for part 2 | status 100 |
-| 8 | `morita_gamma` | reserved for part 2 | status 100 |
-| 9 | `sqrt` | reserved for part 2 | status 100 |
 | 10 | `pow` | x: V, e: I | V |
-| 11 | `is_square` | reserved for part 2 | status 100 |
-| 12 | `teichmuller` | reserved for part 2 | status 100 |
 | 13 | `from_integer` | p: U, n: J, prec: u32 | V |
 | 14 | `from_rational` | p: U, num: J, den: J, prec: u32 | V |
-| 15 | `new` | reserved for part 2 | status 100 |
-| 16 | `zero` | reserved for part 2 | status 100 |
-| 17 | `valuation` | reserved for part 2 | status 100 |
-| 18 | `rational_valuation` | reserved for part 2 | status 100 |
-| 19 | `factorial_valuation` | reserved for part 2 | status 100 |
-| 20 | `binomial_valuation` | reserved for part 2 | status 100 |
-| 21 | `padic_abs` | reserved for part 2 | status 100 |
 | 22 | `digits` | x: V | U[] |
 | 23 | `from_digits` | p: U, val: i32, digits: U[] | V |
 | 24 | `to_rational` | x: V | J, J |
@@ -87,17 +59,6 @@ the original 28; the remaining 14 names follow module and declaration order.
 | 31 | `newton_polygon` | p: U, coeffs: I[] | vertex[] |
 | 32 | `root_valuations` | p: U, coeffs: I[] | root valuation[] |
 | 33 | `roots_in_zp` | p: U, prec: u32, coeffs: I[] | V[] |
-| 34 | `factorial_unit` | reserved for part 2 | status 100 |
-| 35 | `factorial_padic` | reserved for part 2 | status 100 |
-| 36 | `binomial_padic` | reserved for part 2 | status 100 |
-| 37 | `principal_unit` | reserved for part 2 | status 100 |
-| 38 | `unit_power` | reserved for part 2 | status 100 |
-| 39 | `principal_root` | reserved for part 2 | status 100 |
-| 40 | `nth_root_count` | reserved for part 2 | status 100 |
-| 41 | `is_nth_power` | reserved for part 2 | status 100 |
-| 42 | `nth_root` | reserved for part 2 | status 100 |
-| 43 | `hilbert_symbol` | reserved for part 2 | status 100 |
-| 44 | `square_class` | reserved for part 2 | status 100 |
-| 45 | `form_discriminant` | reserved for part 2 | status 100 |
-| 46 | `hasse_invariant` | reserved for part 2 | status 100 |
-| 47 | `is_isotropic` | reserved for part 2 | status 100 |
+| 6, 7, 8, 9, 11, 12, 15, 16, 17, 18, 19, 20, 21, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47 | Reserved (names below) | none | status 100 |
+
+Reserved numbers: 6 `log`; 7 `exp`; 8 `morita_gamma`; 9 `sqrt`; 11 `is_square`; 12 `teichmuller`; 15 `new`; 16 `zero`; 17 `valuation`; 18 `rational_valuation`; 19 `factorial_valuation`; 20 `binomial_valuation`; 21 `padic_abs`; 34 `factorial_unit`; 35 `factorial_padic`; 36 `binomial_padic`; 37 `principal_unit`; 38 `unit_power`; 39 `principal_root`; 40 `nth_root_count`; 41 `is_nth_power`; 42 `nth_root`; 43 `hilbert_symbol`; 44 `square_class`; 45 `form_discriminant`; 46 `hasse_invariant`; 47 `is_isotropic`.
