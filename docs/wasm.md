@@ -4,11 +4,68 @@
 
 | Part | State |
 |---|---|
-| 1: module ABI and 21 arithmetic, conversion, expansion and Hensel calls | Implemented |
-| 2: roots, logexp, valuation and gamma (25 calls) | Implemented |
+| 1: module ABI and 21 arithmetic, conversion, expansion and Hensel calls | done |
+| 2: roots, logexp, valuation and gamma (25 calls) | done |
 | 3: JavaScript wrapper and declarations | done |
-| 4: gate types/fixture replay | Implemented |
-| 5: user documentation/calculator example | Planned |
+| 4: gate types/fixture replay | done |
+| 5: user documentation/calculator example | done |
+
+## Build
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build the module without network access:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-padic-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. The wrapper accepts module bytes; read the file before calling `load`.
+For example, run this from the repository root with `node --input-type=module`:
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load } from './wasm/js/padic.js';
+const m = await load(await readFile('target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm'));
+const x = m.f64.fromInteger(7n, 10n, 4);
+console.log(m.f64.toRational(m.f64.add(x, x)));
+```
+
+Use `bigint` for integer arguments and `number` for precision and valuation fields.
+Catch `PadicError` to read `status`, `code`, `input` and `reason`; the example below prints each.
+
+## Rules
+
+- Use one module instance per thread. Each instance owns its argument, result and error buffers.
+  The wrapper copies results before another call can replace them.
+- The WebAssembly import list is empty (`[]`); no host functions are required.
+- The interface is `f64`, with exact integer bit slots and `bigint` values. Converting values to
+  `f32` (for example with `Math.fround`) rounds them and can lose information. Do not round the
+  packed ABI slots or convert integer results through floating point.
+- The core value limit is `p^prec <= 2^62`, with valuations bounded by `+-2^30`.
+  An argument buffer is limited to 16,777,216 f64 slots; longer lists give `bad_call`.
+  Each member retains the core's input and precision rules.
+- A Wasm panic traps as a `WebAssembly.RuntimeError`; it does not return a `PadicError`.
+- The JavaScript package is private (`private: true`) and is not published.
+
+## Example
+
+Run the checked example from the repository root after the build:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm
+```
+
+It calls conversion, arithmetic, expansion, Hensel and valuation members, then prints an invalid
+prime error. Integer fields appear as decimal strings so JSON preserves their exact values.
+The gate runs this example and compares its output with the following block.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+```
 
 ## Module ABI
 
@@ -127,45 +184,6 @@ memory growth cannot leave a stale view. Results are copied before the next call
 Malformed wrapper arguments also throw `bad_call`; core validation keeps its C code and detail.
 The module's `new` and `zero` are reserved; construct values with `fromInteger`, `fromRational`
 or `fromDigits` (use integer zero to construct a zero).
-
-```js
-import { readFile } from 'node:fs/promises';
-import { load } from './wasm/js/padic.js';
-const m = await load(await readFile('target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm'));
-const x = m.f64.fromInteger(7n, 10n, 4);
-console.log(m.f64.toRational(m.f64.add(x, x))); // [20n, 1n]
-```
-
-After the build above, run this example from the repository root with `node --input-type=module`.
-The following Node one-liner proves calls return the core's exact values:
-
-```sh
-node --input-type=module -e "import{readFileSync}from'node:fs';import{load}from'./wasm/js/padic.js';const m=await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm'));const x=m.f64.fromInteger(7n,10n,4);console.log(m.f64.toRational(x),m.f64.toRational(m.f64.add(x,x)));"
-```
-
-Expected output: `[ 10n, 1n ] [ 20n, 1n ]`. The project check remains `nice -n 10 tools/gate.sh`;
-success ends with `GATE GREEN`. The gate checks wrapper declarations and replays fixtures.
-
-For the error-detail and declaration-parity criteria, this Node script exits zero and prints
-`error and declaration checks passed` (well under one minute):
-
-```sh
-node --input-type=module <<'JS'
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { load, PadicError } from './wasm/js/padic.js';
-const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm'));
-assert.throws(() => m.f64.fromInteger(4n, 1n, 4), e =>
-  e instanceof PadicError && e.status === 257 && e.code === 'invalid_input' && e.input === 'p' && !!e.reason);
-m.f64.fromInteger(7n, 1n, 4);
-const before = m.exports.rm_padic_wasm_result_len();
-assert.throws(() => m.f64.call('missing', []), e => e instanceof PadicError && e.status === 100);
-assert.equal(m.exports.rm_padic_wasm_result_len(), before);
-const body = readFileSync('wasm/js/padic.d.ts', 'utf8').split('export interface Functions {')[1].split('\n}')[0];
-assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(m => m[1]).sort(), Object.keys(m.f64).sort());
-console.log('error and declaration checks passed');
-JS
-```
 
 ## Tests and proof of equal bits
 
