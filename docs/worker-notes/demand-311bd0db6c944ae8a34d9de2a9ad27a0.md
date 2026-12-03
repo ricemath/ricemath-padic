@@ -17,3 +17,4 @@ Focused race tests passed on the final implementation and restored boundary test
 Gate rerun with temporary caches has passed the Rust workspace tests and is entering no_std checks; no source changes since the focused race pass.
 Temporary-cache gate has passed no_std tests, docs, and both C library targets; Go build and vet are running.
 - 2026-12-03T10:18:49Z launcher: no commit for 60 s; 871 s elapsed. Files changed so far: docs/worker-notes/demand-311bd0db6c944ae8a34d9de2a9ad27a0.md, docs/worker-notes/demand-f22d945b398745b1bc116b58e782f16a.md, go/gamma.go, go/gamma_test.go, go/logexp.go, go/logexp_test.go, go/valuation.go, go/valuation_test.go, perl/MANIFEST, perl/lib/Math/RiceMath/Padic.pm, perl/lib/Math/RiceMath/Padic/Error.pm, perl/lib/Math/RiceMath/Padic/Padic.pm.
+Full Go race suite passed in 28.420 s and static analysis reported zero issues; cross builds are running. Budget remains 564/400 lines.
