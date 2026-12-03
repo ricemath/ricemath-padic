@@ -174,7 +174,8 @@ JavaScript value exports, TypeScript declarations, the `Functions` member names,
 the private package with no dependencies. The replay checks the empty import list,
 status codes, error fields, and every result slot as sixteen hexadecimal digits.
 NaN slots are compared by their bits. It also checks three named members against
-the generic call, function coverage, and the final row count.
+the generic call, fixture function coverage, rejection of reserved constructor
+numbers 15 and 16, and the final row count.
 
 The native `wasm/examples/fixture_results.rs` example includes all ten fixture files
 and calls the same numbered dispatcher. It rejects unexpected errors and `BadCall`,

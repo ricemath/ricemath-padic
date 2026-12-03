@@ -47,6 +47,12 @@ for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
   if (result.join(',') !== slots(want).join(',')) note(line, `bits ${result.join(',').slice(0, 60)}`);
 }
 for (let f = 0; f < m.functionNames.length; f++) {
+  // Constructors 15 and 16 are reserved by the ABI and have no fixture rows.
+  if (f === 15 || f === 16) {
+    abi('args', 0);
+    if (abi('call', f) !== 100 || abi('result_len') !== 0) diffs.push(`reserved function ${f} was accepted`);
+    continue;
+  }
   if (!seen.has(f)) diffs.push(`function ${f} (${m.functionNames[f]}) has no line`);
 }
 if (rows !== end) diffs.push(`count ${rows} differs from END ${end}`);
