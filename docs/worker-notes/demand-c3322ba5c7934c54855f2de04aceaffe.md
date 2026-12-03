@@ -7,3 +7,4 @@ Wrote the full API document, generated its example blocks from the running scrip
 All new Perl files pass perlcritic and perltidy. Focused tests pass (100 assertions); tar contents are checked. A temporary output mutation was rejected by name as example output line 4 and restored.
 The output mutation test passed. The full gate is running; README is kept to one added sentence and distribution artifacts remain outside the checkout.
 Scope review against the starting merge confirms exactly the six task files plus required worker notes; README differs by one added line. Gate Rust tests are progressing without failures.
+The gate has passed Rust workspace tests so far, including the changed README link checks; waiting for remaining no_std, C, Go, and Perl steps.
