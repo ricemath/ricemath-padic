@@ -67,3 +67,5 @@ subtest 'errors' => sub {
 };
 
 done_testing;
+
+1;
