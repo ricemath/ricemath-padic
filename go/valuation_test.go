@@ -96,7 +96,7 @@ func TestFactorialValuationAndBinomialValuation(t *testing.T) {
 			convertCheck(t, fixtureValue(FactorialValuation(p, uint64(n))) == want, []any{n, p})
 			for k := int64(0); k <= n; k++ {
 				left := fixtureValue(BinomialValuation(p, uint64(n), uint64(k)))
-				right := fixtureValue(BinomialValuation(p, uint64(n), uint64(n-k)))
+				right := fixtureValue(BinomialValuation(p, uint64(n), uint64(n)-uint64(k)))
 				convertCheck(t, left == right, []any{n, k, p})
 			}
 		}
