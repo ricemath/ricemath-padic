@@ -25,3 +25,5 @@ Gate retry passed no_std tests/builds, generated-header check, C smoke, and both
 - 2026-12-03T13:13:12Z launcher: no commit for 60 s; 966 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/include/ricemath_padic.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/wasm.md, docs/worker-notes/demand-5b80a251ef35444bbecce442d5c76c7f.md, tools/gen_capi.py, wasm/Cargo.toml, wasm/src/lib.rs.
 Gate passed Go cross builds and Perl syntax/POD checks, then found a pre-existing missing final true value in perl/t/13-arith.t. Applied the explicitly permitted lint-only final 1; fix.
 The Perl lint-only fix now passes perlcritic. Checking its tests and perltidy while the final full gate reruns; wasm code is unchanged.
+Perl arithmetic replay passes all 15 tests (1456 rows). The manual formatter check initially lacked PERL5LIB; reran with the same Perl environment as the gate.
+Perltidy found pre-existing layout differences in Arith.pm and the arithmetic test; applied only its formatting output under the packet waiver. Final gate will run all Perl tests after these fixes.
