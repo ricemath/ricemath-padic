@@ -5,10 +5,10 @@
 import os
 import struct
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import astuple
 from pathlib import Path
-from typing import NamedTuple
+from typing import NamedTuple, cast
 
 import pytest
 import ricemath_padic as padic
@@ -167,7 +167,9 @@ def decode_row(line: str) -> Row:
 def read_results() -> tuple[list[Row], int]:
     """Read the required native replay output, including its terminal row count."""
     path = os.environ.get("RICEMATH_PADIC_RESULTS")
-    require(path, "RICEMATH_PADIC_RESULTS must name the native fixture_results.tsv")
+    if not path:
+        message = "RICEMATH_PADIC_RESULTS must name the native fixture_results.tsv"
+        raise AssertionError(message)
     lines = Path(path).read_text().splitlines()
     rows = [decode_row(line) for line in lines if line.startswith("R\t")]
     ends = [int(line[4:]) for line in lines if line.startswith("END ")]
@@ -184,7 +186,7 @@ def decode_arguments(slots: tuple[int, ...], layout: str) -> list:
         if code.isupper():
             return [take(code.lower()) for _ in range(len(remaining) // (4 if code == "V" else 1))]
         if code == "v":
-            return padic.Padic(*(take(c) for c in "uuss"))
+            return padic.Padic(*(cast("int", take(c)) for c in "uuss"))
         raw = remaining.popleft().to_bytes(8, "little")
         if code == "j":
             raw += remaining.popleft().to_bytes(8, "little")
@@ -200,19 +202,22 @@ def decode_arguments(slots: tuple[int, ...], layout: str) -> list:
 def encode_result(value: object, layout: str) -> tuple[int, ...]:
     """Encode a public result into the native runner's exact 64-bit slot patterns."""
     if layout.isupper():
-        return tuple(slot for item in value for slot in encode_result(item, layout.lower()))
+        items = cast("Iterable[object]", value)
+        return tuple(slot for item in items for slot in encode_result(item, layout.lower()))
     if layout in {"v", "t", "r"}:
-        return encode_result(astuple(value), {"v": "uuss", "t": "ss", "r": "ius"}[layout])
+        record = cast("padic.Padic | padic.Vertex | padic.RootValuation", value)
+        return encode_result(astuple(record), {"v": "uuss", "t": "ss", "r": "ius"}[layout])
     if len(layout) > 1:
         return tuple(
             slot
-            for item, code in zip(value, layout, strict=True)
+            for item, code in zip(cast("Iterable[object]", value), layout, strict=True)
             for slot in encode_result(item, code)
         )
+    scalar = cast("int", value)
     if layout == "s":
-        return (struct.unpack("<Q", struct.pack("<d", value))[0],)
+        return (struct.unpack("<Q", struct.pack("<d", scalar))[0],)
     width = 128 if layout == "j" else 64
-    raw = (value % (1 << width)).to_bytes(width // 8, "little")
+    raw = (scalar % (1 << width)).to_bytes(width // 8, "little")
     return tuple(int.from_bytes(raw[i : i + 8], "little") for i in range(0, len(raw), 8))
 
 
