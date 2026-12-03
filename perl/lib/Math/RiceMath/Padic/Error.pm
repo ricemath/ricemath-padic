@@ -4,12 +4,12 @@ use strict;
 use warnings;
 
 use overload
-    q{""} => sub { return $_[0]->message },
-    q{==} => sub { return Scalar::Util::refaddr( $_[0] ) == Scalar::Util::refaddr( $_[1] ) },
-    q{eq} => sub { return "$_[0]" eq "$_[1]" },
+    q{""}    => sub { return $_[0]->message },
+    q{==}    => sub { return Scalar::Util::refaddr( $_[0] ) == Scalar::Util::refaddr( $_[1] ) },
+    q{eq}    => sub { return "$_[0]" eq "$_[1]" },
     fallback => 1;
 use Scalar::Util ();
-use Carp ();
+use Carp         ();
 
 our $VERSION = '0.1.0';
 

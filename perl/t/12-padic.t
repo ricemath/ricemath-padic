@@ -25,30 +25,30 @@ sub name_of {
 }
 
 subtest 'new checks in order' => sub {
-    is( name_of( sub { $P->new( 4, 0, 1, 1 ) } ),                   'p',   'p' );
-    is( name_of( sub { $P->new( 4, $MAXV + 1, 0, 9 ) } ),           'p',   'p first' );
-    is( name_of( sub { $P->new( 5, $MAXV + 1, 1, 1 ) } ),           'val', 'val' );
-    is( name_of( sub { $P->new( 5, -$MAXV, 1, 1 ) } ),              'ok',  'edge val' );
-    is( name_of( sub { $P->new( 5, 0, 0, 1 ) } ),                   'prec', 'zero with prec' );
-    is( name_of( sub { $P->new( 5, 0, 1, 0 ) } ),                   'prec', 'prec 0' );
-    is( name_of( sub { $P->new( 2, 0, 1, 63 ) } ),                  'prec', 'too large' );
-    is( name_of( sub { $P->new( 2, 0, 1, 62 ) } ),                  'ok',   '2^62' );
-    is( name_of( sub { $P->new( 5, 0, 25, 2 ) } ),                  'unit', 'unit too big' );
-    is( name_of( sub { $P->new( 5, 0, 10, 3 ) } ),                  'unit', 'p divides' );
-    is( name_of( sub { $P->zero( 5, $MAXV + 1 ) } ), 'absolute_precision', 'zero val' );
-    is( name_of( sub { $P->zero( 6, 1 ) } ),                        'p',    'zero p' );
+    is( name_of( sub { $P->new( 4, 0,         1,  1 ) } ),  'p',    'p' );
+    is( name_of( sub { $P->new( 4, $MAXV + 1, 0,  9 ) } ),  'p',    'p first' );
+    is( name_of( sub { $P->new( 5, $MAXV + 1, 1,  1 ) } ),  'val',  'val' );
+    is( name_of( sub { $P->new( 5, -$MAXV,    1,  1 ) } ),  'ok',   'edge val' );
+    is( name_of( sub { $P->new( 5, 0,         0,  1 ) } ),  'prec', 'zero with prec' );
+    is( name_of( sub { $P->new( 5, 0,         1,  0 ) } ),  'prec', 'prec 0' );
+    is( name_of( sub { $P->new( 2, 0,         1,  63 ) } ), 'prec', 'too large' );
+    is( name_of( sub { $P->new( 2, 0,         1,  62 ) } ), 'ok',   '2^62' );
+    is( name_of( sub { $P->new( 5, 0,         25, 2 ) } ),  'unit', 'unit too big' );
+    is( name_of( sub { $P->new( 5, 0,         10, 3 ) } ),  'unit', 'p divides' );
+    is( name_of( sub { $P->zero( 5, $MAXV + 1 ) } ), 'absolute_precision',   'zero val' );
+    is( name_of( sub { $P->zero( 6, 1 ) } ),         'p',                    'zero p' );
     is( name_of( sub { $P->new( 18446744073709551557, 0, 1, 1 ) } ), 'prec', 'big prime' );
 };
 
 subtest 'accessors and normal form' => sub {
     my $x = $P->new( 7, -2, 48, 2 );
     is( [ $x->prime, $x->valuation, $x->unit, $x->precision ], [ 7, -2, 48, 2 ], 'fields' );
-    is( $x->absolute_precision, 0, 'absolute precision' );
+    is( $x->absolute_precision,                                0, 'absolute precision' );
     ok( !$x->is_zero, 'not zero' );
     my $z = $P->zero( 7, -3 );
     ok( $z->is_zero && $z->absolute_precision == -3, 'zero' );
     is( $P->normalized( 5, 1, 75,  4 ), $P->new( 5, 3, 3, 2 ), 'factors move' );
-    is( $P->normalized( 5, 1, 625, 4 ), $P->zero( 5, 5 ),       'zero residue' );
+    is( $P->normalized( 5, 1, 625, 4 ), $P->zero( 5, 5 ),      'zero residue' );
     is( $P->normalized( 5, 1, 626, 4 ), $P->new( 5, 1, 1, 4 ), 'wraps' );
     my $e = dies { $P->normalized( 5, $MAXV, 5, 4 ) };
     is( $e->kind, 'NoValue', 'valuation out of range' );

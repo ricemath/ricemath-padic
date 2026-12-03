@@ -30,8 +30,8 @@ sub read_rows {
 # A number field: 'nan' and 'inf' parse, other text is numeric.
 sub number {
     my ($text) = @_;
-    return 9**9**9        if $text =~ m{\A\+?inf(?:inity)?\z}imsx;
-    return -9**9**9       if $text =~ m{\A-inf(?:inity)?\z}imsx;
+    return 9**9**9           if $text =~ m{\A\+?inf(?:inity)?\z}imsx;
+    return -9**9**9          if $text =~ m{\A-inf(?:inity)?\z}imsx;
     return 9**9**9 / 9**9**9 if $text =~ m{\Anan\z}imsx;
     return $text + 0;
 }
