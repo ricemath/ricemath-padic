@@ -20,7 +20,9 @@ SIGNATURES = (
     "factorial_valuation:p,n binomial_valuation:p,n,k padic_abs:p,num,den morita_gamma:x "
     "factorial_unit:p,n,prec factorial_padic:p,n,prec binomial_padic:p,n,k,prec"
 )
-PARAMETERS = dict(item.split(":") for item in SIGNATURES.split())
+PARAMETERS: dict[str, str] = {
+    item.partition(":")[0]: item.partition(":")[2] for item in SIGNATURES.split()
+}
 CASES = [row for row in ROWS if NAMES[int(row[2])] in PARAMETERS]
 LAYOUTS = {
     "teichmuller": "uus",
@@ -92,7 +94,7 @@ def test_surface(name: str, parameters: str) -> None:
     """Given each export, when inspected, then Rust names and two valid inputs exist."""
     function = getattr(padic, name)
     equal(list(inspect.signature(function).parameters), parameters.split(","))
-    equal(name in padic.__all__, expected=True)
+    equal(name in vars(padic)["__all__"], expected=True)
     counts = Counter(NAMES[int(row[2])] for row in CASES if row[6] == "0")
     equal(counts[name] >= MINIMUM_CASES, expected=True)
 
@@ -111,7 +113,12 @@ def test_surface(name: str, parameters: str) -> None:
         ("factorial_padic", [4, 1, 3], [4, 1, 3], padic.InvalidInputError),
     ],
 )
-def test_error_detail(name: str, inputs: list, wire: list, error_class: type[Exception]) -> None:
+def test_error_detail(
+    name: str,
+    inputs: list,
+    wire: list,
+    error_class: type[padic.PadicError],
+) -> None:
     """Given a fault per module, when wrapped, then the C detail survives later calls."""
     native = getattr(LIB, "rm_padic_" + name)
     detail, output = Detail(), native.argtypes[-2]._type_()
