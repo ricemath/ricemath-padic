@@ -49,7 +49,10 @@ func parsePadic(p uint64, field string) Padic {
 	if err != nil {
 		panic(err)
 	}
-	r := fixtureValue(strconv.ParseUint(parts[2], 10, 32))
+	r, err := strconv.ParseUint(parts[2], 10, 32)
+	if err != nil {
+		panic(err)
+	}
 	return fixtureValue(NewPadic(p, int32(v), parseUint(parts[1]), uint32(r)))
 }
 
