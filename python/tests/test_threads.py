@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Compare concurrent fixture calls with serial results and per-call faults."""
 
@@ -6,14 +7,17 @@ from time import monotonic
 
 import ricemath_padic as padic
 from test_replay import (
-    FUNCTIONS,
     FUNCTION_NAMES,
+    FUNCTIONS,
     Row,
     decode_arguments,
     encode_result,
     read_results,
     require,
 )
+
+
+TIME_LIMIT = 20
 
 
 def snapshot(row: Row) -> tuple[object, ...]:
@@ -46,10 +50,10 @@ def test_threads_equal_serial_bits() -> None:
     # The C library has no state; each call makes its own detail struct.
     # ctypes.CDLL releases the interpreter lock during each native call.
     with ThreadPoolExecutor(max_workers=8) as executor:
-        for index, actual in enumerate(executor.map(snapshot, rows * 4, timeout=20)):
+        for index, actual in enumerate(executor.map(snapshot, rows * 4, timeout=TIME_LIMIT)):
             row = rows[index % len(rows)]
             require(
                 actual == serial[index % len(rows)],
                 f"thread mismatch: {row.kind} {FUNCTION_NAMES[row.number]} case {row.case}",
             )
-    require(monotonic() - started < 20, "serial and concurrent replay must finish within 20 s")
+    require(monotonic() - started < TIME_LIMIT, "serial and concurrent replay must finish within 20 s")
