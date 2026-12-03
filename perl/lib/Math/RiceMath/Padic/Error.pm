@@ -9,6 +9,7 @@ use overload
     q{eq} => sub { return "$_[0]" eq "$_[1]" },
     fallback => 1;
 use Scalar::Util ();
+use Carp ();
 
 our $VERSION = '0.1.0';
 
@@ -19,15 +20,30 @@ sub new {
 
 sub throw {
     my ( $class, %field ) = @_;
-    die $class->new(%field);
+    Carp::croak( $class->new(%field) );
 }
 
-sub kind    { return $_[0]{kind} }
-sub message { return $_[0]{message} }
-sub name    { return $_[0]{name} }
-sub reason  { return $_[0]{reason} }
+sub kind {
+    my ($self) = @_;
+    return $self->{kind};
+}
 
-package Math::RiceMath::Padic::Error::InvalidInput;
+sub message {
+    my ($self) = @_;
+    return $self->{message};
+}
+
+sub name {
+    my ($self) = @_;
+    return $self->{name};
+}
+
+sub reason {
+    my ($self) = @_;
+    return $self->{reason};
+}
+
+package Math::RiceMath::Padic::Error::InvalidInput;    ## no critic (Modules::ProhibitMultiplePackages) -- error classes share one small file
 
 use strict;
 use warnings;
@@ -40,7 +56,7 @@ sub new {
     return bless {%field}, $class;
 }
 
-package Math::RiceMath::Padic::Error::NoValue;
+package Math::RiceMath::Padic::Error::NoValue;    ## no critic (Modules::ProhibitMultiplePackages) -- error classes share one small file
 
 use strict;
 use warnings;
