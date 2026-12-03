@@ -105,16 +105,12 @@ func generalDerivative(p uint64, c []int64, a0 uint64) (uint32, error) {
 	value, derivative, x := new(big.Int), new(big.Int), new(big.Int).SetUint64(a0)
 	for i := len(c) - 1; i >= 0; i-- {
 		derivative.Mul(derivative, x)
-		if !fitsSigned128(derivative) {
-			return 0, &NoValueError{Reason: "derivative valuation exceeds arithmetic capacity"}
-		}
+		overflow := !fitsSigned128(derivative)
 		derivative.Add(derivative, value)
 		value.Mul(value, x)
-		if !fitsSigned128(value) {
-			return 0, &NoValueError{Reason: "derivative valuation exceeds arithmetic capacity"}
-		}
+		overflow = overflow || !fitsSigned128(value)
 		value.Add(value, big.NewInt(c[i]))
-		if !fitsSigned128(derivative) || !fitsSigned128(value) {
+		if overflow || !fitsSigned128(derivative) || !fitsSigned128(value) {
 			return 0, &NoValueError{Reason: "derivative valuation exceeds arithmetic capacity"}
 		}
 	}
@@ -288,20 +284,12 @@ func RootValuations(p uint64, coeffs []int64, out []RootValuation) (int, error) 
 		a, b := vertices[i-1], vertices[i]
 		numerator := int64(a.Valuation) - int64(b.Valuation)
 		width := b.Index - a.Index
-		divisor := numerator
-		if divisor < 0 {
-			divisor = -divisor
-		}
-		for remainder := int64(width); remainder != 0; {
-			divisor, remainder = remainder, divisor%remainder
-		}
-		out[count] = RootValuation{numerator / divisor, uint64(width) / uint64(divisor), width}
+		slope := new(big.Rat).SetFrac(big.NewInt(numerator), big.NewInt(int64(width)))
+		out[count] = RootValuation{slope.Num().Int64(), slope.Denom().Uint64(), width}
 		count++
 	}
 	return count, nil
 }
-
-type henselFrame struct{ parent, step, digit uint64 }
 
 func classDerivative(p uint64, c []int64, a, value, derivative uint64) (uint32, error) {
 	if derivative == 0 && value != 0 {
@@ -322,41 +310,30 @@ func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) 
 	}
 	modulus := largestHenselModulus(p)
 	reduced := reducePolynomial(coeffs, modulus)
-	var stack [189]henselFrame
-	stack[0].step = 1
-	depth, count := uint32(0), 0
-	for {
-		frame := &stack[depth]
-		if frame.digit == p {
-			if depth == 0 {
-				return count, nil
-			}
-			depth--
-			continue
-		}
-		parent, step, digit := frame.parent, frame.step, frame.digit
-		frame.digit++
+	return rootsInClass(p, coeffs, &reduced, prec, modulus, 0, 1, 1, out)
+}
+
+// Each recursive call refines one residue class by its next base-p digit.
+// step <= modulus bounds recursion to 63 frames, before the Rust depth limit.
+func rootsInClass(p uint64, coeffs []int64, reduced *[33]uint64, prec uint32, modulus, parent, step uint64, j uint32, out []Padic) (int, error) {
+	count := 0
+	for digit := uint64(0); digit < p; digit++ {
 		if step > modulus/p {
 			return 0, &NoValueError{Reason: "unresolved class exceeds arithmetic capacity"}
 		}
-		next := step * p
-		a := parent + digit*step
-		value, derivative := evaluatePolynomial(&reduced, a, modulus)
+		next, a := step*p, parent+digit*step
+		value, derivative := evaluatePolynomial(reduced, a, modulus)
 		if value%next != 0 {
 			continue
 		}
-		j := depth + 1
 		d, err := classDerivative(p, coeffs, a, value, derivative)
 		if err != nil {
 			return 0, err
 		}
 		if j > d {
-			divisor, ok := primePower(p, d)
-			if !ok {
-				return 0, &NoValueError{Reason: "valuation overflow"}
-			}
-			product := new(big.Int).Mul(new(big.Int).SetUint64(next), new(big.Int).SetUint64(divisor))
-			if new(big.Int).Mod(new(big.Int).SetUint64(value), product).Sign() != 0 {
+			// d < j and p^j <= modulus guarantee that p^d fits.
+			divisor, _ := primePower(p, d)
+			if value/next%divisor != 0 {
 				continue
 			}
 			if count == len(out) {
@@ -368,14 +345,12 @@ func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) 
 			}
 			count++
 		} else {
-			if j >= 2*prec+64 {
-				return 0, &NoValueError{Reason: "class unresolved at depth limit"}
+			n, err := rootsInClass(p, coeffs, reduced, prec, modulus, a, next, j+1, out[count:])
+			if err != nil {
+				return 0, err
 			}
-			depth++
-			if depth == 189 {
-				return 0, &NoValueError{Reason: "depth limit"}
-			}
-			stack[depth] = henselFrame{parent: a, step: next}
+			count += n
 		}
 	}
+	return count, nil
 }
