@@ -1,0 +1,259 @@
+package padic
+
+import (
+	"math/big"
+	"math/bits"
+)
+
+// Sqrt computes p^(v/2)*sqrt(u), choosing residue <= (p-1)/2 at odd p or 1 mod 4 at 2.
+// Base-p digits: one lost at 2; O(p^a) gives O(p^ceil(a/2)); NoValueError means nonsquare or low binary precision.
+func Sqrt(x *Padic) (Padic, error) {
+	p := x.Prime()
+	if x.IsZero() {
+		a := int64(x.Valuation())
+		return normalized(p, a/2+max(a%2, 0), 0, 0)
+	}
+	square, err := IsSquare(x)
+	if err != nil {
+		return Padic{}, err
+	}
+	if !square {
+		return Padic{}, &NoValueError{Reason: "the value is not a square"}
+	}
+	r, u, v := x.Precision(), x.Unit(), int64(x.Valuation()/2)
+	if p == 2 {
+		y := uint64(1)
+		for k := uint32(3); k < r; k++ {
+			m := uint64(1) << (k + 1)
+			if mulMod(y, y, m) != u%m {
+				y += uint64(1) << (k - 1)
+			}
+		}
+		return normalized(p, v, y, r-1)
+	}
+	y := tonelli(u%p, p)
+	m, err := arithModulus(p, r)
+	if err != nil {
+		return Padic{}, err
+	}
+	for digits := uint32(1); digits < r; digits *= 2 {
+		inverse, ok := invMod(y, m)
+		if !ok {
+			return Padic{}, &NoValueError{Reason: "root is not a unit"}
+		}
+		y = mulMod((y+mulMod(u, inverse, m))%m, (m+1)/2, m)
+	}
+	if y%p > (p-1)/2 {
+		y = m - y
+	}
+	return normalized(p, v, y, r)
+}
+
+func tonelli(u, p uint64) uint64 {
+	s := bits.TrailingZeros64(p - 1)
+	q, z := (p-1)>>s, leastNonResidue(p)
+	c, y, t := powMod(z, q, p), powMod(u, (q+1)/2, p), powMod(u, q, p)
+	for t != 1 {
+		i, power := 0, t
+		for power != 1 {
+			power = mulMod(power, power, p)
+			i++
+		}
+		b := powMod(c, uint64(1)<<(s-i-1), p)
+		y = mulMod(y, b, p)
+		c = mulMod(b, b, p)
+		t = mulMod(t, c, p)
+		s = i
+	}
+	return y
+}
+
+// IsSquare tests even valuation and Euler's criterion (u=1 mod 8 at 2); zero is square.
+// Base-p precision is unchanged; NoValueError means fewer than three binary digits at even valuation.
+func IsSquare(x *Padic) (bool, error) {
+	if x.IsZero() || x.Valuation()%2 != 0 {
+		return x.IsZero(), nil
+	}
+	if x.Prime() == 2 {
+		if x.Precision() < 3 {
+			return false, &NoValueError{Reason: "binary precision must be at least 3"}
+		}
+		return x.Unit()%8 == 1, nil
+	}
+	return nonResidueParity(x.Unit(), x.Prime()) == 0, nil
+}
+
+// Teichmuller iterates t <- t^p mod p^prec from a, with prec relative base-p digits (zero: O(p^prec)).
+// InvalidInputError checks p prime, a<p, then prec>=1 with p^prec<=2^62.
+func Teichmuller(p, a uint64, prec uint32) (Padic, error) {
+	if err := checkPrime("p", p); err != nil {
+		return Padic{}, err
+	}
+	if a >= p {
+		return Padic{}, &InvalidInputError{Name: "a", Reason: "must be below p"}
+	}
+	m, err := checkHenselPrecision(p, prec)
+	if err != nil {
+		return Padic{}, err
+	}
+	t := a
+	for i := uint32(1); i < prec; i++ {
+		t = powMod(t, p, m)
+	}
+	return normalized(p, 0, t, prec)
+}
+
+func leastNonResidue(p uint64) uint64 {
+	n := uint64(2)
+	for powMod(n, (p-1)/2, p) != p-1 {
+		n++
+	}
+	return n
+}
+
+func nonResidueParity(t, p uint64) uint64 { return powMod(t%p, (p-1)/2, p) / (p - 1) }
+
+func binaryOmega(t uint64) uint64 { return ((t >> 1) ^ (t >> 2)) & 1 }
+
+// HilbertSymbol is dimensionless (-1)^(al*be*(p-1)/2)*(u/p)^be*(v/p)^al; at 2 its exponent is
+// eps(u)*eps(v)+al*om(v)+be*om(u), eps(t)=(t-1)/2, om(t)=(t^2-1)/8.
+// InvalidInputError names b for differing primes; NoValueError means zero or fewer than three binary digits.
+func HilbertSymbol(a, b *Padic) (int8, error) {
+	if err := samePrime(a, b); err != nil {
+		return 0, err
+	}
+	if a.IsZero() || b.IsZero() {
+		return 0, &NoValueError{Reason: "the Hilbert symbol of a zero is undefined"}
+	}
+	al, be := uint64(int64(a.Valuation())&1), uint64(int64(b.Valuation())&1)
+	p, u, v := a.Prime(), a.Unit(), b.Unit()
+	var sum uint64
+	if p == 2 {
+		if a.Precision() < 3 || b.Precision() < 3 {
+			return 0, &NoValueError{Reason: "binary precision must be at least 3"}
+		}
+		sum = (u%4)/2*((v%4)/2) + al*binaryOmega(v) + be*binaryOmega(u)
+	} else {
+		sum = al*be*(((p-1)/2)%2) + be*nonResidueParity(u, p) + al*nonResidueParity(v, p)
+	}
+	return 1 - 2*int8(sum%2), nil
+}
+
+// SquareClass returns caller-owned dimensionless 1,n,p,np (n the least non-residue) at odd p,
+// or +-1,+-5,+-2,+-10 at 2. NoValueError means zero or fewer than three binary digits.
+func SquareClass(x *Padic) (*big.Int, error) {
+	if x.IsZero() {
+		return nil, &NoValueError{Reason: "a zero has no square class"}
+	}
+	p, unitClass := x.Prime(), big.NewInt(1)
+	if p == 2 {
+		if x.Precision() < 3 {
+			return nil, &NoValueError{Reason: "binary precision must be at least 3"}
+		}
+		unitClass.SetInt64([4]int64{1, -5, 5, -1}[x.Unit()%8/2])
+	} else if nonResidueParity(x.Unit(), p) != 0 {
+		unitClass.SetUint64(leastNonResidue(p))
+	}
+	if x.Valuation()%2 != 0 {
+		unitClass.Mul(unitClass, new(big.Int).SetUint64(p))
+	}
+	return unitClass, nil
+}
+
+func checkForm(diag []Padic) (*Padic, error) {
+	if len(diag) == 0 || len(diag) > 8 {
+		return nil, &InvalidInputError{Name: "diag", Reason: "must contain 1 to 8 entries"}
+	}
+	first := &diag[0]
+	for _, a := range diag {
+		if a.Prime() != first.Prime() {
+			return nil, &InvalidInputError{Name: "diag", Reason: "entries must have one prime"}
+		}
+	}
+	for _, a := range diag {
+		if _, err := SquareClass(&a); err != nil {
+			return nil, err
+		}
+	}
+	return first, nil
+}
+
+// FormDiscriminant returns caller-owned dimensionless SquareClass(product(diag)), with capped base-p precision.
+// InvalidInputError names diag for length outside 1..8 or differing primes; NoValueError means zero, low binary precision, or valuation overflow.
+func FormDiscriminant(diag []Padic) (*big.Int, error) {
+	first, err := checkForm(diag)
+	if err != nil {
+		return nil, err
+	}
+	determinant := *first
+	for i := 1; i < len(diag); i++ {
+		determinant, err = Mul(&determinant, &diag[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return SquareClass(&determinant)
+}
+
+// HasseInvariant returns dimensionless product_{i<j} HilbertSymbol(diag[i],diag[j]).
+// InvalidInputError names diag for length outside 1..8 or differing primes; NoValueError means zero or low binary precision.
+func HasseInvariant(diag []Padic) (int8, error) {
+	if _, err := checkForm(diag); err != nil {
+		return 0, err
+	}
+	invariant := int8(1)
+	for i := range diag {
+		for j := i + 1; j < len(diag); j++ {
+			s, err := HilbertSymbol(&diag[i], &diag[j])
+			if err != nil {
+				return 0, err
+			}
+			invariant *= s
+		}
+	}
+	return invariant, nil
+}
+
+// IsIsotropic tests sum(diag[i]*x[i]^2)=0 for a nonzero vector over Q_p, preserving base-p precision.
+// InvalidInputError names diag for length outside 1..8 or differing primes; NoValueError means zero, low binary precision, or determinant valuation overflow.
+func IsIsotropic(diag []Padic) (bool, error) {
+	first, err := checkForm(diag)
+	if err != nil {
+		return false, err
+	}
+	if len(diag) == 1 || len(diag) >= 5 {
+		return len(diag) >= 5, nil
+	}
+	p := first.Prime()
+	one, err := NewPadic(p, 0, 1, first.Precision())
+	if err != nil {
+		return false, err
+	}
+	minusOne := Neg(&one)
+	d, err := FormDiscriminant(diag)
+	if err != nil {
+		return false, err
+	}
+	eps, err := HasseInvariant(diag)
+	if err != nil {
+		return false, err
+	}
+	switch len(diag) {
+	case 2:
+		class, err := SquareClass(&minusOne)
+		return err == nil && d.Cmp(class) == 0, err
+	case 3:
+		minusD, err := FromRational(p, new(big.Int).Neg(d), big.NewInt(1), first.Precision())
+		if err != nil {
+			return false, err
+		}
+		symbol, err := HilbertSymbol(&minusOne, &minusD)
+		return symbol == eps, err
+	default:
+		if d.Cmp(big.NewInt(1)) != 0 {
+			return true, nil
+		}
+		symbol, err := HilbertSymbol(&minusOne, &minusOne)
+		return eps == symbol, err
+	}
+}
