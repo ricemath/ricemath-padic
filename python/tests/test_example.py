@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import cast
 
 import ricemath_padic as padic
 from test_replay import require
@@ -31,7 +32,7 @@ def test_example_output() -> None:
     expected = expected_output(document, "python/examples/example.py")
     c_expected = expected_output((ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c")
     require(expected == c_expected, "Python and C documented output differs")
-    environment = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
+    environment = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     result = subprocess.run(
         [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
@@ -55,4 +56,7 @@ def test_document_api_and_sections() -> None:
     for line in api.splitlines():
         if line.startswith("| `"):
             names.update(re.findall(r"`(\w+)`", line.split("|", 2)[1]))
-    require(names == set(padic.__all__), "API table must name exactly the public exports")
+    require(
+        names == set(cast("list[str]", padic.__all__)),
+        "API table must name exactly the public exports",
+    )
