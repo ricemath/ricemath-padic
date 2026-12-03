@@ -101,7 +101,7 @@ my %want = (
     hensel_lift_general => 304,
     newton_polygon      => 162,
     root_valuations     => 162,
-    roots_in_zp         => 0
+    roots_in_zp         => 60
 );
 
 for my $f ( sort keys %want ) {
