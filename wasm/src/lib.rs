@@ -239,6 +239,22 @@ mod tests {
             out.clear(); value(&mut out,r.unwrap()); check(f,&a,&out);
         }
     }
+    // Given boundary integers and binary square classes, when dispatched, then no bits or signs are lost.
+    #[test] fn added_integer_and_binary_edges() {
+        let mut args=vec![f64::from_bits(2)]; integer(&mut args,i128::MIN); integer(&mut args,1);
+        let (n,d)=valuation::padic_abs(2,i128::MIN,1).unwrap(); let mut expected=Vec::new();
+        for v in [n,d] { let v=c::int128_from_u128(v); expected.extend([f64::from_bits(v.lo),f64::from_bits(v.hi)]); } check(21,&args,&expected);
+        check(19,&[f64::from_bits(2),f64::from_bits(u64::MAX)],&[f64::from_bits(valuation::factorial_valuation(2,u64::MAX).unwrap())]);
+        let x=convert::from_integer(2,-1,8).unwrap(); args.clear(); value(&mut args,x); expected.clear();
+        integer(&mut expected,roots::square_class(&x).unwrap()); check(44,&args,&expected);
+        let mut pair=args.clone(); pair.extend(&args); check(43,&pair,&[f64::from(roots::hilbert_symbol(&x,&x).unwrap())]);
+        args.push(f64::from_bits(2)); check(41,&args,&[f64::from(u8::from(logexp::is_nth_power(&x,2).unwrap()))]);
+        let mut s=State { rejected:false,args:pair,out:vec![1.0],detail:detail(0,"") };
+        if let Some(slot)=s.args.get_mut(7) { *slot=f64::NAN; } assert_eq!(run(&mut s,43),100); assert_eq!(s.out.len(),0);
+        if let Some(slot)=s.args.get_mut(7) { *slot=8.0; } if let Some(slot)=s.args.get_mut(5) { *slot=f64::from_bits(0); }
+        let err=Padic::new(2,0,0,8).unwrap_err(); let d=c::fault_of(&err,&["","unit"]).detail();
+        assert_eq!(run(&mut s,43),d.code); assert_eq!(s.detail,d); assert_eq!(s.out.len(),0);
+    }
     // Given one core error per added module, when run, then C status and details agree and results clear.
     #[test] fn added_module_errors() {
         use ricemath_padic::{roots,logexp,gamma,valuation as v};

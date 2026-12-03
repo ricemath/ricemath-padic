@@ -51,4 +51,4 @@ Call order: allocate arguments, refresh memory views, write slots, call, refresh
 | 45, 46, 47 | `form_discriminant`, `hasse_invariant`, `is_isotropic` | diag: V[] (1 to 8 values) | J / i32 symbol / boolean |
 | 15, 16 | `new`, `zero` | reserved | status 100 |
 
-Booleans and signed symbols use numeric f64 slots. Integer fractions use two unsigned 128-bit bit patterns.
+Booleans and signed symbols use numeric f64 slots. Absolute-value fractions use two unsigned 128-bit bit patterns.
