@@ -5,7 +5,7 @@
 | Part | State |
 |---|---|
 | 1: module ABI and 21 arithmetic, conversion, expansion and Hensel calls | Implemented |
-| 2: remaining numbered calls | Reserved |
+| 2: roots, logexp, valuation and gamma (25 calls) | Implemented |
 | 3–5: JavaScript wrapper; gate types/fixture replay; user documentation/calculator example | Planned |
 
 ## Module ABI
@@ -35,4 +35,20 @@ Call order: allocate arguments, refresh memory views, write slots, call, refresh
 | 27, 33 | `simple_roots`, `roots_in_zp` | p: U, prec: u32, coeffs: I[] | V[] |
 | 28, 29 | `mahler_coefficients`, `mahler_values` | values / coeffs: V[] | V[] |
 | 31, 32 | `newton_polygon`, `root_valuations` | p: U, coeffs: I[] | vertex[] / root valuation[] |
-| 6, 7, 8, 9, 11, 12, 15, 16, 17, 18, 19, 20, 21, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47 | 6 `log`; 7 `exp`; 8 `morita_gamma`; 9 `sqrt`; 11 `is_square`; 12 `teichmuller`; 15 `new`; 16 `zero`; 17 `valuation`; 18 `rational_valuation`; 19 `factorial_valuation`; 20 `binomial_valuation`; 21 `padic_abs`; 34 `factorial_unit`; 35 `factorial_padic`; 36 `binomial_padic`; 37 `principal_unit`; 38 `unit_power`; 39 `principal_root`; 40 `nth_root_count`; 41 `is_nth_power`; 42 `nth_root`; 43 `hilbert_symbol`; 44 `square_class`; 45 `form_discriminant`; 46 `hasse_invariant`; 47 `is_isotropic` | none | status 100 |
+| 6, 7, 8, 9, 37 | `log`, `exp`, `morita_gamma`, `sqrt`, `principal_unit` | x: V | V |
+| 11 | `is_square` | x: V | boolean (0 or 1) |
+| 12 | `teichmuller` | p: U, a: U, prec: u32 | V |
+| 17 | `valuation` | p: U, n: J | u32 |
+| 18 | `rational_valuation` | p: U, num: J, den: J | i32 |
+| 19, 20 | `factorial_valuation`, `binomial_valuation` | p: U, n: U, [k: U for 20] | U |
+| 21 | `padic_abs` | p: U, num: J, den: J | unsigned (J, J) |
+| 34, 35, 36 | `factorial_unit`, `factorial_padic`, `binomial_padic` | p: U, n: U, [k: U for 36], prec: u32 | V |
+| 38 | `unit_power` | x: V, a: V | V |
+| 39, 41, 42 | `principal_root`, `is_nth_power`, `nth_root` | x: V, n: U | V / boolean / V |
+| 40 | `nth_root_count` | p: U, n: U | U |
+| 43 | `hilbert_symbol` | a: V, b: V | i32 (-1 or 1) |
+| 44 | `square_class` | x: V | J |
+| 45, 46, 47 | `form_discriminant`, `hasse_invariant`, `is_isotropic` | diag: V[] (1 to 8 values) | J / i32 symbol / boolean |
+| 15, 16 | `new`, `zero` | reserved | status 100 |
+
+Booleans and signed symbols use numeric f64 slots. Integer fractions use two unsigned 128-bit bit patterns.

@@ -89,8 +89,21 @@ Each function returns `int32_t` (a code), except the status functions. "out" is 
 | hensel | `newton_polygon` | p, coeffs, length, out, capacity, count | `rm_padic_vertex` (degree, valuation: u32) |
 | hensel | `root_valuations` | p, coeffs, length, out, capacity, count | `rm_padic_root_valuation` (numerator: i64, denominator: u64, multiplicity: u32) |
 | hensel | `roots_in_zp` | p, coeffs, length, prec, out, capacity, count | values |
+| gamma | `factorial_unit`, `factorial_padic` | p, n: u64, prec: u32, out | value |
+| gamma | `binomial_padic` | p, n: u64, k: u64, prec: u32, out | value |
+| logexp | `principal_unit` | x, out | value |
+| logexp | `unit_power` | x, a, out | value |
+| logexp | `principal_root`, `nth_root` | x, n: u64, out | value |
+| logexp | `nth_root_count` | p, n: u64, out | u64 |
+| logexp | `is_nth_power` | x, n: u64, out | i32 (0 or 1) |
+| roots | `hilbert_symbol` | a, b, out | i32 (-1 or 1) |
+| roots | `square_class` | x, out | signed int128 |
+| roots | `form_discriminant` | diag, diag_len, out | signed int128 |
+| roots | `hasse_invariant`, `is_isotropic` | diag, diag_len, out | i32 (symbol / boolean) |
 
-The table lists 34 functions and the 3 status functions. New exports are appended in this order.
+Diagonal arrays contain 1 to 8 values. All results remain exact integers; no floating-point variants are needed.
+
+The table lists 48 functions and the 3 status functions. New exports are appended in this order.
 
 ## Codes and error details
 
