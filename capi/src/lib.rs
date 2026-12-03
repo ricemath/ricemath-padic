@@ -1360,6 +1360,7 @@ pub struct RmPadicRootValuation {
     pub multiplicity: u32,
 }
 
+#[rustfmt::skip]
 macro_rules! padic_mahler {
     ($doc:literal, $name:ident, $function:ident, $input:literal) => {
         #[doc=$doc]
@@ -1380,7 +1381,9 @@ macro_rules! padic_mahler {
         }
     };
 }
+#[rustfmt::skip]
 padic_mahler!("Compute Mahler coefficients of at most 64 values.", rm_padic_mahler_coefficients, mahler_coefficients, "values");
+#[rustfmt::skip]
 padic_mahler!("Compute Mahler values of at most 64 coefficients.", rm_padic_mahler_values, mahler_values, "coeffs");
 
 /// Lift a root satisfying the general Hensel condition.

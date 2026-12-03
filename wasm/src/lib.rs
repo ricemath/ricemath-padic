@@ -24,9 +24,8 @@ pub enum Fault {
     Core(c::Fault),
 }
 const LIMIT: usize = 16_777_216;
-fn bad() -> Fault {
-    Fault::BadCall("invalid argument list")
-}
+#[rustfmt::skip]
+fn bad() -> Fault { Fault::BadCall("invalid argument list") }
 struct Input<'a>(&'a [f64]);
 #[rustfmt::skip]
 impl Input<'_> {
@@ -36,33 +35,22 @@ impl Input<'_> {
     fn small<T: core::str::FromStr>(&mut self) -> Result<T, Fault> { self.slot()?.to_string().parse().map_err(|_| bad()) }
     fn integer(&mut self) -> Result<i128, Fault> { Ok(c::int128_of(&c::RmPadicInt128 { lo: self.u64()?, hi: self.u64()? })) }
     fn value(&mut self, position: i32) -> Result<Padic, Fault> {
-        { let p = self.u64()?; let unit = self.u64()?; Padic::new(p, self.small()?, unit, self.small()?) }.map_err(|e| {
-            // Constructor errors retain their field; position belongs to the enclosing record.
-            Fault::Core(record_fault(e, position))
-        })
+        let p = self.u64()?; let unit = self.u64()?;
+        let r = Padic::new(p, self.small()?, unit, self.small()?);
+        let mut inputs = [""; 8];
+        if let Err(Error::InvalidInput { name, .. }) = &r {
+            if let Some(slot) = usize::try_from(position - 1).ok().and_then(|i| inputs.get_mut(i)) { *slot = name; }
+        }
+        core(r, &inputs)
     }
-    fn end(&self) -> Result<(), Fault> { if self.0.is_empty() { Ok(()) } else { Err(bad()) } }
 }
+// Keep the ABI's field order explicit beside its two wire encoders.
 #[rustfmt::skip]
-fn record_fault(e: Error, position: i32) -> c::Fault {
-    let name = match &e { Error::InvalidInput { name, .. } => *name, _ => "" };
-    let mut inputs = [""; 8];
-    if let Ok(index) = usize::try_from(position - 1) {
-        if let Some(slot) = inputs.get_mut(index) { *slot = name; }
-    }
-    c::fault_of(&e, &inputs)
-}
+fn value(out: &mut Vec<f64>, x: Padic) { out.extend([f64::from_bits(x.prime()), f64::from_bits(x.unit()), f64::from(x.valuation()), f64::from(x.precision())]); }
 #[rustfmt::skip]
-fn value(out: &mut Vec<f64>, x: Padic) {
-    out.extend([f64::from_bits(x.prime()), f64::from_bits(x.unit()), f64::from(x.valuation()), f64::from(x.precision())]);
-}
+fn integer(out: &mut Vec<f64>, n: i128) { let v = c::int128_from_i128(n); out.extend([f64::from_bits(v.lo), f64::from_bits(v.hi)]); }
 #[rustfmt::skip]
-fn integer(out: &mut Vec<f64>, n: i128) {
-    let v = c::int128_from_i128(n); out.extend([f64::from_bits(v.lo), f64::from_bits(v.hi)]);
-}
-fn core<T>(r: Result<T, Error>, inputs: &[&str]) -> Result<T, Fault> {
-    r.map_err(|e| Fault::Core(c::fault_of(&e, inputs)))
-}
+fn core<T>(r: Result<T, Error>, inputs: &[&str]) -> Result<T, Fault> { r.map_err(|e| Fault::Core(c::fault_of(&e, inputs))) }
 /// Dispatch a call and replace `out`; any failure leaves it empty.
 /// # Errors
 /// Returns `BadCall` for invalid framing or a reserved number, or the core fault.
@@ -88,19 +76,19 @@ fn dispatch(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> 
         0..=5 | 10 => {
             let x = a.value(1)?;
             let r = match f {
-                0..=3 => { let y = a.value(2)?; a.end()?; core(match f { 0 => arith::add(&x,&y), 1 => arith::sub(&x,&y), 2 => arith::mul(&x,&y), _ => arith::div(&x,&y) }, &["a","b"])? },
-                4 => { a.end()?; arith::neg(&x) },
-                5 => { a.end()?; core(arith::inverse(&x), &["x"])? },
-                _ => { let e = a.i64()?; a.end()?; core(arith::pow(&x,e), &["x","e"])? },
+                0..=3 => { let y = a.value(2)?; core(match f { 0 => arith::add(&x,&y), 1 => arith::sub(&x,&y), 2 => arith::mul(&x,&y), _ => arith::div(&x,&y) }, &["a","b"])? },
+                4 => { arith::neg(&x) },
+                5 => { core(arith::inverse(&x), &["x"])? },
+                _ => { let e = a.i64()?; core(arith::pow(&x,e), &["x","e"])? },
             }; value(out,r);
         }
         13 | 14 => {
             let p = a.u64()?; let n = a.integer()?;
-            let d = if f == 14 { a.integer()? } else { 1 }; let prec = a.small()?; a.end()?;
+            let d = if f == 14 { a.integer()? } else { 1 }; let prec = a.small()?;
             value(out, if f == 13 { core(convert::from_integer(p,n,prec), &["p","n","prec"])? } else { core(convert::from_rational(p,n,d,prec), &["p","num","den","prec"])? });
         }
         22 | 24 => {
-            let x = a.value(1)?; a.end()?;
+            let x = a.value(1)?;
             if f == 22 { let mut buf = [0;62]; let n = core(expansion::digits(&x,&mut buf), &["x","out"])?; out.extend(buf.iter().take(n).map(|v| f64::from_bits(*v))); }
             else { let (n,d) = core(expansion::to_rational(&x), &["x","out_num","out_den"])?; integer(out,n); integer(out,d); }
         }
