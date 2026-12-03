@@ -169,7 +169,8 @@ fn address<T>(p: *const T) -> u32 {
 }
 #[rustfmt::skip]
 fn run(s: &mut State, f: u32) -> i32 {
-    if s.rejected { s.out.clear(); s.detail.code = 100; return 100; }
+    if s.rejected { s.out.clear(); s.detail = c::RmPadicErrorDetail { code: 100,
+        ..c::fault_of(&Error::NoValue { reason: "argument list exceeds limit" }, &[]).detail() }; return 100; }
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call(f,&s.args,&mut s.out)));
     s.detail = match result {
         Ok(Ok(())) => c::RmPadicErrorDetail { code: 0, ..empty_detail() },
