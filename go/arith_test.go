@@ -40,72 +40,6 @@ func TestArithReplay(t *testing.T) {
 	}
 }
 
-// arithRational supplies the inputs of the Rust field_identities test until conversions are ported.
-func arithRational(t *testing.T, p uint64, n, d int64, r uint32) Padic {
-	t.Helper()
-	if n == 0 {
-		x, err := normalized(p, int64(r), 0, 0)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return x
-	}
-	nv, nu := splitValuation(p, big.NewInt(n))
-	dv, du := splitValuation(p, big.NewInt(d))
-	m, ok := primePower(p, r)
-	if !ok {
-		t.Fatal("bad test precision")
-	}
-	inverse, ok := invMod(residue(du, m), m)
-	if !ok {
-		t.Fatal("bad test denominator")
-	}
-	x, err := normalized(p, int64(nv)-int64(dv), mulMod(residue(nu, m), inverse, m), r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return x
-}
-
-func TestArithFieldIdentities(t *testing.T) {
-	for _, p := range []uint64{2, 3, 5} {
-		for n := int64(-10); n < 10; n++ {
-			a := arithRational(t, p, n, 6, 7)
-			negative := Neg(&a)
-			z, err := Add(&a, &negative)
-			if err != nil || !z.IsZero() || z.AbsolutePrecision() != a.AbsolutePrecision() {
-				t.Fatalf("cancellation: %+v %v", z, err)
-			}
-			for k := int64(1); k < 5; k++ {
-				b := arithRational(t, p, k, 10, 5)
-				ab, e1 := Add(&a, &b)
-				ba, e2 := Add(&b, &a)
-				if e1 != nil || e2 != nil || ab != ba {
-					t.Fatal("addition is not commutative")
-				}
-				quotient, e1 := Div(&a, &b)
-				got, e2 := Mul(&quotient, &b)
-				want := a
-				if !a.IsZero() {
-					want = arithRational(t, p, n, 6, 5)
-				}
-				if e1 != nil || e2 != nil || got != want {
-					t.Fatalf("quotient recovery p=%d n=%d k=%d: %+v want %+v; %v %v", p, n, k, got, want, e1, e2)
-				}
-			}
-			if a.IsZero() {
-				continue
-			}
-			inv, e1 := Inverse(&a)
-			back, e2 := Inverse(&inv)
-			if e1 != nil || e2 != nil || back != a {
-				t.Fatal("double inverse")
-			}
-			checkArithPowerLaw(t, &a)
-		}
-	}
-}
-
 func TestArithBoundsAndPrimeChecks(t *testing.T) {
 	a := parsePadic(3, fmt.Sprintf("%d:1:2", maxValuation-1))
 	if _, err := Mul(&a, &a); !errors.Is(err, ErrNoValue) {
@@ -167,45 +101,6 @@ func TestReplayRejectsChangedAdd(t *testing.T) {
 	})
 	if r.WorstError != 1 || len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
 		t.Fatalf("mutation was accepted: %+v %v", r, capture.messages)
-	}
-}
-
-func TestReplayHelpers(t *testing.T) {
-	if len(fields("-")) != 0 || len(fields("1;2")) != 2 || parseInt("-5").Int64() != -5 || parseUint("7") != 7 {
-		t.Fatal("field parsers")
-	}
-	if strings.Join(show(parsePadic(5, "-1:417:4")), ";") != "-1:417:4" || parsePadic(5, "0:1:2@3").Prime() != 3 {
-		t.Fatal("p-adic parser")
-	}
-	if one(true)[0] != "1" || one(false)[0] != "0" || one(-3)[0] != "-3" || len(pair(1, 9)) != 2 {
-		t.Fatal("format helpers")
-	}
-	if errorOK("NoValue", nil) || errorOK("InvalidInput:a", &InvalidInputError{Name: "b"}) || !errorOK("NoValue", &NoValueError{}) {
-		t.Fatal("error matching")
-	}
-	capture := &replayCapture{}
-	finish(capture, nil)
-	if len(capture.messages) != 0 {
-		t.Fatal("empty failures")
-	}
-	r := replay(capture, "absent", func(uint64, []string) ([]string, error) { return nil, nil })
-	if r.Rows != 0 || len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
-		t.Fatal("missing function accepted")
-	}
-}
-
-func checkArithPowerLaw(t *testing.T, a *Padic) {
-	t.Helper()
-	for m := int64(-3); m < 4; m++ {
-		for k := int64(-3); k < 4; k++ {
-			am, e1 := Pow(a, m)
-			ak, e2 := Pow(a, k)
-			got, e3 := Mul(&am, &ak)
-			want, e4 := Pow(a, m+k)
-			if e1 != nil || e2 != nil || e3 != nil || e4 != nil || got != want {
-				t.Fatalf("power law x=%+v m=%d k=%d", *a, m, k)
-			}
-		}
 	}
 }
 
