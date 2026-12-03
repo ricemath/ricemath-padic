@@ -44,7 +44,7 @@ sub from_digits {
     if ( abs $val > $PADIC->MAX_VALUATION ) {
         _invalid( 'val', 'must be within +-MAX_VALUATION' );
     }
-    my $len = @{$digits};
+    my $len     = @{$digits};
     my $too_big = grep { $_ >= $p } @{$digits};
     my $fits    = $len > 0 && defined $PADIC->can('_prime_power')->( $p, $len );
     if ( $too_big || !$fits ) {
@@ -80,8 +80,8 @@ sub _reconstruct {
     my ( $old_t, $t ) = ( Math::BigInt->new(0),    Math::BigInt->new(1) );
     while ( $r > $bound ) {
         my $q = $old_r->copy->bdiv($r);
-        ( $old_r, $r ) = ( $r,     $old_r - $q * $r );
-        ( $old_t, $t ) = ( $t,     $old_t - $q * $t );
+        ( $old_r, $r ) = ( $r, $old_r - $q * $r );
+        ( $old_t, $t ) = ( $t, $old_t - $q * $t );
     }
     return ( $r, $t );
 }
@@ -98,8 +98,8 @@ sub to_rational {
         _no_value('no reduced fraction within the reconstruction bound');
     }
     my $factor = _factor( $x->prime, abs $x->valuation );
-    if ( $x->valuation >= 0 ) { $r->bmul($factor); _fit( $r, 'numerator' ) }
-    else                      { $t->bmul($factor); _fit( $t, 'denominator' ) }
+    if   ( $x->valuation >= 0 ) { $r->bmul($factor); _fit( $r, 'numerator' ) }
+    else                        { $t->bmul($factor); _fit( $t, 'denominator' ) }
     return ( $r, $t );
 }
 
