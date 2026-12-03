@@ -42,18 +42,6 @@ sub _precision {
     return _power( $p, $prec, 'prec' );
 }
 
-sub _out {
-    my ( $c, $out, $extra ) = @_;
-    _invalid('out') if @{$out} < @{$c} - 1 + $extra;
-    return;
-}
-
-sub _nonzero {
-    my ( $p, $c ) = @_;
-    _no_value() if !grep { $_ % $p != 0 } @{$c};
-    return;
-}
-
 sub _evaluate {
     my ( $c, $x, $m ) = @_;
     my ( $v, $d ) = ( 0, 0 );
@@ -150,8 +138,8 @@ sub _trial {
     my ( $p, $c, $prec, $out ) = @_;
     _check( $p, $c, 1 );
     _precision( $p, $prec ) if $prec;
-    _out( $c, $out, 0 );
-    _nonzero( $p, $c );
+    _invalid('out') if @{$out} < @{$c} - 1;
+    _no_value() if !grep { $_ % $p != 0 } @{$c};
     my $n = 0;
     for my $t ( 0 .. $p - 1 ) {
         my ( $v, $d ) = _evaluate( $c, $t, $p );
@@ -174,7 +162,7 @@ sub newton_polygon {
     my ( $p, $c, $out ) = @_;
     _check( $p, $c, 0 );
     _invalid('coeffs') if !grep { $_ != 0 } @{$c};
-    _out( $c, $out, 1 );
+    _invalid('out') if @{$out} < @{$c};
     my $n = 0;
     for my $i ( 0 .. $#{$c} ) {
         next if !$c->[$i];
@@ -210,8 +198,8 @@ sub roots_in_zp {
     my ( $p, $c, $prec, $out ) = @_;
     _check( $p, $c, 1 );
     _precision( $p, $prec );
-    _out( $c, $out, 0 );
-    _nonzero( $p, $c );
+    _invalid('out') if @{$out} < @{$c} - 1;
+    _no_value() if !grep { $_ % $p != 0 } @{$c};
     my $m     = _largest($p);
     my @stack = ( [ 0, 1, 0 ] );
     my $n     = 0;
