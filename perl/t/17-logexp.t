@@ -68,7 +68,7 @@ is( $api{principal_root}->( $x, 1 ),                        $x,        'principa
 is( dies { $api{nth_root_count}->( 4, 0 ) }->name,          'p',       'prime checked first' );
 is( dies { $api{is_nth_power}->( $P->zero( 5, 0 ), 1 ) }->kind, 'NoValue', 'zero power' );
 is( $api{nth_root}->( $x, 1 ),                                  $x,        'root identity' );
-is( $api{valuation}->( 2, -96 ),                                5,         'negative integer' );
+is( $api{valuation}->( 2, -96 ),                                 5,        'negative integer' );
 is( $api{rational_valuation}->( 3, 2, 27 ),                     -3,        'negative valuation' );
 is( "" . $api{factorial_valuation}->( 2, '18446744073709551615' ),
     '18446744073709551551', 'u64 endpoint' );
