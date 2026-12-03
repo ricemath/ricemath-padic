@@ -223,25 +223,34 @@ func HenselLiftGeneral(p uint64, coeffs []int64, a0 uint64, k, prec uint32) (Pad
 	return normalized(p, 0, root%output, prec)
 }
 
+func prepareRoots(p uint64, c []int64, prec uint32, size int) ([33]uint64, uint64, error) {
+	var reduced [33]uint64
+	if err := checkTrial(p); err != nil {
+		return reduced, 0, err
+	}
+	if err := checkCoeffs(c); err != nil {
+		return reduced, 0, err
+	}
+	m, err := checkHenselPrecision(p, prec)
+	if err != nil {
+		return reduced, 0, err
+	}
+	if err = checkHenselOut(c, size); err != nil {
+		return reduced, 0, err
+	}
+	reduced = reducePolynomial(c, m)
+	if err = nonzeroPolynomial(&reduced, p); err != nil {
+		return reduced, 0, err
+	}
+	return reduced, m, nil
+}
+
 // SimpleRoots lifts each simple root of sum(coeffs[i]*x^i), ordered modulo p.
 // prec counts absolute base-p digits. InvalidInputError checks p (prime <=2^20),
 // coeffs, prec, then out; NoValueError means every coefficient vanishes mod p.
 func SimpleRoots(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) {
-	if err := checkTrial(p); err != nil {
-		return 0, err
-	}
-	if err := checkCoeffs(coeffs); err != nil {
-		return 0, err
-	}
-	m, err := checkHenselPrecision(p, prec)
+	reduced, m, err := prepareRoots(p, coeffs, prec, len(out))
 	if err != nil {
-		return 0, err
-	}
-	if err = checkHenselOut(coeffs, len(out)); err != nil {
-		return 0, err
-	}
-	reduced := reducePolynomial(coeffs, m)
-	if err = nonzeroPolynomial(&reduced, p); err != nil {
 		return 0, err
 	}
 	count := 0
@@ -360,24 +369,11 @@ func classDerivative(p uint64, c []int64, a, value, derivative uint64) (uint32, 
 // all coefficients divisible by p, or an unresolved class; excess lift precision
 // returns InvalidInputError named prec.
 func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) {
-	if err := checkTrial(p); err != nil {
-		return 0, err
-	}
-	if err := checkCoeffs(coeffs); err != nil {
-		return 0, err
-	}
-	if _, err := checkHenselPrecision(p, prec); err != nil {
-		return 0, err
-	}
-	if err := checkHenselOut(coeffs, len(out)); err != nil {
-		return 0, err
-	}
-	reduced := reducePolynomial(coeffs, p)
-	if err := nonzeroPolynomial(&reduced, p); err != nil {
+	if _, _, err := prepareRoots(p, coeffs, prec, len(out)); err != nil {
 		return 0, err
 	}
 	modulus := largestHenselModulus(p)
-	reduced = reducePolynomial(coeffs, modulus)
+	reduced := reducePolynomial(coeffs, modulus)
 	var stack [189]henselFrame
 	stack[0].step = 1
 	depth, count := uint32(0), 0
