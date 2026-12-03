@@ -11,24 +11,13 @@ our $VERSION = '0.1.0';
 our @EXPORT_OK
     = qw(log exp principal_unit unit_power principal_root nth_root_count is_nth_power nth_root);
 my $P = 'Math::RiceMath::Padic::Padic';
+my $A = 'Math::RiceMath::Padic::Arith';
 sub _no      { return $P->can('_no_value')->('value cannot be resolved') }
 sub _invalid { my ($n) = @_; return $P->can('_invalid')->( $n, 'outside supported range' ) }
-sub _mod     { my ( $p, $r ) = @_; return $P->can('_prime_power')->( $p, $r ) // _no() }
-
-sub _mul {
-    my ( $x, $y, $m ) = @_;
-    return Math::RiceMath::Padic::Arith->can('_mul_mod')->( $x, $y, $m );
-}
-
-sub _pow {
-    my ( $x, $y, $m ) = @_;
-    return Math::RiceMath::Padic::Arith->can('_pow_mod')->( $x, $y, $m );
-}
-
-sub _inv {
-    my ( $x, $m ) = @_;
-    return Math::RiceMath::Padic::Arith->can('_inv_mod')->( $x, $m ) // _no();
-}
+sub _mod     { my ( $p, $r )     = @_; return $P->can('_prime_power')->( $p, $r ) // _no() }
+sub _mul     { my ( $x, $y, $m ) = @_; return $A->can('_mul_mod')->( $x, $y, $m ); }
+sub _pow     { my ( $x, $y, $m ) = @_; return $A->can('_pow_mod')->( $x, $y, $m ); }
+sub _inv     { my ( $x, $m )     = @_; return $A->can('_inv_mod')->( $x, $m ) // _no(); }
 
 sub _split {
     my ( $p, $n ) = @_;
@@ -164,28 +153,13 @@ sub nth_root {
         _mul( $torsion, principal_root( principal_unit($x), $n )->unit, $m ), $r );
 }
 1;
-__END__
-=head1 NAME
+__END__ =head1 NAME
 
 Math::RiceMath::Padic::Logexp - exact logarithms, powers and roots
 
 =head1 FUNCTIONS
 
-C<log(x)> is the Iwasawa logarithm, ignoring valuation and torsion;
-zero throws NoValue. C<exp(x)> requires valuation >= 1 (>= 2 at 2),
-otherwise NoValue, and caps absolute precision at p^B <= 2^62.
-C<principal_unit(x)> removes valuation and torsion, rejecting zero.
-C<unit_power(x, a)> requires a principal base and integral same-prime exponent;
-precision is min(r_x, A_a + v_p(u_x - 1)), using r_x for u_x = 1.
-C<principal_root(x, n)> requires a principal base and positive n coprime to p.
-C<nth_root_count(p, n)> counts roots of unity by gcd(n, p - 1).
-C<is_nth_power(x, n)> tests nonzero x by valuation and residue.
-C<nth_root(x, n)> selects the smallest root residue at odd p, retaining
-relative precision. General roots require p <= 2^20 and positive n coprime
-to p; bad p or n throws InvalidInput, zero or a non-power throws NoValue.
-Principal operations check the base first (NoValue), then a (InvalidInput
-for different primes, NoValue for negative valuation) or n (InvalidInput).
-Integers may be decimal strings; modular arithmetic uses core Math::BigInt.
+C<log(x)> is the Iwasawa logarithm, ignoring valuation and torsion; zero throws NoValue. C<exp(x)> requires valuation >= 1 (>= 2 at 2), otherwise NoValue, and caps absolute precision at p^B <= 2^62. C<principal_unit(x)> removes valuation and torsion, rejecting zero. C<unit_power(x, a)> requires a principal base and integral same-prime exponent; precision is min(r_x, A_a + v_p(u_x - 1)), using r_x for u_x = 1. C<principal_root(x, n)> requires a principal base and positive n coprime to p. C<nth_root_count(p, n)> counts roots of unity by gcd(n, p - 1). C<is_nth_power(x, n)> tests nonzero x by valuation and residue. C<nth_root(x, n)> selects the smallest root residue at odd p, retaining relative precision. General roots require p <= 2^20 and positive n coprime to p; bad p or n throws InvalidInput, zero or a non-power throws NoValue. Principal operations check the base first (NoValue), then a (InvalidInput for different primes, NoValue for negative valuation) or n (InvalidInput). Integers may be decimal strings; modular arithmetic uses core Math::BigInt.
 
 =head1 LICENSE
 
