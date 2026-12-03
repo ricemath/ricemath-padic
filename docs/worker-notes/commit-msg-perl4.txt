@@ -1,0 +1,7 @@
+PADIC-PERL-4-CONVERT-EXPANSION: Perl port of convert and expansion (untested)
+
+Adds Convert.pm and Expansion.pm, perl/t/14-convert.t (replays the exact.tsv rows of
+5 functions and the mahler.tsv rows of 2), and the Padic.pm and MANIFEST edits.
+The replay was not run: the shell refused prove, perl and tools/gate.sh.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

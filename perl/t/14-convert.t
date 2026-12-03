@@ -105,7 +105,7 @@ subtest 'edge inputs of the Rust tests' => sub {
     is( dies { from_rational( 4, 1, 0, 0 ) }->name, 'p',   'composite p is checked first' );
     is( dies { from_rational( 5, 1, 0, 0 ) }->name, 'den', 'zero denominator' );
     is( show( from_integer( 7, -1, 3 ) ), '0:342:3', 'minus one modulo 7^3' );
-    is( show( from_integer( 5, 0, 3 ) ),  '3:0:0'  =~ s/:0:0\z//msxr . ':0:0', 'zero keeps the absolute precision' ) if 0;
+    is( show( from_integer( 5, 0, 3 ) ), '3:0:0', 'zero keeps the absolute precision' );
     my $x = from_integer( 5, 7, 3 );
     my @out = (0) x 62;
     is( digits( $x, \@out ), 3, 'digit count' );
