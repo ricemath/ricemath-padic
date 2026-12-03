@@ -3,13 +3,8 @@ package padic
 import "math/big"
 
 func fitsSigned128(n *big.Int) bool {
-	if n == nil {
-		return false
-	}
-	if n.BitLen() < 128 {
-		return true
-	}
-	return n.Sign() < 0 && n.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) == 0
+	return n != nil && (n.BitLen() < 128 || n.Sign() < 0 &&
+		n.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) == 0)
 }
 
 func conversionInteger(name string, n *big.Int) error {

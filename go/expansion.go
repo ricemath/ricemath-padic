@@ -148,10 +148,14 @@ func mahlerTransform(input, out []Padic, name string, inverse bool) (int, error)
 		return 0, err
 	}
 	for step := 1; step < n; step++ {
-		for i := n - 1; i >= step; i-- {
-			j, op := i, Sub
+		k, op := step, Sub
+		if inverse {
+			k, op = n-step, Add
+		}
+		for offset := 0; offset < n-k; offset++ {
+			j := n - 1 - offset
 			if inverse {
-				j, op = n-1-i+step, Add
+				j = k + offset
 			}
 			x, err := op(&out[j], &out[j-1])
 			if err != nil {

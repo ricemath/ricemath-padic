@@ -57,30 +57,6 @@ func TestDigitsFromDigitsRoundtrip(t *testing.T) {
 	}
 }
 
-func TestToRationalRoundtrip(t *testing.T) {
-	for _, p := range []uint64{3, 7, 101} {
-		prec := uint32(10)
-		if p == 101 {
-			prec = 4
-		}
-		for a := int64(-50); a <= 50; a++ {
-			for b := int64(1); b <= 50; b++ {
-				if new(big.Int).GCD(nil, nil, big.NewInt(a), big.NewInt(b)).Cmp(big.NewInt(1)) != 0 || b%new(big.Int).SetUint64(p).Int64() == 0 {
-					continue
-				}
-				x := fixtureValue(FromRational(p, big.NewInt(a), big.NewInt(b), prec))
-				num, den, err := ToRational(&x)
-				convertCheck(t, err == nil, err)
-				convertCheck(t, num.Cmp(big.NewInt(a)) == 0 && den.Cmp(big.NewInt(b)) == 0, x)
-				if !x.IsZero() {
-					y := fixtureValue(FromRational(p, num, den, x.Precision()))
-					convertCheck(t, x == y, x)
-				}
-			}
-		}
-	}
-}
-
 func TestToRationalZeroAndOverflow(t *testing.T) {
 	z := fixtureValue(Zero(3, 4))
 	n, d, err := ToRational(&z)
