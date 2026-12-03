@@ -151,7 +151,11 @@ perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' 
 step "Perl: perl -c and podchecker (perl/)"
 for f in $(perl_files); do
   perl -Iperl/lib -c "$f"
-  case "$f" in *.pm) podchecker -warnings -warnings "$f" 2>&1 | tee /dev/stderr | { ! grep -q -E 'ERROR|WARNING'; } ;; esac
+  case "$f" in
+    *.pm)
+      out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
+      if printf '%s\n' "$out" | grep -q -E '(ERROR|WARNING)'; then printf '%s\n' "$out"; exit 1; fi ;;
+  esac
 done
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
 bad=$(grep -n -E '##[[:space:]]*no critic' $(perl_files) | grep -v -E '## no critic \([A-Za-z:]+\) -- .+' || true)
