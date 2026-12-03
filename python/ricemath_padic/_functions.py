@@ -5,6 +5,7 @@ import ctypes as c
 from collections.abc import Callable
 from dataclasses import astuple, is_dataclass, make_dataclass
 from inspect import Parameter, Signature
+from itertools import starmap
 from typing import cast
 
 from ._errors import check
@@ -71,7 +72,7 @@ def convert(value: object, kind: type) -> c.Structure | int:
             raise TypeError
         fields = astuple(value)
         return Value(
-            *(integer(v, t) for v, t in zip(fields, (f[1] for f in Value._fields_), strict=True)),
+            *starmap(integer, zip(fields, (f[1] for f in Value._fields_), strict=True)),
         )
     if not isinstance(value, int):
         raise TypeError
