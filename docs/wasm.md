@@ -144,3 +144,24 @@ node --input-type=module -e "import{readFileSync}from'node:fs';import{load}from'
 
 Expected output: `[ 10n, 1n ] [ 20n, 1n ]`. The project check remains `nice -n 10 tools/gate.sh`;
 success ends with `GATE GREEN`. Part 4 will add persistent wrapper replay checks to that gate.
+
+For the error-detail and declaration-parity criteria, this Node script exits zero and prints
+`error and declaration checks passed` (well under one minute):
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load, PadicError } from './wasm/js/padic.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm'));
+assert.throws(() => m.f64.fromInteger(4n, 1n, 4), e =>
+  e instanceof PadicError && e.status === 257 && e.code === 'invalid_input' && e.input === 'p' && !!e.reason);
+m.f64.fromInteger(7n, 1n, 4);
+const before = m.exports.rm_padic_wasm_result_len();
+assert.throws(() => m.f64.call('missing', []), e => e instanceof PadicError && e.status === 100);
+assert.equal(m.exports.rm_padic_wasm_result_len(), before);
+const body = readFileSync('wasm/js/padic.d.ts', 'utf8').split('export interface Functions {')[1].split('\n}')[0];
+assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(m => m[1]).sort(), Object.keys(m.f64).sort());
+console.log('error and declaration checks passed');
+JS
+```
