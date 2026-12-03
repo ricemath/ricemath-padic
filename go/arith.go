@@ -85,11 +85,25 @@ func Neg(x *Padic) Padic {
 // where r is the smaller relative precision in base-p digits. A zero gives
 // O(p^(v_a+v_b)). InvalidInputError names b for different primes;
 // NoValueError reports a valuation outside the bound.
-func Mul(a, b *Padic) (Padic, error) {
+func Mul(a, b *Padic) (Padic, error) { return product(a, b, false) }
+
+// Div computes a/b with valuation v_a-v_b and unit u_a/u_b modulo p^r,
+// keeping the smaller relative precision in base-p digits. InvalidInputError
+// names b for different primes; NoValueError reports zero or valuation overflow.
+func Div(a, b *Padic) (Padic, error) { return product(a, b, true) }
+
+func product(a, b *Padic, quotient bool) (Padic, error) {
 	if err := samePrime(a, b); err != nil {
 		return Padic{}, err
 	}
-	v, err := arithValuation(int64(a.Valuation()) + int64(b.Valuation()))
+	bv := int64(b.Valuation())
+	if quotient {
+		if b.IsZero() {
+			return Padic{}, &NoValueError{Reason: "division by zero"}
+		}
+		bv = -bv
+	}
+	v, err := arithValuation(int64(a.Valuation()) + bv)
 	if err != nil {
 		return Padic{}, err
 	}
@@ -101,35 +115,13 @@ func Mul(a, b *Padic) (Padic, error) {
 	if err != nil {
 		return Padic{}, err
 	}
-	return normalized(a.Prime(), v, mulMod(a.Unit(), b.Unit(), m), r)
-}
-
-// Div computes a/b with valuation v_a-v_b and unit u_a/u_b modulo p^r,
-// keeping the smaller relative precision in base-p digits. A zero numerator
-// gives O(p^(v_a-v_b)). InvalidInputError names b for different primes;
-// NoValueError reports a zero divisor, missing unit inverse, or valuation bound.
-func Div(a, b *Padic) (Padic, error) {
-	if err := samePrime(a, b); err != nil {
-		return Padic{}, err
-	}
-	if b.IsZero() {
-		return Padic{}, &NoValueError{Reason: "division by zero"}
-	}
-	v, err := arithValuation(int64(a.Valuation()) - int64(b.Valuation()))
-	if err != nil {
-		return Padic{}, err
-	}
-	if a.IsZero() {
-		return normalized(a.Prime(), v, 0, 0)
-	}
-	r := min(a.Precision(), b.Precision())
-	m, err := arithModulus(a.Prime(), r)
-	if err != nil {
-		return Padic{}, err
-	}
-	unit, ok := invMod(b.Unit(), m)
-	if !ok {
-		return Padic{}, &NoValueError{Reason: "unit has no inverse"}
+	unit := b.Unit()
+	if quotient {
+		var ok bool
+		unit, ok = invMod(unit, m)
+		if !ok {
+			return Padic{}, &NoValueError{Reason: "unit has no inverse"}
+		}
 	}
 	return normalized(a.Prime(), v, mulMod(a.Unit(), unit, m), r)
 }

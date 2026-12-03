@@ -29,14 +29,16 @@ func parseInt(field string) *big.Int {
 	return n
 }
 
-// parseUint reads an unsigned 64-bit argument.
-func parseUint(field string) uint64 {
-	n, err := strconv.ParseUint(field, 10, 64)
+// fixtureValue unwraps a parsed fixture field; malformed fixtures fail immediately.
+func fixtureValue[T any](value T, err error) T {
 	if err != nil {
-		panic(fmt.Sprintf("bad unsigned integer %q: %v", field, err))
+		panic(err)
 	}
-	return n
+	return value
 }
+
+// parseUint reads an unsigned 64-bit argument.
+func parseUint(field string) uint64 { return fixtureValue(strconv.ParseUint(field, 10, 64)) }
 
 // parsePadic reads v:u:r at p, or v:u:r@q at the explicitly supplied prime q.
 func parsePadic(p uint64, field string) Padic {
@@ -48,19 +50,9 @@ func parsePadic(p uint64, field string) Padic {
 	if len(parts) != 3 {
 		panic("bad p-adic value: " + field)
 	}
-	v, err := strconv.ParseInt(parts[0], 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	r, err := strconv.ParseUint(parts[2], 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	x, err := NewPadic(p, int32(v), parseUint(parts[1]), uint32(r))
-	if err != nil {
-		panic(fmt.Sprintf("%s: %v", field, err))
-	}
-	return x
+	v := fixtureValue(strconv.ParseInt(parts[0], 10, 32))
+	r := fixtureValue(strconv.ParseUint(parts[2], 10, 32))
+	return fixtureValue(NewPadic(p, int32(v), parseUint(parts[1]), uint32(r)))
 }
 
 // show prints a p-adic result as v:u:r; the prime is the row prime.
