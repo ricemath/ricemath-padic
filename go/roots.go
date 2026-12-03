@@ -5,10 +5,9 @@ import (
 	"math/bits"
 )
 
-// Sqrt computes p^(v/2)*sqrt(u), choosing residue <= (p-1)/2 for odd p,
-// or 1 mod 4 at 2. Precision counts base-p digits; 2 loses one digit and
-// zero O(p^a) gives O(p^ceil(a/2)). NoValueError reports a nonsquare or
-// fewer than three binary digits for a nonzero even valuation.
+// Sqrt computes p^(v/2)*sqrt(u), choosing residue <= (p-1)/2 at odd p or 1 mod 4 at 2.
+// Precision counts base-p digits (one lost at 2); O(p^a) gives O(p^ceil(a/2)).
+// NoValueError means a nonsquare or fewer than three binary digits at even valuation.
 func Sqrt(x *Padic) (Padic, error) {
 	p := x.Prime()
 	if x.IsZero() {
@@ -38,9 +37,9 @@ func Sqrt(x *Padic) (Padic, error) {
 		return normalized(p, v, y, r-1)
 	}
 	y := tonelli(u%p, p)
-	m, ok := primePower(p, r)
-	if !ok {
-		return Padic{}, &NoValueError{Reason: "modulus exceeds the limit"}
+	m, err := arithModulus(p, r)
+	if err != nil {
+		return Padic{}, err
 	}
 	for digits := uint32(1); digits < r; digits *= 2 {
 		inverse, ok := invMod(y, m)
@@ -104,9 +103,9 @@ func Teichmuller(p, a uint64, prec uint32) (Padic, error) {
 	if a >= p {
 		return Padic{}, &InvalidInputError{Name: "a", Reason: "must be below p"}
 	}
-	m, ok := primePower(p, prec)
-	if !ok || prec < 1 {
-		return Padic{}, &InvalidInputError{Name: "prec", Reason: "must be at least 1 with p^prec <= 2^62"}
+	m, err := checkHenselPrecision(p, prec)
+	if err != nil {
+		return Padic{}, err
 	}
 	t := a
 	for i := uint32(1); i < prec; i++ {
@@ -181,15 +180,7 @@ func SquareClass(x *Padic) (*big.Int, error) {
 		if x.Precision() < 3 {
 			return nil, &NoValueError{Reason: "binary precision must be at least 3"}
 		}
-		switch x.Unit() % 8 {
-		case 1:
-		case 3:
-			unitClass.SetInt64(-5)
-		case 5:
-			unitClass.SetInt64(5)
-		default:
-			unitClass.SetInt64(-1)
-		}
+		unitClass.SetInt64([4]int64{1, -5, 5, -1}[x.Unit()%8/2])
 	} else if isNonResidue(x.Unit(), p) {
 		unitClass.SetUint64(leastNonResidue(p))
 	}
