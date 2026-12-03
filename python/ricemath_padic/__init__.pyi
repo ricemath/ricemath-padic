@@ -77,4 +77,37 @@ def roots_in_zp(p: int, coeffs: list[int], prec: int, out: list[Padic]) -> int: 
 
 __version__: str
 
-__all__ = []
+__all__ = [
+    "InvalidInputError",
+    "Kind",
+    "LibraryNotFoundError",
+    "NoValueError",
+    "NullPointerError",
+    "Padic",
+    "PadicError",
+    "PanicError",
+    "RootValuation",
+    "UnknownError",
+    "Vertex",
+    "add",
+    "digits",
+    "div",
+    "from_digits",
+    "from_integer",
+    "from_rational",
+    "hensel_lift",
+    "hensel_lift_general",
+    "inverse",
+    "mahler_coefficients",
+    "mahler_values",
+    "mul",
+    "neg",
+    "newton_polygon",
+    "pow",
+    "root_valuations",
+    "roots_in_zp",
+    "roots_mod_p",
+    "simple_roots",
+    "sub",
+    "to_rational",
+]
