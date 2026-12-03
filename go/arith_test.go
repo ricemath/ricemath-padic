@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 	"strings"
 	"testing"
 )
@@ -43,34 +44,23 @@ func TestArithReplay(t *testing.T) {
 func arithRational(t *testing.T, p uint64, n, d int64, r uint32) Padic {
 	t.Helper()
 	if n == 0 {
-		x, err := Zero(p, int32(r))
+		x, err := normalized(p, int64(r), 0, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
 		return x
 	}
-	v := int32(0)
-	for n%int64(p) == 0 {
-		n /= int64(p)
-		v++
-	}
-	for d%int64(p) == 0 {
-		d /= int64(p)
-		v--
-	}
+	nv, nu := splitValuation(p, big.NewInt(n))
+	dv, du := splitValuation(p, big.NewInt(d))
 	m, ok := primePower(p, r)
 	if !ok {
 		t.Fatal("bad test precision")
 	}
-	inverse, ok := invMod(uint64(d), m)
+	inverse, ok := invMod(residue(du, m), m)
 	if !ok {
 		t.Fatal("bad test denominator")
 	}
-	u := uint64(n)
-	if n < 0 {
-		u = (m - uint64(-n)%m) % m
-	}
-	x, err := NewPadic(p, v, mulMod(u, inverse, m), r)
+	x, err := normalized(p, int64(nv)-int64(dv), mulMod(residue(nu, m), inverse, m), r)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,17 +101,7 @@ func TestArithFieldIdentities(t *testing.T) {
 			if e1 != nil || e2 != nil || back != a {
 				t.Fatal("double inverse")
 			}
-			for m := int64(-3); m < 4; m++ {
-				for k := int64(-3); k < 4; k++ {
-					am, e1 := Pow(&a, m)
-					ak, e2 := Pow(&a, k)
-					got, e3 := Mul(&am, &ak)
-					want, e4 := Pow(&a, m+k)
-					if e1 != nil || e2 != nil || e3 != nil || e4 != nil || got != want {
-						t.Fatalf("power law p=%d n=%d m=%d k=%d", p, n, m, k)
-					}
-				}
-			}
+			checkArithPowerLaw(t, &a)
 		}
 	}
 }
@@ -211,5 +191,20 @@ func TestReplayHelpers(t *testing.T) {
 	r := replay(capture, "absent", func(uint64, []string) ([]string, error) { return nil, nil })
 	if r.Rows != 0 || len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
 		t.Fatal("missing function accepted")
+	}
+}
+
+func checkArithPowerLaw(t *testing.T, a *Padic) {
+	t.Helper()
+	for m := int64(-3); m < 4; m++ {
+		for k := int64(-3); k < 4; k++ {
+			am, e1 := Pow(a, m)
+			ak, e2 := Pow(a, k)
+			got, e3 := Mul(&am, &ak)
+			want, e4 := Pow(a, m+k)
+			if e1 != nil || e2 != nil || e3 != nil || e4 != nil || got != want {
+				t.Fatalf("power law x=%+v m=%d k=%d", *a, m, k)
+			}
+		}
 	}
 }
