@@ -77,7 +77,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := readGoGuide(t)
 	for rust, fn := range ports {
 		name := runtime.FuncForPC(reflect.ValueOf(fn).Pointer()).Name()
-		_, name, _ = strings.Cut(name, ".")
+		name = name[strings.LastIndex(name, ".")+1:]
 		if !strings.Contains(doc, "`"+name+"`") {
 			t.Errorf("docs/go.md: missing Go function %s (%s)", name, rust)
 		}

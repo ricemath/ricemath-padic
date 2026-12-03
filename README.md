@@ -144,6 +144,8 @@ The C library `capi/` gives every function to C, also without `std`, with the re
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published.
 See [docs/c-api.md](docs/c-api.md).
 
+A pure Go port of every function is in `go/` (package `padic`, standard library only); see [docs/go.md](docs/go.md).
+
 ## Licence
 
 MIT OR Apache-2.0.
