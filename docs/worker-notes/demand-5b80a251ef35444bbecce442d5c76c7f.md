@@ -13,3 +13,4 @@ Node confirms imports [] and a successful memory-ABI conversion; release module 
 Hardened oversized ABI allocation rejection and every wrong fixed arity; focused native tests still pass in 0.01 seconds. Full gate is in C fixture replay.
 Expanded malformed-count coverage exceeded clippy complexity; split it into a separate test without lint exceptions. All workspace tests and C replay passed in the running gate.
 Final clippy passes after splitting count tests. Workspace tests, core documentation tests, validation report, and native C exports pass; gate now checks no_std mode.
+Final wasm artifact is 150584 bytes with imports []; Node verifies oversize and wrong-count status 100. Six focused native tests pass; gate reached C99 smoke and cross-target checks.
