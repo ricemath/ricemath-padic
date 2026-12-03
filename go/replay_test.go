@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
-	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -151,12 +151,12 @@ func replay(t replayTesting, function string, f func(uint64, []string) ([]string
 			failures = append(failures, fmt.Sprintf("%s: expected a value, got the error %v", at, err))
 			continue
 		}
-		if !reflect.DeepEqual(got, fields(r[co])) {
+		if !slices.Equal(got, fields(r[co])) {
 			failures = append(failures, fmt.Sprintf("%s: route O: got %s, oracle %s", at, strings.Join(got, ";"), r[co]))
 		}
 		if r[cx] != "-" {
 			report.XRows++
-			if !reflect.DeepEqual(got, fields(r[cx])) {
+			if !slices.Equal(got, fields(r[cx])) {
 				failures = append(failures, fmt.Sprintf("%s: route X: got %s, x %s", at, strings.Join(got, ";"), r[cx]))
 			}
 		}
