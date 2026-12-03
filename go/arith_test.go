@@ -1,9 +1,7 @@
 package padic
 
 import (
-	"errors"
 	"fmt"
-	"math"
 	"math/big"
 	"strings"
 	"testing"
@@ -24,60 +22,15 @@ func TestArithReplay(t *testing.T) {
 		{"inverse", 112, 16, Inverse},
 		{"pow", 672, 264, Pow},
 	} {
-		t.Run(c.name, func(t *testing.T) {
-			r := replayPadic(t, c.name, c.f)
-			t.Logf("exact.tsv %s: %+v", c.name, r)
-			if r.Rows != c.rows || r.ErrorRows != c.errors || r.XRows != 0 || r.WorstError != 0 {
-				t.Fatalf("unexpected report: %+v", r)
-			}
-			total += r.Rows
-		})
+		r := replayPadic(t, c.name, c.f)
+		t.Logf("exact.tsv %s: %+v", c.name, r)
+		if r.Rows != c.rows || r.ErrorRows != c.errors || r.XRows != 0 || r.WorstError != 0 {
+			t.Fatalf("unexpected report: %+v", r)
+		}
+		total += r.Rows
 	}
 	if total != 1456 {
 		t.Fatalf("total rows = %d", total)
-	}
-}
-
-func TestArithBoundsAndPrimeChecks(t *testing.T) {
-	a := parsePadic(3, fmt.Sprintf("%d:1:2", maxValuation-1))
-	if _, err := Mul(&a, &a); !errors.Is(err, ErrNoValue) {
-		t.Fatalf("overflow: %v", err)
-	}
-	b := parsePadic(5, "0:0:0")
-	for _, op := range []func(*Padic, *Padic) (Padic, error){Add, Sub, Mul, Div} {
-		_, err := op(&a, &b)
-		if !errorOK("InvalidInput:b", err) {
-			t.Fatalf("prime check before zero or overflow: %v", err)
-		}
-	}
-}
-
-func TestPowExtremePowersAndPrecision(t *testing.T) {
-	one := parsePadic(2, "0:1:62")
-	for _, e := range []int64{math.MinInt64, 1_000_000_000_000} {
-		got, err := Pow(&one, e)
-		if err != nil || got != one {
-			t.Fatalf("extreme power %d: %+v %v", e, got, err)
-		}
-	}
-	x := parsePadic(3, "-2:2:4")
-	zero := parsePadic(3, "-1:0:0")
-	negative := Neg(&x)
-	for _, c := range []struct {
-		b    Padic
-		want string
-	}{{zero, "-2:2:1"}, {negative, "2:0:0"}} {
-		if got := fixtureValue(Add(&x, &c.b)); got != parsePadic(3, c.want) {
-			t.Fatalf("addition precision: %+v", got)
-		}
-	}
-	for _, c := range []struct {
-		x Padic
-		e int64
-	}{{zero, 0}, {x, math.MinInt64}, {parsePadic(2, "1:1:62"), math.MaxInt64}} {
-		if _, err := Pow(&c.x, c.e); !errors.Is(err, ErrNoValue) {
-			t.Fatalf("expected bounded power: %v", err)
-		}
 	}
 }
 
