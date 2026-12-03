@@ -303,3 +303,9 @@ func henselSigned(n uint64) int64 {
 	}
 	return int64(n)
 }
+
+func TestHenselLiftGeneralCheckedIntermediateOverflow(t *testing.T) {
+	// The final Horner value fits i128, but its preceding product is 2^127.
+	_, err := HenselLiftGeneral(2, []int64{-1, 0, 0, 1 << 31}, 1<<32, 33, 1)
+	convertCheck(t, errorOK("NoValue", err), err)
+}
