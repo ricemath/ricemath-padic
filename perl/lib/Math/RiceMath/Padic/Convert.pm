@@ -72,23 +72,10 @@ __END__
 
 Math::RiceMath::Padic::Convert - p-adic values from integers and fractions
 
-=head1 DESCRIPTION
-
-A port of C<src/convert.rs>. Integers may be as large as a signed 128-bit
-value, given as numbers or decimal text.
-
 =head1 FUNCTIONS
 
-=head2 from_integer( $p, $n, $prec )
-
-The integer C<$n> known modulo C<p^$prec>.
-
-=head2 from_rational( $p, $num, $den, $prec )
-
-The value C<$num / $den> known modulo C<p^$prec>. Errors name C<p>, C<den>, C<prec>.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0
+Port of C<src/convert.rs>; integers may reach 128 bits, as numbers or decimal text.
+C<from_integer($p,$n,$prec)> and C<from_rational($p,$num,$den,$prec)> give the
+value known modulo C<p^$prec>.
 
 =cut
