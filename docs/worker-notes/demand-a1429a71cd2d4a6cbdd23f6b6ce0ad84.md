@@ -15,3 +15,4 @@ The gate stopped at Go staticcheck because its default cache is on a read-only f
 The full gate rerun is progressing with caches redirected into the checkout. All task edits remain unchanged while verification runs.
 The rerun has passed the C fixture replay and workspace doctests and is checking the validation report again. The cache-only environment adjustment has introduced no source changes.
 The validation-report stage is still running in the full rerun; no test failure has been reported. Continuing to wait for the complete gate result before handing in.
+The preceding wait completed validation, no_std tests, rustdoc, microcontroller builds and C example comparisons. The rerun reached Go static analysis with writable caches; awaiting its remaining stages.
