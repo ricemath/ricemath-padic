@@ -82,7 +82,7 @@ sub is_square {
     return _non_residue( $x->unit, $x->prime ) ? 0 : 1;
 }
 
-sub sqrt {
+sub sqrt {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- public Rust API name
     my ($x) = @_;
     my ( $p, $v, $u, $r ) = ( $x->prime, $x->valuation, $x->unit, $x->precision );
     return $P->normalized( $p, $v / 2 + ( $v > 0 && $v % 2 ? 1 : 0 ), 0, 0 )
