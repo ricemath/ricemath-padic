@@ -37,7 +37,10 @@ func invMod(a, m uint64) (uint64, bool) {
 		}
 		t0, t1 = t1, next
 	}
-	return t0, r0 == 1
+	if r0 != 1 {
+		return 0, false
+	}
+	return t0, true
 }
 
 func isPrime(n uint64) bool {
