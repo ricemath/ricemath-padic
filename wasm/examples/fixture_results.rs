@@ -6,16 +6,76 @@ use ricemath_padic_wasm::{FUNCTION_NAMES, Fault, call};
 /// Per file: type, text, has case column, argument columns, error column.
 type Src = (&'static str, &'static str, bool, &'static [usize], usize);
 const FILES: [Src; 10] = [
-    ("exact", include_str!("../../tests/fixtures/exact.tsv"), true, &[3], 4),
-    ("factorial", include_str!("../../tests/data/factorial.tsv"), false, &[2, 3, 4], 5),
-    ("general_hensel", include_str!("../../tests/data/general_hensel.tsv"), true, &[4, 5, 6, 3], 7),
-    ("hilbert", include_str!("../../tests/data/hilbert.tsv"), true, &[3], 4),
-    ("mahler", include_str!("../../tests/data/mahler.tsv"), true, &[4], 5),
-    ("newton", include_str!("../../tests/data/newton.tsv"), true, &[3], 5),
-    ("nth_root", include_str!("../../tests/data/nth_root.tsv"), true, &[3, 4], 5),
-    ("quadratic_form", include_str!("../../tests/data/quadratic_form.tsv"), false, &[2], 3),
-    ("roots_in_zp", include_str!("../../tests/data/roots_in_zp.tsv"), true, &[4, 3], 6),
-    ("unit_power", include_str!("../../tests/data/unit_power.tsv"), true, &[3, 4], 5),
+    (
+        "exact",
+        include_str!("../../tests/fixtures/exact.tsv"),
+        true,
+        &[3],
+        4,
+    ),
+    (
+        "factorial",
+        include_str!("../../tests/data/factorial.tsv"),
+        false,
+        &[2, 3, 4],
+        5,
+    ),
+    (
+        "general_hensel",
+        include_str!("../../tests/data/general_hensel.tsv"),
+        true,
+        &[4, 5, 6, 3],
+        7,
+    ),
+    (
+        "hilbert",
+        include_str!("../../tests/data/hilbert.tsv"),
+        true,
+        &[3],
+        4,
+    ),
+    (
+        "mahler",
+        include_str!("../../tests/data/mahler.tsv"),
+        true,
+        &[4],
+        5,
+    ),
+    (
+        "newton",
+        include_str!("../../tests/data/newton.tsv"),
+        true,
+        &[3],
+        5,
+    ),
+    (
+        "nth_root",
+        include_str!("../../tests/data/nth_root.tsv"),
+        true,
+        &[3, 4],
+        5,
+    ),
+    (
+        "quadratic_form",
+        include_str!("../../tests/data/quadratic_form.tsv"),
+        false,
+        &[2],
+        3,
+    ),
+    (
+        "roots_in_zp",
+        include_str!("../../tests/data/roots_in_zp.tsv"),
+        true,
+        &[4, 3],
+        6,
+    ),
+    (
+        "unit_power",
+        include_str!("../../tests/data/unit_power.tsv"),
+        true,
+        &[3, 4],
+        5,
+    ),
 ];
 
 /// Argument layout per function name: p prime, u u64, i i64, j i128, s small number, v p-adic,
@@ -37,7 +97,11 @@ fn layout(name: &str) -> &'static str {
         "roots_mod_p" => "pxI",
         "hensel_lift" => "pusI",
         "simple_roots" => "psxI",
-        "mahler_coefficients" | "mahler_values" | "form_discriminant" | "hasse_invariant" | "is_isotropic" => "V",
+        "mahler_coefficients"
+        | "mahler_values"
+        | "form_discriminant"
+        | "hasse_invariant"
+        | "is_isotropic" => "V",
         "hensel_lift_general" => "pussI",
         "newton_polygon" | "root_valuations" => "pI",
         "roots_in_zp" => "psI",
@@ -53,7 +117,8 @@ fn fail(text: &str) -> ! {
     std::process::exit(1)
 }
 fn num<T: std::str::FromStr>(s: &str) -> T {
-    s.parse().unwrap_or_else(|_| fail(&format!("bad number {s:?}")))
+    s.parse()
+        .unwrap_or_else(|_| fail(&format!("bad number {s:?}")))
 }
 fn bits(n: i64) -> f64 {
     f64::from_bits(u64::from_ne_bytes(n.to_ne_bytes()))
@@ -64,7 +129,12 @@ fn push_value(out: &mut Vec<f64>, p: u64, s: &str) {
     if f.len() != 3 {
         fail(&format!("bad value {s:?}"));
     }
-    out.extend([f64::from_bits(q), f64::from_bits(num(f[1])), f64::from(num::<i32>(f[0])), f64::from(num::<u32>(f[2]))]);
+    out.extend([
+        f64::from_bits(q),
+        f64::from_bits(num(f[1])),
+        f64::from(num::<i32>(f[0])),
+        f64::from(num::<u32>(f[2])),
+    ]);
 }
 fn encode(name: &str, p: u64, fields: &[&str]) -> Vec<f64> {
     let mut out = Vec::new();
@@ -84,7 +154,9 @@ fn encode(name: &str, p: u64, fields: &[&str]) -> Vec<f64> {
             out.push(f64::from_bits(p));
             continue;
         }
-        let s = *rest.next().unwrap_or_else(|| fail(&format!("{name}: missing argument")));
+        let s = *rest
+            .next()
+            .unwrap_or_else(|| fail(&format!("{name}: missing argument")));
         match t {
             'u' => out.push(f64::from_bits(num(s))),
             'i' => out.push(bits(num(s))),
@@ -103,14 +175,20 @@ fn hex(v: &[f64]) -> String {
     if v.is_empty() {
         return "-".into();
     }
-    v.iter().map(|x| format!("{:016x}", x.to_bits())).collect::<Vec<_>>().join(",")
+    v.iter()
+        .map(|x| format!("{:016x}", x.to_bits()))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 fn main() {
     let mut count = 0_usize;
     for (kind, text, has_case, arg_cols, err_col) in FILES {
         let mut named = false;
-        for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+        for line in text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty())
+        {
             let col: Vec<&str> = line.split('\t').collect();
             if col[0] == "function" && !named {
                 named = true;
@@ -122,7 +200,11 @@ fn main() {
             };
             let p: u64 = num(col[if has_case { 2 } else { 1 }]);
             let case = if has_case { col[1] } else { "-" };
-            let fields: Vec<&str> = arg_cols.iter().flat_map(|&i| col[i].split(';')).filter(|s| !matches!(*s, "-" | "")).collect();
+            let fields: Vec<&str> = arg_cols
+                .iter()
+                .flat_map(|&i| col[i].split(';'))
+                .filter(|s| !matches!(*s, "-" | ""))
+                .collect();
             let args = encode(name, p, &fields);
             let mut out = Vec::new();
             let (status, field) = match call(u32::try_from(number).unwrap_or(0), &args, &mut out) {
@@ -130,7 +212,12 @@ fn main() {
                 Err(Fault::BadCall(r)) => fail(&format!("{kind} {name} case {case}: BadCall {r}")),
                 Err(Fault::Core(e)) => {
                     let d = e.detail();
-                    let f: Vec<u8> = d.field.iter().take_while(|b| **b != 0).map(|b| b.cast_unsigned()).collect();
+                    let f: Vec<u8> = d
+                        .field
+                        .iter()
+                        .take_while(|b| **b != 0)
+                        .map(|b| b.cast_unsigned())
+                        .collect();
                     let f = String::from_utf8_lossy(&f).into_owned();
                     (d.code, if f.is_empty() { "-".to_string() } else { f })
                 }
@@ -140,12 +227,20 @@ fn main() {
                 ("InvalidInput:out", _) => true, // the module has fixed output buffers: no caller size
                 ("-", s) => s == 0,
                 ("NoValue", s) => s & 255 == 2,
-                (w, s) => w.strip_prefix("InvalidInput:").is_some_and(|n| s & 255 == 1 && n == field),
+                (w, s) => w
+                    .strip_prefix("InvalidInput:")
+                    .is_some_and(|n| s & 255 == 1 && n == field),
             };
             if !ok {
-                fail(&format!("{kind} {name} case {case}: expected {want}, got status {status} field {field}"));
+                fail(&format!(
+                    "{kind} {name} case {case}: expected {want}, got status {status} field {field}"
+                ));
             }
-            println!("R\t{kind}\t{number}\t{case}\t{}\t{}\t{status}\t{field}", hex(&args), hex(&out));
+            println!(
+                "R\t{kind}\t{number}\t{case}\t{}\t{}\t{status}\t{field}",
+                hex(&args),
+                hex(&out)
+            );
             count += 1;
         }
     }
