@@ -27,8 +27,7 @@ func FromInteger(p uint64, n *big.Int, prec uint32) (Padic, error) {
 }
 
 // FromRational represents num/den = p^v*u + O(p^(v+prec)), with prec relative
-// base-p digits; zero gives O(p^prec). InvalidInputError checks p, the nonnil
-// signed 128-bit num and den, nonzero den, then prec >= 1 with p^prec <= 2^62.
+// base-p digits; zero gives O(p^prec). InvalidInputError checks p, nonnil signed i128 num and den, nonzero den, then prec >= 1 with p^prec <= 2^62.
 // NoValueError reports normalization overflow. Neither input integer is modified.
 func FromRational(p uint64, num, den *big.Int, prec uint32) (Padic, error) {
 	if err := checkPrime("p", p); err != nil {
