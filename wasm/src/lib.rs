@@ -1,5 +1,5 @@
 //! Plain numbered C ABI for the WebAssembly module; see docs/wasm.md.
-use core::ffi::{CStr, c_char};
+use core::ffi::CStr;
 use std::cell::RefCell;
 use ricemath_padic::{Padic, Error, arith, convert, expansion, hensel};
 use ricemath_padic_capi as c;
@@ -160,3 +160,90 @@ pub extern "C" fn rm_padic_wasm_status_name(status: i32) -> u32 { if status == 1
 /// Static NUL-terminated crate version.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_padic_wasm_version() -> u32 { address(c::rm_padic_version()) }
+#[cfg(test)]
+#[rustfmt::skip]
+mod tests {
+    use super::*;
+    fn bits(v: &[f64]) -> Vec<u64> { v.iter().map(|x| x.to_bits()).collect() }
+    fn check(f: u32, args: &[f64], expected: &[f64]) {
+        let mut out = vec![1.0]; call(f,args,&mut out).unwrap(); assert_eq!(bits(&out),bits(expected));
+    }
+    // Given valid calls, when dispatched, then every result slot equals the direct core bits.
+    #[test]
+    fn arithmetic_and_conversion() {
+        let x = convert::from_integer(7,10,4).unwrap(); let y = convert::from_integer(7,3,4).unwrap();
+        let mut a=Vec::new(); value(&mut a,x); let mut b=a.clone(); value(&mut b,y);
+        for (f,r) in [(0,arith::add(&x,&y)),(1,arith::sub(&x,&y)),(2,arith::mul(&x,&y)),
+            (3,arith::div(&x,&y)),(4,Ok(arith::neg(&x))),(5,arith::inverse(&x)),(10,arith::pow(&x,-3))] {
+            let mut args=if f<4 { b.clone() } else { a.clone() };
+            if f==10 { args.push(f64::from_bits(u64::from_ne_bytes((-3_i64).to_ne_bytes()))); }
+            let mut out=Vec::new(); value(&mut out,r.unwrap()); check(f,&args,&out);
+        }
+        for f in [13,14] {
+            let mut args=vec![f64::from_bits(7)]; integer(&mut args,i128::MIN+1);
+            if f==14 { integer(&mut args,3); } args.push(4.0);
+            let r=if f==13 { convert::from_integer(7,i128::MIN+1,4) }
+                else { convert::from_rational(7,i128::MIN+1,3,4) };
+            let mut out=Vec::new(); value(&mut out,r.unwrap()); check(f,&args,&out);
+        }
+    }
+    #[test]
+    fn expansion_calls() {
+        let x=convert::from_integer(7,10,4).unwrap(); let mut args=Vec::new(); value(&mut args,x);
+        let mut ds=[0;62]; let n=expansion::digits(&x,&mut ds).unwrap();
+        let expected: Vec<_>=ds.iter().take(n).map(|d| f64::from_bits(*d)).collect(); check(22,&args,&expected);
+        let mut input=vec![f64::from_bits(7),0.0]; input.extend(&expected); check(23,&input,&args);
+        let (n,d)=expansion::to_rational(&x).unwrap(); let mut out=Vec::new(); integer(&mut out,n); integer(&mut out,d); check(24,&args,&out);
+        let xs=[x,arith::neg(&x)]; let mut input=Vec::new(); for v in xs { value(&mut input,v); }
+        for f in [28,29] { let mut ys=xs;
+            let n=if f==28 { expansion::mahler_coefficients(&xs,&mut ys) }
+                else { expansion::mahler_values(&xs,&mut ys) }.unwrap();
+            let mut expected=Vec::new(); for v in ys.into_iter().take(n) { value(&mut expected,v); } check(f,&input,&expected);
+        }
+    }
+    #[test]
+    fn polynomial_calls() {
+        let cs=[-2_i64,0,1];
+        for f in [25,26,27,30,31,32,33] {
+            let mut args=vec![f64::from_bits(7)]; if f==26 || f==30 { args.push(f64::from_bits(3)); }
+            if f==30 { args.push(1.0); } if matches!(f,26|27|30|33) { args.push(4.0); }
+            args.extend(cs.map(|n| f64::from_bits(u64::from_ne_bytes(n.to_ne_bytes())))); let mut expected=Vec::new();
+            match f {
+                25 => { let mut buf=[0;32]; let n=hensel::roots_mod_p(7,&cs,&mut buf).unwrap(); expected.extend(buf.iter().take(n).map(|n| f64::from_bits(*n))); },
+                26 | 30 => value(&mut expected,if f==26 { hensel::hensel_lift(7,&cs,3,4) } else { hensel::hensel_lift_general(7,&cs,3,1,4) }.unwrap()),
+                27 | 33 => { let mut buf=[Padic::zero(2,0).unwrap();32];
+                    let n=if f==27 { hensel::simple_roots(7,&cs,4,&mut buf) } else { hensel::roots_in_zp(7,&cs,4,&mut buf) }.unwrap();
+                    for v in buf.into_iter().take(n) { value(&mut expected,v); } },
+                31 => { let mut buf=[(0,0);33]; let n=hensel::newton_polygon(7,&cs,&mut buf).unwrap();
+                    for (x,y) in buf.into_iter().take(n) { expected.extend([f64::from(x),f64::from(y)]); } },
+                _ => { let mut buf=[(0,0,0);33]; let n=hensel::root_valuations(7,&cs,&mut buf).unwrap();
+                    for (n,d,m) in buf.into_iter().take(n) { expected.extend([f64::from_bits(u64::from_ne_bytes(n.to_ne_bytes())),f64::from_bits(d),f64::from(m)]); } },
+            } check(f,&args,&expected);
+        }
+    }
+    // Given malformed lists or core errors, when run, then status/detail agree and results are empty.
+    #[test]
+    fn framing_and_details() {
+        let mut s=State { args:vec![],out:vec![1.0],detail:empty_detail() };
+        for f in 0..49 { assert_eq!(run(&mut s,f),100); assert!(s.out.is_empty()); }
+        for (f,args,inputs,err) in [
+            (13,vec![f64::from_bits(4),0.0,0.0,4.0],vec!["p","n","prec"],convert::from_integer(4,0,4).unwrap_err()),
+            (23,vec![f64::from_bits(4),0.0],vec!["p","val","digits"],expansion::from_digits(4,0,&[]).unwrap_err()),
+            (25,vec![f64::from_bits(4)],vec!["p","coeffs","coeffs_len","out"],hensel::roots_mod_p(4,&[],&mut []).unwrap_err()),
+        ] { s.args=args; let d=c::fault_of(&err,&inputs).detail(); assert_eq!(run(&mut s,f),d.code); assert_eq!(s.detail.field,d.field); }
+        let x=Padic::zero(7,4).unwrap(); s.args.clear(); value(&mut s.args,x);
+        assert_eq!(run(&mut s,5),c::error_code(&arith::inverse(&x).unwrap_err(),&["x"]));
+        s.args=vec![f64::from_bits(7),0.0,0.0,f64::NAN]; assert_eq!(run(&mut s,13),100);
+        let mut out=vec![1.0]; assert!(call(0,&vec![0.0;LIMIT+1],&mut out).is_err()); assert!(out.is_empty());
+        assert_eq!(rm_padic_wasm_args(16_777_217),0);
+        assert_eq!(rm_padic_wasm_function_name(48),0);
+    }
+    #[test]
+    fn names_match_exports() {
+        let header=include_str!("../../capi/include/ricemath_padic.h");
+        let exported: Vec<_>=header.lines().filter(|s| s.starts_with("int32_t rm_padic_") && !s.contains("error_kind(")).collect();
+        assert_eq!(exported.len()+14,FUNCTION_NAMES.len());
+        assert_eq!(rm_padic_wasm_function_count(),48);
+        for (name,line) in FUNCTION_NAMES.iter().zip(exported) { assert!(line.contains(&format!("rm_padic_{}(",name.to_str().unwrap()))); }
+    }
+}
