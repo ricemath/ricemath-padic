@@ -1,10 +1,12 @@
 .perlcriticrc
 .perltidyrc
 lib/Math/RiceMath/Padic.pm
+lib/Math/RiceMath/Padic/Arith.pm
 lib/Math/RiceMath/Padic/Error.pm
 lib/Math/RiceMath/Padic/Padic.pm
 Makefile.PL
 MANIFEST
 t/00-dist.t
 t/12-padic.t
+t/13-arith.t
 t/lib/Fixture.pm
