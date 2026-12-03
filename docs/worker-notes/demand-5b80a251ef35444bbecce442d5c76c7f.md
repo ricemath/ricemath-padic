@@ -12,3 +12,4 @@ Gate found a rustdoc backtick lint in the export macro; fixed it. Final line-bud
 Task-base net diff is below 400 lines; full gate and release Wasm import/size checks now running.
 Release Wasm builds: 150531 bytes, zero imports; Node checks for function count and invalid-call empty output pass. Gate still running existing Rust tests.
 Workspace tests pass; gate running no_std checks. Generated header and formatting match; current additions total 397 including notes.
+Gate passed Rust/no_std/C checks, then staticcheck cache hit read-only filesystem; rerunning with XDG_CACHE_HOME under /tmp, no gate changes.

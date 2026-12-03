@@ -14,8 +14,7 @@ pub const FUNCTION_NAMES: [&CStr; 48] = [
 #[rustfmt::skip] #[derive(Debug)]
 pub enum Fault {
     #[doc = "Invalid framing, count, scalar, or unimplemented function number."] BadCall(&'static str),
-    #[doc = "Original C fault with field, reason and argument position."] Core(c::Fault),
-}
+    #[doc = "Original C fault with field, reason and argument position."] Core(c::Fault), }
 const LIMIT: usize = 16_777_216;
 #[rustfmt::skip]
 fn bad() -> Fault { Fault::BadCall("invalid argument list") }
@@ -92,9 +91,8 @@ struct State { rejected: bool, args: Vec<f64>, out: Vec<f64>, detail: c::RmPadic
 #[rustfmt::skip]
 fn detail(code: i32, reason: &'static str) -> c::RmPadicErrorDetail { c::RmPadicErrorDetail { code, ..c::fault_of(&Error::NoValue { reason }, &[]).detail() } }
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { rejected: false, args: Vec::new(), out: Vec::new(), detail: detail(0, "") }); }
-fn address<T>(p: *const T) -> u32 {
-    u32::try_from(p.addr() & 0xffff_ffff).unwrap_or(0)
-}
+#[rustfmt::skip]
+fn address<T>(p: *const T) -> u32 { u32::try_from(p.addr() & 0xffff_ffff).unwrap_or(0) }
 #[rustfmt::skip]
 fn run(s: &mut State, f: u32) -> i32 { if s.rejected { s.out.clear(); s.detail = detail(100, "argument list exceeds limit"); return 100; }
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call(f,&s.args,&mut s.out)));
@@ -104,7 +102,6 @@ fn run(s: &mut State, f: u32) -> i32 { if s.rejected { s.out.clear(); s.detail =
         Err(_) => detail(c::RM_PADIC_PANIC, "") };
     if s.detail.code != 0 { s.out.clear(); }
     s.detail.code }
-// All exports share the same plain ABI; state remains private to the current thread.
 macro_rules! export {
     ($($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:expr;)*) => { $(
         #[doc=$doc]
