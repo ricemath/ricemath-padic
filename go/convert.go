@@ -15,8 +15,7 @@ func conversionInteger(name string, n *big.Int) error {
 }
 
 // FromInteger represents n = p^v*u + O(p^(v+prec)), with prec relative base-p
-// digits; zero gives O(p^prec). InvalidInputError checks p, n (a nonnil signed
-// 128-bit integer), then prec (at least one, p^prec <= 2^62). It leaves n unchanged.
+// digits; zero gives O(p^prec). InvalidInputError checks p, n (nonnil signed i128), then prec >= 1 with p^prec <= 2^62; n is unchanged.
 func FromInteger(p uint64, n *big.Int, prec uint32) (Padic, error) {
 	if err := checkPrime("p", p); err != nil {
 		return Padic{}, err
