@@ -9,3 +9,4 @@ Go lint found unchecked narrowing conversions in test parsers; replaced them wit
 The first full gate passed Rust, no_std, C and formatting, then stopped on staticcheck's read-only default cache. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to writable /tmp locations.
 Focused race tests still pass after input-bound tests. Adjusted test parsing to expose strconv range checks directly to gosec, without lint exceptions; the full gate rerun remains in progress.
 Go lint now reports zero issues; formatting and diff whitespace checks pass. Scope review confirms only the four assigned Go files plus these mandatory worker notes; all requested Rust test ports fit within 560 Go lines.
+Full gate now passes staticcheck, golangci-lint (zero issues), all Go race tests, and the benchmark invocation. Only the gate's cross-platform build checks remain; no requested test ports were omitted.
