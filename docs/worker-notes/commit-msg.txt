@@ -1,0 +1,3 @@
+PADIC-PERL-3-ARITH: worker notes (no source change)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
