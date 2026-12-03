@@ -25,7 +25,7 @@ TYPES = dict(
         "isulzc",
         (c.c_int32, c.c_uint32, c.c_uint64, c.c_int64, c.c_size_t, c.c_char_p),
         strict=True,
-    )
+    ),
 )
 Value = structure("Value", "p:u unit:u val:i prec:s")
 Int128 = structure("Int128", "lo:u hi:u")

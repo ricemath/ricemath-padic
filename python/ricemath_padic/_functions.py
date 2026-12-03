@@ -14,7 +14,9 @@ from ._native import Vertex as CVertex
 Padic = make_dataclass("Padic", [(n, int) for n in ("p", "unit", "val", "prec")], frozen=True)
 Vertex = make_dataclass("Vertex", [(n, int) for n in ("degree", "valuation")], frozen=True)
 RootValuation = make_dataclass(
-    "RootValuation", [(n, int) for n in ("numerator", "denominator", "multiplicity")], frozen=True
+    "RootValuation",
+    [(n, int) for n in ("numerator", "denominator", "multiplicity")],
+    frozen=True,
 )
 RESULTS = {Value: Padic, CVertex: Vertex, CRootValuation: RootValuation}
 FUNCTIONS = dict(
