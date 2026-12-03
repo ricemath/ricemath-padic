@@ -101,7 +101,7 @@ Each function returns `int32_t` (a code), except the status functions. "out" is 
 | roots | `form_discriminant` | diag, diag_len, out | signed int128 |
 | roots | `hasse_invariant`, `is_isotropic` | diag, diag_len, out | i32 (symbol / boolean) |
 
-Diagonal arrays contain 1 to 8 values. All results remain exact integers; no floating-point variants are needed.
+Diagonal arrays contain 1 to 8 values. Results use the same exact integer types as the core.
 
 The table lists 48 functions and the 3 status functions. New exports are appended in this order.
 
