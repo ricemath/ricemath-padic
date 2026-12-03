@@ -31,8 +31,7 @@ package Math::RiceMath::Padic::Error::InvalidInput;
 
 use strict;
 use warnings;
-
-our @ISA = ('Math::RiceMath::Padic::Error');    ## no critic (ProhibitExplicitISA)
+use parent -norequire, 'Math::RiceMath::Padic::Error';
 
 sub new {
     my ( $class, %field ) = @_;
@@ -45,8 +44,7 @@ package Math::RiceMath::Padic::Error::NoValue;
 
 use strict;
 use warnings;
-
-our @ISA = ('Math::RiceMath::Padic::Error');    ## no critic (ProhibitExplicitISA)
+use parent -norequire, 'Math::RiceMath::Padic::Error';
 
 sub new {
     my ( $class, %field ) = @_;
