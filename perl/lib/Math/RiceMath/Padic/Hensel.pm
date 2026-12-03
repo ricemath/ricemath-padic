@@ -251,10 +251,9 @@ Math::RiceMath::Padic::Hensel - exact polynomial roots and Newton polygons
 
 =head1 FUNCTIONS
 
-Coefficients are constant first, with 1 to 33 entries. Output buffers are array
-references with capacity at least the degree (the coefficient count for polygons).
-Functions return the number written. Invalid inputs throw C<InvalidInput>;
-unresolved roots throw C<NoValue>. Precision is absolute, with C<p^prec <= 2^62>.
+Constant-first coefficients: 1 to 33 entries. Array-reference buffers hold at
+least the degree (coefficient count for polygons). Returns the count written.
+Throws C<InvalidInput> or C<NoValue>. Absolute precision: C<p^prec E<lt>= 2^62>.
 
 C<roots_mod_p($p,\@coeffs,\@out)> finds residues in ascending order.
 C<hensel_lift($p,\@coeffs,$a0,$prec)> lifts a simple root with C<a0 E<lt> p>.
