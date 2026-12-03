@@ -78,11 +78,11 @@ def is_prime(n: int) -> bool:
 def check_p(p: int) -> None:
     """P must be a prime below 2^64."""
     if not (0 <= p < 1 << 64) or not is_prime(p):
-        raise invalid("p")
+        reject("p")
 
 
 def max_precision(p: int) -> int:
-    """The largest n with p^n <= 2^62 (0 when p > 2^62)."""
+    """Return the largest n with p^n <= 2^62 (0 when p > 2^62)."""
     n = 0
     while p ** (n + 1) <= MAX_MODULUS:
         n += 1
@@ -90,7 +90,7 @@ def max_precision(p: int) -> int:
 
 
 def check_prec(p: int, prec: int, name: str = "prec") -> None:
-    """A precision is at least 1 and p^prec <= 2^62."""
+    """Require a precision of at least 1 with p^prec <= 2^62."""
     if prec < 1 or p**prec > MAX_MODULUS:
         raise invalid(name)
 
@@ -158,7 +158,7 @@ def rational_valuation(p: int, num: int, den: int) -> int:
     """v_p(num / den)."""
     check_p(p)
     if den == 0:
-        raise invalid("den")
+        reject("den")
     if num == 0:
         raise no_value()
     return val_int(p, abs(num)) - val_int(p, abs(den))
@@ -214,7 +214,7 @@ def padic_abs(p: int, num: int, den: int) -> tuple[int, int]:
     """|num / den|_p = p^(-v) as (numerator, denominator); 0 gives (0, 1)."""
     check_p(p)
     if den == 0:
-        raise invalid("den")
+        reject("den")
     if num == 0:
         return (0, 1)
     v = val_int(p, abs(num)) - val_int(p, abs(den))
@@ -246,7 +246,7 @@ def from_rational(p: int, num: int, den: int, prec: int) -> tuple[int, int, int]
     """Num / den as a p-adic value of relative precision prec."""
     check_p(p)
     if den == 0:
-        raise invalid("den")
+        reject("den")
     check_prec(p, prec)
     if num == 0:
         return (prec, 0, 0)
@@ -278,7 +278,7 @@ def from_rational_s(p: int, num: int, den: int, prec: int) -> tuple[int, int, in
 def same_prime(p: int, q: int) -> None:
     """Both arguments must have the same prime."""
     if p != q:
-        raise invalid("b")
+        reject("b")
 
 
 def neg(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
@@ -415,7 +415,7 @@ def digits(p: int, x: tuple[int, int, int], out_len: int) -> list[int]:
     """The r base-p digits of the unit, lowest first."""
     v, u, r = x
     if out_len < r:
-        raise invalid("out")
+        reject("out")
     ds = []
     for _ in range(r):
         ds.append(u % p)
@@ -427,9 +427,9 @@ def from_digits(p: int, val: int, ds: list[int]) -> tuple[int, int, int]:
     """p^val * sum d_i p^i known modulo p^(val + len)."""
     check_p(p)
     if abs(val) > MAX_VALUATION:
-        raise invalid("val")
+        reject("val")
     if not ds or any(d >= p for d in ds) or p ** len(ds) > MAX_MODULUS:
-        raise invalid("digits")
+        reject("digits")
     res = sum(d * p**i for i, d in enumerate(ds))
     return normalized(p, val, res, len(ds))
 
@@ -491,7 +491,7 @@ def to_rational_s(p: int, x: tuple[int, int, int]) -> tuple[int, int]:
 def check_coeffs(coeffs: list[int]) -> None:
     """1 to 33 coefficients, each an i64."""
     if not 1 <= len(coeffs) <= MAX_COEFFS or any(not -(1 << 63) <= c < 1 << 63 for c in coeffs):
-        raise invalid("coeffs")
+        reject("coeffs")
 
 
 def poly_eval(coeffs: list[int], t: int, m: int) -> int:
@@ -511,10 +511,10 @@ def roots_mod_p(p: int, coeffs: list[int], out_len: int) -> list[int]:
     """The roots of f modulo p, ascending, by trial."""
     check_p(p)
     if p > MAX_TRIAL_PRIME:
-        raise invalid("p")
+        reject("p")
     check_coeffs(coeffs)
     if out_len < len(coeffs) - 1:
-        raise invalid("out")
+        reject("out")
     if all(c % p == 0 for c in coeffs):
         raise no_value()
     return [t for t in range(p) if poly_eval(coeffs, t, p) == 0]
@@ -549,7 +549,7 @@ def hensel_lift(p: int, coeffs: list[int], a0: int, prec: int) -> tuple[int, int
     check_p(p)
     check_coeffs(coeffs)
     if a0 >= p:
-        raise invalid("a0")
+        reject("a0")
     check_prec(p, prec)
     return lift(p, coeffs, a0, prec)
 
@@ -558,11 +558,11 @@ def simple_roots(p: int, coeffs: list[int], prec: int, out_len: int) -> list[tup
     """Every root of f in Z_p that is simple modulo p, ascending by its residue modulo p."""
     check_p(p)
     if p > MAX_TRIAL_PRIME:
-        raise invalid("p")
+        reject("p")
     check_coeffs(coeffs)
     check_prec(p, prec)
     if out_len < len(coeffs) - 1:
-        raise invalid("out")
+        reject("out")
     if all(c % p == 0 for c in coeffs):
         raise no_value()
     df = deriv(coeffs)
@@ -690,7 +690,7 @@ def teichmuller(p: int, a: int, prec: int) -> tuple[int, int, int]:
     """omega(a) by prec - 1 p-th powers modulo p^prec."""
     check_p(p)
     if a >= p:
-        raise invalid("a")
+        reject("a")
     check_prec(p, prec)
     if a == 0:
         return (prec, 0, 0)
@@ -858,7 +858,7 @@ def gamma_product(p: int, n: int, m: int) -> int:
 def morita_gamma(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
     """Gamma_p(x) for x in Z_p by the product formula at n = x mod p^b."""
     if p > GAMMA_MODULUS:
-        raise invalid("x")
+        reject("x")
     v, u, _ = x
     a = abs_prec(x)
     if v < 0 or a < 1:
@@ -874,7 +874,7 @@ def morita_gamma_s(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
     Gamma(0) = 1, run to the representative n + p^b.
     """
     if p > GAMMA_MODULUS:
-        raise invalid("x")
+        reject("x")
     v, u, _ = x
     a = abs_prec(x)
     if v < 0 or a < 1:
