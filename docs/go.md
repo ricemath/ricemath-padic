@@ -24,7 +24,7 @@ Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-padic-rus
 and the package name is `padic`. Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-padic-rust/go"
+import padic "github.com/ricemath/ricemath-padic-rust/go"
 ```
 
 Since the module is not published, clone the repository and add a local replacement to your
