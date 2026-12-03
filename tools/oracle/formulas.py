@@ -11,6 +11,7 @@ This file imports nothing from the crate.
 
 from fractions import Fraction
 from math import factorial
+from typing import NoReturn
 
 MAX_MODULUS = 1 << 62
 MAX_VALUATION = 1 << 30
@@ -19,7 +20,7 @@ GAMMA_MODULUS = 1 << 20
 MAX_COEFFS = 33
 
 
-class Fail(Exception):
+class FailError(Exception):
     """A function gives no value: NoValue or InvalidInput:<name>."""
 
     def __init__(self, kind: str) -> None:
@@ -28,14 +29,22 @@ class Fail(Exception):
         self.kind = kind
 
 
-def no_value() -> Fail:
-    """The NoValue failure."""
-    return Fail("NoValue")
+Fail = FailError
 
 
-def invalid(name: str) -> Fail:
-    """The InvalidInput failure of the argument name."""
-    return Fail(f"InvalidInput:{name}")
+def no_value() -> FailError:
+    """Return the NoValue failure."""
+    return FailError("NoValue")
+
+
+def invalid(name: str) -> FailError:
+    """Return the InvalidInput failure of the argument name."""
+    return FailError(f"InvalidInput:{name}")
+
+
+def reject(name: str) -> NoReturn:
+    """Raise the InvalidInput failure of the argument name."""
+    raise invalid(name)
 
 
 # ------------------------------------------------------------------ shared checks
