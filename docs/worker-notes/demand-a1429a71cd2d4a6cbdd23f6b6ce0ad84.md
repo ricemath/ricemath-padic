@@ -8,3 +8,4 @@ The full gate has passed fixture/spec/doc checks, formatting, clippy and lint ba
 The JavaScript/Python/shell lint steps passed; Rust tests are progressing without failures. Static checks confirm all four required headings, five done states, one output marker, and the 17-line example limit.
 Core Rust tests and C API unit tests passed; the gate is now replaying C fixtures. No implementation changes were needed after the focused example checks.
 Workspace tests and all 56 core doctests passed, including native Wasm unit tests and C fixture replay. Waiting for the existing validation-report and remaining gate stages; the deliberate documented-number mismatch remains recorded above for the launcher commit.
+Validation-report comparison passed, and no_std tests are running successfully. The existing validation-report example emitted one unfulfilled dead_code lint expectation warning; it did not fail the gate and is outside this row's paths.
