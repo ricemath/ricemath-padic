@@ -11,6 +11,7 @@ use Math::RiceMath::Padic::Arith;
 use Math::RiceMath::Padic::Convert;
 use Math::RiceMath::Padic::Expansion;
 use Math::RiceMath::Padic::Hensel;
+use Math::RiceMath::Padic::Roots;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
@@ -20,6 +21,7 @@ our @EXPORT_OK = qw(
     Math::RiceMath::Padic::Convert
     Math::RiceMath::Padic::Expansion
     Math::RiceMath::Padic::Hensel
+    Math::RiceMath::Padic::Roots
 );
 
 1;
@@ -55,6 +57,10 @@ C<mahler_values>.
 
 L<Math::RiceMath::Padic::Hensel> holds polynomial roots and Newton polygons;
 its POD describes all seven functions.
+
+L<Math::RiceMath::Padic::Roots> holds C<sqrt>, C<is_square>, C<teichmuller>,
+C<hilbert_symbol>, C<square_class>, C<form_discriminant>, C<hasse_invariant>
+and C<is_isotropic>; its POD gives their inputs, precision and errors.
 
 =head1 LICENSE
 
