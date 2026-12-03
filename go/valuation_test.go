@@ -41,8 +41,7 @@ func TestValuationIdentitiesFactorialAndBinomial(t *testing.T) {
 		factorial := big.NewInt(1)
 		for a := int64(1); a < 60; a++ {
 			for _, b := range []int64{1, 6, 25, 98, 1024} {
-				va := fixtureValue(Valuation(p, big.NewInt(a)))
-				vb := fixtureValue(Valuation(p, big.NewInt(b)))
+				va, vb := fixtureValue(Valuation(p, big.NewInt(a))), fixtureValue(Valuation(p, big.NewInt(b)))
 				convertCheck(t, fixtureValue(Valuation(p, big.NewInt(a*b))) == va+vb, a)
 				vs := fixtureValue(Valuation(p, big.NewInt(a+b)))
 				convertCheck(t, vs >= min(va, vb) && (va == vb || vs == min(va, vb)), a)

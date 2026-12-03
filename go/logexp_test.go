@@ -90,8 +90,7 @@ func TestLogarithmProductExponentialSumLogarithmExponentialTeichmullerLogarithm(
 			if p == 2 {
 				scale *= 2
 			}
-			x := fixtureValue(FromInteger(p, big.NewInt(scale*n), 8))
-			y := fixtureValue(FromInteger(p, big.NewInt(scale*(2*n+1)), 8))
+			x, y := fixtureValue(FromInteger(p, big.NewInt(scale*n), 8)), fixtureValue(FromInteger(p, big.NewInt(scale*(2*n+1)), 8))
 			sum := fixtureValue(Add(&x, &y))
 			ea, eb, es := fixtureValue(Exp(&x)), fixtureValue(Exp(&y)), fixtureValue(Exp(&sum))
 			digits := uint32(min(ea.AbsolutePrecision(), eb.AbsolutePrecision(), es.AbsolutePrecision()) & 63)

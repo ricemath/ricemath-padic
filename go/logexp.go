@@ -64,8 +64,7 @@ func Log(x *Padic) (Padic, error) {
 
 // Exp returns sum x^k/k!, a unit with min(A,top) relative base-p digits, where p^top<=2^62. NoValueError reports valuation below 1 (odd p) or 2 (p=2), including a zero whose error exponent is below that bound.
 func Exp(x *Padic) (Padic, error) {
-	p := x.Prime()
-	lowest := int32(1)
+	p, lowest := x.Prime(), int32(1)
 	if p == 2 {
 		lowest = 2
 	}
