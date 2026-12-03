@@ -164,6 +164,67 @@ mod tests {
                 _ => { let mut buf=[(0,0,0);33]; let n=hensel::root_valuations(7,&cs,&mut buf).unwrap();
                     for (n,d,m) in buf.into_iter().take(n) { expected.extend([f64::from_bits(u64::from_ne_bytes(n.to_ne_bytes())),f64::from_bits(d),f64::from(m)]); } },
             } check(f,&args,&expected); } }
+    // Given roots and logexp inputs, when dispatched, then all slots match the direct core result.
+    #[test] fn roots_and_logexp_calls() {
+        use ricemath_padic::{roots,logexp};
+        let x=convert::from_integer(7,8,5).unwrap(); let y=convert::from_integer(7,49,5).unwrap();
+        let mut a=Vec::new(); value(&mut a,x); let mut b=a.clone(); value(&mut b,y);
+        for (f,r) in [(6,logexp::log(&x)),(7,logexp::exp(&y)),(9,roots::sqrt(&y)),
+            (37,logexp::principal_unit(&x)),(38,logexp::unit_power(&x,&y)),
+            (39,logexp::principal_root(&x,2)),(42,logexp::nth_root(&x,2))] {
+            let mut args=if f==7 || f==9 { let mut v=Vec::new(); value(&mut v,y); v } else if f==38 { b.clone() } else { a.clone() };
+            if f==39 || f==42 { args.push(f64::from_bits(2)); }
+            let mut out=Vec::new(); value(&mut out,r.unwrap()); check(f,&args,&out);
+        }
+        check(11,&a,&[f64::from(u8::from(roots::is_square(&x).unwrap()))]);
+        let mut out=Vec::new(); value(&mut out,roots::teichmuller(7,3,5).unwrap()); check(12,&[f64::from_bits(7),f64::from_bits(3),5.0],&out);
+        check(40,&[f64::from_bits(7),f64::from_bits(2)],&[f64::from_bits(logexp::nth_root_count(7,2).unwrap())]);
+        let mut n=a.clone(); n.push(f64::from_bits(2)); check(41,&n,&[f64::from(u8::from(logexp::is_nth_power(&x,2).unwrap()))]);
+        check(43,&b,&[f64::from(roots::hilbert_symbol(&x,&y).unwrap())]);
+        out.clear(); integer(&mut out,roots::square_class(&x).unwrap()); check(44,&a,&out);
+        out.clear(); integer(&mut out,roots::form_discriminant(&[x,y]).unwrap()); check(45,&b,&out);
+        check(46,&b,&[f64::from(roots::hasse_invariant(&[x,y]).unwrap())]);
+        check(47,&b,&[f64::from(u8::from(roots::is_isotropic(&[x,y]).unwrap()))]);
+    }
+    // Given valuation and gamma inputs, when dispatched, then integer widths and value bits match the core.
+    #[test] fn valuation_and_gamma_calls() {
+        use ricemath_padic::{valuation as v,gamma};
+        let mut a=vec![f64::from_bits(7)]; integer(&mut a,-98);
+        check(17,&a,&[f64::from(v::valuation(7,-98).unwrap())]); integer(&mut a,343);
+        check(18,&a,&[f64::from(v::rational_valuation(7,-98,343).unwrap())]);
+        let (n,d)=v::padic_abs(7,-98,343).unwrap(); let mut out=Vec::new();
+        for v in [n,d] { let v=c::int128_from_u128(v); out.extend([f64::from_bits(v.lo),f64::from_bits(v.hi)]); } check(21,&a,&out);
+        check(19,&[f64::from_bits(7),f64::from_bits(20)],&[f64::from_bits(v::factorial_valuation(7,20).unwrap())]);
+        check(20,&[f64::from_bits(7),f64::from_bits(20),f64::from_bits(6)],&[f64::from_bits(v::binomial_valuation(7,20,6).unwrap())]);
+        let x=convert::from_integer(7,8,5).unwrap(); a.clear(); value(&mut a,x); out.clear(); value(&mut out,gamma::morita_gamma(&x).unwrap()); check(8,&a,&out);
+        for (f,r) in [(34,gamma::factorial_unit(7,20,5)),(35,gamma::factorial_padic(7,20,5)),(36,gamma::binomial_padic(7,20,6,5))] {
+            a=vec![f64::from_bits(7),f64::from_bits(20)]; if f==36 { a.push(f64::from_bits(6)); } a.push(5.0);
+            out.clear(); value(&mut out,r.unwrap()); check(f,&a,&out);
+        }
+    }
+    // Given one core error per added module, when run, then C status and details agree and results clear.
+    #[test] fn added_module_errors() {
+        use ricemath_padic::{roots,logexp,gamma,valuation as v};
+        for (f,args,err,inputs) in [
+            (12,vec![f64::from_bits(4),f64::from_bits(1),4.0],roots::teichmuller(4,1,4).unwrap_err(),vec!["p","a","prec"]),
+            (40,vec![f64::from_bits(7),f64::from_bits(0)],logexp::nth_root_count(7,0).unwrap_err(),vec!["p","n"]),
+            (20,vec![f64::from_bits(7),f64::from_bits(2),f64::from_bits(3)],v::binomial_valuation(7,2,3).unwrap_err(),vec!["p","n","k"]),
+            (34,vec![f64::from_bits(4),f64::from_bits(2),4.0],gamma::factorial_unit(4,2,4).unwrap_err(),vec!["p","n","prec"]),
+        ] { let mut s=State { rejected:false,args,out:vec![1.0],detail:detail(0,"") }; let d=c::fault_of(&err,&inputs).detail();
+            assert_eq!(run(&mut s,f),d.code); assert_eq!(s.detail,d); assert!(s.out.is_empty()); }
+    }
+    // Given wrong counts or unknown numbers, when run after success, then status is 100 and no result remains.
+    #[test] fn added_counts_and_unknown_numbers() {
+        for (f,count) in [(6,4),(7,4),(8,4),(9,4),(11,4),(12,3),(17,3),(18,5),(19,2),(20,3),(21,5),
+            (34,3),(35,3),(36,4),(37,4),(38,8),(39,5),(40,2),(41,5),(42,5),(43,8),(44,4)] {
+            for n in 0..10 { if n==count { continue; } let mut s=State { rejected:false,args:vec![0.0;n],out:vec![1.0],detail:detail(0,"") };
+                assert_eq!(run(&mut s,f),100,"function {f}, count {n}"); assert!(s.out.is_empty()); }
+        }
+        for f in [45,46,47] { for n in [1,2,3,5,6,7] { let mut s=State { rejected:false,args:vec![0.0;n],out:vec![1.0],detail:detail(0,"") };
+            assert_eq!(run(&mut s,f),100); assert!(s.out.is_empty()); } }
+        for f in [48,u32::MAX] { let mut s=State { rejected:false,args:vec![0.0;4],out:vec![1.0],detail:detail(0,"") };
+            assert_eq!(run(&mut s,f),100); assert!(s.out.is_empty()); }
+    }
     // Given malformed lists or core errors, when run, then status/detail agree and results are empty.
     #[test] fn framing_and_details() { let mut s=State { rejected:false, args:vec![],out:vec![1.0],detail:detail(0, "") };
         for f in 0..49 { assert_eq!(run(&mut s,f),if f==28 || f==29 { 257 } else { 100 }); assert_eq!(s.out.len(),0); }
