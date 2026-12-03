@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Local Python ctypes package, exact fixture replay, thread tests, documentation and checked example (not published, no wheel).
+
 - WebAssembly module and private JavaScript wrapper, build and usage documentation, and a gate-checked Node example (not published).
 
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_padic.h`, every function, error details, not published).
