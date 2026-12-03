@@ -25,13 +25,6 @@ func checkHenselPrecision(p uint64, prec uint32) (uint64, error) {
 	return m, nil
 }
 
-func checkHenselOut(c []int64, size int) error {
-	if size < len(c)-1 {
-		return &InvalidInputError{Name: "out", Reason: "must have room for the degree"}
-	}
-	return nil
-}
-
 func reducePolynomial(c []int64, m uint64) [33]uint64 {
 	var reduced [33]uint64
 	for i, a := range c {
@@ -49,30 +42,28 @@ func evaluatePolynomial(c *[33]uint64, x, m uint64) (uint64, uint64) {
 	return value, derivative
 }
 
-func nonzeroPolynomial(c *[33]uint64, p uint64) error {
-	for _, a := range c {
-		if a%p != 0 {
-			return nil
-		}
-	}
-	return &NoValueError{Reason: "every residue is a root"}
-}
-
 // RootsModP returns ascending residues t with sum(coeffs[i]*t^i)=0 mod p.
 // Residues have one base-p digit. InvalidInputError checks p (prime <=2^20),
 // coeffs (1..33), then out (room for the degree); NoValueError means all coefficients vanish mod p.
 func RootsModP(p uint64, coeffs []int64, out []uint64) (int, error) {
-	reduced, _, err := prepareRoots(p, coeffs, 1, len(out))
+	return enumerateRoots(p, coeffs, 1, out, false, func(t uint64) (uint64, error) { return t, nil })
+}
+
+func enumerateRoots[T any](p uint64, coeffs []int64, prec uint32, out []T, simple bool, lift func(uint64) (T, error)) (int, error) {
+	reduced, err := prepareRoots(p, coeffs, prec, len(out))
 	if err != nil {
 		return 0, err
 	}
 	count := 0
 	for t := uint64(0); t < p; t++ {
-		if v, _ := evaluatePolynomial(&reduced, t, p); v == 0 {
+		if v, d := evaluatePolynomial(&reduced, t, p); v == 0 && (!simple || d != 0) {
 			if count == len(out) {
 				return 0, &InvalidInputError{Name: "out", Reason: "too short"}
 			}
-			out[count] = t
+			out[count], err = lift(t)
+			if err != nil {
+				return 0, err
+			}
 			count++
 		}
 	}
@@ -158,10 +149,7 @@ func henselLift(p uint64, coeffs []int64, a0 uint64, k, prec uint32, simple bool
 	if err != nil {
 		return Padic{}, err
 	}
-	divisor, ok := primePower(p, d)
-	if !ok {
-		return Padic{}, &NoValueError{Reason: "valuation overflow"}
-	}
+	divisor, _ := primePower(p, d) // The checked p^(prec+2d) bounds p^d.
 	reduced := reducePolynomial(coeffs, m)
 	value, derivative := evaluatePolynomial(&reduced, a0%m, m)
 	if simple && derivative%p == 0 || value%(divisor*divisor*p) != 0 {
@@ -180,47 +168,30 @@ func henselLift(p uint64, coeffs []int64, a0 uint64, k, prec uint32, simple bool
 	return normalized(p, 0, root%output, prec)
 }
 
-func prepareRoots(p uint64, c []int64, prec uint32, size int) ([33]uint64, uint64, error) {
+func prepareRoots(p uint64, c []int64, prec uint32, size int) ([33]uint64, error) {
 	var reduced [33]uint64
 	if err := checkPolynomial(p, c, true); err != nil {
-		return reduced, 0, err
+		return reduced, err
 	}
 	m, err := checkHenselPrecision(p, prec)
 	if err != nil {
-		return reduced, 0, err
+		return reduced, err
 	}
-	if err = checkHenselOut(c, size); err != nil {
-		return reduced, 0, err
+	if size < len(c)-1 {
+		return reduced, &InvalidInputError{Name: "out", Reason: "must have room for the degree"}
 	}
 	reduced = reducePolynomial(c, m)
-	if err = nonzeroPolynomial(&reduced, p); err != nil {
-		return reduced, 0, err
+	if !slices.ContainsFunc(reduced[:], func(a uint64) bool { return a%p != 0 }) {
+		return reduced, &NoValueError{Reason: "every residue is a root"}
 	}
-	return reduced, m, nil
+	return reduced, nil
 }
 
 // SimpleRoots lifts each simple root of sum(coeffs[i]*x^i), ordered modulo p.
 // prec counts absolute base-p digits. InvalidInputError checks p (prime <=2^20),
 // coeffs, prec, then out; NoValueError means every coefficient vanishes mod p.
 func SimpleRoots(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) {
-	reduced, _, err := prepareRoots(p, coeffs, prec, len(out))
-	if err != nil {
-		return 0, err
-	}
-	count := 0
-	for t := uint64(0); t < p; t++ {
-		if v, d := evaluatePolynomial(&reduced, t, p); v == 0 && d != 0 {
-			if count == len(out) {
-				return 0, &InvalidInputError{Name: "out", Reason: "too short"}
-			}
-			out[count], err = HenselLift(p, coeffs, t, prec)
-			if err != nil {
-				return 0, err
-			}
-			count++
-		}
-	}
-	return count, nil
+	return enumerateRoots(p, coeffs, prec, out, true, func(t uint64) (Padic, error) { return HenselLift(p, coeffs, t, prec) })
 }
 
 // Vertex is a Newton polygon point (coefficient index, valuation in powers of p).
@@ -305,7 +276,7 @@ func classDerivative(p uint64, c []int64, a, value, derivative uint64) (uint32, 
 // all coefficients divisible by p, or an unresolved class; excess lift precision
 // returns InvalidInputError named prec.
 func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) {
-	if _, _, err := prepareRoots(p, coeffs, prec, len(out)); err != nil {
+	if _, err := prepareRoots(p, coeffs, prec, len(out)); err != nil {
 		return 0, err
 	}
 	modulus := largestHenselModulus(p)
