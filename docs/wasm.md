@@ -7,7 +7,8 @@
 | 1: module ABI and 21 arithmetic, conversion, expansion and Hensel calls | Implemented |
 | 2: roots, logexp, valuation and gamma (25 calls) | Implemented |
 | 3: JavaScript wrapper and declarations | done |
-| 4–5: gate types/fixture replay; user documentation/calculator example | Planned |
+| 4: gate types/fixture replay | Implemented |
+| 5: user documentation/calculator example | Planned |
 
 ## Module ABI
 
@@ -143,7 +144,7 @@ node --input-type=module -e "import{readFileSync}from'node:fs';import{load}from'
 ```
 
 Expected output: `[ 10n, 1n ] [ 20n, 1n ]`. The project check remains `nice -n 10 tools/gate.sh`;
-success ends with `GATE GREEN`. Part 4 will add persistent wrapper replay checks to that gate.
+success ends with `GATE GREEN`. The gate checks wrapper declarations and replays fixtures.
 
 For the error-detail and declaration-parity criteria, this Node script exits zero and prints
 `error and declaration checks passed` (well under one minute):
@@ -165,3 +166,27 @@ assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(m => m[1]).sort(), Objec
 console.log('error and declaration checks passed');
 JS
 ```
+
+## Tests and proof of equal bits
+
+Given Node and the `wasm32-unknown-unknown` target, `tools/gate.sh` builds the module
+and runs `wasm/tests/check-types.mjs` and `wasm/tests/replay.mjs`. The first checks
+JavaScript value exports, TypeScript declarations, the `Functions` member names, and
+the private package with no dependencies. The replay checks the empty import list,
+status codes, error fields, and every result slot as sixteen hexadecimal digits.
+NaN slots are compared by their bits. It also checks three named members against
+the generic call, fixture function coverage, rejection of reserved constructor
+numbers 15 and 16, and the final row count.
+
+The native `wasm/examples/fixture_results.rs` example includes all ten fixture files
+and calls the same numbered dispatcher. It rejects unexpected errors and `BadCall`,
+then writes one `R` line per row and a final `END` count. The gate writes this stream
+to `target/wasm/fixture_results.tsv` and compares it with WebAssembly results under
+Node. Missing Node or the target produces `SKIPPED:` for this step.
+
+Validation replayed 6,821 fixture rows with equal bits in 34.27 seconds. Removing
+`Functions.add` made the types checker fail; swapping subtraction arguments only
+for WebAssembly made replay fail with 122 differences in 35.56 seconds. Both
+mutations were restored. Isolated gate-step
+checks with Node absent and with the target absent each printed `SKIPPED:` and
+ended with `GATE GREEN`.
