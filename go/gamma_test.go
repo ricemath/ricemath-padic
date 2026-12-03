@@ -89,7 +89,7 @@ func TestMoritaGammaEndpointsAndReflection(t *testing.T) {
 			x := fixtureValue(FromInteger(p, big.NewInt(n), 4))
 			y := fixtureValue(FromInteger(p, big.NewInt(1-n), 4))
 			g, h := fixtureValue(MoritaGamma(&x)), fixtureValue(MoritaGamma(&y))
-			a := ((n-1)%int64(p)+int64(p))%int64(p) + 1
+			a := new(big.Int).Mod(big.NewInt(n-1), new(big.Int).SetUint64(p)).Uint64() + 1
 			want := uint64(1)
 			if a%2 != 0 {
 				want = m - 1
