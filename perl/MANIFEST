@@ -6,6 +6,7 @@ lib/Math/RiceMath/Padic/Convert.pm
 lib/Math/RiceMath/Padic/Error.pm
 lib/Math/RiceMath/Padic/Expansion.pm
 lib/Math/RiceMath/Padic/Hensel.pm
+lib/Math/RiceMath/Padic/Roots.pm
 lib/Math/RiceMath/Padic/Padic.pm
 Makefile.PL
 MANIFEST
@@ -14,4 +15,5 @@ t/12-padic.t
 t/13-arith.t
 t/14-convert.t
 t/15-hensel.t
+t/16-roots.t
 t/lib/Fixture.pm
