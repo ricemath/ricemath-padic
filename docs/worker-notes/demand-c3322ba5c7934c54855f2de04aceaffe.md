@@ -16,3 +16,4 @@ The gate retry uses writable caches under /tmp and is progressing. The documenta
 Gate retry continues through Rust workspace validation with no failures; writable lint-cache override is in place for the Go stage.
 Retry passed workspace tests and doctests and advanced to report/no_std validation. Continuing until the gate terminates.
 No_std retry remains green so far. Waiting for the Go cache retry and final Perl prove step; all task files are ready for handoff.
+Writable caches resolved the Go tooling failure: staticcheck and golangci-lint passed with zero issues. Gate is in Go race tests before final Perl lint and prove.
