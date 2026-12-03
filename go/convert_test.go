@@ -3,6 +3,7 @@ package padic
 import (
 	"errors"
 	"math/big"
+	"strconv"
 	"testing"
 )
 
@@ -17,9 +18,9 @@ func TestFromIntegerFromRationalReplay(t *testing.T) {
 			var x Padic
 			var err error
 			if c.name == "from_integer" {
-				x, err = FromInteger(p, parseInt(a[0]), uint32(parseUint(a[1])))
+				x, err = FromInteger(p, parseInt(a[0]), convertPrecision(a[1]))
 			} else {
-				x, err = FromRational(p, parseInt(a[0]), parseInt(a[1]), uint32(parseUint(a[2])))
+				x, err = FromRational(p, parseInt(a[0]), parseInt(a[1]), convertPrecision(a[2]))
 			}
 			return show(x), err
 		})
@@ -54,8 +55,8 @@ func TestFromIntegerFromRationalDefiningRelations(t *testing.T) {
 					}
 					continue
 				}
-				a, n := stripConvert(int64(p), num)
-				b, d := stripConvert(int64(p), den)
+				a, n := stripConvert(new(big.Int).SetUint64(p).Int64(), num)
+				b, d := stripConvert(new(big.Int).SetUint64(p).Int64(), den)
 				m := new(big.Int).Exp(new(big.Int).SetUint64(p), big.NewInt(6), nil)
 				diff := new(big.Int).Sub(big.NewInt(n), new(big.Int).Mul(big.NewInt(d), new(big.Int).SetUint64(x.Unit())))
 				if x.Valuation() != a-b || diff.Mod(diff, m).Sign() != 0 {
@@ -113,5 +114,23 @@ func TestFromIntegerValidationAndOwnership(t *testing.T) {
 	_, err := FromRational(3, num, den, 4)
 	if err != nil || num.Int64() != -18 || den.Int64() != -3 {
 		t.Fatal("mutated inputs", err)
+	}
+}
+
+func convertPrecision(s string) uint32 {
+	v := fixtureValue(strconv.ParseUint(s, 10, 32))
+	return uint32(v)
+}
+
+func TestFromIntegerInputBounds(t *testing.T) {
+	checkConvertError(t, checkPrime("base", 4), "base")
+	limit := new(big.Int).Lsh(big.NewInt(1), 127)
+	for _, n := range []*big.Int{nil, limit, new(big.Int).Sub(new(big.Int).Neg(limit), big.NewInt(1))} {
+		_, err := FromInteger(3, n, 4)
+		checkConvertError(t, err, "n")
+		_, err = FromRational(3, n, big.NewInt(1), 4)
+		checkConvertError(t, err, "num")
+		_, err = FromRational(3, big.NewInt(1), n, 4)
+		checkConvertError(t, err, "den")
 	}
 }
