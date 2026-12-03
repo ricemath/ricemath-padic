@@ -84,7 +84,6 @@ Each function returns `int32_t` (a code), except the status functions. "out" is 
 | status | `error_kind` | `int32_t code` | kind |
 | status | `error_kind_name` | `int32_t code` | static string |
 | status | `version` | none | static string |
-
 | expansion | `mahler_coefficients`, `mahler_values` | values, length, out, capacity, count | values (at most 64) |
 | hensel | `hensel_lift_general` | p, coeffs, length, a0, k, prec, out | value |
 | hensel | `newton_polygon` | p, coeffs, length, out, capacity, count | `rm_padic_vertex` (degree, valuation: u32) |
