@@ -44,24 +44,23 @@ for my $file (qw(fixtures/exact data/unit_power data/nth_root data/factorial)) {
         my $f = $r->{function};
         next if !exists $api{$f};
         $count{$f}++;
-        my $got = eval { execute($r) };
+        my $got = eval {
+            my $v = execute($r);
+                  ref($v) eq $P      ? join( q{:}, $v->valuation, $v->unit, $v->precision )
+                : ref($v) eq 'ARRAY' ? join( q{;}, @{$v} )
+                :                      "$v";
+        };
         my $err = $@;
-        if ( defined $r->{error} ) {
-            ok( Fixture::error_ok( $r->{error}, $err ), "$f error $r->{error}" );
-            next;
-        }
-        is( $err, q{}, "$f success" );
-        $got = join q{:}, $got->valuation, $got->unit, $got->precision
-            if ref($got) eq $P;
-        $got = join q{;}, @{$got} if ref($got) eq 'ARRAY';
-        is( "$got", $r->{o}, "$f exact result" );
+        is( defined $r->{error} ? Fixture::error_ok( $r->{error}, $err ) : $err || $got,
+            defined $r->{error} ? 1                                      : $r->{o},
+            "$f: exact value or error class"
+        );
     }
 }
 my @counts = ( 99, 112, 35, 245, 161, 10, 10, 43, 93, 44, 62, 55, 44, 119, 193, 189, 235 );
 is( $count{ $names[$_] }, $counts[$_], "$names[$_] all rows replayed" ) for 0 .. $#names;
 subtest 'Rust edge inputs' => sub {
-    my $x   = $P->new( 5, 0, 6, 5 );
-    my $one = $P->new( 5, 0, 1, 5 );
+    my ( $x, $one ) = ( $P->new( 5, 0, 6, 5 ), $P->new( 5, 0, 1, 5 ) );
     is( $api{log}->($one)->unit,                                0,         'log one' );
     is( dies { $api{exp}->( $P->new( 2, 1, 1, 8 ) ) }->kind,    'NoValue', 'exp boundary' );
     is( $api{principal_unit}->( $P->new( 2, -3, 7, 4 ) )->unit, 9,         'binary sign' );
