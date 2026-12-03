@@ -15,7 +15,8 @@ import pytest
 
 import ricemath_padic as padic
 from ricemath_padic._functions import FUNCTIONS
-from ricemath_padic._native import LIB, Detail
+from ricemath_padic._native import LIB, Detail, Int128
+from ricemath_padic._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
 # One native Rust run emits hex bit patterns; f64 scalar slots use IEEE binary64.
@@ -32,12 +33,14 @@ CASES = [row for row in ROWS if int(row[2]) < len(NAMES) and NAMES[int(row[2])] 
 
 def decode(text: str, layout: str) -> list:
     """Decode the independent Rust runner's typed slots, including signed integers."""
-    slots = iter([] if text == "-" else bytes.fromhex(h)[::-1] for h in text.split(","))
+    slots = iter([] if text == "-" else [bytes.fromhex(h)[::-1] for h in text.split(",")])
     output = []
     for code in layout:
         if code.isupper():
-            tail = b"".join(slots).hex()
-            output.append(decode(",".join(tail[i:i+16] for i in range(0, len(tail), 16)), code.lower()))
+            rest = list(slots)
+            width = 4 if code == "V" else 1
+            output.append([decode(",".join(v[::-1].hex() for v in rest[i:i+width]),
+                                  code.lower())[0] for i in range(0, len(rest), width)])
             break
         if code == "v":
             p, unit = (int.from_bytes(next(slots), "little") for _ in range(2))
@@ -136,9 +139,7 @@ def test_missing_library(tmp_path: Path) -> None:
 def test_detail() -> None:
     """Given a C fault, when wrapped, then all per-call metadata is copied."""
     detail = Detail()
-    code = LIB.rm_padic_from_integer(4, c.byref(__import__(
-        "ricemath_padic._native", fromlist=["Int128"]).Int128()), 3, None, c.byref(detail))
-    from ricemath_padic._errors import check
+    code = LIB.rm_padic_from_integer(4, c.byref(Int128()), 3, None, c.byref(detail))
     with pytest.raises(padic.NullPointerError) as caught:
         check(code, detail)
     assert caught.value.reason == detail.reason.decode()
