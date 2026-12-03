@@ -1,6 +1,7 @@
 package padic
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
@@ -33,5 +34,17 @@ func TestFactorialUnitFactorialPadicBinomialPadicPrincipalUnitUnitPowerPrincipal
 		}
 		t.Logf("%s.tsv: rows=%d errors=%d", file, len(table.Rows), errors)
 		convertCheck(t, len(table.Rows) == rows, file)
+	}
+}
+
+func TestLogExpErrorsAndDiscBoundary(t *testing.T) {
+	z := fixtureValue(Zero(5, 4))
+	_, err := Log(&z)
+	var noValue *NoValueError
+	convertCheck(t, errors.As(err, &noValue), err)
+	for _, u := range []uint64{1, 3, 5, 7} {
+		x := fixtureValue(NewPadic(2, 1, u, 8))
+		_, e := Exp(&x)
+		convertCheck(t, errors.As(e, &noValue), e)
 	}
 }

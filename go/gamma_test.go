@@ -34,3 +34,22 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		convertCheck(t, names[name], name)
 	}
 }
+
+func TestMoritaGammaPrecisionAndInputBoundaries(t *testing.T) {
+	x := fixtureValue(FromInteger(2, parseInt("3"), 2))
+	convertCheck(t, fixtureValue(MoritaGamma(&x)).Precision() == 1, x)
+	for _, c := range []struct {
+		x    Padic
+		want string
+	}{
+		{fixtureValue(NewPadic(1048583, -1, 1, 1)), "InvalidInput:x"},
+		{fixtureValue(Zero(1048583, 0)), "InvalidInput:x"},
+		{fixtureValue(NewPadic(5, -1, 1, 4)), "NoValue"},
+		{fixtureValue(Zero(5, 0)), "NoValue"},
+	} {
+		_, e := MoritaGamma(&c.x)
+		convertCheck(t, errorOK(c.want, e), e)
+	}
+	x = fixtureValue(NewPadic(5, 1<<30, 1, 1))
+	convertCheck(t, fixtureValue(MoritaGamma(&x)) == fixtureValue(NewPadic(5, 0, 1, 8)), x)
+}
