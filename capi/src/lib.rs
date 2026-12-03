@@ -1368,19 +1368,14 @@ macro_rules! padic_mahler {
         /// Non-null pointers must be aligned and valid for their lengths; outputs and detail must not overlap inputs or each other.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(values: *const RmPadicValue, len: usize, out: *mut RmPadicValue,
-            out_len: usize, count: *mut usize, detail: *mut RmPadicErrorDetail) -> i32 {
-            let inputs = &[$input,"len","out","out_len","count"];
+            out_len: usize, count: *mut usize, detail: *mut RmPadicErrorDetail) -> i32 { let inputs = &[$input,"len","out","out_len","count"];
             finish(call_fault(inputs, &[values.is_null(),false,out.is_null(),false,count.is_null()], || {
                 if len > 64 { return Err(fault_of(&Error::InvalidInput { name: $input, reason: "must hold 1 to 64 values" },inputs)); }
                 let input = read_array!(values, len); let mut xs = [Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;64];
                 for (dest,v) in xs.iter_mut().zip(input) { *dest = padic_of(v).map_err(|e| { let mut fault = fault_of(&e,&[]); fault.code = 257; fault })?; }
-                let mut buffer = xs;
-                let n = expansion::$function(xs.split_at(len).0,buffer.split_at_mut(out_len.min(64)).0).map_err(|e| fault_of(&e,inputs))?;
+                let mut buffer = xs; let n = expansion::$function(xs.split_at(len).0,buffer.split_at_mut(out_len.min(64)).0).map_err(|e| fault_of(&e,inputs))?;
                 copy_results!(buffer,n,out,count,value_of); Ok(())
-            }),detail)
-        }
-    };
-}
+            }),detail) } }; }
 #[rustfmt::skip]
 padic_mahler!("Compute Mahler coefficients of at most 64 values.", rm_padic_mahler_coefficients, mahler_coefficients, "values");
 #[rustfmt::skip]
@@ -1393,13 +1388,10 @@ padic_mahler!("Compute Mahler values of at most 64 coefficients.", rm_padic_mahl
 #[rustfmt::skip]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_padic_hensel_lift_general(p: u64, coeffs: *const i64, coeffs_len: usize,
-    a0: u64, k: u32, prec: u32, out: *mut RmPadicValue, detail: *mut RmPadicErrorDetail) -> i32 {
-    run!(detail; [p,coeffs,coeffs_len,a0,k,prec,out];
-        [false,coeffs.is_null(),false,false,false,false,out.is_null()]; {
-        let coeffs = read_array!(coeffs,coeffs_len);
+    a0: u64, k: u32, prec: u32, out: *mut RmPadicValue, detail: *mut RmPadicErrorDetail) -> i32 { run!(detail; [p,coeffs,coeffs_len,a0,k,prec,out];
+        [false,coeffs.is_null(),false,false,false,false,out.is_null()]; { let coeffs = read_array!(coeffs,coeffs_len);
         write!(out,value_of(&hensel::hensel_lift_general(p,coeffs,a0,k,prec)?));
-    })
-}
+    }) }
 
 /// Return `newton_polygon` in field order.
 /// # Safety
@@ -1410,11 +1402,9 @@ pub unsafe extern "C" fn rm_padic_hensel_lift_general(p: u64, coeffs: *const i64
 pub unsafe extern "C" fn rm_padic_newton_polygon(p: u64, coeffs: *const i64, coeffs_len: usize,
     out: *mut RmPadicVertex, out_len: usize, count: *mut usize, detail: *mut RmPadicErrorDetail) -> i32 {
     run!(detail; [p,coeffs,coeffs_len,out,out_len,count]; [false,coeffs.is_null(),false,out.is_null(),false,count.is_null()]; {
-        let coeffs = read_array!(coeffs,coeffs_len); let mut buffer = [(0,0);33];
-        let n = hensel::newton_polygon(p,coeffs,buffer.split_at_mut(out_len.min(33)).0)?;
+        let coeffs = read_array!(coeffs,coeffs_len); let mut buffer = [(0,0);33]; let n = hensel::newton_polygon(p,coeffs,buffer.split_at_mut(out_len.min(33)).0)?;
         copy_results!(buffer,n,out,count,|v: &(u32,u32)| RmPadicVertex { degree: v.0, valuation: v.1 });
-    })
-}
+    }) }
 
 /// Return `root_valuations` in field order.
 /// # Safety
@@ -1425,11 +1415,9 @@ pub unsafe extern "C" fn rm_padic_newton_polygon(p: u64, coeffs: *const i64, coe
 pub unsafe extern "C" fn rm_padic_root_valuations(p: u64, coeffs: *const i64, coeffs_len: usize,
     out: *mut RmPadicRootValuation, out_len: usize, count: *mut usize, detail: *mut RmPadicErrorDetail) -> i32 {
     run!(detail; [p,coeffs,coeffs_len,out,out_len,count]; [false,coeffs.is_null(),false,out.is_null(),false,count.is_null()]; {
-        let coeffs = read_array!(coeffs,coeffs_len); let mut buffer = [(0,0,0);33];
-        let n = hensel::root_valuations(p,coeffs,buffer.split_at_mut(out_len.min(33)).0)?;
+        let coeffs = read_array!(coeffs,coeffs_len); let mut buffer = [(0,0,0);33]; let n = hensel::root_valuations(p,coeffs,buffer.split_at_mut(out_len.min(33)).0)?;
         copy_results!(buffer,n,out,count,|v: &(i64,u64,u32)| RmPadicRootValuation { numerator: v.0, denominator: v.1, multiplicity: v.2 });
-    })
-}
+    }) }
 
 /// Return `roots_in_zp` in field order.
 /// # Safety
@@ -1440,8 +1428,6 @@ pub unsafe extern "C" fn rm_padic_root_valuations(p: u64, coeffs: *const i64, co
 pub unsafe extern "C" fn rm_padic_roots_in_zp(p: u64, coeffs: *const i64, coeffs_len: usize,
     prec: u32, out: *mut RmPadicValue, out_len: usize, count: *mut usize, detail: *mut RmPadicErrorDetail) -> i32 {
     run!(detail; [p,coeffs,coeffs_len,prec,out,out_len,count]; [false,coeffs.is_null(),false,false,out.is_null(),false,count.is_null()]; {
-        let coeffs = read_array!(coeffs,coeffs_len); let mut buffer = [Padic::zero(2,0)?;33];
-        let n = hensel::roots_in_zp(p,coeffs,prec,buffer.split_at_mut(out_len.min(33)).0)?;
+        let coeffs = read_array!(coeffs,coeffs_len); let mut buffer = [Padic::zero(2,0)?;33]; let n = hensel::roots_in_zp(p,coeffs,prec,buffer.split_at_mut(out_len.min(33)).0)?;
         copy_results!(buffer,n,out,count,value_of);
-    })
-}
+    }) }
