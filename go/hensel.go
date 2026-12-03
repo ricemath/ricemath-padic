@@ -1,0 +1,302 @@
+package padic
+
+import (
+	"math/big"
+	"slices"
+)
+
+func checkPolynomial(p uint64, c []int64, trial bool) error {
+	switch {
+	case !isPrime(p) || trial && p > 1<<20:
+		return &InvalidInputError{Name: "p", Reason: "must be prime, and at most 2^20 for trial roots"}
+	case len(c) == 0 || len(c) > 33:
+		return &InvalidInputError{Name: "coeffs", Reason: "must contain 1 to 33 coefficients"}
+	}
+	return nil
+}
+
+func checkHenselPrecision(p uint64, prec uint32) (uint64, error) {
+	m, ok := primePower(p, prec)
+	if !ok || prec == 0 {
+		return 0, &InvalidInputError{Name: "prec", Reason: "must be at least 1 with p^prec <= 2^62"}
+	}
+	return m, nil
+}
+
+func reducePolynomial(c []int64, m uint64) [33]uint64 {
+	var reduced [33]uint64
+	for i, a := range c {
+		reduced[i] = residue(big.NewInt(a), m)
+	}
+	return reduced
+}
+
+func evaluatePolynomial(c *[33]uint64, x, m uint64) (uint64, uint64) {
+	var value, derivative uint64
+	for i := len(c) - 1; i >= 0; i-- {
+		derivative = (mulMod(derivative, x, m) + value) % m
+		value = (mulMod(value, x, m) + c[i]) % m
+	}
+	return value, derivative
+}
+
+// RootsModP returns ascending base-p digits t with sum(coeffs[i]*t^i)=0 mod p.
+// InvalidInputError checks prime p<=2^20, coeffs (1..33), then out; NoValueError means all coefficients vanish mod p.
+func RootsModP(p uint64, coeffs []int64, out []uint64) (int, error) {
+	return enumerateRoots(p, coeffs, 1, out, false, func(t uint64) (uint64, error) { return t, nil })
+}
+
+func enumerateRoots[T any](p uint64, coeffs []int64, prec uint32, out []T, simple bool, lift func(uint64) (T, error)) (int, error) {
+	reduced, err := prepareRoots(p, coeffs, prec, len(out))
+	if err != nil {
+		return 0, err
+	}
+	count := 0
+	for t := uint64(0); t < p; t++ {
+		if v, d := evaluatePolynomial(&reduced, t, p); v == 0 && (!simple || d != 0) {
+			if count == len(out) {
+				return 0, &InvalidInputError{Name: "out", Reason: "too short"}
+			}
+			out[count], err = lift(t)
+			if err != nil {
+				return 0, err
+			}
+			count++
+		}
+	}
+	return count, nil
+}
+
+// HenselLift uses t <- t-f(t)/f'(t) modulo p^prec; prec counts absolute base-p digits.
+// InvalidInputError checks p, coeffs, a0<p, then prec; NoValueError means a0 is not a simple root modulo p.
+func HenselLift(p uint64, coeffs []int64, a0 uint64, prec uint32) (Padic, error) {
+	return henselLift(p, coeffs, a0, 1, prec, true)
+}
+
+func largestHenselModulus(p uint64) uint64 {
+	m := uint64(1)
+	for p <= maxModulus/m {
+		m *= p
+	}
+	return m
+}
+
+func generalDerivative(p uint64, c []int64, a0 uint64) (uint32, error) {
+	m := largestHenselModulus(p)
+	reduced := reducePolynomial(c, m)
+	_, d := evaluatePolynomial(&reduced, a0%m, m)
+	if d != 0 {
+		v, _ := splitValuation(p, new(big.Int).SetUint64(d))
+		return v, nil
+	}
+	value, derivative, x := new(big.Int), new(big.Int), new(big.Int).SetUint64(a0)
+	for i := len(c) - 1; i >= 0; i-- {
+		derivative.Mul(derivative, x)
+		overflow := !fitsSigned128(derivative)
+		derivative.Add(derivative, value)
+		value.Mul(value, x)
+		overflow = overflow || !fitsSigned128(value)
+		value.Add(value, big.NewInt(c[i]))
+		if overflow || !fitsSigned128(derivative) || !fitsSigned128(value) {
+			return 0, &NoValueError{Reason: "derivative valuation exceeds arithmetic capacity"}
+		}
+	}
+	if derivative.Sign() == 0 {
+		return 0, &NoValueError{Reason: "derivative is zero at a0"}
+	}
+	v, _ := splitValuation(p, derivative.Abs(derivative))
+	return v, nil
+}
+
+// HenselLiftGeneral lifts when v_p(f(a0))>2d, d=v_p(f'(a0)); prec counts absolute base-p digits.
+// InvalidInputError checks p, coeffs, k, a0<p^k, then prec and p^(prec+2d)<=2^62; NoValueError means zero derivatives, failed conditions or i128 overflow.
+func HenselLiftGeneral(p uint64, coeffs []int64, a0 uint64, k, prec uint32) (Padic, error) {
+	return henselLift(p, coeffs, a0, k, prec, false)
+}
+
+func henselLift(p uint64, coeffs []int64, a0 uint64, k, prec uint32, simple bool) (Padic, error) {
+	if err := checkPolynomial(p, coeffs, false); err != nil {
+		return Padic{}, err
+	}
+	bound, ok := primePower(p, k)
+	if simple {
+		bound, ok = p, true
+	}
+	if !ok {
+		return Padic{}, &InvalidInputError{Name: "k", Reason: "p^k must be at most 2^62"}
+	}
+	if a0 >= bound {
+		return Padic{}, &InvalidInputError{Name: "a0", Reason: "must be below p^k"}
+	}
+	output, err := checkHenselPrecision(p, prec)
+	if err != nil {
+		return Padic{}, err
+	}
+	var d uint32
+	if !simple {
+		d, err = generalDerivative(p, coeffs, a0)
+		if err != nil {
+			return Padic{}, err
+		}
+	}
+	m, err := checkHenselPrecision(p, prec+2*d)
+	if err != nil {
+		return Padic{}, err
+	}
+	divisor, _ := primePower(p, d) // The checked p^(prec+2d) bounds p^d.
+	reduced := reducePolynomial(coeffs, m)
+	value, derivative := evaluatePolynomial(&reduced, a0%m, m)
+	if simple && derivative%p == 0 || value%(divisor*divisor*p) != 0 {
+		return Padic{}, &NoValueError{Reason: "general Hensel condition e > 2d is not satisfied"}
+	}
+	quotient := m / divisor
+	root := a0 % quotient
+	for digits := d + 1; digits < prec+d; digits = 2*digits - d {
+		value, derivative := evaluatePolynomial(&reduced, root, m)
+		inverse, ok := invMod(derivative/divisor, quotient)
+		if !ok {
+			return Padic{}, &NoValueError{Reason: "divided derivative is not invertible"}
+		}
+		root = (root + quotient - mulMod(value/divisor, inverse, quotient)) % quotient
+	}
+	return normalized(p, 0, root%output, prec)
+}
+
+func prepareRoots(p uint64, c []int64, prec uint32, size int) ([33]uint64, error) {
+	var reduced [33]uint64
+	if err := checkPolynomial(p, c, true); err != nil {
+		return reduced, err
+	}
+	m, err := checkHenselPrecision(p, prec)
+	if err != nil {
+		return reduced, err
+	}
+	if size < len(c)-1 {
+		return reduced, &InvalidInputError{Name: "out", Reason: "must have room for the degree"}
+	}
+	reduced = reducePolynomial(c, m)
+	if !slices.ContainsFunc(reduced[:], func(a uint64) bool { return a%p != 0 }) {
+		return reduced, &NoValueError{Reason: "every residue is a root"}
+	}
+	return reduced, nil
+}
+
+// SimpleRoots lifts simple roots of sum(coeffs[i]*x^i), ordered modulo p; prec counts absolute base-p digits.
+// InvalidInputError checks prime p<=2^20, coeffs, prec, then out; NoValueError means every coefficient vanishes mod p.
+func SimpleRoots(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) {
+	return enumerateRoots(p, coeffs, prec, out, true, func(t uint64) (Padic, error) { return HenselLift(p, coeffs, t, prec) })
+}
+
+// Vertex is a Newton polygon point (coefficient index, valuation in powers of p).
+type Vertex struct{ Index, Valuation uint32 }
+
+// RootValuation is a reduced valuation Numerator/Denominator in powers of p, with Count roots; zero roots are omitted.
+type RootValuation struct {
+	Numerator   int64
+	Denominator uint64
+	Count       uint32
+}
+
+func polygonTurn(a, b, c Vertex) int64 {
+	return (int64(b.Index)-int64(a.Index))*(int64(c.Valuation)-int64(a.Valuation)) -
+		(int64(b.Valuation)-int64(a.Valuation))*(int64(c.Index)-int64(a.Index))
+}
+
+// NewtonPolygon returns the lower hull of (i,v_p(coeffs[i])), omitting zero coefficients and collinear interiors.
+// Valuations count powers of p. InvalidInputError checks prime p, coeffs (1..33, not all zero), then out>=len(coeffs).
+func NewtonPolygon(p uint64, coeffs []int64, out []Vertex) (int, error) {
+	if err := checkPolynomial(p, coeffs, false); err != nil {
+		return 0, err
+	}
+	switch {
+	case !slices.ContainsFunc(coeffs, func(c int64) bool { return c != 0 }):
+		return 0, &InvalidInputError{Name: "coeffs", Reason: "must not be identically zero"}
+	case len(out) < len(coeffs):
+		return 0, &InvalidInputError{Name: "out", Reason: "must have room for every coefficient"}
+	}
+	count := 0
+	for i, c := range coeffs {
+		if c == 0 {
+			continue
+		}
+		v, _ := splitValuation(p, new(big.Int).Abs(big.NewInt(c)))
+		point := Vertex{uint32(i), v}
+		for count >= 2 && polygonTurn(out[count-2], out[count-1], point) <= 0 {
+			count--
+		}
+		out[count] = point
+		count++
+	}
+	return count, nil
+}
+
+// RootValuations returns negative Newton slopes as ascending reduced fractions, with horizontal lengths as multiplicities.
+// Units are powers of p. InvalidInputError checks p, coeffs, then out as NewtonPolygon does.
+func RootValuations(p uint64, coeffs []int64, out []RootValuation) (int, error) {
+	var vertices [33]Vertex
+	size, err := NewtonPolygon(p, coeffs, vertices[:min(len(out), len(vertices))])
+	if err != nil {
+		return 0, err
+	}
+	for i := size - 1; i > 0; i-- {
+		a, b := vertices[i-1], vertices[i]
+		width := b.Index - a.Index
+		slope := new(big.Rat).SetFrac(big.NewInt(int64(a.Valuation)-int64(b.Valuation)), big.NewInt(int64(width)))
+		out[size-1-i] = RootValuation{slope.Num().Int64(), slope.Denom().Uint64(), width}
+	}
+	return max(size-1, 0), nil
+}
+
+// RootsInZp finds roots of sum(coeffs[i]*x^i) in Z_p in successive digit order, including nonunit derivatives.
+// prec counts absolute base-p digits; distinct roots may coincide. InvalidInputError checks prime p<=2^20, coeffs, prec, then out.
+// NoValueError means repeated roots, all coefficients divisible by p, or unresolved classes; excess lift precision is InvalidInputError:prec.
+func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) {
+	if _, err := prepareRoots(p, coeffs, prec, len(out)); err != nil {
+		return 0, err
+	}
+	modulus := largestHenselModulus(p)
+	reduced := reducePolynomial(coeffs, modulus)
+	return rootsInClass(p, coeffs, &reduced, prec, modulus, 0, 1, 1, out)
+}
+
+// Refine successive base-p digits; step <= modulus bounds recursion to 63 frames, before the Rust depth limit.
+func rootsInClass(p uint64, coeffs []int64, reduced *[33]uint64, prec uint32, modulus, parent, step uint64, j uint32, out []Padic) (int, error) {
+	count := 0
+	for digit := uint64(0); digit < p; digit++ {
+		if step > modulus/p {
+			return 0, &NoValueError{Reason: "unresolved class exceeds arithmetic capacity"}
+		}
+		next, a := step*p, parent+digit*step
+		value, derivative := evaluatePolynomial(reduced, a, modulus)
+		if value%next != 0 {
+			continue
+		}
+		d, err := uint32(64), error(nil)
+		if derivative != 0 || value == 0 {
+			d, err = generalDerivative(p, coeffs, a)
+		}
+		if err != nil {
+			return 0, err
+		}
+		var n int
+		if j > d {
+			// d < j and p^j <= modulus guarantee that p^d fits.
+			divisor, _ := primePower(p, d)
+			if value/next%divisor != 0 {
+				continue
+			}
+			if count == len(out) {
+				return 0, &InvalidInputError{Name: "out", Reason: "too short"}
+			}
+			out[count], err = HenselLiftGeneral(p, coeffs, a, j, prec)
+			n = 1
+		} else {
+			n, err = rootsInClass(p, coeffs, reduced, prec, modulus, a, next, j+1, out[count:])
+		}
+		if err != nil {
+			return 0, err
+		}
+		count += n
+	}
+	return count, nil
+}
