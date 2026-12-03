@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- WebAssembly module and private JavaScript wrapper, build and usage documentation, and a gate-checked Node example (not published).
+
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_padic.h`, every function, error details, not published).
 
 ## 0.1.0
