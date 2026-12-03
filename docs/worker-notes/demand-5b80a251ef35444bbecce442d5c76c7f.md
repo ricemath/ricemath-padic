@@ -13,3 +13,4 @@ Task-base net diff is below 400 lines; full gate and release Wasm import/size ch
 Release Wasm builds: 150531 bytes, zero imports; Node checks for function count and invalid-call empty output pass. Gate still running existing Rust tests.
 Workspace tests pass; gate running no_std checks. Generated header and formatting match; current additions total 397 including notes.
 Gate passed Rust/no_std/C checks, then staticcheck cache hit read-only filesystem; rerunning with XDG_CACHE_HOME under /tmp, no gate changes.
+- 2026-12-03T13:28:58Z launcher: no commit for 60 s; 753 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/include/ricemath_padic.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/wasm.md, docs/worker-notes/demand-5b80a251ef35444bbecce442d5c76c7f.md, perl/lib/Math/RiceMath/Padic/Arith.pm, perl/t/13-arith.t, tools/gen_capi.py.
