@@ -16,3 +16,4 @@ Final clippy passes after splitting count tests. Workspace tests, core documenta
 Final wasm artifact is 150584 bytes with imports []; Node verifies oversize and wrong-count status 100. Six focused native tests pass; gate reached C99 smoke and cross-target checks.
 Final focused clippy is clean; C99 smoke passed 105 checks, no_std C target and static/shared examples pass. Gate now runs the existing Go and Perl checks.
 Gate stopped because staticcheck tried writing its cache outside the writable checkout. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target, without changing gate behavior.
+Cleared stale detail fields on oversized allocations; the retry uses writable lint caches. No dependency or public core behavior changed.
