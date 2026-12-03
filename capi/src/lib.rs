@@ -1403,7 +1403,7 @@ pub unsafe extern "C" fn rm_padic_mahler_values(coeffs: *const RmPadicValue, len
 /// Lift a root satisfying the general Hensel condition.
 /// # Safety
 /// All non-null pointers must be aligned and valid for typed reads or writes.
-/// Coefficients have coeffs_len entries; outputs and optional detail must not overlap.
+/// Coefficients have `coeffs_len` entries; outputs and optional detail must not overlap.
 #[rustfmt::skip]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_padic_hensel_lift_general(p: u64, coeffs: *const i64, coeffs_len: usize,
