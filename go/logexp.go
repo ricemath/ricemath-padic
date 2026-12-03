@@ -41,14 +41,26 @@ func series(p, u uint64, v, r uint32, exponential bool) uint64 {
 	return sum
 }
 
-// Log returns log(p^v*u)=log(u/omega(u)), with r absolute base-p digits. NoValueError reports zero.
+// Log returns log(p^v*u)=log(u^(p-1))/(p-1) at odd p (log(-1)=0), with r absolute base-p digits. NoValueError reports zero.
 func Log(x *Padic) (Padic, error) {
 	if x.IsZero() {
 		return Padic{}, &NoValueError{Reason: "the logarithm of zero is not defined"}
 	}
-	principal, _ := PrincipalUnit(x)
-	v, u := seriesSplit(x.p, principal.unit-1)
-	return normalized(x.p, 0, series(x.p, u, v, x.prec, false), x.prec)
+	m, _ := primePower(x.p, x.prec)
+	w, divisor := x.unit, uint64(1)
+	if x.p == 2 {
+		if x.prec == 1 {
+			w = 1
+		} else if w%4 != 1 {
+			w = m - w
+		}
+	} else {
+		w, divisor = powMod(w, x.p-1, m), x.p-1
+	}
+	v, u := seriesSplit(x.p, w-1)
+	inv, _ := invMod(divisor, m)
+	value := mulMod(series(x.p, u, v, x.prec, false), inv, m)
+	return normalized(x.p, 0, value, x.prec)
 }
 
 // Exp returns sum x^k/k!, with min(A,top) base-p digits, p^top<=2^62. NoValueError reports v<1 (odd p) or v<2 (p=2).
