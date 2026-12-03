@@ -94,3 +94,5 @@ subtest 'Rust edge inputs and identities' => sub {
     is( is_isotropic( [ ($x) x 5 ] ), 1, 'dimension five' );
 };
 done_testing;
+
+1;
