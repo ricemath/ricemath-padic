@@ -136,13 +136,18 @@ func replay(t replayTesting, function string, f func(uint64, []string) ([]string
 			failures = append(failures, fmt.Sprintf("%s: expected a value, got the error %v", at, err))
 			continue
 		}
-		if !slices.Equal(got, fields(r[co])) {
-			failures = append(failures, fmt.Sprintf("%s: route O: got %s, oracle %s", at, strings.Join(got, ";"), r[co]))
-		}
-		if r[cx] != "-" {
-			report.XRows++
-			if !slices.Equal(got, fields(r[cx])) {
-				failures = append(failures, fmt.Sprintf("%s: route X: got %s, x %s", at, strings.Join(got, ";"), r[cx]))
+		for _, route := range []struct {
+			name string
+			col  int
+		}{{"O", co}, {"X", cx}} {
+			if route.name == "X" {
+				if r[route.col] == "-" {
+					continue
+				}
+				report.XRows++
+			}
+			if !slices.Equal(got, fields(r[route.col])) {
+				failures = append(failures, fmt.Sprintf("%s: route %s: got %v, want %s", at, route.name, got, r[route.col]))
 			}
 		}
 	}
@@ -156,33 +161,29 @@ func replay(t replayTesting, function string, f func(uint64, []string) ([]string
 	return report
 }
 
-func replayUnary(t replayTesting, name string, f func(*Padic) (Padic, error)) replayReport {
-	t.Helper()
+// replayPadic adapts unary, binary and integer-power p-adic argument shapes.
+func replayPadic(t replayTesting, name string, f any) replayReport {
 	return replay(t, name, func(p uint64, args []string) ([]string, error) {
 		x := parsePadic(p, args[0])
-		y, err := f(&x)
-		return show(y), err
-	})
-}
-
-func replayBinary(t replayTesting, name string, f func(*Padic, *Padic) (Padic, error)) replayReport {
-	t.Helper()
-	return replay(t, name, func(p uint64, args []string) ([]string, error) {
-		a, b := parsePadic(p, args[0]), parsePadic(p, args[1])
-		y, err := f(&a, &b)
-		return show(y), err
-	})
-}
-
-func replayPower(t replayTesting, name string, f func(*Padic, int64) (Padic, error)) replayReport {
-	t.Helper()
-	return replay(t, name, func(p uint64, args []string) ([]string, error) {
-		x := parsePadic(p, args[0])
-		e := parseInt(args[1])
-		if !e.IsInt64() {
-			panic("exponent does not fit int64")
+		var y Padic
+		var err error
+		switch op := f.(type) {
+		case func(*Padic) Padic:
+			y = op(&x)
+		case func(*Padic) (Padic, error):
+			y, err = op(&x)
+		case func(*Padic, *Padic) (Padic, error):
+			b := parsePadic(p, args[1])
+			y, err = op(&x, &b)
+		case func(*Padic, int64) (Padic, error):
+			e := parseInt(args[1])
+			if !e.IsInt64() {
+				panic("exponent does not fit int64")
+			}
+			y, err = op(&x, e.Int64())
+		default:
+			panic("unsupported replay argument shape")
 		}
-		y, err := f(&x, e.Int64())
 		return show(y), err
 	})
 }
