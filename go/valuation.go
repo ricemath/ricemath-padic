@@ -2,8 +2,7 @@ package padic
 
 import "math/big"
 
-// Valuation returns v_p(n), an exponent in powers of p. InvalidInputError checks
-// prime p then signed-i128 n; NoValueError reports the infinite valuation of zero.
+// Valuation returns v_p(n), an exponent in powers of p. InvalidInputError checks prime p then signed-i128 n; NoValueError reports the infinite valuation of zero.
 func Valuation(p uint64, n *big.Int) (uint32, error) {
 	if err := checkPrime("p", p); err != nil {
 		return 0, err
@@ -18,8 +17,7 @@ func Valuation(p uint64, n *big.Int) (uint32, error) {
 	return v, nil
 }
 
-// RationalValuation returns v_p(num)-v_p(den), in powers of p. InvalidInputError
-// checks p then signed-i128 inputs and nonzero den; NoValueError reports zero num.
+// RationalValuation returns v_p(num)-v_p(den), in powers of p. InvalidInputError checks p then signed-i128 inputs and nonzero den; NoValueError reports zero num.
 func RationalValuation(p uint64, num, den *big.Int) (int32, error) {
 	if err := checkPrime("p", p); err != nil {
 		return 0, err
@@ -50,8 +48,7 @@ func legendre(p, n uint64) uint64 {
 	return total
 }
 
-// FactorialValuation returns sum floor(n/p^i), the exponent of p in n!.
-// InvalidInputError named p reports a nonprime base.
+// FactorialValuation returns sum floor(n/p^i), the exponent of p in n!. InvalidInputError named p reports a nonprime base.
 func FactorialValuation(p, n uint64) (uint64, error) {
 	if err := checkPrime("p", p); err != nil {
 		return 0, err
@@ -59,8 +56,7 @@ func FactorialValuation(p, n uint64) (uint64, error) {
 	return legendre(p, n), nil
 }
 
-// BinomialValuation returns v_p(n!)-v_p(k!)-v_p((n-k)!), in powers of p.
-// InvalidInputError checks prime p first; NoValueError reports k>n.
+// BinomialValuation returns v_p(n!)-v_p(k!)-v_p((n-k)!), in powers of p. InvalidInputError checks prime p first; NoValueError reports k>n.
 func BinomialValuation(p, n, k uint64) (uint64, error) {
 	if err := checkPrime("p", p); err != nil {
 		return 0, err
@@ -71,9 +67,7 @@ func BinomialValuation(p, n, k uint64) (uint64, error) {
 	return legendre(p, n) - legendre(p, k) - legendre(p, n-k), nil
 }
 
-// PadicAbs returns |num/den|_p=p^(-v) as an exact dimensionless fraction.
-// InvalidInputError checks p and signed-i128 inputs, then nonzero den;
-// NoValueError reports a norm outside u128. Zero has norm 0/1.
+// PadicAbs returns |num/den|_p=p^(-v) as an exact dimensionless fraction. InvalidInputError checks p and signed-i128 inputs, then nonzero den; NoValueError reports a norm outside u128. Zero has norm 0/1.
 var PadicAbs = padicAbs
 
 func padicAbs(p uint64, num, den *big.Int) (*big.Int, *big.Int, error) {
