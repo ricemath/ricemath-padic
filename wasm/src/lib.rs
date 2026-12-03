@@ -251,7 +251,8 @@ mod tests {
         args.push(f64::from_bits(3)); check(41,&args,&[f64::from(u8::from(logexp::is_nth_power(&x,3).unwrap()))]);
         let mut s=State { rejected:false,args:pair,out:vec![1.0],detail:detail(0,"") };
         if let Some(slot)=s.args.get_mut(7) { *slot=f64::NAN; } assert_eq!(run(&mut s,43),100); assert_eq!(s.out.len(),0);
-        if let Some(slot)=s.args.get_mut(7) { *slot=8.0; } if let Some(slot)=s.args.get_mut(5) { *slot=f64::from_bits(0); }
+        if let Some(slot)=s.args.get_mut(7) { *slot=8.0; }
+        if let Some(slot)=s.args.get_mut(5) { *slot=f64::from_bits(0); }
         let err=Padic::new(2,0,0,8).unwrap_err(); let name=match &err { Error::InvalidInput { name, .. } => *name, _ => "" };
         let d=c::fault_of(&err,&["",name]).detail();
         assert_eq!(run(&mut s,43),d.code); assert_eq!(s.detail,d); assert_eq!(s.out.len(),0);
