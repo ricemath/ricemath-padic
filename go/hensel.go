@@ -340,6 +340,13 @@ func RootValuations(p uint64, coeffs []int64, out []RootValuation) (int, error) 
 
 type henselFrame struct{ parent, step, digit uint64 }
 
+func classDerivative(p uint64, c []int64, a, value, derivative uint64) (uint32, error) {
+	if derivative == 0 && value != 0 {
+		return 64, nil
+	}
+	return generalDerivative(p, c, a)
+}
+
 // RootsInZp finds all roots of sum(coeffs[i]*x^i) in Z_p, including nonunit
 // derivatives, ordered by successive base-p digits. prec is absolute precision;
 // distinct roots may coincide at this precision. InvalidInputError checks p
@@ -367,7 +374,7 @@ func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) 
 	reduced = reducePolynomial(coeffs, modulus)
 	var stack [189]henselFrame
 	stack[0].step = 1
-	depth, count := 0, 0
+	depth, count := uint32(0), 0
 	for {
 		frame := &stack[depth]
 		if frame.digit == p {
@@ -388,14 +395,10 @@ func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) 
 		if value%next != 0 {
 			continue
 		}
-		j := uint32(depth + 1)
-		d := uint32(64)
-		if derivative != 0 || value == 0 {
-			var err error
-			d, err = generalDerivative(p, coeffs, a)
-			if err != nil {
-				return 0, err
-			}
+		j := depth + 1
+		d, err := classDerivative(p, coeffs, a, value, derivative)
+		if err != nil {
+			return 0, err
 		}
 		if j > d {
 			divisor, ok := primePower(p, d)
@@ -420,7 +423,7 @@ func RootsInZp(p uint64, coeffs []int64, prec uint32, out []Padic) (int, error) 
 				return 0, &NoValueError{Reason: "class unresolved at depth limit"}
 			}
 			depth++
-			if depth == len(stack) {
+			if depth == 189 {
 				return 0, &NoValueError{Reason: "depth limit"}
 			}
 			stack[depth] = henselFrame{parent: a, step: next}
