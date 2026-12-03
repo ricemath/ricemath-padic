@@ -5,11 +5,9 @@ import (
 	"slices"
 )
 
-const maxTrialPrime uint64 = 1 << 20
-
 func checkPolynomial(p uint64, c []int64, trial bool) error {
 	switch {
-	case !isPrime(p) || trial && p > maxTrialPrime:
+	case !isPrime(p) || trial && p > 1<<20:
 		return &InvalidInputError{Name: "p", Reason: "must be prime, and at most 2^20 for trial roots"}
 	case len(c) == 0 || len(c) > 33:
 		return &InvalidInputError{Name: "coeffs", Reason: "must contain 1 to 33 coefficients"}
@@ -42,7 +40,7 @@ func evaluatePolynomial(c *[33]uint64, x, m uint64) (uint64, uint64) {
 	return value, derivative
 }
 
-// RootsModP returns ascending t with sum(coeffs[i]*t^i)=0 mod p, in base-p digits.
+// RootsModP returns ascending base-p digits t with sum(coeffs[i]*t^i)=0 mod p.
 // InvalidInputError checks prime p<=2^20, coeffs (1..33), then out; NoValueError means all coefficients vanish mod p.
 func RootsModP(p uint64, coeffs []int64, out []uint64) (int, error) {
 	return enumerateRoots(p, coeffs, 1, out, false, func(t uint64) (uint64, error) { return t, nil })
