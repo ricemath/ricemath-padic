@@ -23,42 +23,14 @@ POSITION_BASE = 1 << 8
 MINIMUM_CASES = 2
 ROOT = Path(__file__).resolve().parents[2]
 # One native Rust run emits hex bit patterns; f64 scalar slots use IEEE binary64.
-NAMES = [
-    "add",
-    "sub",
-    "mul",
-    "div",
-    "neg",
-    "inverse",
-    "log",
-    "exp",
-    "morita_gamma",
-    "sqrt",
-    "pow",
-    "is_square",
-    "teichmuller",
-    "from_integer",
-    "from_rational",
-    "new",
-    "zero",
-    "valuation",
-    "rational_valuation",
-    "factorial_valuation",
-    "binomial_valuation",
-    "padic_abs",
-    "digits",
-    "from_digits",
-    "to_rational",
-    "roots_mod_p",
-    "hensel_lift",
-    "simple_roots",
-    "mahler_coefficients",
-    "mahler_values",
-    "hensel_lift_general",
-    "newton_polygon",
-    "root_valuations",
-    "roots_in_zp",
-]
+NAME_ORDER = (
+    "add sub mul div neg inverse log "
+    "exp morita_gamma sqrt pow is_square teichmuller from_integer "
+    "from_rational new zero valuation rational_valuation factorial_valuation binomial_valuation "
+    "padic_abs digits from_digits to_rational roots_mod_p hensel_lift simple_roots "
+    "mahler_coefficients mahler_values hensel_lift_general newton_polygon root_valuations roots_in_zp "
+)
+NAMES = NAME_ORDER.split()
 ROWS = [
     line.split("\t")
     for line in Path(
@@ -132,7 +104,7 @@ def arguments(name: str, text: str) -> list:
 
 def bits(value: object, name: str) -> list[str]:
     """Encode Python results in the runner's exact output representation."""
-    if is_dataclass(value):
+    if is_dataclass(value) and not isinstance(value, type):
         fields = astuple(value)
         kinds = (
             "uuss"
@@ -146,6 +118,8 @@ def bits(value: object, name: str) -> list[str]:
     if isinstance(value, (list, tuple)):
         return [h for v in value for h in bits(v, name)]
     width = 16 if name == "to_rational" else 8
+    if not isinstance(value, int):
+        raise TypeError
     raw = (value % (1 << (width * 8))).to_bytes(width, "little")
     return [raw[i : i + 8].hex() for i in range(0, width, 8)]
 
@@ -160,30 +134,20 @@ def test_native_bits(row: list[str]) -> None:
         with pytest.raises(padic.PadicError) as caught:
             getattr(padic, name)(*args)
         error = caught.value
-        if not (
-            (error.status, error.name, error.position)
-            == (
-                int(status),
-                "" if field == "-" else field,
-                (int(status) >> 8) - 1 if int(status) >= POSITION_BASE else None,
-            )
-        ):
+        position = (int(status) >> 8) - 1 if int(status) >= POSITION_BASE else None
+        if (error.status, error.name, error.position) != (int(status), field.strip("-"), position):
             raise AssertionError
-        if not (error.reason):
+        if not error.reason or not error.kind_name:
             raise AssertionError
-        if not (isinstance(error, ValueError if error.kind == 1 else ArithmeticError)):
+        if not isinstance(error, ValueError if error.kind == 1 else ArithmeticError):
             raise AssertionError
     else:
         value = getattr(padic, name)(*args)
         actual = args[-1][:value] if FUNCTIONS[name].endswith("out") else value
-        if not (
-            bits(actual, name)
-            == (
-                []
-                if expected == "-"
-                else [bytes.fromhex(h)[::-1].hex() for h in expected.split(",")]
-            )
-        ):
+        expected_bits = (
+            [] if expected == "-" else [bytes.fromhex(h)[::-1].hex() for h in expected.split(",")]
+        )
+        if bits(actual, name) != expected_bits:
             raise AssertionError
 
 
@@ -193,11 +157,12 @@ def test_surface() -> None:
     declared = {
         node.name: node for node in stub.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
+    functions = {n.name: n for n in stub.body if isinstance(n, ast.FunctionDef)}
     for name in padic.__all__:
         if name not in declared:
             raise AssertionError
         if name in FUNCTIONS and list(inspect.signature(getattr(padic, name)).parameters) != [
-            arg.arg for arg in declared[name].args.args
+            arg.arg for arg in functions[name].args.args
         ]:
             raise AssertionError
     if f'version = "{padic.__version__}"' not in (ROOT / "Cargo.toml").read_text():
@@ -219,7 +184,7 @@ def test_missing_library(tmp_path: Path) -> None:
         text=True,
         check=False,
     )
-    if not (process.returncode != 0):
+    if process.returncode == 0:
         raise AssertionError
     if "LibraryNotFoundError" not in process.stderr:
         raise AssertionError
