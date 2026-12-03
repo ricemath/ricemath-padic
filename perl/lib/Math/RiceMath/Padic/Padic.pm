@@ -3,6 +3,7 @@ package Math::RiceMath::Padic::Padic;
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use Math::BigInt ();
 use Math::RiceMath::Padic::Error;
 
@@ -94,7 +95,7 @@ sub zero {
         if ( ref $e && $e->kind eq 'InvalidInput' && $e->name eq 'val' ) {
             _invalid( 'absolute_precision', $e->reason );
         }
-        die $e;    ## no critic (RequireCarping)
+        croak $e;
     }
     return $x;
 }
