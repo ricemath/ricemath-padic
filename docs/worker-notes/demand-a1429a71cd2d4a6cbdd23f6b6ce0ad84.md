@@ -5,3 +5,4 @@ Run the project gate and keep the six task files plus this required progress rec
 Added the document comparison gate first; it failed because the example did not exist. Added five member calls and an error-detail print, and built the Wasm module to capture real output.
 Captured the example output directly from Node in docs/wasm.md. The exact new gate step passed, rejected a temporary valuation 5-to-6 change with exit 1, and passed again after restoration; syntax and whitespace checks passed. Added the required README, changelog and row-table lines.
 The full gate has passed fixture/spec/doc checks, formatting, clippy and lint baseline checks so far. Reviewing the final six-file scope against the dependency head while the remaining gate stages run.
+The JavaScript/Python/shell lint steps passed; Rust tests are progressing without failures. Static checks confirm all four required headings, five done states, one output marker, and the 17-line example limit.
