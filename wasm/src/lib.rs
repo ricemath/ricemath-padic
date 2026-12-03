@@ -155,6 +155,7 @@ fn polynomial(f: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault
 /// Invalid ABI call status.
 pub const RM_PADIC_WASM_BAD_CALL: i32 = 100;
 struct State {
+    rejected: bool,
     args: Vec<f64>,
     out: Vec<f64>,
     detail: c::RmPadicErrorDetail,
@@ -162,12 +163,13 @@ struct State {
 fn empty_detail() -> c::RmPadicErrorDetail {
     c::fault_of(&Error::NoValue { reason: "" }, &[]).detail()
 }
-std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: c::RmPadicErrorDetail { code: 0, ..empty_detail() } }); }
+std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { rejected: false, args: Vec::new(), out: Vec::new(), detail: c::RmPadicErrorDetail { code: 0, ..empty_detail() } }); }
 fn address<T>(p: *const T) -> u32 {
     u32::try_from(p.addr() & 0xffff_ffff).unwrap_or(0)
 }
 #[rustfmt::skip]
 fn run(s: &mut State, f: u32) -> i32 {
+    if s.rejected { s.out.clear(); s.detail.code = 100; return 100; }
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call(f,&s.args,&mut s.out)));
     s.detail = match result {
         Ok(Ok(())) => c::RmPadicErrorDetail { code: 0, ..empty_detail() },
@@ -184,7 +186,8 @@ pub extern "C" fn rm_padic_wasm_args(count: u32) -> u32 {
     STATE.with_borrow_mut(|s| {
         s.args.clear();
         s.out.clear();
-        if count > 16_777_216 {
+        s.rejected = count > 16_777_216;
+        if s.rejected {
             return 0;
         }
         s.args.resize(usize::try_from(count).unwrap_or(0), 0.0);
@@ -309,7 +312,7 @@ mod tests {
     // Given malformed lists or core errors, when run, then status/detail agree and results are empty.
     #[test]
     fn framing_and_details() {
-        let mut s=State { args:vec![],out:vec![1.0],detail:empty_detail() };
+        let mut s=State { rejected:false, args:vec![],out:vec![1.0],detail:empty_detail() };
         for f in 0..49 { assert_eq!(run(&mut s,f),if f==28 || f==29 { 257 } else { 100 }); assert_eq!(s.out.len(),0); }
         for (f,args,inputs,err) in [
             (13,vec![f64::from_bits(4),0.0,0.0,4.0],vec!["p","n","prec"],convert::from_integer(4,0,4).unwrap_err()),
@@ -321,6 +324,14 @@ mod tests {
         s.args=vec![f64::from_bits(7),0.0,0.0,f64::NAN]; assert_eq!(run(&mut s,13),100);
         let mut out=vec![1.0]; assert!(call(0,&vec![0.0;LIMIT+1],&mut out).is_err()); assert_eq!(out.len(),0);
         assert_eq!(rm_padic_wasm_args(16_777_217),0);
+        assert_eq!(rm_padic_wasm_call(28),100);
+        rm_padic_wasm_args(0);
+        for f in [0,4,10,13,14,22,24] {
+            for n in 0..10 { let args=vec![0.0;n];
+                let required=match f { 0=>8, 10=>5, 14=>6, _=>4 };
+                if n!=required { let mut out=vec![1.0]; assert!(matches!(call(f,&args,&mut out),Err(Fault::BadCall(_)))); assert_eq!(out.len(),0); }
+            }
+        }
         assert_eq!(rm_padic_wasm_function_name(48),0);
     }
     #[test]

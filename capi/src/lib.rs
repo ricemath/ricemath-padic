@@ -1372,7 +1372,7 @@ pub unsafe extern "C" fn rm_padic_mahler_coefficients(values: *const RmPadicValu
     finish(call_fault(inputs, &[values.is_null(),false,out.is_null(),false,count.is_null()], || {
         if len > 64 { return Err(fault_of(&Error::InvalidInput { name: "values", reason: "must hold 1 to 64 values" },inputs)); }
         let input = read_array!(values, len); let mut xs = [Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;64];
-        for (dest,v) in xs.iter_mut().zip(input) { *dest = padic_of(v).map_err(|e| fault_of(&e,&[]))?; }
+        for (dest,v) in xs.iter_mut().zip(input) { *dest = padic_of(v).map_err(|e| { let mut fault = fault_of(&e,&[]); fault.code = 257; fault })?; }
         let mut buffer = xs;
         let n = expansion::mahler_coefficients(xs.split_at(len).0,buffer.split_at_mut(out_len.min(64)).0)
             .map_err(|e| fault_of(&e,inputs))?;
@@ -1392,7 +1392,7 @@ pub unsafe extern "C" fn rm_padic_mahler_values(coeffs: *const RmPadicValue, len
     finish(call_fault(inputs, &[coeffs.is_null(),false,out.is_null(),false,count.is_null()], || {
         if len > 64 { return Err(fault_of(&Error::InvalidInput { name: "coeffs", reason: "must hold 1 to 64 values" },inputs)); }
         let input = read_array!(coeffs, len); let mut xs = [Padic::zero(2,0).map_err(|e| fault_of(&e,inputs))?;64];
-        for (dest,v) in xs.iter_mut().zip(input) { *dest = padic_of(v).map_err(|e| fault_of(&e,&[]))?; }
+        for (dest,v) in xs.iter_mut().zip(input) { *dest = padic_of(v).map_err(|e| { let mut fault = fault_of(&e,&[]); fault.code = 257; fault })?; }
         let mut buffer = xs;
         let n = expansion::mahler_values(xs.split_at(len).0,buffer.split_at_mut(out_len.min(64)).0)
             .map_err(|e| fault_of(&e,inputs))?;
