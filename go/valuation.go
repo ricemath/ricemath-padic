@@ -68,9 +68,7 @@ func BinomialValuation(p, n, k uint64) (uint64, error) {
 }
 
 // PadicAbs returns |num/den|_p=p^(-v) as an exact dimensionless fraction. InvalidInputError checks p and signed-i128 inputs, then nonzero den; NoValueError reports a norm outside u128. Zero has norm 0/1.
-var PadicAbs = padicAbs
-
-func padicAbs(p uint64, num, den *big.Int) (*big.Int, *big.Int, error) {
+func PadicAbs(p uint64, num, den *big.Int) (*big.Int, *big.Int, error) {
 	if err := checkPrime("p", p); err != nil {
 		return nil, nil, err
 	}
