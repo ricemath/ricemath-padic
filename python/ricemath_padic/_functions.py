@@ -35,6 +35,18 @@ FUNCTIONS: dict[str, str] = {
 }
 
 
+PART2_TABLE = (
+    "sqrt:x is_square:x teichmuller:p,a,prec hilbert_symbol:a,b square_class:x "
+    "form_discriminant:diag hasse_invariant:diag is_isotropic:diag "
+    "log:x exp:x principal_unit:x unit_power:x,a principal_root:x,n nth_root_count:p,n "
+    "is_nth_power:x,n nth_root:x,n valuation:p,n rational_valuation:p,num,den "
+    "factorial_valuation:p,n binomial_valuation:p,n,k padic_abs:p,num,den morita_gamma:x "
+    "factorial_unit:p,n,prec factorial_padic:p,n,prec binomial_padic:p,n,k,prec"
+)
+PART2_FUNCTIONS = dict(item.split(":") for item in PART2_TABLE.split())
+PREDICATES = {"is_square", "is_nth_power", "is_isotropic"}
+
+
 def integer(value: int, kind: type) -> int:
     """Convert exactly; reject values that ctypes would silently wrap.
 
@@ -67,14 +79,14 @@ def convert(value: object, kind: type) -> c.Structure | int:
     return integer(value, kind)
 
 
-def result(value: object) -> object:
+def result(value: object, *, unsigned: bool = False) -> object:
     """Convert a C result to an immutable Python value."""
     kind = type(value)
     if isinstance(value, Int128):
-        return int.from_bytes(bytes(value), "little", signed=True)
+        return int.from_bytes(bytes(value), "little", signed=not unsigned)
     if isinstance(value, c.Structure) and kind in RESULTS:
         return RESULTS[type(value)](*(getattr(value, f[0]) for f in value._fields_))
-    return value
+    return getattr(value, "value", value)
 
 
 def factory(name: str, parameters: str) -> Callable:
@@ -95,7 +107,7 @@ def factory(name: str, parameters: str) -> Callable:
                 count = c.c_size_t()
                 wire.extend((buffer, len(value), c.byref(count)))
                 outputs.append((value, buffer, count))
-            elif parameter in {"digits", "coeffs", "values"}:
+            elif parameter in {"digits", "coeffs", "values", "diag"}:
                 element = kind._type_
                 buffer = (element * max(1, len(value)))()
                 for index, item in enumerate(value):
@@ -118,8 +130,9 @@ def factory(name: str, parameters: str) -> Callable:
             target, buffer, count = outputs[0]
             target[: count.value] = [result(buffer[i]) for i in range(count.value)]
             return count.value
-        values = tuple(result(v) for v in outputs)
-        return values[0] if len(values) == 1 else values
+        values = tuple(result(v, unsigned=name == "padic_abs") for v in outputs)
+        value = values[0] if len(values) == 1 else values
+        return bool(value) if name in PREDICATES else value
 
     function.__name__ = name
     function.__dict__.update(__doc__=f"Call {name}({parameters}).", __signature__=signature)
@@ -127,4 +140,6 @@ def factory(name: str, parameters: str) -> Callable:
     return function
 
 
-PUBLIC = {name: factory(name, parameters) for name, parameters in FUNCTIONS.items()}
+PUBLIC = {
+    name: factory(name, parameters) for name, parameters in (FUNCTIONS | PART2_FUNCTIONS).items()
+}
