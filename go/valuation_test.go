@@ -58,3 +58,48 @@ func TestValuationRationalValuationFactorialValuationBinomialValuationPadicAbsLo
 		convertCheck(t, errorOK("InvalidInput:num", err), err)
 	}
 }
+
+func TestValuationIdentities(t *testing.T) {
+	for _, p := range []uint64{2, 3, 5, 7} {
+		for a := int64(1); a < 60; a++ {
+			for _, b := range []int64{1, 6, 25, 98, 1024} {
+				va, vb := fixtureValue(Valuation(p, big.NewInt(a))), fixtureValue(Valuation(p, big.NewInt(b)))
+				convertCheck(t, fixtureValue(Valuation(p, big.NewInt(a*b))) == va+vb, a, b)
+				vs := fixtureValue(Valuation(p, big.NewInt(a+b)))
+				convertCheck(t, vs >= min(va, vb) && (va == vb || vs == min(va, vb)), a, b)
+			}
+		}
+	}
+	for _, fraction := range [][2]int64{{360, 7}, {-2, 1225}, {49, 30}} {
+		num, den := big.NewInt(fraction[0]), big.NewInt(fraction[1])
+		n, d := big.NewInt(1), big.NewInt(1)
+		for _, p := range []uint64{2, 3, 5, 7} {
+			a, b, err := PadicAbs(p, num, den)
+			convertCheck(t, err == nil, err)
+			n.Mul(n, a)
+			d.Mul(d, b)
+		}
+		convertCheck(t, n.Mul(n, new(big.Int).Abs(num)).Cmp(d.Mul(d, den)) == 0, fraction)
+	}
+}
+
+func TestFactorialValuationAndBinomialValuation(t *testing.T) {
+	factorial := big.NewInt(1)
+	for n := int64(1); n <= 30; n++ {
+		factorial.Mul(factorial, big.NewInt(n))
+		for _, p := range []uint64{2, 3, 5, 7, 11, 13} {
+			q, prime, remainder, want := new(big.Int).Set(factorial), new(big.Int).SetUint64(p), new(big.Int), uint64(0)
+			for remainder.Mod(q, prime).Sign() == 0 {
+				q.Quo(q, prime)
+				want++
+			}
+			convertCheck(t, fixtureValue(FactorialValuation(p, uint64(n))) == want, n, p)
+			for k := int64(0); k <= n; k++ {
+				left := fixtureValue(BinomialValuation(p, uint64(n), uint64(k)))
+				right := fixtureValue(BinomialValuation(p, uint64(n), uint64(n-k)))
+				convertCheck(t, left == right, n, k, p)
+			}
+		}
+	}
+	convertCheck(t, fixtureValue(FactorialValuation(2, ^uint64(0))) == ^uint64(0)-64, "u64 boundary")
+}
