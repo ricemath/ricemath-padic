@@ -8,12 +8,16 @@ use Exporter 'import';
 use Math::RiceMath::Padic::Error;
 use Math::RiceMath::Padic::Padic;
 use Math::RiceMath::Padic::Arith;
+use Math::RiceMath::Padic::Convert;
+use Math::RiceMath::Padic::Expansion;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
     Math::RiceMath::Padic::Error
     Math::RiceMath::Padic::Padic
     Math::RiceMath::Padic::Arith
+    Math::RiceMath::Padic::Convert
+    Math::RiceMath::Padic::Expansion
 );
 
 1;
@@ -41,6 +45,11 @@ C<@EXPORT_OK> as names of modules; they export no sub.
 
 L<Math::RiceMath::Padic::Arith> holds the field arithmetic: C<add>, C<sub_>,
 C<neg>, C<mul>, C<div>, C<inverse> and C<pow>.
+
+L<Math::RiceMath::Padic::Convert> makes values from integers and fractions
+(C<from_integer>, C<from_rational>). L<Math::RiceMath::Padic::Expansion> holds
+C<digits>, C<from_digits>, C<to_rational>, C<mahler_coefficients> and
+C<mahler_values>.
 
 =head1 LICENSE
 
