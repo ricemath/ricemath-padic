@@ -1,0 +1,233 @@
+// Proves tools/gate.sh fails closed when a prerequisite is missing, and that
+// workflow `uses:` lines are pinned by a full commit hash.
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+
+const scriptPath = fileURLToPath(import.meta.url);
+const repoRoot = path.resolve(path.dirname(scriptPath), '..', '..');
+const gatePath = path.join(repoRoot, 'tools', 'gate.sh');
+
+const TOOLS = [
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt',
+  'goimports', 'golangci-lint', 'node', 'perl', 'perlcritic', 'perltidy', 'prove',
+  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
+];
+const TARGETS = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+const PINNED_SHA = '0123456789abcdef0123456789abcdef01234567';
+
+// uses: OWNER/REPO[/PATH]@ + 40 hex digits + ' # TAG'
+const PINNED_USES = /^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)+@[0-9a-fA-F]{40} # \S+\s*$/;
+
+const FILE_GUARD = /SKIPPED: no C files|SKIPPED: no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs/;
+
+const ITEM3_STEPS = [
+  'C lint v1',
+  'JavaScript lint v1',
+  'Python lint v1',
+  'no_std build for a microcontroller target (thumbv7em-none-eabihf)',
+  'C library: C99 smoke test',
+  'C library: no_std static library for thumbv7em-none-eabihf',
+  'C library: example of docs/c-api.md, static and shared library, output as in the document',
+  'Go: build, vet, standard library only (go/)',
+  'Go: gofumpt -l and goimports -l print nothing',
+  'Go: staticcheck and golangci-lint',
+  'Go: tests with the race detector, benchmarks once',
+  'Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x',
+  'Perl: perlcritic severity 3 with perl/.perlcriticrc',
+  'Perl: perltidy -st shows no change',
+  'Perl: tests under prove',
+  'WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build',
+  'WebAssembly: example of docs/wasm.md, output as in the document',
+  'Python: ruff check and ruff format --check (python/)',
+  'Python: package tests under pytest (ctypes over the C library)',
+];
+
+function checkWorkflowDir(dir) {
+  const errors = [];
+  if (!fs.existsSync(dir)) return errors;
+  const names = fs.readdirSync(dir).filter((name) => name.endsWith('.yml')).sort();
+  for (const name of names) {
+    const lines = fs.readFileSync(path.join(dir, name), 'utf8').split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i];
+      const trimmed = raw.trim();
+      if (trimmed === '' || trimmed.startsWith('#')) continue;
+      if (!/(?:^|\s)uses:/.test(raw)) continue;
+      if (!PINNED_USES.test(raw)) {
+        errors.push(`${name}:${i + 1}: uses line is not pinned by a full commit hash: ${trimmed}`);
+      }
+    }
+  }
+  return errors;
+}
+
+const flagAt = process.argv.indexOf('--check-workflows');
+if (flagAt !== -1) {
+  const dir = process.argv[flagAt + 1] ?? path.join(repoRoot, '.github', 'workflows');
+  const errors = checkWorkflowDir(dir);
+  if (errors.length > 0) {
+    for (const error of errors) process.stderr.write(`gate: ERROR: ${error}\n`);
+    process.exit(1);
+  }
+  process.exit(0);
+}
+
+function writeExe(dir, name, body) {
+  const file = path.join(dir, name);
+  fs.writeFileSync(file, body, { mode: 0o755 });
+  fs.chmodSync(file, 0o755);
+}
+
+function fillBin(dir, { missing = null, rustupBody = null } = {}) {
+  const targets = TARGETS.map((name) => `echo "${name}"`).join('\n');
+  for (const tool of TOOLS) {
+    if (tool === missing) continue;
+    let body = '#!/bin/sh\nexit 0\n';
+    if (tool === 'cargo') {
+      body = '#!/bin/sh\necho "unexpected cargo invocation"\nexit 73\n';
+    } else if (tool === 'rustup') {
+      body = rustupBody ?? `#!/bin/sh\n${targets}\n`;
+    }
+    writeExe(dir, tool, body);
+  }
+}
+
+function runFile(cmd, args, env) {
+  return new Promise((resolve) => {
+    execFile(cmd, args, { cwd: repoRoot, env, encoding: 'utf8', timeout: 20000 }, (err, stdout, stderr) => {
+      const status = err ? (typeof err.code === 'number' ? err.code : 1) : 0;
+      resolve({ status, out: `${stdout || ''}${stderr || ''}` });
+    });
+  });
+}
+
+function runGate(bin) {
+  return runFile('/bin/bash', ['tools/gate.sh'], { HOME: bin, PATH: bin });
+}
+
+function assertClosed(result, needle) {
+  assert.equal(result.status, 1, result.out);
+  assert.ok(result.out.includes(needle), result.out);
+  assert.equal(result.out.includes('SKIPPED'), false, result.out);
+  assert.equal(result.out.includes('GATE GREEN'), false, result.out);
+  assert.equal(result.out.includes('unexpected cargo invocation'), false, result.out);
+}
+
+function withBin(run) {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-prerequisites-'));
+  return Promise.resolve()
+    .then(() => run(bin))
+    .finally(() => fs.rmSync(bin, { recursive: true, force: true }));
+}
+
+function stepBodies(text) {
+  const parts = text.split('\nstep "');
+  const steps = [];
+  for (let i = 1; i < parts.length; i++) {
+    const quote = parts[i].indexOf('"');
+    steps.push({ name: parts[i].slice(0, quote), body: parts[i].slice(quote + 1) });
+  }
+  return steps;
+}
+
+for (const tool of TOOLS) {
+  test(`missing tool ${tool} fails closed before cargo`, async () => {
+    await withBin(async (bin) => {
+      fillBin(bin, { missing: tool });
+      const result = await runGate(bin);
+      assertClosed(result, `required tool ${tool} is not installed`);
+    });
+  });
+}
+
+for (const target of TARGETS) {
+  test(`missing Rust target ${target} fails closed`, async () => {
+    await withBin(async (bin) => {
+      const listed = TARGETS.filter((name) => name !== target).map((name) => `echo "${name}"`).join('\n');
+      fillBin(bin, { rustupBody: `#!/bin/sh\n${listed}\n` });
+      const result = await runGate(bin);
+      assertClosed(result, `required Rust target ${target} is not installed`);
+      assert.ok(result.out.includes(`rustup target add ${target}`), result.out);
+    });
+  });
+}
+
+test('failing rustup cannot list installed Rust targets', async () => {
+  await withBin(async (bin) => {
+    fillBin(bin, { rustupBody: '#!/bin/sh\nexit 9\n' });
+    const result = await runGate(bin);
+    assertClosed(result, 'cannot list installed Rust targets');
+  });
+});
+
+test('named steps have no tool or target skip, and every SKIPPED line is a file guard', () => {
+  const text = fs.readFileSync(gatePath, 'utf8');
+  const steps = stepBodies(text);
+  assert.deepEqual(steps.map((step) => step.name).filter((name) => ITEM3_STEPS.includes(name)), ITEM3_STEPS);
+  for (const name of ITEM3_STEPS) {
+    const body = steps.find((step) => step.name === name).body;
+    for (const line of body.split('\n')) {
+      if (!line.includes('SKIPPED')) continue;
+      assert.match(line, FILE_GUARD, `${name}: ${line}`);
+    }
+    assert.equal(body.includes('have '), false, name);
+    assert.equal(body.includes('have_go'), false, name);
+    assert.equal(body.includes('rustup target list'), false, name);
+  }
+  const race = steps.find((step) => step.name === 'Go: tests with the race detector, benchmarks once').body;
+  assert.equal(race.includes('CGO_ENABLED=0'), false);
+  assert.ok(race.includes('CGO_ENABLED=1'));
+  for (const line of text.split('\n')) {
+    if (!line.includes('SKIPPED')) continue;
+    assert.match(line, FILE_GUARD, line);
+  }
+  assert.equal(text.includes('have()'), false);
+  assert.equal(text.includes('have_go'), false);
+  assert.match(text, /for tool in c\+\+ cargo cc clang-tidy cppcheck g\+\+ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc; do/);
+});
+
+test('an unpinned uses line fails the workflow pin check', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-workflows-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'ci.yml'), 'steps:\n  - uses: actions/checkout@v4\n');
+    const result = await runFile(process.execPath, [scriptPath, '--check-workflows', dir], { HOME: dir, PATH: dir });
+    assert.equal(result.status, 1, result.out);
+    assert.ok(result.out.includes('@v4'), result.out);
+    assert.ok(result.out.includes('not pinned'), result.out);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a pinned uses line passes the workflow pin check', async () => {
+  assert.equal(PINNED_SHA.length, 40);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-workflows-'));
+  try {
+    const yml = [
+      'steps:',
+      `  - uses: actions/checkout@${PINNED_SHA} # v4`,
+      `  - uses: actions/setup-node/cache@${PINNED_SHA} # v4.2.2`,
+      '',
+    ].join('\n');
+    fs.writeFileSync(path.join(dir, 'ci.yml'), yml);
+    const result = await runFile(process.execPath, [scriptPath, '--check-workflows', dir], { HOME: dir, PATH: dir });
+    assert.equal(result.status, 0, result.out);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a workflows directory with no workflow passes the pin check', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-workflows-'));
+  try {
+    const result = await runFile(process.execPath, [scriptPath, '--check-workflows', dir], { HOME: dir, PATH: dir });
+    assert.equal(result.status, 0, result.out);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
