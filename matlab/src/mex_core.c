@@ -169,12 +169,13 @@ static mxArray *pack_error(const rm_padic_error_detail *detail) {
     mxSetField(result, 0, "field", mxCreateString(detail->field));
     mxSetField(result, 0, "reason", mxCreateString(detail->reason));
     const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
-    const uint64_t values[] = {detail->expected, detail->found, detail->index,
-                               detail->expected_value, detail->found_value};
+    const uint64_t values[] = {detail->expected, detail->found, detail->index};
+    const double scalars[] = {detail->expected_value, detail->found_value};
     for (unsigned int index = 0; index < 5; ++index) {
         if ((detail->set & (1U << index)) != 0) {
             const int slot = mxAddField(result, numbers[index]);
-            mxSetFieldByNumber(result, 0, slot, pack_uint64_t(values[index]));
+            mxSetFieldByNumber(result, 0, slot, index < 3 ? pack_uint64_t(values[index]) :
+                               mxCreateDoubleScalar(scalars[index - 3]));
         }
     }
     return result;
