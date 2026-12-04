@@ -1,7 +1,7 @@
 function result = factorial_padic(p, n, prec)
     % FACTORIAL_PADIC Call the C library factorial_padic function.
     % Usage: result = ricemath.padic.factorial_padic(p, n, prec).
-    % Inputs: real arrays broadcast; numeric integers satisfy abs(x) < 2^53.
+    % Inputs: real arrays broadcast; integers satisfy abs(x) < 2^53.
     % Structs: p/unit or lo/hi uint64; val/prec double; fields use C names.
     % p: prime; val: powers of p; prec: base-p digits; others: integers.
     % Outputs: exact integer or struct with the C output field names.
