@@ -16,3 +16,4 @@ The gate reached Go lint, then staticcheck failed on a read-only external cache;
 Gate rerun continues with writable lint caches; no further source changes, and prior fixture and race agreement remain green.
 Gate rerun continues with writable lint caches; no further source changes, and prior fixture and race agreement remain green.
 Gate rerun continues with writable lint caches; no further source changes, and prior fixture and race agreement remain green.
+Gate rerun continues with writable lint caches; no further source changes, and prior fixture and race agreement remain green.
