@@ -194,6 +194,30 @@ func TestAgreement(t *testing.T) {
 	t.Logf("equal-bit value rows: %d; total rows: %d", equal, len(table.Rows))
 }
 
+// TestInvalidInputs checks typed errors and validation order at the C boundary.
+func TestInvalidInputs(t *testing.T) {
+	tooBig := new(big.Int).Lsh(big.NewInt(1), 127)
+	for _, tc := range []struct {
+		name      string
+		cgo, pure func() error
+	}{
+		{"integer nil", func() error { _, e := FromInteger(5, nil, 1); return e }, func() error { _, e := padic.FromInteger(5, nil, 1); return e }},
+		{"integer overflow", func() error { _, e := Valuation(5, tooBig); return e }, func() error { _, e := padic.Valuation(5, tooBig); return e }},
+		{"prime first", func() error { _, e := FromInteger(4, nil, 0); return e }, func() error { _, e := padic.FromInteger(4, nil, 0); return e }},
+		{"rational numerator first", func() error { _, e := FromRational(5, nil, nil, 1); return e }, func() error { _, e := padic.FromRational(5, nil, nil, 1); return e }},
+		{"valuation denominator first", func() error { _, e := RationalValuation(5, nil, nil); return e }, func() error { _, e := padic.RationalValuation(5, nil, nil); return e }},
+		{"absolute denominator first", func() error { _, _, e := PadicAbs(5, nil, big.NewInt(0)); return e }, func() error { _, _, e := padic.PadicAbs(5, nil, big.NewInt(0)); return e }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, want := tc.cgo(), tc.pure()
+			var cg, pure *padic.InvalidInputError
+			if !errors.As(got, &cg) || !errors.As(want, &pure) || *cg != *pure {
+				t.Fatalf("cgo %v; Go %v", got, want)
+			}
+		})
+	}
+}
+
 func TestConcurrentDetails(t *testing.T) {
 	var group sync.WaitGroup
 	for i := range 8 {
