@@ -41,6 +41,7 @@ static int register_row(XLOPER12 *out, XLOPER12 **args) {
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
+    /* Literal host function numbers keep this check independent of the header. */
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
     if (fn == 0x4009 && count == 0 && out != NULL) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
     if (fn == 0x4000 && count == 1 && args != NULL && args[0] != NULL) { ++frees; return xlretSuccess; }
@@ -58,7 +59,8 @@ static void row(XLOPER12 *out, XLOPER12 *cells) {
 static void same(const XLOPER12 *actual, const rm_padic_value *expected) {
     check(actual != NULL);
     if (actual == NULL || actual->xltype != xltypeMulti) { check(0); return; }
-    check(actual->val.array.rows == 1 && actual->val.array.columns == 4);
+    if (actual->val.array.rows != 1 || actual->val.array.columns != 4 ||
+        actual->val.array.lparray == NULL) { check(0); return; }
     const double numbers[] = {(double)expected->p, (double)expected->val, (double)expected->unit, (double)expected->prec};
     for (size_t i = 0; i < 4; ++i) {
         check(actual->val.array.lparray[i].xltype == xltypeNum);
@@ -91,7 +93,9 @@ static void large_result(UNARY_FN call) {
     check(rm_padic_neg(&x, &expected, NULL) == 0);
     const XLOPER12 *actual = call(&input); char text[21];
     check(snprintf(text, sizeof(text), "%llu", (unsigned long long)expected.unit) > 0);
-    check(actual->xltype == xltypeMulti && text_is(&actual->val.array.lparray[2], text));
+    check(actual->xltype == xltypeMulti && actual->val.array.rows == 1 &&
+          actual->val.array.columns == 4 && actual->val.array.lparray != NULL &&
+          text_is(&actual->val.array.lparray[2], text));
 }
 #define EDGE_BINARY(call) invalid_cases(call)
 #define EDGE_UNARY(call) large_result(call)
