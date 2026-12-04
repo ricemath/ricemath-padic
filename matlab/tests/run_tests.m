@@ -1,0 +1,10 @@
+function failures = run_tests()
+    % RUN_TESTS Run each Octave test file and return the number of failures.
+    % Copyright (c) 2026 Kevin J. Rice
+    files = dir(fullfile(fileparts(mfilename("fullpath")), "test_*.m"));
+    failures = 0;
+    for index = 1:numel(files)
+        [passed, total] = test(fullfile(files(index).folder, files(index).name), "quiet");
+        failures = failures + total - passed;
+    end
+end
