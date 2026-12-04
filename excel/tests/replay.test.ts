@@ -45,6 +45,10 @@ const col = (a: readonly bigint[], from: number, map: (n: bigint) => Cell): Row 
 
 /** Excel call per function name, from the argument words of the native replay. */
 const bound: Record<string, (a: readonly bigint[]) => Result> = {
+  add: (a) => fn.add(padic(a, 0), padic(a, 4)),
+  sub: (a) => fn.sub(padic(a, 0), padic(a, 4)),
+  mul: (a) => fn.mul(padic(a, 0), padic(a, 4)),
+  neg: (a) => fn.neg(padic(a, 0)),
   div: (a) => fn.div(padic(a, 0), padic(a, 4)),
   inverse: (a) => fn.inverse(padic(a, 0)),
   pow: (a) => fn.pow(padic(a, 0), signed(at(a, 4))),
@@ -90,6 +94,7 @@ function wide(lo: bigint, hi: bigint): Cell {
 const f64 = (n: number): string => hex(fromNumber(n));
 const u64 = (c: Cell | undefined): string => hex(BigInt(c ?? 0));
 const PADIC = new Set([
+  ...["add", "sub", "mul", "neg"],
   ...["div", "inverse", "pow", "from_integer", "from_rational", "from_digits", "mahler_values"],
   ...["mahler_coefficients", "hensel_lift", "hensel_lift_general", "simple_roots", "sqrt"],
   ...["roots_in_zp", "teichmuller"],
