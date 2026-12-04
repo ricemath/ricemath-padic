@@ -16,12 +16,20 @@ const module = await load(await readFile(wasm));
 setEngine(module);
 
 await test("Given p-adic rows, when dispatched, then wrapper bits match", async (t: TestContext): Promise<void> => {
-  const values = [module.f64.fromInteger(5n, 7n, 4), module.f64.zero(5n, 4), module.f64.fromInteger(2n, -1n, 62)];
+  const values = [
+    module.f64.fromInteger(5n, 7n, 4),
+    module.f64.zero(5n, 4),
+    module.f64.fromInteger(2n, -1n, 62),
+  ];
   for (const a of values) {
     await t.test(`prime ${a.p}, unit ${a.unit}`, (): void => {
       const row = toRow(a);
       assert.deepEqual(neg(row), toRow(module.f64.neg(a)));
-      for (const [dispatch, member] of [[add, module.f64.add], [sub, module.f64.sub], [mul, module.f64.mul]] as const) {
+      for (const [dispatch, member] of [
+        [add, module.f64.add],
+        [sub, module.f64.sub],
+        [mul, module.f64.mul],
+      ] as const) {
         assert.deepEqual(dispatch(row, row), toRow(member(a, a)));
       }
     });
@@ -40,13 +48,37 @@ await test("Given invalid input, when dispatched, then NUM names the input", ():
 });
 
 await test("Given error kinds, when called, then mapping and factory preserve details", (): void => {
-  for (const [kind, code] of [["invalid_input", "#NUM!"], ["no_value", "#NUM!"], ["panic", "#VALUE!"]] as const) {
-    assert.throws((): unknown => call((): never => { throw new PadicError(1, kind, "a", "reason"); }), new RegExp(`${code.replaceAll("!", "!")}.*a.*reason`, "u"));
+  for (const [kind, code] of [
+    ["invalid_input", "#NUM!"],
+    ["no_value", "#NUM!"],
+    ["panic", "#VALUE!"],
+  ] as const) {
+    assert.throws(
+      (): unknown =>
+        call((): never => {
+          throw new PadicError(1, kind, "a", "reason");
+        }),
+      new RegExp(`${code.replaceAll("!", "!")}.*a.*reason`, "u"),
+    );
   }
   const original = new Error("other exception");
-  assert.throws((): unknown => call((): never => { throw original; }), (error: unknown): boolean => error === original);
-  setErrorFactory((code: string, message: string): Error => new Error(`factory ${code} ${message}`));
-  assert.throws((): unknown => call((): never => { throw new PadicError(2, "no_value", "x", "overflow"); }), /factory #NUM!.*x.*overflow/u);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
+  setErrorFactory(
+    (code: string, message: string): Error => new Error(`factory ${code} ${message}`),
+  );
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw new PadicError(2, "no_value", "x", "overflow");
+      }),
+    /factory #NUM!.*x.*overflow/u,
+  );
 });
 
 await test("Given a large integer, when returned, then decimal text keeps every bit", (): void => {
