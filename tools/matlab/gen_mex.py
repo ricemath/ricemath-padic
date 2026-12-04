@@ -23,7 +23,12 @@ def bindings() -> tuple[list[Row], list[str]]:
             skipped.append(name)
             continue
         arguments = [] if signature == "void" else signature.split(", ")
-        parsed = [re.fullmatch(r"(.+?)[ *]+(\w+)", arg).groups() for arg in arguments]
+        parsed = []
+        for arg in arguments:
+            match = re.fullmatch(r"(.+?)[ *]+(\w+)", arg)
+            if match is None:
+                raise ValueError(f"Unsupported C argument in {cname}: {arg}")
+            parsed.append(match.groups())
         rows.append((result, cname, name, parsed))
     return rows, skipped
 
