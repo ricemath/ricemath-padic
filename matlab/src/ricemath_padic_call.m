@@ -2,6 +2,10 @@ function result = ricemath_padic_call(name, varargin)
     % RICEMATH_PADIC_CALL Broadcast real arrays and call the MEX gateway.
     % Struct fields retain the C integer representation and field names.
     % Copyright (c) 2026 Kevin J. Rice
+    vector_call = strncmp(name, '@', 1);
+    if vector_call
+        name = name(2:end);
+    end
     shape = 0;
     for index = 1:numel(varargin)
         value = varargin{index};
@@ -11,7 +15,13 @@ function result = ricemath_padic_call(name, varargin)
             end
             varargin{index} = double(value);
         end
-        shape = bsxfun(@plus, shape, zeros(size(value)));
+        if ~vector_call
+            shape = bsxfun(@plus, shape, zeros(size(value)));
+        end
+    end
+    if vector_call
+        result = ricemath_padic_mex(name, varargin{:});
+        return
     end
     for index = 1:numel(varargin)
         dimensions = size(varargin{index});

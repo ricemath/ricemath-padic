@@ -9,6 +9,7 @@
 typedef struct entry {
     const char *name;
     int count;
+    int vector;
     mxArray *(*call)(const mxArray **args, mwIndex index);
 } entry;
 
@@ -18,6 +19,17 @@ static void invalid(const char *reason) {
 }
 static mwIndex offset(const mxArray *arg, mwIndex index) {
     return mxGetNumberOfElements(arg) == 1 ? 0 : index;
+}
+static void require_scalar(const mxArray *arg) {
+    if (mxGetNumberOfElements(arg) != 1) { invalid("Expected a scalar parameter"); }
+}
+static size_t slice_length(const mxArray *arg) {
+    const size_t count = mxGetNumberOfElements(arg);
+    if (mxGetNumberOfDimensions(arg) != 2 ||
+        (mxGetM(arg) > 1 && mxGetN(arg) > 1) || count > 64) {
+        invalid("Expected a row or column slice of at most 64 entries");
+    }
+    return count;
 }
 static double read_number(const mxArray *arg, mwIndex index, const char *type) {
     if (!mxIsDouble(arg) || mxIsComplex(arg) || mxIsSparse(arg)) {
@@ -90,6 +102,48 @@ static mxArray *pack_pair(mxArray *numerator, mxArray *denominator) {
     mxSetField(result, 0, "out_den", denominator);
     return result;
 }
+static mxArray *pack_rm_padic_vertex(rm_padic_vertex value) {
+    const char *names[] = {"degree", "valuation"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, names);
+    mxSetField(result, 0, "degree", pack_uint32_t(value.degree));
+    mxSetField(result, 0, "valuation", pack_uint32_t(value.valuation));
+    return result;
+}
+static mxArray *pack_rm_padic_root_valuation(rm_padic_root_valuation value) {
+    const char *names[] = {"numerator", "denominator", "multiplicity"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 3, names);
+    mxArray *numerator = mxCreateNumericMatrix(1, 1, mxINT64_CLASS, mxREAL);
+    *(int64_t *)mxGetData(numerator) = value.numerator;
+    mxSetField(result, 0, "numerator", numerator);
+    mxSetField(result, 0, "denominator", pack_uint64_t(value.denominator));
+    mxSetField(result, 0, "multiplicity", pack_uint32_t(value.multiplicity));
+    return result;
+}
+static mxArray *column(mxArray *sample, size_t count) {
+    mxArray *result = NULL;
+    if (mxIsStruct(sample)) {
+        const int fields = mxGetNumberOfFields(sample);
+        const char *names[4] = {NULL};
+        for (int index = 0; index < fields; ++index) {
+            names[index] = mxGetFieldNameByNumber(sample, index);
+        }
+        result = mxCreateStructMatrix(count, 1, fields, names);
+    } else { result = mxCreateNumericMatrix(count, 1, mxGetClassID(sample), mxREAL); }
+    mxDestroyArray(sample);
+    return result;
+}
+static void set_column(mxArray *result, mwIndex index, mxArray *value) {
+    if (mxIsStruct(result)) {
+        for (int field_index = 0; field_index < mxGetNumberOfFields(value); ++field_index) {
+            mxSetFieldByNumber(result, index, field_index,
+                              mxDuplicateArray(mxGetFieldByNumber(value, 0, field_index)));
+        }
+    } else {
+        const size_t width = mxGetElementSize(value);
+        memcpy((unsigned char *)mxGetData(result) + index * width, mxGetData(value), width);
+    }
+    mxDestroyArray(value);
+}
 static void check_status(int32_t code, const rm_padic_error_detail *detail) {
     if (code != 0) {
         char identifier[80];
@@ -106,6 +160,7 @@ static mxArray *invoke(const char *name, int nrhs, const mxArray *prhs[]) {
         if (strcmp(name, entries[index].name) == 0) { selected = &entries[index]; break; }
     }
     if (selected == NULL || selected->count != nrhs - 1) { invalid("Unknown name or arity"); }
+    if (selected->vector != 0) { return selected->call(prhs + 1, 0); }
     mwSize length = 1;
     for (int arg = 1; arg < nrhs; ++arg) {
         if (mxGetNumberOfElements(prhs[arg]) != 1) { length = mxGetNumberOfElements(prhs[arg]); }

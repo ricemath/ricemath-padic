@@ -178,6 +178,34 @@ static mxArray *call_padic_abs(const mxArray **args, mwIndex index) {
     check_status(rm_padic_padic_abs(p, &num, &den, &out_num, &out_den, &detail), &detail);
     return pack_pair(pack_rm_padic_int128(out_num), pack_rm_padic_int128(out_den));
 }
+static mxArray *call_digits(const mxArray **args, mwIndex index) {
+    require_scalar(args[0]);
+    rm_padic_value x = read_value(args[0], index);
+    uint64_t out[64] = {0};
+    size_t count = 0;
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_digits(&x, out, x.prec, &count, &detail), &detail);
+    mxArray *result = column(pack_uint64_t(out[0]), count);
+    for (mwIndex element = 0; element < count; ++element) {
+        set_column(result, element, pack_uint64_t(out[element]));
+    }
+    return result;
+}
+static mxArray *call_from_digits(const mxArray **args, mwIndex index) {
+    require_scalar(args[0]);
+    uint64_t p = (uint64_t)read_number(args[0], index, "uint64_t");
+    require_scalar(args[1]);
+    int32_t val = (int32_t)read_number(args[1], index, "int32_t");
+    uint64_t digits[64] = {0};
+    const size_t digits_size = slice_length(args[2]);
+    for (mwIndex element = 0; element < digits_size; ++element) {
+        digits[element] = (uint64_t)read_number(args[2], element, "uint64_t");
+    }
+    rm_padic_value out = {0};
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_from_digits(p, val, digits, digits_size, &out, &detail), &detail);
+    return pack_rm_padic_value(out);
+}
 static mxArray *call_to_rational(const mxArray **args, mwIndex index) {
     rm_padic_value x = read_value(args[0], index);
     rm_padic_int128 out_num = {0};
@@ -185,6 +213,61 @@ static mxArray *call_to_rational(const mxArray **args, mwIndex index) {
     rm_padic_error_detail detail = {0};
     check_status(rm_padic_to_rational(&x, &out_num, &out_den, &detail), &detail);
     return pack_pair(pack_rm_padic_int128(out_num), pack_rm_padic_int128(out_den));
+}
+static mxArray *call_roots_mod_p(const mxArray **args, mwIndex index) {
+    require_scalar(args[0]);
+    uint64_t p = (uint64_t)read_number(args[0], index, "uint64_t");
+    int64_t coeffs[64] = {0};
+    const size_t coeffs_size = slice_length(args[1]);
+    for (mwIndex element = 0; element < coeffs_size; ++element) {
+        coeffs[element] = (int64_t)read_number(args[1], element, "int64_t");
+    }
+    uint64_t out[64] = {0};
+    size_t count = 0;
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_roots_mod_p(p, coeffs, coeffs_size, out, (coeffs_size > 0 ? coeffs_size - 1 : 0), &count, &detail), &detail);
+    mxArray *result = column(pack_uint64_t(out[0]), count);
+    for (mwIndex element = 0; element < count; ++element) {
+        set_column(result, element, pack_uint64_t(out[element]));
+    }
+    return result;
+}
+static mxArray *call_hensel_lift(const mxArray **args, mwIndex index) {
+    require_scalar(args[0]);
+    uint64_t p = (uint64_t)read_number(args[0], index, "uint64_t");
+    int64_t coeffs[64] = {0};
+    const size_t coeffs_size = slice_length(args[1]);
+    for (mwIndex element = 0; element < coeffs_size; ++element) {
+        coeffs[element] = (int64_t)read_number(args[1], element, "int64_t");
+    }
+    require_scalar(args[2]);
+    uint64_t a0 = (uint64_t)read_number(args[2], index, "uint64_t");
+    require_scalar(args[3]);
+    uint32_t prec = (uint32_t)read_number(args[3], index, "uint32_t");
+    rm_padic_value out = {0};
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_hensel_lift(p, coeffs, coeffs_size, a0, prec, &out, &detail), &detail);
+    return pack_rm_padic_value(out);
+}
+static mxArray *call_simple_roots(const mxArray **args, mwIndex index) {
+    require_scalar(args[0]);
+    uint64_t p = (uint64_t)read_number(args[0], index, "uint64_t");
+    int64_t coeffs[64] = {0};
+    const size_t coeffs_size = slice_length(args[1]);
+    for (mwIndex element = 0; element < coeffs_size; ++element) {
+        coeffs[element] = (int64_t)read_number(args[1], element, "int64_t");
+    }
+    require_scalar(args[2]);
+    uint32_t prec = (uint32_t)read_number(args[2], index, "uint32_t");
+    rm_padic_value out[64] = {0};
+    size_t count = 0;
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_simple_roots(p, coeffs, coeffs_size, prec, out, (coeffs_size > 0 ? coeffs_size - 1 : 0), &count, &detail), &detail);
+    mxArray *result = column(pack_rm_padic_value(out[0]), count);
+    for (mwIndex element = 0; element < count; ++element) {
+        set_column(result, element, pack_rm_padic_value(out[element]));
+    }
+    return result;
 }
 static mxArray *call_error_kind(const mxArray **args, mwIndex index) {
     int32_t code = (int32_t)read_number(args[0], index, "int32_t");
@@ -197,6 +280,113 @@ static mxArray *call_error_kind_name(const mxArray **args, mwIndex index) {
 static mxArray *call_version(const mxArray **args, mwIndex index) {
     (void)args; (void)index;
     return mxCreateString(rm_padic_version());
+}
+static mxArray *call_mahler_coefficients(const mxArray **args, mwIndex index) {
+    rm_padic_value values[64] = {0};
+    const size_t values_size = slice_length(args[0]);
+    for (mwIndex element = 0; element < values_size; ++element) {
+        values[element] = read_value(args[0], element);
+    }
+    rm_padic_value out[64] = {0};
+    size_t count = 0;
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_mahler_coefficients(values, values_size, out, values_size, &count, &detail), &detail);
+    mxArray *result = column(pack_rm_padic_value(out[0]), count);
+    for (mwIndex element = 0; element < count; ++element) {
+        set_column(result, element, pack_rm_padic_value(out[element]));
+    }
+    return result;
+}
+static mxArray *call_mahler_values(const mxArray **args, mwIndex index) {
+    rm_padic_value values[64] = {0};
+    const size_t values_size = slice_length(args[0]);
+    for (mwIndex element = 0; element < values_size; ++element) {
+        values[element] = read_value(args[0], element);
+    }
+    rm_padic_value out[64] = {0};
+    size_t count = 0;
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_mahler_values(values, values_size, out, values_size, &count, &detail), &detail);
+    mxArray *result = column(pack_rm_padic_value(out[0]), count);
+    for (mwIndex element = 0; element < count; ++element) {
+        set_column(result, element, pack_rm_padic_value(out[element]));
+    }
+    return result;
+}
+static mxArray *call_hensel_lift_general(const mxArray **args, mwIndex index) {
+    require_scalar(args[0]);
+    uint64_t p = (uint64_t)read_number(args[0], index, "uint64_t");
+    int64_t coeffs[64] = {0};
+    const size_t coeffs_size = slice_length(args[1]);
+    for (mwIndex element = 0; element < coeffs_size; ++element) {
+        coeffs[element] = (int64_t)read_number(args[1], element, "int64_t");
+    }
+    require_scalar(args[2]);
+    uint64_t a0 = (uint64_t)read_number(args[2], index, "uint64_t");
+    require_scalar(args[3]);
+    uint32_t k = (uint32_t)read_number(args[3], index, "uint32_t");
+    require_scalar(args[4]);
+    uint32_t prec = (uint32_t)read_number(args[4], index, "uint32_t");
+    rm_padic_value out = {0};
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_hensel_lift_general(p, coeffs, coeffs_size, a0, k, prec, &out, &detail), &detail);
+    return pack_rm_padic_value(out);
+}
+static mxArray *call_newton_polygon(const mxArray **args, mwIndex index) {
+    require_scalar(args[0]);
+    uint64_t p = (uint64_t)read_number(args[0], index, "uint64_t");
+    int64_t coeffs[64] = {0};
+    const size_t coeffs_size = slice_length(args[1]);
+    for (mwIndex element = 0; element < coeffs_size; ++element) {
+        coeffs[element] = (int64_t)read_number(args[1], element, "int64_t");
+    }
+    rm_padic_vertex out[64] = {0};
+    size_t count = 0;
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_newton_polygon(p, coeffs, coeffs_size, out, coeffs_size, &count, &detail), &detail);
+    mxArray *result = column(pack_rm_padic_vertex(out[0]), count);
+    for (mwIndex element = 0; element < count; ++element) {
+        set_column(result, element, pack_rm_padic_vertex(out[element]));
+    }
+    return result;
+}
+static mxArray *call_root_valuations(const mxArray **args, mwIndex index) {
+    require_scalar(args[0]);
+    uint64_t p = (uint64_t)read_number(args[0], index, "uint64_t");
+    int64_t coeffs[64] = {0};
+    const size_t coeffs_size = slice_length(args[1]);
+    for (mwIndex element = 0; element < coeffs_size; ++element) {
+        coeffs[element] = (int64_t)read_number(args[1], element, "int64_t");
+    }
+    rm_padic_root_valuation out[64] = {0};
+    size_t count = 0;
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_root_valuations(p, coeffs, coeffs_size, out, coeffs_size, &count, &detail), &detail);
+    mxArray *result = column(pack_rm_padic_root_valuation(out[0]), count);
+    for (mwIndex element = 0; element < count; ++element) {
+        set_column(result, element, pack_rm_padic_root_valuation(out[element]));
+    }
+    return result;
+}
+static mxArray *call_roots_in_zp(const mxArray **args, mwIndex index) {
+    require_scalar(args[0]);
+    uint64_t p = (uint64_t)read_number(args[0], index, "uint64_t");
+    int64_t coeffs[64] = {0};
+    const size_t coeffs_size = slice_length(args[1]);
+    for (mwIndex element = 0; element < coeffs_size; ++element) {
+        coeffs[element] = (int64_t)read_number(args[1], element, "int64_t");
+    }
+    require_scalar(args[2]);
+    uint32_t prec = (uint32_t)read_number(args[2], index, "uint32_t");
+    rm_padic_value out[64] = {0};
+    size_t count = 0;
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_roots_in_zp(p, coeffs, coeffs_size, prec, out, (coeffs_size > 0 ? coeffs_size - 1 : 0), &count, &detail), &detail);
+    mxArray *result = column(pack_rm_padic_value(out[0]), count);
+    for (mwIndex element = 0; element < count; ++element) {
+        set_column(result, element, pack_rm_padic_value(out[element]));
+    }
+    return result;
 }
 static mxArray *call_factorial_unit(const mxArray **args, mwIndex index) {
     uint64_t p = (uint64_t)read_number(args[0], index, "uint64_t");
@@ -288,42 +478,89 @@ static mxArray *call_square_class(const mxArray **args, mwIndex index) {
     check_status(rm_padic_square_class(&x, &out, &detail), &detail);
     return pack_rm_padic_int128(out);
 }
+static mxArray *call_form_discriminant(const mxArray **args, mwIndex index) {
+    rm_padic_value diag[64] = {0};
+    const size_t diag_size = slice_length(args[0]);
+    for (mwIndex element = 0; element < diag_size; ++element) {
+        diag[element] = read_value(args[0], element);
+    }
+    rm_padic_int128 out = {0};
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_form_discriminant(diag, diag_size, &out, &detail), &detail);
+    return pack_rm_padic_int128(out);
+}
+static mxArray *call_hasse_invariant(const mxArray **args, mwIndex index) {
+    rm_padic_value diag[64] = {0};
+    const size_t diag_size = slice_length(args[0]);
+    for (mwIndex element = 0; element < diag_size; ++element) {
+        diag[element] = read_value(args[0], element);
+    }
+    int32_t out = {0};
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_hasse_invariant(diag, diag_size, &out, &detail), &detail);
+    return pack_int32_t(out);
+}
+static mxArray *call_is_isotropic(const mxArray **args, mwIndex index) {
+    rm_padic_value diag[64] = {0};
+    const size_t diag_size = slice_length(args[0]);
+    for (mwIndex element = 0; element < diag_size; ++element) {
+        diag[element] = read_value(args[0], element);
+    }
+    int32_t out = {0};
+    rm_padic_error_detail detail = {0};
+    check_status(rm_padic_is_isotropic(diag, diag_size, &out, &detail), &detail);
+    return pack_int32_t(out);
+}
 static const entry entries[] = {
-    {"add", 2, call_add},
-    {"sub", 2, call_sub},
-    {"mul", 2, call_mul},
-    {"div", 2, call_div},
-    {"neg", 1, call_neg},
-    {"inverse", 1, call_inverse},
-    {"log", 1, call_log},
-    {"exp", 1, call_exp},
-    {"morita_gamma", 1, call_morita_gamma},
-    {"sqrt", 1, call_sqrt},
-    {"pow", 2, call_pow},
-    {"is_square", 1, call_is_square},
-    {"teichmuller", 3, call_teichmuller},
-    {"from_integer", 3, call_from_integer},
-    {"from_rational", 4, call_from_rational},
-    {"new", 4, call_new},
-    {"zero", 2, call_zero},
-    {"valuation", 2, call_valuation},
-    {"rational_valuation", 3, call_rational_valuation},
-    {"factorial_valuation", 2, call_factorial_valuation},
-    {"binomial_valuation", 3, call_binomial_valuation},
-    {"padic_abs", 3, call_padic_abs},
-    {"to_rational", 1, call_to_rational},
-    {"error_kind", 1, call_error_kind},
-    {"error_kind_name", 1, call_error_kind_name},
-    {"version", 0, call_version},
-    {"factorial_unit", 3, call_factorial_unit},
-    {"factorial_padic", 3, call_factorial_padic},
-    {"binomial_padic", 4, call_binomial_padic},
-    {"principal_unit", 1, call_principal_unit},
-    {"unit_power", 2, call_unit_power},
-    {"principal_root", 2, call_principal_root},
-    {"nth_root_count", 2, call_nth_root_count},
-    {"is_nth_power", 2, call_is_nth_power},
-    {"nth_root", 2, call_nth_root},
-    {"hilbert_symbol", 2, call_hilbert_symbol},
-    {"square_class", 1, call_square_class},
+    {"add", 2, 0, call_add},
+    {"sub", 2, 0, call_sub},
+    {"mul", 2, 0, call_mul},
+    {"div", 2, 0, call_div},
+    {"neg", 1, 0, call_neg},
+    {"inverse", 1, 0, call_inverse},
+    {"log", 1, 0, call_log},
+    {"exp", 1, 0, call_exp},
+    {"morita_gamma", 1, 0, call_morita_gamma},
+    {"sqrt", 1, 0, call_sqrt},
+    {"pow", 2, 0, call_pow},
+    {"is_square", 1, 0, call_is_square},
+    {"teichmuller", 3, 0, call_teichmuller},
+    {"from_integer", 3, 0, call_from_integer},
+    {"from_rational", 4, 0, call_from_rational},
+    {"new", 4, 0, call_new},
+    {"zero", 2, 0, call_zero},
+    {"valuation", 2, 0, call_valuation},
+    {"rational_valuation", 3, 0, call_rational_valuation},
+    {"factorial_valuation", 2, 0, call_factorial_valuation},
+    {"binomial_valuation", 3, 0, call_binomial_valuation},
+    {"padic_abs", 3, 0, call_padic_abs},
+    {"digits", 1, 1, call_digits},
+    {"from_digits", 3, 1, call_from_digits},
+    {"to_rational", 1, 0, call_to_rational},
+    {"roots_mod_p", 2, 1, call_roots_mod_p},
+    {"hensel_lift", 4, 1, call_hensel_lift},
+    {"simple_roots", 3, 1, call_simple_roots},
+    {"error_kind", 1, 0, call_error_kind},
+    {"error_kind_name", 1, 0, call_error_kind_name},
+    {"version", 0, 0, call_version},
+    {"mahler_coefficients", 1, 1, call_mahler_coefficients},
+    {"mahler_values", 1, 1, call_mahler_values},
+    {"hensel_lift_general", 5, 1, call_hensel_lift_general},
+    {"newton_polygon", 2, 1, call_newton_polygon},
+    {"root_valuations", 2, 1, call_root_valuations},
+    {"roots_in_zp", 3, 1, call_roots_in_zp},
+    {"factorial_unit", 3, 0, call_factorial_unit},
+    {"factorial_padic", 3, 0, call_factorial_padic},
+    {"binomial_padic", 4, 0, call_binomial_padic},
+    {"principal_unit", 1, 0, call_principal_unit},
+    {"unit_power", 2, 0, call_unit_power},
+    {"principal_root", 2, 0, call_principal_root},
+    {"nth_root_count", 2, 0, call_nth_root_count},
+    {"is_nth_power", 2, 0, call_is_nth_power},
+    {"nth_root", 2, 0, call_nth_root},
+    {"hilbert_symbol", 2, 0, call_hilbert_symbol},
+    {"square_class", 1, 0, call_square_class},
+    {"form_discriminant", 1, 1, call_form_discriminant},
+    {"hasse_invariant", 1, 1, call_hasse_invariant},
+    {"is_isotropic", 1, 1, call_is_isotropic},
 };
