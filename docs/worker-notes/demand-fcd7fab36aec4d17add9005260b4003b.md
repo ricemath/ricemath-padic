@@ -17,3 +17,4 @@ Writable cache resolves Go static analysis: staticcheck and golangci-lint pass w
 Go race tests and benchmarks pass; cross-build checks are running. No further source edits needed; the sole known XLL execution blocker remains Wine runtime-directory permissions.
 Go cross builds passed. Perl syntax and perlcritic checks pass; perltidy and Perl tests are next. No out-of-scope source changes introduced.
 Perl fixture replay passes arithmetic, conversion, Hensel and roots so far. Full gate still active; the unchanged Wine harness is compiled but cannot start within the runtime-directory restriction.
+Perl: all 6291 tests pass. WebAssembly: 6821 fixture rows match bit-for-bit. Python lint passes; full gate has reached Python package tests before MATLAB, Excel and XLL.
