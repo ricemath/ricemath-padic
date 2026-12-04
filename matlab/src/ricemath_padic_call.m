@@ -9,20 +9,12 @@ function [result, err] = ricemath_padic_call(name, varargin)
     shape = 0;
     for index = 1:numel(varargin)
         value = varargin{index};
-        if ~isstruct(value)
-            if ~isnumeric(value) || ~isreal(value) || issparse(value)
-                error('ricemath:padic:invalid_input', 'Expected real full numeric inputs');
-            end
-            if ~isinteger(value)
-                varargin{index} = double(value);
-            end
-        end
+        varargin{index} = numeric_input(value);
         if ~vector_call
             shape = bsxfun(@plus, shape, zeros(size(value)));
         end
     end
-    if vector_call
-    else
+    if ~vector_call
         for index = 1:numel(varargin)
             dimensions = size(varargin{index});
             dimensions(end + 1:ndims(shape)) = 1;
@@ -31,10 +23,7 @@ function [result, err] = ricemath_padic_call(name, varargin)
     end
     [result, err] = ricemath_padic_mex(name, varargin{:});
     if ~isempty(err)
-        err.message = [strrep(err.kind_name, '_', ' '), ': ', err.reason];
-        if strcmp(err.kind_name, 'invalid_input')
-            err.message = ['invalid input ', err.field, ': ', err.reason];
-        end
+        err.message = error_message(err);
         if nargout < 2
             error(['ricemath:padic:', err.kind_name], '%s', err.message);
         end
@@ -42,5 +31,25 @@ function [result, err] = ricemath_padic_call(name, varargin)
     end
     if ~vector_call && iscell(result) && ~strcmp(name, 'functions')
         result = reshape([result{:}], size(shape));
+    end
+end
+
+function message = error_message(err)
+    % Match the Rust Display words, retaining the C field and reason verbatim.
+    message = [strrep(err.kind_name, '_', ' '), ': ', err.reason];
+    if strcmp(err.kind_name, 'invalid_input')
+        message = ['invalid input ', err.field, ': ', err.reason];
+    end
+end
+
+function value = numeric_input(value)
+    % Keep integer arrays exact; ordinary real numeric arrays use doubles.
+    if ~isstruct(value)
+        if ~isnumeric(value) || ~isreal(value) || issparse(value)
+            error('ricemath:padic:invalid_input', 'Expected real full numeric inputs');
+        end
+        if ~isinteger(value)
+            value = double(value);
+        end
     end
 end
