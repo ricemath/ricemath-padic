@@ -12,7 +12,7 @@ function test_docs(document)
     marker = '<!-- expected output of matlab/examples/example.m -->';
     block = regexp(document, [marker, '\s+```text\n(.*?)```'], 'tokens', 'once');
     assert(~isempty(block), 'Missing documented output');
-    actual = evalc(script);
+    actual = example_output(script);
     expected = strsplit(block{1}, '\n', 'collapsedelimiters', false);
     lines = strsplit(actual, '\n', 'collapsedelimiters', false);
     for line = 1:max(numel(lines), numel(expected))
@@ -31,6 +31,11 @@ function test_docs(document)
         assert(~isempty(strfind(document, ['ricemath.padic.', name{1}, '('])), ...
                ['Undocumented MATLAB function: ', name{1}]);
     end
+end
+
+function output = example_output(script)
+    % Keep example variables separate from the document check's workspace.
+    output = evalc(script);
 end
 
 %!test
