@@ -217,9 +217,14 @@ func TestConcurrentDetails(t *testing.T) {
 				if got != want || errorText(err) != errorText(we) {
 					t.Errorf("worker %d: %v", i, err)
 				}
-				c := [][4]int64{{4, 0, 1, 1}, {5, 1<<31 - 1, 1, 1}, {5, 0, 1, 0}, {5, 0, 5, 1}}[i%4]
-				_, err = NewPadic(uint64(c[0]), int32(c[1]), uint64(c[2]), uint32(c[3]))
-				_, we = padic.NewPadic(uint64(c[0]), int32(c[1]), uint64(c[2]), uint32(c[3]))
+				c := []struct {
+					p    uint64
+					val  int32
+					unit uint64
+					prec uint32
+				}{{4, 0, 1, 1}, {5, 1<<31 - 1, 1, 1}, {5, 0, 1, 0}, {5, 0, 5, 1}}[i%4]
+				_, err = NewPadic(c.p, c.val, c.unit, c.prec)
+				_, we = padic.NewPadic(c.p, c.val, c.unit, c.prec)
 				if errorText(err) != errorText(we) {
 					t.Errorf("worker %d: %v", i, err)
 				}
