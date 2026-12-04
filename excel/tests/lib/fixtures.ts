@@ -12,7 +12,8 @@ export type ResultLine = Readonly<{
 const view = new DataView(new ArrayBuffer(8));
 export const toNumber = (bits: bigint): number => (view.setBigUint64(0, bits), view.getFloat64(0));
 export const fromNumber = (x: number): bigint => (view.setFloat64(0, x), view.getBigUint64(0));
-export const hex = (bits: bigint): string => BigInt.asUintN(64, bits).toString(16).padStart(16, "0");
+export const hex = (bits: bigint): string =>
+  BigInt.asUintN(64, bits).toString(16).padStart(16, "0");
 /** A `-` field is none; it is never parsed as hex. */
 const words = (f = "-"): bigint[] => (f === "-" ? [] : f.split(",").map((h) => BigInt(`0x${h}`)));
 /** Tab fields of a file; empty and `#` lines are skipped. */
