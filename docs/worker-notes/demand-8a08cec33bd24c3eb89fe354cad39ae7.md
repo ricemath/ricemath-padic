@@ -8,3 +8,4 @@ Gate Rust tests and doctests passed; validation report and remaining binding che
 Full gate stopped only at staticcheck cache writes outside the sandbox. Rerun with XDG_CACHE_HOME and Go lint caches in a writable temporary directory; no repository configuration change.
 - 2026-12-04T21:13:46Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-8a08cec33bd24c3eb89fe354cad39ae7.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
 Gate rerun uses temporary writable caches and has passed Rust tests again; remaining checks continue. No code or API table changes were needed for the budget fix.
+Writable-cache rerun passed Go lint, race tests and cross builds; Perl and later binding checks now run. The sandbox cache failure is resolved without changing tracked configuration.
