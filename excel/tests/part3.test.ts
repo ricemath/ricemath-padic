@@ -59,7 +59,8 @@ await test("Given part 3 inputs, when dispatched, then wrapper values match exac
       const member = name.replace(/_([a-z])/gu, (_, c: string): string => c.toUpperCase());
       const dispatch = Reflect.get(fn, name) as (...a: unknown[]) => unknown;
       assert.equal(typeof dispatch, "function", `missing ${member}`);
-      assert.deepEqual(dispatch(...args), excel(module.f64.call(name, native)), name);
+      const wrapper = Reflect.get(module.f64, member) as (...a: unknown[]) => Result;
+      assert.deepEqual(dispatch(...args), excel(wrapper(...native)), name);
     }
   }
 });
