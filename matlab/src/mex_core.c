@@ -1,0 +1,139 @@
+/* MATLAB/Octave gateway. Copyright (c) 2026 Kevin J. Rice */
+#include "mex.h"
+#include "ricemath_padic.h"
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct entry {
+    const char *name;
+    int count;
+    mxArray *(*call)(const mxArray **args, mwIndex index);
+} entry;
+
+static void invalid(const char *reason) {
+    mexErrMsgIdAndTxt("ricemath:padic:invalid_input", "%s", reason);
+    abort();
+}
+static mwIndex offset(const mxArray *arg, mwIndex index) {
+    return mxGetNumberOfElements(arg) == 1 ? 0 : index;
+}
+static double read_number(const mxArray *arg, mwIndex index, const char *type) {
+    if (!mxIsDouble(arg) || mxIsComplex(arg) || mxIsSparse(arg)) {
+        invalid("Expected a real full double array");
+    }
+    const double value = mxGetPr(arg)[offset(arg, index)];
+    double lower = -9007199254740991.0;
+    double upper = 9007199254740991.0;
+    if (strcmp(type, "uint64_t") == 0) { lower = 0; }
+    if (strcmp(type, "uint32_t") == 0) { lower = 0; upper = 4294967295.0; }
+    if (strcmp(type, "int32_t") == 0) { lower = -2147483648.0; upper = 2147483647.0; }
+    if (!isfinite(value) || trunc(value) != value || value < lower || value > upper) {
+        invalid("Integer outside the exact input range");
+    }
+    return value;
+}
+static const mxArray *field(const mxArray *arg, mwIndex index, const char *name) {
+    const mxArray *value = mxGetField(arg, offset(arg, index), name);
+    if (value == NULL || mxGetNumberOfElements(value) != 1) { invalid("Missing scalar C field"); }
+    return value;
+}
+static uint64_t read_unsigned(const mxArray *arg) {
+    if (mxIsUint64(arg) && !mxIsComplex(arg)) { return *(const uint64_t *)mxGetData(arg); }
+    return (uint64_t)read_number(arg, 0, "uint64_t");
+}
+static rm_padic_value read_value(const mxArray *arg, mwIndex index) {
+    if (!mxIsStruct(arg)) { invalid("Expected a p-adic struct"); }
+    rm_padic_value value = {0};
+    value.p = read_unsigned(field(arg, index, "p"));
+    value.unit = read_unsigned(field(arg, index, "unit"));
+    value.val = (int32_t)read_number(field(arg, index, "val"), 0, "int32_t");
+    value.prec = (uint32_t)read_number(field(arg, index, "prec"), 0, "uint32_t");
+    return value;
+}
+static rm_padic_int128 read_wide(const mxArray *arg, mwIndex index) {
+    if (mxIsStruct(arg)) {
+        const rm_padic_int128 value = {read_unsigned(field(arg, index, "lo")),
+                                      read_unsigned(field(arg, index, "hi"))};
+        return value;
+    }
+    return rm_padic_int128_from_i64((int64_t)read_number(arg, index, "int64_t"));
+}
+static mxArray *pack_uint64_t(uint64_t value) {
+    mxArray *result = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+    *(uint64_t *)mxGetData(result) = value;
+    return result;
+}
+static mxArray *pack_int32_t(int32_t value) { return mxCreateDoubleScalar((double)value); }
+static mxArray *pack_uint32_t(uint32_t value) { return mxCreateDoubleScalar((double)value); }
+static mxArray *pack_rm_padic_value(rm_padic_value value) {
+    const char *names[] = {"p", "unit", "val", "prec"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, names);
+    mxSetField(result, 0, "p", pack_uint64_t(value.p));
+    mxSetField(result, 0, "unit", pack_uint64_t(value.unit));
+    mxSetField(result, 0, "val", pack_int32_t(value.val));
+    mxSetField(result, 0, "prec", pack_uint32_t(value.prec));
+    return result;
+}
+static mxArray *pack_rm_padic_int128(rm_padic_int128 value) {
+    const char *names[] = {"lo", "hi"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, names);
+    mxSetField(result, 0, "lo", pack_uint64_t(value.lo));
+    mxSetField(result, 0, "hi", pack_uint64_t(value.hi));
+    return result;
+}
+static mxArray *pack_pair(mxArray *numerator, mxArray *denominator) {
+    const char *names[] = {"out_num", "out_den"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, names);
+    mxSetField(result, 0, "out_num", numerator);
+    mxSetField(result, 0, "out_den", denominator);
+    return result;
+}
+static void check_status(int32_t code, const rm_padic_error_detail *detail) {
+    if (code != 0) {
+        char identifier[80];
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:padic:%s",
+                       rm_padic_error_kind_name(code));
+        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+    }
+}
+#include "ricemath_padic_mex_table.h"
+
+static mxArray *invoke(const char *name, int nrhs, const mxArray *prhs[]) {
+    const entry *selected = NULL;
+    for (size_t index = 0; index < sizeof(entries) / sizeof(entries[0]); ++index) {
+        if (strcmp(name, entries[index].name) == 0) { selected = &entries[index]; break; }
+    }
+    if (selected == NULL || selected->count != nrhs - 1) { invalid("Unknown name or arity"); }
+    mwSize length = 1;
+    for (int arg = 1; arg < nrhs; ++arg) {
+        if (mxGetNumberOfElements(prhs[arg]) != 1) { length = mxGetNumberOfElements(prhs[arg]); }
+    }
+    for (int arg = 1; arg < nrhs; ++arg) {
+        const mwSize size = mxGetNumberOfElements(prhs[arg]);
+        if (size != 1 && size != length) { invalid("Input shapes must agree"); }
+    }
+    mxArray *result = mxCreateCellMatrix(1, length);
+    for (mwIndex index = 0; index < length; ++index) {
+        mxSetCell(result, index, selected->call(prhs + 1, index));
+    }
+    return result;
+}
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+    char name[80];
+    if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) ||
+        mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("Expected a function name"); }
+    mxArray *result = NULL;
+    if (strcmp(name, "functions") == 0 && nrhs == 1) {
+        const size_t count = sizeof(entries) / sizeof(entries[0]);
+        result = mxCreateCellMatrix(1, count);
+        for (size_t index = 0; index < count; ++index) {
+            mxSetCell(result, index, mxCreateString(entries[index].name));
+        }
+    } else if (strcmp(name, "version") == 0 && nrhs == 1) {
+        result = mxCreateString(rm_padic_version());
+    } else { result = invoke(name, nrhs, prhs); }
+    if (nlhs == 1) { plhs[0] = result; } else { mxDestroyArray(result); }
+}
