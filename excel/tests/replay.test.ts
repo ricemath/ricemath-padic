@@ -11,7 +11,8 @@ import type { ResultLine } from "./lib/fixtures.ts";
 type Cell = number | string;
 type Result = Cell | boolean | Row;
 type Words = readonly bigint[];
-const results = process.env.RICEMATH_PADIC_RESULTS ?? assert.fail("RICEMATH_PADIC_RESULTS is unset");
+const results =
+  process.env.RICEMATH_PADIC_RESULTS ?? assert.fail("RICEMATH_PADIC_RESULTS is unset");
 const wasm = process.env.RICEMATH_PADIC_WASM ?? assert.fail("RICEMATH_PADIC_WASM is unset");
 const module = await load(await readFile(wasm));
 setEngine(module);
@@ -45,35 +46,14 @@ const bound: Record<string, (a: Words) => Result> = {
   roots_in_zp: (a) => fn.roots_in_zp(pu(a), col(a, 2), small(a, 1)),
   teichmuller: (a) => fn.teichmuller(pu(a), num(at(a, 1)), small(a, 2)),
 };
-type Any = (...a: never[]) => Result;
-type Make = (f: Any) => (a: Words) => Result;
-const group = (names: string[], make: Make): void => {
-  for (const n of names) bound[n] = make(fn[n as keyof typeof fn]);
+type Any = (...x: unknown[]) => Result;
+const group = (names: string[], args: (a: Words) => unknown[]): void => {
+  for (const n of names) bound[n] = (a): Result => (fn[n as keyof typeof fn] as Any)(...args(a));
 };
-group(
-  ["add", "sub", "mul", "div", "hilbert_symbol"],
-  (f) =>
-    (a): Result =>
-      f(padic(a, 0), padic(a, 4)),
-);
-group(
-  ["neg", "inverse", "digits", "to_rational", "sqrt", "is_square"],
-  (f) =>
-    (a): Result =>
-      f(padic(a, 0)),
-);
-group(
-  ["mahler_coefficients", "mahler_values"],
-  (f) =>
-    (a): Result =>
-      f(padics(a)),
-);
-group(
-  ["roots_mod_p", "newton_polygon", "root_valuations"],
-  (f) =>
-    (a): Result =>
-      f(pu(a), col(a, 1)),
-);
+group(["add", "sub", "mul", "div", "hilbert_symbol"], (a) => [padic(a, 0), padic(a, 4)]);
+group(["neg", "inverse", "digits", "to_rational", "sqrt", "is_square"], (a) => [padic(a, 0)]);
+group(["mahler_coefficients", "mahler_values"], (a) => [padics(a)]);
+group(["roots_mod_p", "newton_polygon", "root_valuations"], (a) => [pu(a), col(a, 1)]);
 const f64 = (n: Cell | undefined): string => hex(fromNumber(Number(n)));
 const u64 = (c: Cell | undefined): string => hex(BigInt(c ?? 0));
 const PADIC = new Set(["add", "sub", "mul", "neg", "div", "inverse", "pow", "sqrt", "teichmuller"]);
