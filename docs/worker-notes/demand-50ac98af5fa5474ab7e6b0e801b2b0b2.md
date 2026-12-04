@@ -15,3 +15,4 @@ Full gate continues through existing validation checks; focused cgo replay, race
 The gate reached Go lint, then staticcheck failed on a read-only external cache; rerunning with STATICCHECK_CACHE and GOLANGCI_LINT_CACHE set to writable /tmp paths, without changing the gate.
 Gate rerun continues with writable lint caches; no further source changes, and prior fixture and race agreement remain green.
 Gate rerun continues with writable lint caches; no further source changes, and prior fixture and race agreement remain green.
+Gate rerun continues with writable lint caches; no further source changes, and prior fixture and race agreement remain green.
