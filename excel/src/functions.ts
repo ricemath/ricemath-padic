@@ -63,6 +63,7 @@ const cells = (r: Row, min: bigint, max: bigint): bigint[] =>
 const poly = (r: Row): bigint[] => cells(r, -I64, I64 - 1n);
 const u64 = (v: Num): bigint => whole(v, "u64", 0n, U64);
 const big = (v: Num): bigint => whole(v, "big", -I128, I128 - 1n);
+const val30 = (v: Num): number => Number(whole(v, "val", -(1n << 30n), 1n << 30n));
 const padics = (r: Row): Padic[] => r.map((row) => fromRow([row], "values"));
 const text = (n: bigint): Num => (BigInt.asIntN(54, n) === n ? Number(n) : n.toString());
 const column = (v: readonly bigint[]): Row => v.map((n): Num[] => [text(n)]);
@@ -139,15 +140,7 @@ export function digits(x: Row): Row {
  * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
  */
 export function from_digits(p: Num, val: Num, digits: Row): Row {
-  return call(() =>
-    toRow(
-      F().fromDigits(
-        prime(p),
-        Number(whole(val, "val", -(1n << 30n), 1n << 30n)),
-        cells(digits, 0n, U64),
-      ),
-    ),
-  );
+  return call(() => toRow(F().fromDigits(prime(p), val30(val), cells(digits, 0n, U64))));
 }
 /**
  * Rational number [num, den] that the p-adic number represents.
@@ -156,10 +149,11 @@ export function from_digits(p: Num, val: Num, digits: Row): Row {
  * @returns Dimensionless row [num, den]; large integers are digit text.
  */
 export function to_rational(x: Row): Row {
-  return call(() => {
-    const [num, den] = F().toRational(px(x));
-    return [[text(num), text(den)]];
-  });
+  return call(() => [
+    F()
+      .toRational(px(x))
+      .map((n) => text(n)),
+  ]);
 }
 /**
  * Mahler coefficients of a function given by its values at 0, 1, 2, and so on.
@@ -238,7 +232,7 @@ export function newton_polygon(p: Num, coeffs: Row): Row {
   return call(() =>
     F()
       .newtonPolygon(prime(p), poly(coeffs))
-      .map((v): Num[] => [v.degree, v.valuation]),
+      .map((v) => [v.degree, v.valuation]),
   );
 }
 /**
@@ -252,7 +246,7 @@ export function root_valuations(p: Num, coeffs: Row): Row {
   return call(() =>
     F()
       .rootValuations(prime(p), poly(coeffs))
-      .map((v): Num[] => [text(v.numerator), text(v.denominator), v.multiplicity]),
+      .map((v) => [text(v.numerator), text(v.denominator), v.multiplicity]),
   );
 }
 /**

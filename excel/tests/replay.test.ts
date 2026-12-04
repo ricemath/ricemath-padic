@@ -11,10 +11,8 @@ import type { ResultLine } from "./lib/fixtures.ts";
 type Cell = number | string;
 type Result = Cell | boolean | Row;
 type Words = readonly bigint[];
-const results = process.env.RICEMATH_PADIC_RESULTS;
-assert.ok(results, "RICEMATH_PADIC_RESULTS must name the fixture results file");
-const wasm = process.env.RICEMATH_PADIC_WASM;
-assert.ok(wasm, "RICEMATH_PADIC_WASM must name the wasm module");
+const results = process.env.RICEMATH_PADIC_RESULTS ?? assert.fail("RICEMATH_PADIC_RESULTS is unset");
+const wasm = process.env.RICEMATH_PADIC_WASM ?? assert.fail("RICEMATH_PADIC_WASM is unset");
 const module = await load(await readFile(wasm));
 setEngine(module);
 
