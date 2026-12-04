@@ -45,6 +45,12 @@ const ITEM3_STEPS = [
   'WebAssembly: example of docs/wasm.md, output as in the document',
   'Python: ruff check and ruff format --check (python/)',
   'Python: package tests under pytest (ctypes over the C library)',
+  'Excel: functions.json matches the JSDoc',
+  'Excel: tsc --strict --noEmit',
+  'Excel: eslint (typescript-eslint strict) and prettier --check',
+  'Excel: manifest check',
+  'Excel: custom functions under Node over the wasm module',
+  'Excel: add-in build',
 ];
 
 function checkWorkflowDir(dir) {
