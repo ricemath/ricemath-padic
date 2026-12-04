@@ -1,10 +1,10 @@
 /* Given an Excel host, when loaded, then registration and C arithmetic agree. */
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_padic.h"
 #include <stdio.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #include <string.h>
 static unsigned registrations;
 static int failures;
@@ -26,8 +26,8 @@ int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
 #define UDF(c, id, shape, help) \
         if (text_is(args[1], "xll_" #c)) { \
             check((registrations & (1U << index)) == 0); registrations |= 1U << index; \
-            check(text_is(args[2], shape##_TYPE) && text_is(args[3], "PADIC." #id)); \
-            check(text_is(args[6], "ricemath padic") && text_is(args[9], help)); \
+            check(text_is(args[2], shape##_TYPE)); check(text_is(args[3], "PADIC." #id)); \
+            check(text_is(args[6], "ricemath padic")); check(text_is(args[9], help)); \
             out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess; } ++index;
 #include "udf_list.h"
 #undef UDF
@@ -47,7 +47,9 @@ static void same(const XLOPER12 *actual, const rm_padic_value *expected) {
     const double numbers[] = {(double)expected->p, (double)expected->val, (double)expected->unit, (double)expected->prec};
     for (size_t i = 0; i < 4; ++i) {
         check(actual->val.array.lparray[i].xltype == xltypeNum);
-        check(memcmp(&actual->val.array.lparray[i].val.num, &numbers[i], sizeof(double)) == 0);
+        uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+        memcpy(&actual_bits, &actual->val.array.lparray[i].val.num, sizeof(actual_bits));
+        memcpy(&expected_bits, &numbers[i], sizeof(expected_bits)); check(actual_bits == expected_bits);
     }
 }
 int main(int argc, char **argv) {
