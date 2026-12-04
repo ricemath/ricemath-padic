@@ -13,3 +13,4 @@ Final gate continues through the standard and no_std Rust suites; no source chan
 The writable cache resolved staticcheck; Go static analysis reports zero issues and the gate is running race tests. Windows compilation and static checks have passed; no harness execution or timing is represented as successful.
 Go race tests and cross builds passed. The unchanged gate is progressing through Perl checks, with the XLL implementation and regression harness complete on disk.
 Perl lint and formatting passed; fixture replay tests are progressing. Waiting for the remaining gate stages without changing unrelated project files or weakening required checks.
+Perl passed 6291 tests and WebAssembly replay matched 6821 rows bit-for-bit. Python wrapper tests are running; no extra implementation change is needed.
