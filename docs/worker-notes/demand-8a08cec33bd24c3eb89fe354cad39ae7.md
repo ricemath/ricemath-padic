@@ -10,3 +10,4 @@ Archive licence check exposed version suffix handling; fixed extraction path. Ch
 Package tests pass with archive licence equality, installed version, explicit child completion, and rejection before checkout directory creation. All new MATLAB files remain miss_hit clean.
 README diff against dependency head contains exactly one added MATLAB bullet. New MATLAB/package files total 231 lines, below 400. Rust, no_std, C and documentation gate stages passed; gate now checks other bindings.
 Gate stopped at staticcheck: default cache outside writable roots. Rerun with XDG_CACHE_HOME in the task temporary directory; no project configuration changes.
+Final implementation frozen: docs and negative output check pass; package version, copyright, licence archive, isolated install and checkout rejection pass. Waiting for full gate with writable cache.
