@@ -30,7 +30,7 @@ function [result, err] = ricemath_padic_call(name, varargin)
         return
     end
     if ~vector_call && iscell(result) && ~strcmp(name, 'functions')
-        result = reshape([result{:}], size(shape));
+        result = shape_result(result, size(shape), name);
     end
 end
 
@@ -51,5 +51,17 @@ function value = numeric_input(value)
         if ~isa(value, 'uint64') && ~isa(value, 'int64')
             value = double(value);
         end
+    end
+end
+
+function result = shape_result(result, shape, name)
+    % Keep each status name as one string rather than broadcasting its letters.
+    if strcmp(name, 'error_kind_name')
+        result = reshape(result, shape);
+        if isscalar(result)
+            result = result{1};
+        end
+    else
+        result = reshape([result{:}], shape);
     end
 end
