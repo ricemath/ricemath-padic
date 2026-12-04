@@ -10,3 +10,4 @@ Full gate stopped only at staticcheck cache writes outside the sandbox. Rerun wi
 Gate rerun uses temporary writable caches and has passed Rust tests again; remaining checks continue. No code or API table changes were needed for the budget fix.
 Writable-cache rerun passed Go lint, race tests and cross builds; Perl and later binding checks now run. The sandbox cache failure is resolved without changing tracked configuration.
 Perl lint passed and fixture tests continue. Combined adjacent API prose and inlined the temporary output path; task total is now 384 lines, leaving room for required progress notes.
+Existing Perl conversion, Hensel and root fixture tests passed; remaining fixture suites continue. No additional failure has appeared in the gate rerun.
