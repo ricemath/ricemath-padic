@@ -45,6 +45,41 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import pathlib
+import re
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: {message}")
+
+citation = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+zenodo = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+
+def citation_field(name):
+    values = re.findall(rf"^{re.escape(name)}: (.+)$", citation, re.MULTILINE)
+    require(len(values) == 1, f"CITATION.cff requires one {name}")
+    value = values[0]
+    return json.loads(value) if value.startswith('"') else value
+
+require(citation_field("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+title = citation_field("title")
+require(isinstance(title, str) and title.strip(), "CITATION.cff title must be nonempty")
+require(citation_field("license") == "MIT OR Apache-2.0", "CITATION.cff license must be MIT OR Apache-2.0")
+for field, value in re.findall(r'^\s*(?:-\s*)?(orcid|doi|date-released)\s*:\s*([^\n]*)$', citation, re.MULTILINE):
+    require(value.strip() == '""', f"CITATION.cff {field} must be absent or an empty string")
+require(zenodo.get("title") == title, ".zenodo.json title must match CITATION.cff")
+require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json license must be MIT OR Apache-2.0")
+for field in ("doi", "publication_date"):
+    require(zenodo.get(field) == "", f".zenodo.json {field} must be an empty string")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and creators, ".zenodo.json requires creators")
+for creator in creators:
+    require(creator.get("orcid") == "", ".zenodo.json creator orcid must be an empty string")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
