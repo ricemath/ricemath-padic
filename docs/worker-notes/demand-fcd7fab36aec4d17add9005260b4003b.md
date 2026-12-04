@@ -8,3 +8,5 @@ Windows compile and analyzers passed. Wine could not create its socket under rea
 Focused checks still clean; Wine initialization retry in progress. Full gate has passed prerequisites, fixtures, Rust lint and the core Rust suites so far.
 Correction: focused step is generating native fixture_results before starting Wine; no Wine process is running yet. Full gate Rust tests and doctests passed; continuing existing validation.
 Unsetting XDG_RUNTIME_DIR still selected read-only /run/user; retrying direct harness with XDG_RUNTIME_DIR=/tmp, using the generated results already present.
+Wine runtime selection ignores both unset and /tmp XDG_RUNTIME_DIR here; harness execution is blocked by the read-only /run/user/1001 sandbox. No project workaround or weakened gate added. Full gate continues through other language chains.
+Full gate stopped at Go staticcheck: default cache under home is read-only. Restarting the unchanged gate with XDG_CACHE_HOME in target/gate-cache. Wine remains blocked by its runtime socket path.
