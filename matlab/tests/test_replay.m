@@ -5,6 +5,7 @@ function test_replay()
     assert(~isempty(path), 'RICEMATH_PADIC_RESULTS must name the native results file');
     started = tic;
     rows = strsplit(strtrim(fileread(path)), '\n');
+    decoded = prepare_slots(rows);
     names = {'add', 'sub', 'mul', 'div', 'neg', 'inverse', 'log', 'exp', ...
              'morita_gamma', 'sqrt', 'pow', 'is_square', 'teichmuller', ...
              'from_integer', 'from_rational', 'new', 'zero', 'valuation', ...
@@ -33,7 +34,7 @@ function test_replay()
                 fprintf('MATLAB replay: %d rows in %.3g seconds\n', count, toc(started));
             end
             try
-                check_row(name, number, fields);
+                check_row(name, number, fields, decoded{line, 1}, decoded{line, 2});
             catch failure
                 differences{end + 1} = sprintf('line %d %s: %s', line, name, failure.message);
             end
@@ -57,9 +58,9 @@ function test_replay()
     assert(~isempty(ricemath.padic.version()));
 end
 
-function check_row(name, number, fields)
+function check_row(name, number, fields, input, expected)
     % Compare integer bit patterns directly, including all NaN payloads.
-    args = decode_args(number, slots(fields{5}));
+    args = decode_args(number, input);
     wrapper = str2func(['ricemath.padic.', name]);
     [result, err] = wrapper(args{:});
     status = 0;
@@ -72,7 +73,32 @@ function check_row(name, number, fields)
     end
     assert(status == str2double(fields{7}), 'status differs');
     assert(strcmp(field, fields{8}), 'detail field differs');
-    assert(isequal(pack_bits(result), slots(fields{6})), 'result bits differ');
+    assert(isequal(pack_bits(result), expected), 'result bits differ');
+end
+
+function decoded = prepare_slots(rows)
+    % Decode all wire integers together, then slice them by their source row.
+    texts = cell(numel(rows), 2);
+    counts = zeros(numel(rows), 2);
+    for line = 1:numel(rows)
+        if strncmp(rows{line}, sprintf('R\t'), 2)
+            fields = strsplit(rows{line}, '\t');
+            for column = 1:2
+                text = fields{column + 4};
+                if ~strcmp(text, '-')
+                    texts{line, column} = text;
+                    counts(line, column) = (numel(text) + 1) / 17;
+                end
+            end
+        end
+    end
+    bits = slots(strjoin(texts(~cellfun(@isempty, texts)), ','));
+    decoded = cell(size(texts));
+    offset = 0;
+    for index = 1:numel(texts)
+        decoded{index} = bits(offset + (1:counts(index)));
+        offset = offset + counts(index);
+    end
 end
 
 function bits = slots(text)
