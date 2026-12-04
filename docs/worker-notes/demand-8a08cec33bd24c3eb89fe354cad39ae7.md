@@ -13,3 +13,4 @@ Perl lint passed and fixture tests continue. Combined adjacent API prose and inl
 Existing Perl conversion, Hensel and root fixture tests passed; remaining fixture suites continue. No additional failure has appeared in the gate rerun.
 All 6291 Perl checks and the 6821-row WebAssembly replay passed. Gate reached Python binding tests; MATLAB lint/build/replay follows.
 Gate exited 0 with GATE GREEN, but its missing have helper skipped MATLAB. Run all MATLAB lint, gateway C lint, MEX build and Octave replay directly without editing the protected gate.
+Finished: task files reduced from 467 to 384 lines (400 including this record). GATE GREEN; separate MATLAB style/lint/metrics, gateway lint, MEX build and all Octave tests passed, including 6821 replay rows with zero differences.
