@@ -1,0 +1,4 @@
+Implement the Excel TypeScript engine, four arithmetic functions, and offline gate checks.
+Read the repository rules and wrapper API before writing dispatch tests first.
+Keep changes within the named task files plus this required worker record.
+Run focused Node tests, strict tools, and the complete project gate.
