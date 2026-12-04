@@ -19,3 +19,5 @@ Go cross builds passed. Perl syntax and perlcritic checks pass; perltidy and Per
 Perl fixture replay passes arithmetic, conversion, Hensel and roots so far. Full gate still active; the unchanged Wine harness is compiled but cannot start within the runtime-directory restriction.
 Perl: all 6291 tests pass. WebAssembly: 6821 fixture rows match bit-for-bit. Python lint passes; full gate has reached Python package tests before MATLAB, Excel and XLL.
 Python package tests: 6896 pass. MATLAB generated-file and lint checks pass; MEX build succeeded and Octave fixture replay is running.
+MATLAB replay: 6821 rows, 46 functions, zero differences. Excel: all 14 tests pass. Full gate reached XLL; Windows static library passed and final cross-build/analyzers are running.
+Final: implementation complete. Gate passes every preceding check, including all XLL builds and analyzers, then exits 1 solely because wineserver cannot create its socket in read-only /run/user/1001. GATE GREEN and fresh/kept Wine timings cannot be verified in this sandbox. Required-tool policy and four-step regression coverage are fixed; diff check is clean. No publish, push or git write performed.
