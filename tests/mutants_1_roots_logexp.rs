@@ -39,11 +39,25 @@ fn binary_logarithm_ignores_sign() {
 #[test]
 fn exponential_at_small_absolute_precision() {
     // Modulo 8, exp(4) = 1 + 4; every higher term vanishes.
-    assert_eq!(exp(&Padic::new(2, 2, 1, 1).unwrap()), Padic::new(2, 0, 5, 3));
+    assert_eq!(
+        exp(&Padic::new(2, 2, 1, 1).unwrap()),
+        Padic::new(2, 0, 5, 3)
+    );
 }
 
 #[test]
 fn odd_square_root_uses_the_small_residue() {
     // 2^2 = 4 modulo 5, and the selected residue is 2 rather than 3.
-    assert_eq!(sqrt(&Padic::new(5, 0, 4, 1).unwrap()), Padic::new(5, 0, 2, 1));
+    assert_eq!(
+        sqrt(&Padic::new(5, 0, 4, 1).unwrap()),
+        Padic::new(5, 0, 2, 1)
+    );
+}
+
+#[test]
+fn binary_hilbert_symbol_reduces_large_units_before_multiplying() {
+    // Odd units congruent to 3 modulo 4 have symbol -1 at valuation zero.
+    let a = Padic::new(2, 0, (1 << 34) + 3, 35).unwrap();
+    let b = Padic::new(2, 0, 3, 35).unwrap();
+    assert_eq!(ricemath_padic::roots::hilbert_symbol(&a, &b), Ok(-1));
 }
