@@ -440,3 +440,17 @@ pub fn is_isotropic(diag: &[Padic]) -> Result<bool, Error> {
         _ => Ok(d != 1 || eps == hilbert_symbol(&minus_one, &minus_one)?),
     }
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::tonelli;
+
+    #[test]
+    fn tonelli_decomposes_the_even_order() {
+        // The squares modulo 5 are 1 and 4; each root must square to its input.
+        for unit in [1, 4] {
+            let root = tonelli(unit, 5);
+            assert_eq!(root * root % 5, unit);
+        }
+    }
+}
