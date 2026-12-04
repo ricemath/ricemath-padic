@@ -8,3 +8,5 @@ Package build/install/load/uninstall passed in isolated Octave. Documentation ge
 Focused docs and package tests and all miss_hit checks pass. Full gate started; strengthening checkout-output rejection and checking installed metadata/licences.
 Archive licence check exposed version suffix handling; fixed extraction path. Child test now requires an explicit success marker and explicit failure exit. Full gate continues through Rust checks.
 Package tests pass with archive licence equality, installed version, explicit child completion, and rejection before checkout directory creation. All new MATLAB files remain miss_hit clean.
+README diff against dependency head contains exactly one added MATLAB bullet. New MATLAB/package files total 231 lines, below 400. Rust, no_std, C and documentation gate stages passed; gate now checks other bindings.
+Gate stopped at staticcheck: default cache outside writable roots. Rerun with XDG_CACHE_HOME in the task temporary directory; no project configuration changes.
