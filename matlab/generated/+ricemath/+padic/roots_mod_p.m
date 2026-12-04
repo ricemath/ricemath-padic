@@ -1,7 +1,7 @@
 function result = roots_mod_p(p, coeffs)
     % ROOTS_MOD_P Call the C library roots_mod_p function.
     % Usage: result = ricemath.padic.roots_mod_p(p, coeffs).
-    % Inputs: real row/column slices, scalar parameters; abs(integer) < 2^53.
+    % Inputs: real row/column slices, scalars; abs(integer) < 2^53.
     % Slice lengths are inferred; buffer outputs are column vectors.
     % Structs: p/unit or lo/hi uint64; val/prec double; fields use C names.
     % p: prime; val: powers of p; prec: base-p digits; others: integers.

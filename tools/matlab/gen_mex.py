@@ -3,6 +3,7 @@
 import argparse
 import difflib
 import re
+from itertools import pairwise
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,8 +43,67 @@ def visible(arguments: list[tuple[str, str]]) -> list[tuple[str, str]]:
 
 def slices(arguments: list[tuple[str, str]]) -> set[str]:
     """Identify input pointers paired with a following length."""
-    return {arg for (_, arg), (typ, _) in zip(arguments, arguments[1:], strict=False)
+    return {arg for (_, arg), (typ, _) in pairwise(arguments)
             if typ == "size_t" and not arg.startswith("out")}
+
+
+def buffer_capacity(name: str) -> str:
+    """Match the core buffer requirements within the C ABI limits."""
+    if name == "digits":
+        return "x.prec"
+    if name.startswith("mahler_"):
+        return "values_size"
+    if name in {"newton_polygon", "root_valuations"}:
+        return "coeffs_size"
+    return "(coeffs_size > 0 ? coeffs_size - 1 : 0)"
+
+
+def call_arguments(name: str, arguments: list[tuple[str, str]]) -> tuple[list, list, list]:
+    """Emit C locals and arguments, including inferred lengths and capacities."""
+    names = [arg for _, arg in visible(arguments)]
+    arrays = slices(arguments)
+    vector = any(typ == "size_t" for typ, _ in arguments)
+    buffered = any(arg == "count" for _, arg in arguments)
+    declarations, actual, outputs = [], [], []
+    for position, (typ, arg) in enumerate(arguments):
+        if arg in arrays:
+            base = typ.removeprefix("const ")
+            pos = names.index(arg)
+            declarations += [f"    {base} {arg}[64] = {{0}};",
+                             f"    const size_t {arg}_size = slice_length(args[{pos}]);"]
+            reader = "read_value" if base == "rm_padic_value" else None
+            value = (f"{reader}(args[{pos}], (mwIndex)element)" if reader else
+                     f'({base})read_number(args[{pos}], (mwIndex)element, "{base}")')
+            loop = f"    for (size_t element = 0; element < {arg}_size; ++element) {{"
+            declarations += [loop,
+                             f"        {arg}[element] = {value};", "    }"]
+            actual.append(arg)
+        elif arg == "out_len":
+            capacity = buffer_capacity(name)
+            actual.append(capacity)
+        elif typ == "size_t" and arg != "count":
+            actual.append(arguments[position - 1][1] + "_size")
+        elif arg == "count":
+            declarations.append("    size_t count = 0;")
+            actual.append("&count")
+        elif arg == "detail":
+            declarations.append("    rm_padic_error_detail detail = {0};")
+            actual.append("&detail")
+        elif arg.startswith("out"):
+            declarations.append(f"    {typ} {arg}{'[64]' if buffered else ''} = {{0}};")
+            actual.append(arg if buffered else f"&{arg}")
+            outputs.append((typ, arg))
+        else:
+            pos = names.index(arg)
+            base = typ.removeprefix("const ")
+            if vector:
+                declarations.append(f"    require_scalar(args[{pos}]);")
+            reader = {"rm_padic_value": "read_value", "rm_padic_int128": "read_wide"}.get(base)
+            expression = (f"{reader}(args[{pos}], index)" if reader else
+                          f'({typ})read_number(args[{pos}], index, "{typ}")')
+            declarations.append(f"    {base} {arg} = {expression};")
+            actual.append(f"&{arg}" if reader else arg)
+    return declarations, actual, outputs
 
 
 def generate(rows: list[Row]) -> dict[Path, str]:
@@ -59,7 +119,7 @@ def generate(rows: list[Row]) -> dict[Path, str]:
         help_lines = [f"function result = {name}({', '.join(names)})",
                       f"    % {name.upper()} Call the C library {name} function.",
                       f"    % Usage: result = ricemath.padic.{name}({', '.join(names)}).",
-                      ("    % Inputs: real row/column slices, scalar parameters; abs(integer) < 2^53."
+                      ("    % Inputs: real row/column slices, scalars; abs(integer) < 2^53."
                        if vector else
                        "    % Inputs: real arrays broadcast; integers satisfy abs(x) < 2^53."),
                       *( ["    % Slice lengths are inferred; buffer outputs are column vectors."]
@@ -78,47 +138,7 @@ def generate(rows: list[Row]) -> dict[Path, str]:
             table += ["    (void)args; (void)index;"]
         elif arrays == set(names):
             table += ["    (void)index;"]
-        declarations, actual, outputs = [], [], []
-        for position, (typ, arg) in enumerate(arguments):
-            if arg in arrays:
-                base = typ.removeprefix("const ")
-                pos = names.index(arg)
-                declarations += [f"    {base} {arg}[64] = {{0}};",
-                                 f"    const size_t {arg}_size = slice_length(args[{pos}]);"]
-                reader = "read_value" if base == "rm_padic_value" else None
-                value = (f"{reader}(args[{pos}], (mwIndex)element)" if reader else
-                         f'({base})read_number(args[{pos}], (mwIndex)element, "{base}")')
-                declarations += [f"    for (size_t element = 0; element < {arg}_size; ++element) {{",
-                                 f"        {arg}[element] = {value};", "    }"]
-                actual.append(arg)
-            elif arg == "out_len":
-                capacity = ("x.prec" if name == "digits" else
-                            "values_size" if name.startswith("mahler_") else
-                            "coeffs_size" if name in {"newton_polygon", "root_valuations"} else
-                            "(coeffs_size > 0 ? coeffs_size - 1 : 0)")
-                actual.append(capacity)
-            elif typ == "size_t" and arg != "count":
-                actual.append(arguments[position - 1][1] + "_size")
-            elif arg == "count":
-                declarations.append("    size_t count = 0;")
-                actual.append("&count")
-            elif arg == "detail":
-                declarations.append("    rm_padic_error_detail detail = {0};")
-                actual.append("&detail")
-            elif arg.startswith("out"):
-                declarations.append(f"    {typ} {arg}{'[64]' if buffered else ''} = {{0}};")
-                actual.append(arg if buffered else f"&{arg}")
-                outputs.append((typ, arg))
-            else:
-                pos = names.index(arg)
-                base = typ.removeprefix("const ")
-                if vector:
-                    declarations.append(f"    require_scalar(args[{pos}]);")
-                reader = {"rm_padic_value": "read_value", "rm_padic_int128": "read_wide"}.get(base)
-                expression = (f"{reader}(args[{pos}], index)" if reader else
-                              f'({typ})read_number(args[{pos}], index, "{typ}")')
-                declarations.append(f"    {base} {arg} = {expression};")
-                actual.append(f"&{arg}" if reader else arg)
+        declarations, actual, outputs = call_arguments(name, arguments)
         table += declarations
         call = f"{cname}({', '.join(actual)})"
         if outputs:
@@ -127,7 +147,8 @@ def generate(rows: list[Row]) -> dict[Path, str]:
                 typ, arg = outputs[0]
                 table += [f"    mxArray *result = column(pack_{typ}({arg}[0]), count);",
                           "    for (size_t element = 0; element < count; ++element) {",
-                          f"        set_column(result, (mwIndex)element, pack_{typ}({arg}[element]));",
+                          (f"        set_column(result, (mwIndex)element, "
+                           f"pack_{typ}({arg}[element]));"),
                           "    }", "    return result;", "}"]
                 continue
             packed = [f"pack_{typ}({arg})" for typ, arg in outputs]

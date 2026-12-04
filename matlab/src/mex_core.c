@@ -24,7 +24,7 @@ static void require_scalar(const mxArray *arg) {
     if (mxGetNumberOfElements(arg) != 1) { invalid("Expected a scalar parameter"); }
 }
 static size_t slice_length(const mxArray *arg) {
-    const size_t count = (size_t)mxGetNumberOfElements(arg);
+    const size_t count = mxGetNumberOfElements(arg);
     if (mxGetNumberOfDimensions(arg) != 2 ||
         (mxGetM(arg) > 1 && mxGetN(arg) > 1) || count > 64) {
         invalid("Expected a row or column slice of at most 64 entries");
@@ -163,10 +163,10 @@ static mxArray *invoke(const char *name, int nrhs, const mxArray *prhs[]) {
     if (selected->vector != 0) { return selected->call(prhs + 1, 0); }
     mwSize length = 1;
     for (int arg = 1; arg < nrhs; ++arg) {
-        if (mxGetNumberOfElements(prhs[arg]) != 1) { length = mxGetNumberOfElements(prhs[arg]); }
+        if (mxGetNumberOfElements(prhs[arg]) != 1) { length = (mwSize)mxGetNumberOfElements(prhs[arg]); }
     }
     for (int arg = 1; arg < nrhs; ++arg) {
-        const mwSize size = mxGetNumberOfElements(prhs[arg]);
+        const mwSize size = (mwSize)mxGetNumberOfElements(prhs[arg]);
         if (size != 1 && size != length) { invalid("Input shapes must agree"); }
     }
     mxArray *result = mxCreateCellMatrix(1, length);
@@ -175,7 +175,6 @@ static mxArray *invoke(const char *name, int nrhs, const mxArray *prhs[]) {
     }
     return result;
 }
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[80];
     if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) ||
@@ -183,9 +182,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     mxArray *result = NULL;
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
         const size_t count = sizeof(entries) / sizeof(entries[0]);
-        result = mxCreateCellMatrix(1, count);
+        result = mxCreateCellMatrix(1, (mwSize)count);
         for (size_t index = 0; index < count; ++index) {
-            mxSetCell(result, index, mxCreateString(entries[index].name));
+            mxSetCell(result, (mwIndex)index, mxCreateString(entries[index].name));
         }
     } else if (strcmp(name, "version") == 0 && nrhs == 1) {
         result = mxCreateString(rm_padic_version());

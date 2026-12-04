@@ -1,7 +1,7 @@
 function result = mahler_coefficients(values)
     % MAHLER_COEFFICIENTS Call the C library mahler_coefficients function.
     % Usage: result = ricemath.padic.mahler_coefficients(values).
-    % Inputs: real row/column slices, scalar parameters; abs(integer) < 2^53.
+    % Inputs: real row/column slices, scalars; abs(integer) < 2^53.
     % Slice lengths are inferred; buffer outputs are column vectors.
     % Structs: p/unit or lo/hi uint64; val/prec double; fields use C names.
     % p: prime; val: powers of p; prec: base-p digits; others: integers.
