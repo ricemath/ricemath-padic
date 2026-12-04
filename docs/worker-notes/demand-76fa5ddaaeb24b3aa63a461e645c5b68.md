@@ -35,3 +35,4 @@ Gate rerun continues using writable task-local caches; focused Octave suite is a
 Gate rerun continues using writable task-local caches; focused Octave suite is already green. Waiting for full gate completion.
 Gate rerun continues using writable task-local caches; focused Octave suite is already green. Waiting for full gate completion.
 Full project gate passed with exit 0 and final line GATE GREEN using writable task-local caches. Taking one final isolated Octave timing measurement for the handoff; no further implementation changes remain.
+COMPLETE: final isolated Octave suite passed with 0 failures in 40.278 seconds; replay matched all 6821 rows across 46 fixture functions in 35.4 seconds. Full gate exited 0 with GATE GREEN; generator check and diff whitespace check passed. Launcher handles the commit; no git writes were performed.
