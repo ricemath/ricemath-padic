@@ -35,6 +35,17 @@ const pu = (a: Words): Cell => num(at(a, 0));
 
 /** Excel call per function name, from the argument words of the native replay. */
 const bound: Record<string, (a: Words) => Result> = {
+  new: (a) => fn.new(pu(a), small(a, 2), num(at(a, 1)), small(a, 3)),
+  zero: (a) => fn.zero(pu(a), small(a, 1)),
+  valuation: (a) => fn.valuation(pu(a), wide(a, 1)),
+  rational_valuation: (a) => fn.rational_valuation(pu(a), wide(a, 1), wide(a, 3)),
+  padic_abs: (a) => fn.padic_abs(pu(a), wide(a, 1), wide(a, 3)),
+  factorial_valuation: (a) => fn.factorial_valuation(pu(a), num(at(a, 1))),
+  binomial_valuation: (a) => fn.binomial_valuation(pu(a), num(at(a, 1)), num(at(a, 2))),
+  factorial_unit: (a) => fn.factorial_unit(pu(a), num(at(a, 1)), small(a, 2)),
+  factorial_padic: (a) => fn.factorial_padic(pu(a), num(at(a, 1)), small(a, 2)),
+  binomial_padic: (a) => fn.binomial_padic(pu(a), num(at(a, 1)), num(at(a, 2)), small(a, 3)),
+  nth_root_count: (a) => fn.nth_root_count(pu(a), num(at(a, 1))),
   pow: (a) => fn.pow(padic(a, 0), signed(at(a, 4))),
   from_integer: (a) => fn.from_integer(pu(a), wide(a, 1), small(a, 3)),
   from_rational: (a) => fn.from_rational(pu(a), wide(a, 1), wide(a, 3), small(a, 5)),
@@ -50,8 +61,14 @@ type Any = (...x: unknown[]) => Result;
 const group = (names: string[], args: (a: Words) => unknown[]): void => {
   for (const n of names) bound[n] = (a): Result => (fn[n as keyof typeof fn] as Any)(...args(a));
 };
-group(["add", "sub", "mul", "div", "hilbert_symbol"], (a) => [padic(a, 0), padic(a, 4)]);
+group(["add", "sub", "mul", "div", "hilbert_symbol", "unit_power"], (a) => [
+  padic(a, 0),
+  padic(a, 4),
+]);
 group(["neg", "inverse", "digits", "to_rational", "sqrt", "is_square"], (a) => [padic(a, 0)]);
+group(["log", "exp", "principal_unit", "morita_gamma", "square_class"], (a) => [padic(a, 0)]);
+group(["principal_root", "is_nth_power", "nth_root"], (a) => [padic(a, 0), num(at(a, 4))]);
+group(["form_discriminant", "hasse_invariant", "is_isotropic"], (a) => [padics(a)]);
 group(["mahler_coefficients", "mahler_values"], (a) => [padics(a)]);
 group(["roots_mod_p", "newton_polygon", "root_valuations"], (a) => [pu(a), col(a, 1)]);
 const f64 = (n: Cell | undefined): string => hex(fromNumber(Number(n)));
@@ -60,13 +77,33 @@ const PADIC = new Set(["add", "sub", "mul", "neg", "div", "inverse", "pow", "sqr
 ["from_integer", "from_rational", "from_digits", "mahler_values", "hensel_lift"]
   .concat(["mahler_coefficients", "hensel_lift_general", "simple_roots", "roots_in_zp"])
   .forEach((n) => PADIC.add(n));
+[
+  "log",
+  "exp",
+  "principal_unit",
+  "morita_gamma",
+  "unit_power",
+  "principal_root",
+  "nth_root",
+  "factorial_unit",
+  "factorial_padic",
+  "binomial_padic",
+  "new",
+  "zero",
+].forEach((n) => PADIC.add(n));
+const WIDE = new Set(["square_class", "form_discriminant"]);
+const UNSIGNED = new Set(["factorial_valuation", "binomial_valuation", "nth_root_count"]);
+const wideBits = (n: Cell): string => `${hex(BigInt(n))},${hex(BigInt(n) >> 64n)}`;
 /** Value words of the native result for the Excel value of a function. */
 function expected(name: string, value: Result): string {
-  if (typeof value !== "object") return f64(Number(value));
+  if (typeof value !== "object") {
+    if (WIDE.has(name)) return wideBits(value as Cell);
+    return UNSIGNED.has(name) ? u64(value as Cell) : f64(Number(value));
+  }
   const out: string[] = [];
   for (const r of value) {
     const [a, b, c, d] = r;
-    if (name === "to_rational") {
+    if (name === "to_rational" || name === "padic_abs") {
       for (const c of r) {
         const n = BigInt.asUintN(128, BigInt(c));
         out.push(hex(n), hex(n >> 64n));
@@ -86,18 +123,27 @@ function run(name: string, line: ResultLine): string {
   return "error";
 }
 
-await test("Given the results file, when replayed, then bound functions give the same bits", () => {
-  const lines = readResults(results);
-  let replayed = 0;
-  const skipped = new Map<string, number>();
-  for (const line of lines) {
-    const name = module.functionNames[line.number] ?? "";
-    if (!(name in bound)) skipped.set(name, (skipped.get(name) ?? 0) + 1);
-    else {
-      run(name, line);
-      replayed += 1;
-    }
+function coverage(members: string[]): void {
+  for (const member of members.filter((n) => n !== "call")) {
+    const name = member.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
+    assert.equal(typeof Reflect.get(fn, name), "function", `missing custom function: ${member}`);
+    assert.ok(name in bound, `missing replay binding: ${member}`);
   }
-  console.log(`replayed ${replayed.toString()} lines; not bound yet:`, Object.fromEntries(skipped));
-  assert.ok(replayed > 0);
+}
+await test("Given a missing custom function, when coverage runs, then it names the member", () => {
+  assert.throws(() => coverage(["missingMember"]), /missingMember/u);
+});
+await test("Given wrapper members, when checked, then each has a custom function", () => {
+  coverage(Object.keys(module.f64));
+});
+await test("Given the results file, when replayed, then every R line has equal bits", () => {
+  const lines = readResults(results);
+  for (const line of lines) {
+    const name =
+      module.functionNames[line.number] ?? assert.fail(`unknown function ${line.number}`);
+    assert.ok(name in bound, `missing replay binding: ${name}`);
+    assert.equal(run(name, line), (line.status & 255) === 0 ? line.out : "error", name);
+  }
+  console.log(`replayed ${lines.length.toString()} lines with equal bits`);
+  assert.ok(lines.length > 0);
 });
