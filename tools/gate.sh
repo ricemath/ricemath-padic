@@ -321,8 +321,8 @@ fi
 step "XLL: clang-tidy and cppcheck"
 if xll_ready; then
   if command -v clang-tidy >/dev/null 2>&1; then
-    XLL_INCLUDE=$($XLL_CC -print-file-name=include)
-    clang-tidy --config-file=excel-xll/.clang-tidy excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -isystem /usr/x86_64-w64-mingw32/include -Icapi/include -Iexcel-xll/src
+    XLL_INCLUDE=$(dirname "$($XLL_CC -print-file-name=libmingw32.a)")/include
+    clang-tidy --config-file=excel-xll/.clang-tidy excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
   else echo "SKIPPED: clang-tidy is missing"; fi
   if command -v cppcheck >/dev/null 2>&1; then
     cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c

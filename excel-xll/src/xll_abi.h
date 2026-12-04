@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <stddef.h>
 #include <stdint.h>
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error 64-bit Windows is required
 #endif
 typedef uint16_t XCHAR;
