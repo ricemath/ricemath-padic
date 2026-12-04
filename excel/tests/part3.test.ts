@@ -57,10 +57,10 @@ await test("Given part 3 inputs, when dispatched, then wrapper values match exac
 });
 await test("Given invalid module inputs, when dispatched, then Excel reports NUM", () => {
   for (const dispatch of [
-    () => fn.square_class([[2, 0, 1, 1]]),
-    () => fn.exp([[5, 0, 1, 4]]),
-    () => fn.valuation(4, 1),
-    () => fn.factorial_unit(5, 10, 0),
+    (): unknown => fn.square_class([[2, 0, 1, 1]]),
+    (): unknown => fn.exp([[5, 0, 1, 4]]),
+    (): unknown => fn.valuation(4, 1),
+    (): unknown => fn.factorial_unit(5, 10, 0),
   ])
     assert.throws(dispatch, /#NUM!/u);
 });
