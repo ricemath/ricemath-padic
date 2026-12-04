@@ -6,3 +6,4 @@ Wrote error tests first; existing wrappers expose one output and MEX throws away
 Confirmed the first error test fails on the original single-output wrapper. Implemented per-call C details and generated additive wrapper outputs; now adding all-function wire decoding and bit comparisons.
 Both error-form tests now pass, including success reset and broadcast failure. Running full fixture replay; split message formatting into a helper to keep miss_hit complexity within limits.
 Full wire replay and project gate are running. MATLAB style, lint and metrics pass after the helper split; regenerated bindings pass their reproducibility check.
+Replay reached 6821 rows and 46 functions; ten oversized Mahler rows exposed a gateway precheck that hid C details. Raised bounded input storage to 65 so core rejects those rows itself; fixed generator ruff findings and reran replay and gate.
