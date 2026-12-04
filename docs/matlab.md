@@ -20,8 +20,7 @@ Use the checkout directly, or build and install a local binary package:
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ricemath.padic.valuation(5, 125)
 addpath('matlab/pkg');
-out_dir = tempname();
-archive = build_pkg(out_dir, fullfile(pwd(), 'target/matlab/ricemath_padic_mex.mex'));
+archive = build_pkg(tempname(), fullfile(pwd(), 'target/matlab/ricemath_padic_mex.mex'));
 pkg('install', '-local', archive);
 pkg('load', 'ricemath-padic');
 ricemath.padic.valuation(5, 125)
@@ -105,11 +104,7 @@ Ordinary real numeric inputs become double: finite integers with `abs(x) < 2^53`
 
 `pow(x, e)` takes a signed numeric exponent; `unit_power(x, a)` takes a p-adic exponent. `diag` holds p-adic diagonal entries; Mahler `values` holds p-adic samples or coefficients. `padic_abs` returns unsigned wide records; `to_rational`, `square_class`, `form_discriminant` return signed records.
 
-Every wrapper supports `result = ricemath.padic.from_integer(5, 1, 4)` and `[result, err] = ricemath.padic.from_integer(4, 1, 4)`.
-
-One output throws on C errors with identifier `ricemath:padic:<kind_name>`; kinds: `invalid_input`, `no_value`, `null_pointer`, `panic`, `unknown_error`. Two outputs return `result = []` and an error struct on C errors, or `err = []` on success. Conversion/shape errors can throw `ricemath:padic:invalid_input` in either form; broadcast incompatibility can raise the host's dimension error.
-
-Error fields: `status` (full C code, double), `kind_name`, `field`, `reason`, `message` (text). Optional `expected`, `found`, `index`, `expected_value`, `found_value` require the C detail mask; the current core sets none. Codes are `kind + 256 * (position + 1)`, or `kind` without a position; positions are zero-based C argument indices. `field` names the core field. Messages preserve the core reason: `invalid input <field>: <reason>`, or the kind with underscores replaced by spaces followed by `: <reason>`.
+Every wrapper supports `result = ricemath.padic.from_integer(5, 1, 4)` and `[result, err] = ricemath.padic.from_integer(4, 1, 4)`. One output throws on C errors with identifier `ricemath:padic:<kind_name>`; kinds: `invalid_input`, `no_value`, `null_pointer`, `panic`, `unknown_error`. Two outputs return `result = []` and an error struct on C errors, or `err = []` on success. Conversion/shape errors can throw `ricemath:padic:invalid_input` in either form; broadcast incompatibility can raise the host's dimension error. Error fields: `status` (full C code, double), `kind_name`, `field`, `reason`, `message` (text). Optional `expected`, `found`, `index`, `expected_value`, `found_value` require the C detail mask; the current core sets none. Codes are `kind + 256 * (position + 1)`, or `kind` without a position; positions are zero-based C argument indices. `field` names the core field. Messages preserve the core reason: `invalid input <field>: <reason>`, or the kind with underscores replaced by spaces followed by `: <reason>`.
 
 ## Bits
 
