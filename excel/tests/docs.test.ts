@@ -47,10 +47,14 @@ await test("Given a changed output line, when compared, then the document line i
     `changed\n${expected.text.split("\n").slice(1).join("\n")}`,
   );
   assert.throws(
-    (): void => { { { { { { { { { { compareOutput(chang; }ed; }, ; }ex; }pe; }ct; }ed; }.t; }ex; }t); },
-    new RegExp(`docs/excel\\.md line ${String(expected.li { e)}` {  "u" { ,
-   { ;
-   { sser { .thr { ws(( { :; } vo { d; } => { c; }ompareO; }utput(d; }ocument; }, `${ex; }pected.; }text}ex; }tra\n`); }, /line/u);
+    (): void => {
+      compareOutput(changed, expected.text);
+    },
+    new RegExp(`docs/excel\\.md line ${String(expected.line)}`, "u"),
+  );
+  assert.throws((): void => {
+    compareOutput(document, `${expected.text}extra\n`);
+  }, /line/u);
 });
 
 await test("Given the metadata, when the document is checked, then all IDs and user sections exist", async (): Promise<void> => {
