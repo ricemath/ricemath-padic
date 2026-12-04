@@ -1,46 +1,49 @@
-function test_pkg()
-    % TEST_PKG Install a binary package without using checkout paths or user settings.
+function test_pkg(temporary, mex_file)
+    % TEST_PKG Install in a child process so user package settings remain untouched.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    original_path = path();
-    [prefix, archprefix] = pkg('prefix');
-    local_list = pkg('local_list');
-    temporary = tempname();
-    mkdir(temporary);
-    cleanup = onCleanup(@() restore_package(temporary, original_path, ...
-                                            prefix, archprefix, local_list));
+    if nargin == 0
+        temporary = tempname();
+        mkdir(temporary);
+        cleanup = onCleanup(@() rmdir(temporary, 's'));
+        expression = sprintf("addpath('%s'); test_pkg('%s', '%s');", ...
+                             escape_octave(fullfile(root, 'matlab', 'tests')), ...
+                             escape_octave(temporary), escape_octave(which('ricemath_padic_mex')));
+        command = ['octave --no-gui --no-window-system --norc --quiet --eval ', ...
+                   shell_quote(expression)];
+        [status, output] = system(command);
+        assert(status == 0, output);
+        clear cleanup;
+        assert(~isfolder(temporary));
+        return
+    end
     addpath(fullfile(root, 'matlab', 'pkg'));
-    archive = build_pkg(fullfile(temporary, 'build'), which('ricemath_padic_mex'));
+    archive = build_pkg(fullfile(temporary, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
     assert(strncmp(archive, temporary, numel(temporary)));
     pkg('prefix', fullfile(temporary, 'install'), fullfile(temporary, 'arch'));
     pkg('local_list', fullfile(temporary, 'packages'));
     pkg('install', '-local', archive);
-    rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-           fileparts(which('ricemath_padic_mex')));
-    clear ricemath_padic_mex ricemath_padic_call;
     pkg('load', 'ricemath-padic');
     assert(strncmp(which('ricemath_padic_mex'), temporary, numel(temporary)));
     assert(strncmp(which('ricemath_padic_call'), temporary, numel(temporary)));
     assert(strncmp(which('ricemath.padic.valuation'), temporary, numel(temporary)));
     assert(ricemath.padic.valuation(5, 125), 3);
-    assert(ricemath.padic.version(), '0.1.0');
+    config = fileread(fullfile(root, 'Cargo.toml'));
+    version = regexp(config, 'version = "([^"\n]+)"', 'tokens', 'once');
+    assert(ricemath.padic.version(), version{1});
     pkg('uninstall', '-local', 'ricemath-padic');
-    clear cleanup;
-    assert(~isfolder(temporary));
-    assert(path(), original_path);
-    assert(pkg('local_list'), local_list);
+    assert(isempty(pkg('list', 'ricemath-padic')));
 end
 
-function restore_package(temporary, original_path, prefix, archprefix, local_list)
-    % Restore process settings even when a package assertion fails.
-    clear ricemath_padic_mex ricemath_padic_call;
-    path(original_path);
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', local_list);
-    if isfolder(temporary)
-        rmdir(temporary, 's');
-    end
+function escaped = escape_octave(text)
+    % Quote a path inside an Octave character literal.
+    escaped = strrep(text, "'", "''");
+end
+
+function quoted = shell_quote(text)
+    % Keep the complete expression one literal POSIX shell argument.
+    quoted = ["'", strrep(text, "'", "'\"'\"'"), "'"];
 end
 
 %!test
