@@ -10,3 +10,5 @@ Correction: focused step is generating native fixture_results before starting Wi
 Unsetting XDG_RUNTIME_DIR still selected read-only /run/user; retrying direct harness with XDG_RUNTIME_DIR=/tmp, using the generated results already present.
 Wine runtime selection ignores both unset and /tmp XDG_RUNTIME_DIR here; harness execution is blocked by the read-only /run/user/1001 sandbox. No project workaround or weakened gate added. Full gate continues through other language chains.
 Full gate stopped at Go staticcheck: default cache under home is read-only. Restarting the unchanged gate with XDG_CACHE_HOME in target/gate-cache. Wine remains blocked by its runtime socket path.
+Required-tool policy and all four XLL step names are covered; git diff --check is clean. Second full-gate run uses only a writable build cache override, with no source change to other language chains.
+Second gate run again passes prerequisite regression and core checks. All code requested is present; no source/API mismatch found for add/sub/neg/mul. Pending: finish full gate and record sandbox-limited Wine result.
