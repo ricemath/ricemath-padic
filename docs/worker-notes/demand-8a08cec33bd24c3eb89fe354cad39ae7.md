@@ -5,3 +5,4 @@ Run focused Octave tests, lint, and the full project gate.
 Binding contracts read; Octave 8.4 and miss_hit available. Adding failing tests before implementation.
 New tests fail on missing docs and builder as expected. Package isolation will use a child Octave process to avoid writing user package settings.
 Package build/install/load/uninstall passed in isolated Octave. Documentation generated from current wrapper signatures and executed example output; fixing lint quoting and example workspace isolation.
+Focused docs and package tests and all miss_hit checks pass. Full gate started; strengthening checkout-output rejection and checking installed metadata/licences.

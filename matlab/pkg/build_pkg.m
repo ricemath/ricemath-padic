@@ -7,10 +7,10 @@ function archive = build_pkg(out_dir, mex_file)
     name = ['ricemath-padic-', strtrim(version{1})];
     assert(exist(mex_file, 'file') == 3 || exist(mex_file, 'file') == 2, ...
            'mex_file must name a built MEX gateway');
-    mkdir(out_dir);
+    check_output(out_dir, root);
+    [created, message] = mkdir(out_dir);
+    assert(created, message);
     out_dir = canonicalize_file_name(out_dir);
-    assert(~strcmp(out_dir, root) && ~strncmp(out_dir, [root, filesep], numel(root) + 1), ...
-           'Package output must be outside the checkout');
     staging = tempname(out_dir);
     mkdir(staging);
     cleanup = onCleanup(@() rmdir(staging, 's'));
@@ -31,6 +31,20 @@ function archive = build_pkg(out_dir, mex_file)
     write_index(fullfile(package, 'INDEX'), strsplit(strtrim(names)));
     archive = fullfile(out_dir, [name, '.tar.gz']);
     tar(archive, name, staging);
+end
+
+function check_output(out_dir, root)
+    % Resolve the nearest existing ancestor before creating any directory.
+    ancestor = make_absolute_filename(out_dir);
+    while ~isfolder(ancestor)
+        parent = fileparts(ancestor);
+        assert(~strcmp(parent, ancestor), 'Cannot resolve output directory');
+        ancestor = parent;
+    end
+    ancestor = canonicalize_file_name(ancestor);
+    assert(~strcmp(ancestor, root) && ...
+           ~strncmp(ancestor, [root, filesep], numel(root) + 1), ...
+           'Package output must be outside the checkout');
 end
 
 function write_index(filename, names)
