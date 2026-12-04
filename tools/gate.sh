@@ -296,6 +296,7 @@ else echo "SKIPPED: excel/tools/addin.mjs is missing"; fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
 
 # Native Excel add-in: optional Windows toolchain; no downloads.
+step "XLL: capi static library (windows-gnu)"
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror -Icapi/include -Iexcel-xll/src"
@@ -304,7 +305,6 @@ xll_ready() {
   if ! rustup target list --installed | grep -qx "$XLL_TARGET"; then echo "SKIPPED: Rust target $XLL_TARGET is missing"; return 1; fi
 }
 xll_start=$SECONDS
-step "XLL: capi static library (windows-gnu)"
 if xll_ready; then
   cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-padic-capi
 fi
