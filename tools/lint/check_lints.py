@@ -263,8 +263,8 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
     if not targets:
         return set()
     # Keep the resolved executable and argument vector together. No shell parses targets.
-    runner = RuffCheck(ruff, root, targets)
-    stdout, stderr = runner.communicate()
+    with RuffCheck(ruff, root, targets) as runner:
+        stdout, stderr = runner.communicate()
     try:
         found = json.loads(stdout or "[]")
     except ValueError:
