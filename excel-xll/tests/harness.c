@@ -1,0 +1,77 @@
+/* Given an Excel host, when loaded, then registration and C arithmetic agree. */
+#include "xll_abi.h"
+#include "ricemath_padic.h"
+#include <stdio.h>
+#include <string.h>
+static unsigned registrations;
+static int failures;
+static void check(int ok) { if (!ok) { ++failures; } }
+static int text_is(const XLOPER12 *value, const char *text) {
+    size_t n = strlen(text);
+    if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != n) { return 0; }
+    for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
+int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+    static XCHAR name[] = {4, 't', 'e', 's', 't'};
+    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
+    if (fn == xlFree) { return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
+    if (fn == xlfRegister && count >= 10) {
+        unsigned index = 0;
+#define UDF(c, id, shape, help) \
+        if (text_is(args[1], "xll_" #c)) { \
+            check((registrations & (1U << index)) == 0); registrations |= 1U << index; \
+            check(text_is(args[2], shape##_TYPE) && text_is(args[3], "PADIC." #id)); \
+            check(text_is(args[6], "ricemath padic") && text_is(args[9], help)); \
+            out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess; } ++index;
+#include "udf_list.h"
+#undef UDF
+    }
+    ++failures; return 1;
+}
+static void row(XLOPER12 *out, XLOPER12 *cells) {
+    const double numbers[] = {5, -1, 3, 4};
+    for (size_t i = 0; i < 4; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = numbers[i]; }
+    out->xltype = xltypeMulti; out->val.array.lparray = cells;
+    out->val.array.rows = 1; out->val.array.columns = 4;
+}
+static void same(const XLOPER12 *actual, const rm_padic_value *expected) {
+    check(actual != NULL);
+    if (actual == NULL || actual->xltype != xltypeMulti) { check(0); return; }
+    check(actual->val.array.rows == 1 && actual->val.array.columns == 4);
+    const double numbers[] = {(double)expected->p, (double)expected->val, (double)expected->unit, (double)expected->prec};
+    for (size_t i = 0; i < 4; ++i) {
+        check(actual->val.array.lparray[i].xltype == xltypeNum);
+        check(memcmp(&actual->val.array.lparray[i].val.num, &numbers[i], sizeof(double)) == 0);
+    }
+}
+int main(int argc, char **argv) {
+    if (argc < 2) { return 1; }
+    WCHAR path[1024];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    HMODULE dll = LoadLibraryW(path);
+    if (dll == NULL) { (void)printf("XLL load failed: %lu\n", GetLastError()); return 1; }
+    typedef int (WINAPI *Lifecycle)(void);
+    Lifecycle open = (Lifecycle)GetProcAddress(dll, "xlAutoOpen");
+    check(open != NULL && open() == 1);
+    XLOPER12 cells[4] = {0}, input = {0}; row(&input, cells);
+    rm_padic_value x = {5, 3, -1, 4}, expected = {0};
+#define TEST_BINARY(c) check(rm_padic_##c(&x, &x, &expected, NULL) == 0); same(call(&input, &input), &expected)
+#define TEST_UNARY(c) check(rm_padic_##c(&x, &expected, NULL) == 0); same(call(&input), &expected)
+#define CALL_BINARY call(&input, &input)
+#define CALL_UNARY call(&input)
+#define UDF(c, id, shape, help) { \
+    shape##_FN call = (shape##_FN)GetProcAddress(dll, "xll_" #c); check(call != NULL); \
+    if (call != NULL) { TEST_##shape(c); cells[0].val.num = 4; \
+        XLOPER12 *bad = CALL_##shape; check(bad->xltype == xltypeErr && bad->val.err == xlerrNum); \
+        row(&input, cells); } }
+#include "udf_list.h"
+#undef UDF
+    check(registrations == 15U);
+    Lifecycle close = (Lifecycle)GetProcAddress(dll, "xlAutoClose");
+    check(close != NULL && close() == 1); check(FreeLibrary(dll) != 0);
+    (void)printf("XLL: four registrations and arithmetic checks, %d failures\n", failures);
+    return failures != 0;
+}
