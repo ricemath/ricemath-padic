@@ -1,4 +1,4 @@
-function result = sqrt(x)
+function [result, varargout] = sqrt(x)
     % SQRT Call the C library sqrt function.
     % Usage: result = ricemath.padic.sqrt(x).
     % Inputs: real arrays broadcast; integers satisfy abs(x) < 2^53.
@@ -7,5 +7,5 @@ function result = sqrt(x)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("sqrt", x);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("sqrt", x);
 end

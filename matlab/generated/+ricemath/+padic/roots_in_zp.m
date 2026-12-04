@@ -1,4 +1,4 @@
-function result = roots_in_zp(p, coeffs, prec)
+function [result, varargout] = roots_in_zp(p, coeffs, prec)
     % ROOTS_IN_ZP Call the C library roots_in_zp function.
     % Usage: result = ricemath.padic.roots_in_zp(p, coeffs, prec).
     % Inputs: real row/column slices, scalars; abs(integer) < 2^53.
@@ -8,5 +8,5 @@ function result = roots_in_zp(p, coeffs, prec)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("@roots_in_zp", p, coeffs, prec);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("@roots_in_zp", p, coeffs, prec);
 end
