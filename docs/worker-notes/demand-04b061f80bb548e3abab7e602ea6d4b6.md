@@ -1,3 +1,4 @@
 I will inspect the plan and current merged XLL work against the assigned packet.
 I will complete only authorized XLL, provenance and gate integration changes.
 I will exercise the harness and gate, recording failures and resulting fixes here.
+The inherited XLL confuses the Excel12v wrapper and MdCallBack12 ABI; harness now models the callback argument order and Excel-owned coercion results before the source fix. Full baseline gate is running.

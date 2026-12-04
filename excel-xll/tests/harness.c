@@ -36,12 +36,12 @@ static int register_row(XLOPER12 *out, XLOPER12 **args) {
     }
     ++failures; return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
-int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
+int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
     if (fn == xlFree) { return xlretSuccess; }
-    if (fn == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { *out = *args[0]; out->xltype |= 0x1000U; return xlretSuccess; }
     if (fn == xlfRegister && count >= 10) { return register_row(out, args); }
     ++failures; return 1;
 }
