@@ -38,7 +38,11 @@ FIX = ROOT / "tests" / "fixtures"
 VERSION = "1.0"
 SOURCES = ["tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"]
 COLUMNS = ["function", "case", "p", "args", "error", "o", "x"]
-RNG = random.Random(20261201)
+class FixtureRandom(random.Random):
+    """Keep a reproducible, non-cryptographic stream for fixture sampling."""
+
+
+RNG = FixtureRandom(20261201)
 
 
 def _load(name: str) -> types.ModuleType:
@@ -89,13 +93,13 @@ class Out:
 
 
 def pad(x: tuple[int, int, int], q: int | None = None) -> str:
-    """A p-adic value as v:u:r (with @q when its prime differs from the row prime)."""
+    """Format a p-adic value as v:u:r (with @q when its prime differs from the row prime)."""
     text = f"{x[0]}:{x[1]}:{x[2]}"
     return text if q is None else f"{text}@{q}"
 
 
 def show(v: object) -> str:
-    """A result as its field text: tuples of three are p-adic values, lists join with ;."""
+    """Format a result as its field text: tuples of three are p-adic values, lists join with ;."""
     if isinstance(v, bool):
         return "1" if v else "0"
     if isinstance(v, int):
@@ -107,9 +111,18 @@ def show(v: object) -> str:
     raise TypeError(v)
 
 
-def add_row(fn: str, case: str, p: int, args: list[object], o: Callable[[], object],
-            s: Callable[[], object] | None = None, x: Callable[[], object] | None = None) -> None:
+@dataclass
+class Routes:
+    """Group the independent oracle callbacks for one fixture row."""
+
+    o: Callable[[], object]
+    s: Callable[[], object] | None = None
+    x: Callable[[], object] | None = None
+
+
+def add_row(fn: str, case: str, p: int, args: list[object], routes: Routes) -> None:
     """Run route O (and S and X when given), check them, and keep the row."""
+    o, s, x = routes.o, routes.s, routes.x
     arg_text = ";".join(a if isinstance(a, str) else show(a) for a in args) if args else "-"
     try:
         value = o()
@@ -119,7 +132,11 @@ def add_row(fn: str, case: str, p: int, args: list[object], o: Callable[[], obje
             try:
                 got = s()
             except F.Fail as e2:
-                assert e2.kind == e.kind, (fn, case, e.kind, e2.kind)
+                kinds = (e.kind, e2.kind)
+            else:
+                kinds = None
+            if kinds is not None:
+                assert kinds[0] == kinds[1], (fn, case, *kinds)
             else:
                 msg = f"{fn} {case}: route O fails {e.kind}, route S gives {got}"
                 raise SystemExit(msg) from None
@@ -195,7 +212,7 @@ def padic_grid(p: int, values: list[tuple], count: int | None = None) -> list[tu
 
 
 def rand_unit(p: int, r: int) -> int:
-    """A random unit modulo p^r."""
+    """Return a random unit modulo p^r."""
     while True:
         u = RNG.randrange(1, p**r)
         if u % p:
@@ -203,7 +220,7 @@ def rand_unit(p: int, r: int) -> int:
 
 
 def rand_padic(p: int, vmin: int = -5, vmax: int = 8, rmax: int | None = None) -> tuple:
-    """A random nonzero p-adic value in normal form."""
+    """Return a random nonzero p-adic value in normal form."""
     top = F.max_precision(p) if rmax is None else min(rmax, F.max_precision(p))
     r = RNG.randint(1, top)
     return (RNG.randint(vmin, vmax), rand_unit(p, r), r)
@@ -219,54 +236,54 @@ def valuation_rows() -> None:
               -(p**3) * 11]
         ns = [n for n in grid(ns) if -(2**127) <= n < 2**127]
         for i, n in enumerate(ns):
-            add_row("valuation", f"n{i}", p, [n], lambda p=p, n=n: F.valuation(p, n),
+            add_row("valuation", f"n{i}", p, [n], Routes(lambda p=p, n=n: F.valuation(p, n),
                     lambda p=p, n=n: F.valuation_s(p, n),
-                    lambda p=p, n=n: int(multiplicity(p, abs(n))))
-        add_row("valuation", "zero", p, [0], lambda p=p: F.valuation(p, 0))
+                    lambda p=p, n=n: int(multiplicity(p, abs(n)))))
+        add_row("valuation", "zero", p, [0], Routes(lambda p=p: F.valuation(p, 0)))
     for bad in [0, 1, 4, 91, 2**64 - 1]:
-        add_row("valuation", f"bad_p{bad}", bad, [12], lambda b=bad: F.valuation(b, 12))
+        add_row("valuation", f"bad_p{bad}", bad, [12], Routes(lambda b=bad: F.valuation(b, 12)))
     for p in [2, 3, 5, 101, P61]:
         cases = [(1, 1), (p * 3, 9), (7, p**3), (-(p**5), 2), (2**126, -(3**70)),
                  (-(2**127), 2**127 - 1), (10**30, 7**40)]
         cases = [(a, b) for a, b in cases if max(abs(a), abs(b)) <= 2**127 and a != 2**127]
         for i, (a, b) in enumerate(grid(cases)):
             add_row("rational_valuation", f"q{i}", p, [a, b],
-                    lambda p=p, a=a, b=b: F.rational_valuation(p, a, b),
+                    Routes(lambda p=p, a=a, b=b: F.rational_valuation(p, a, b),
                     lambda p=p, a=a, b=b: F.valuation_s(p, a) - F.valuation_s(p, b),
                     lambda p=p, a=a, b=b: int(multiplicity(p, abs(a)))
-                    - int(multiplicity(p, abs(b))))
-            add_row("padic_abs", f"q{i}", p, [a, b], lambda p=p, a=a, b=b: F.padic_abs(p, a, b),
-                    lambda p=p, a=a, b=b: F.padic_abs_s(p, a, b))
+                    - int(multiplicity(p, abs(b)))))
+            add_row("padic_abs", f"q{i}", p, [a, b], Routes(lambda p=p, a=a, b=b: F.padic_abs(p, a, b),
+                    lambda p=p, a=a, b=b: F.padic_abs_s(p, a, b)))
         add_row("rational_valuation", "zero_num", p, [0, 5],
-                lambda p=p: F.rational_valuation(p, 0, 5))
+                Routes(lambda p=p: F.rational_valuation(p, 0, 5)))
         add_row("rational_valuation", "zero_den", p, [5, 0],
-                lambda p=p: F.rational_valuation(p, 5, 0))
-        add_row("padic_abs", "zero_num", p, [0, 5], lambda p=p: F.padic_abs(p, 0, 5),
-                lambda p=p: F.padic_abs_s(p, 0, 5))
-        add_row("padic_abs", "zero_den", p, [5, 0], lambda p=p: F.padic_abs(p, 5, 0))
-    add_row("rational_valuation", "bad_p", 9, [3, 1], lambda: F.rational_valuation(9, 3, 1))
-    add_row("padic_abs", "bad_p", 1, [3, 1], lambda: F.padic_abs(1, 3, 1))
+                Routes(lambda p=p: F.rational_valuation(p, 5, 0)))
+        add_row("padic_abs", "zero_num", p, [0, 5], Routes(lambda p=p: F.padic_abs(p, 0, 5),
+                lambda p=p: F.padic_abs_s(p, 0, 5)))
+        add_row("padic_abs", "zero_den", p, [5, 0], Routes(lambda p=p: F.padic_abs(p, 5, 0)))
+    add_row("rational_valuation", "bad_p", 9, [3, 1], Routes(lambda: F.rational_valuation(9, 3, 1)))
+    add_row("padic_abs", "bad_p", 1, [3, 1], Routes(lambda: F.padic_abs(1, 3, 1)))
     for p in [2, 3, 5, 7, 101, P61, P64]:
         for n in [t for t in grid([0, 1, p - 1, p, p * p, 1000, 2999, 10**18, 2**64 - 1])
                   if t < 2**64]:
             small = n <= 3000
             add_row("factorial_valuation", f"n{n}", p, [n],
-                    lambda p=p, n=n: F.factorial_valuation(p, n),
+                    Routes(lambda p=p, n=n: F.factorial_valuation(p, n),
                     lambda p=p, n=n: F.factorial_valuation_s(p, n),
                     (lambda p=p, n=n: int(multiplicity(p, sympy.factorial(n)))
-                     if n > 1 else 0) if small else None)
+                     if n > 1 else 0) if small else None))
         for n, k in grid([(10, 3), (2999, 1500), (1000, 0), (1000, 1000), (2**64 - 1, 2**63),
                      (10**18, 5 * 10**17), (p**3, p), (7, 9)]):
             if n >= 2**64:
                 continue
             small = n <= 3000 and k <= n
             add_row("binomial_valuation", f"n{n}k{k}", p, [n, k],
-                    lambda p=p, n=n, k=k: F.binomial_valuation(p, n, k),
+                    Routes(lambda p=p, n=n, k=k: F.binomial_valuation(p, n, k),
                     lambda p=p, n=n, k=k: F.binomial_valuation_s(p, n, k),
                     (lambda p=p, n=n, k=k: int(multiplicity(p, sympy.binomial(n, k))))
-                    if small else None)
-    add_row("factorial_valuation", "bad_p", 15, [100], lambda: F.factorial_valuation(15, 100))
-    add_row("binomial_valuation", "bad_p", 0, [5, 2], lambda: F.binomial_valuation(0, 5, 2))
+                    if small else None))
+    add_row("factorial_valuation", "bad_p", 15, [100], Routes(lambda: F.factorial_valuation(15, 100)))
+    add_row("binomial_valuation", "bad_p", 0, [5, 2], Routes(lambda: F.binomial_valuation(0, 5, 2)))
 
 
 def convert_rows() -> None:
@@ -277,26 +294,26 @@ def convert_rows() -> None:
         for prec in grid(sorted({1, 2, top // 2 or 1, top})):
             for i, n in enumerate(grid(ints)):
                 add_row("from_integer", f"n{i}r{prec}", p, [n, prec],
-                        lambda p=p, n=n, r=prec: F.from_integer(p, n, r),
-                        lambda p=p, n=n, r=prec: F.from_rational_s(p, n, 1, r))
+                        Routes(lambda p=p, n=n, r=prec: F.from_integer(p, n, r),
+                        lambda p=p, n=n, r=prec: F.from_rational_s(p, n, 1, r)))
             rats = [(1, 3), (-2, 7), (p, p**3 * 5), (-(2**126), 3**79), (22, 7 * p), (0, 9),
                     (2**127 - 1, -(2**127)), (1, -1)]
             for i, (a, b) in enumerate(grid(rats)):
                 if max(a, b) >= 2**127:
                     continue
-                xr = lambda p=p, a=a, b=b, r=prec: x_from_rational(p, a, b, r)
                 add_row("from_rational", f"q{i}r{prec}", p, [a, b, prec],
-                        lambda p=p, a=a, b=b, r=prec: F.from_rational(p, a, b, r),
-                        lambda p=p, a=a, b=b, r=prec: F.from_rational_s(p, a, b, r), xr)
-        add_row("from_integer", "prec0", p, [5, 0], lambda p=p: F.from_integer(p, 5, 0))
+                        Routes(lambda p=p, a=a, b=b, r=prec: F.from_rational(p, a, b, r),
+                        lambda p=p, a=a, b=b, r=prec: F.from_rational_s(p, a, b, r),
+                        lambda p=p, a=a, b=b, r=prec: x_from_rational(p, a, b, r)))
+        add_row("from_integer", "prec0", p, [5, 0], Routes(lambda p=p: F.from_integer(p, 5, 0)))
         add_row("from_integer", "prec_top", p, [5, top + 1],
-                lambda p=p, t=top: F.from_integer(p, 5, t + 1))
-        add_row("from_rational", "den0", p, [5, 0, 3], lambda p=p: F.from_rational(p, 5, 0, 3))
+                Routes(lambda p=p, t=top: F.from_integer(p, 5, t + 1)))
+        add_row("from_rational", "den0", p, [5, 0, 3], Routes(lambda p=p: F.from_rational(p, 5, 0, 3)))
         add_row("from_rational", "prec_top", p, [5, 3, top + 1],
-                lambda p=p, t=top: F.from_rational(p, 5, 3, t + 1))
-    add_row("from_integer", "p_above_2^62", P64, [5, 1], lambda: F.from_integer(P64, 5, 1))
-    add_row("from_integer", "bad_p", 6, [5, 1], lambda: F.from_integer(6, 5, 1))
-    add_row("from_rational", "bad_p_first", 6, [5, 0, 0], lambda: F.from_rational(6, 5, 0, 0))
+                Routes(lambda p=p, t=top: F.from_rational(p, 5, 3, t + 1)))
+    add_row("from_integer", "p_above_2^62", P64, [5, 1], Routes(lambda: F.from_integer(P64, 5, 1)))
+    add_row("from_integer", "bad_p", 6, [5, 1], Routes(lambda: F.from_integer(6, 5, 1)))
+    add_row("from_rational", "bad_p_first", 6, [5, 0, 0], Routes(lambda: F.from_rational(6, 5, 0, 0)))
 
 
 def x_from_rational(p: int, a: int, b: int, r: int) -> tuple:
@@ -313,7 +330,7 @@ def x_from_rational(p: int, a: int, b: int, r: int) -> tuple:
 
 
 def arith_inputs(p: int) -> list[tuple]:
-    """Inputs of the arithmetic rows: random values, hard cases, zeros."""
+    """Build inputs of the arithmetic rows: random values, hard cases, zeros."""
     top = F.max_precision(p)
     xs = [rand_padic(p) for _ in range(6 * DENSITY[0])]
     xs += [(0, 1, top), (0, p**top - 1, top), (3, 1, 1), (-4, rand_unit(p, top), top),
@@ -338,25 +355,25 @@ def arith_rows() -> None:
                              ("mul", F.mul, lambda p, a, b: F.mul_s(p, a, b, inverse_b=False)),
                              ("div", F.div, lambda p, a, b: F.mul_s(p, a, b, inverse_b=True))]:
                 add_row(fn, f"pair{i}", p, [pad(a), pad(b)],
-                        lambda f=f, p=p, a=a, b=b: f(p, a, b),
-                        None if wild else (lambda s=s, p=p, a=a, b=b: s(p, a, b)))
+                        Routes(lambda f=f, p=p, a=a, b=b: f(p, a, b),
+                        None if wild else (lambda s=s, p=p, a=a, b=b: s(p, a, b))))
         for i, a in enumerate(xs):
             wild = abs(a[0]) > 1000
-            add_row("neg", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.neg(p, a),
-                    None if wild else (lambda p=p, a=a: F.neg_s(p, a)))
-            add_row("inverse", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.inverse(p, a),
-                    lambda p=p, a=a: F.mul_s(p, (0, 1, max(a[2], 1)), a, inverse_b=True))
+            add_row("neg", f"x{i}", p, [pad(a)], Routes(lambda p=p, a=a: F.neg(p, a),
+                    None if wild else (lambda p=p, a=a: F.neg_s(p, a))))
+            add_row("inverse", f"x{i}", p, [pad(a)], Routes(lambda p=p, a=a: F.inverse(p, a),
+                    lambda p=p, a=a: F.mul_s(p, (0, 1, max(a[2], 1)), a, inverse_b=True)))
             for e in grid([0, 2, -3, 7, 10**12, -(2**63)]):
                 s = (lambda p=p, a=a, e=e: F.power_s(p, a, e)) if abs(e) <= 64 else None
-                add_row("pow", f"x{i}e{e}", p, [pad(a), e], lambda p=p, a=a, e=e: F.power(p, a, e),
-                        s)
+                add_row("pow", f"x{i}e{e}", p, [pad(a), e], Routes(lambda p=p, a=a, e=e: F.power(p, a, e),
+                        s))
     a, b = (0, 1, 3), (0, 1, 3)
     for fn in ["add", "sub", "mul", "div"]:
-        add_row(fn, "prime_mismatch", 3, [pad(a), pad(b, 5)], lambda: raise_mismatch())
+        add_row(fn, "prime_mismatch", 3, [pad(a), pad(b, 5)], Routes(raise_mismatch))
 
 
 def raise_mismatch() -> None:
-    """The error of two different primes."""
+    """Raise the error of two different primes."""
     F.same_prime(3, 5)
 
 
@@ -368,27 +385,27 @@ def expansion_rows() -> None:
     for p in [2, 3, 5, 7, 101, NTT, P62]:
         xs = arith_inputs(p)[:10] if DENSITY[0] == 1 else arith_inputs(p)
         for i, a in enumerate(xs):
-            add_row("digits", f"x{i}", p, [pad(a), a[2]], lambda p=p, a=a: F.digits(p, a, a[2]),
-                    lambda p=p, a=a: digits_s(p, a))
+            add_row("digits", f"x{i}", p, [pad(a), a[2]], Routes(lambda p=p, a=a: F.digits(p, a, a[2]),
+                    lambda p=p, a=a: digits_s(p, a)))
             if a[2] > 1:
                 add_row("digits", f"x{i}_short", p, [pad(a), a[2] - 1],
-                        lambda p=p, a=a: F.digits(p, a, a[2] - 1))
+                        Routes(lambda p=p, a=a: F.digits(p, a, a[2] - 1)))
             if a[1]:
                 ds = F.digits(p, a, a[2])
                 add_row("from_digits", f"x{i}", p, [a[0], *ds],
-                        lambda p=p, a=a, ds=ds: F.from_digits(p, a[0], ds),
-                        lambda a=a: a)
+                        Routes(lambda p=p, a=a, ds=ds: F.from_digits(p, a[0], ds),
+                        lambda a=a: a))
         add_row("from_digits", "leading_zeros", p, [2, 0, 0, 1, p - 1],
-                lambda p=p: F.from_digits(p, 2, [0, 0, 1, p - 1]))
+                Routes(lambda p=p: F.from_digits(p, 2, [0, 0, 1, p - 1])))
         add_row("from_digits", "all_zero", p, [-3, 0, 0, 0],
-                lambda p=p: F.from_digits(p, -3, [0, 0, 0]))
+                Routes(lambda p=p: F.from_digits(p, -3, [0, 0, 0])))
         add_row("from_digits", "digit_too_big", p, [0, 1, p],
-                lambda p=p: F.from_digits(p, 0, [1, p]))
+                Routes(lambda p=p: F.from_digits(p, 0, [1, p])))
         top = F.max_precision(p)
         add_row("from_digits", "too_many", p, [0, *([1] * (top + 1))],
-                lambda p=p, t=top: F.from_digits(p, 0, [1] * (t + 1)))
+                Routes(lambda p=p, t=top: F.from_digits(p, 0, [1] * (t + 1))))
         add_row("from_digits", "val_range", p, [F.MAX_VALUATION + 1, 1],
-                lambda p=p: F.from_digits(p, F.MAX_VALUATION + 1, [1]))
+                Routes(lambda p=p: F.from_digits(p, F.MAX_VALUATION + 1, [1])))
         fracs = [(1, 3), (-2, 7), (22, 7), (355, -113), (1, p + 2), (-99991, 65521),
                  (12345, 678)]
         for prec in grid(sorted({F.max_precision(p) // 3 or 1, F.max_precision(p)})):
@@ -399,20 +416,20 @@ def expansion_rows() -> None:
                     continue
                 small = p ** a[2] <= 2**32
                 add_row("to_rational", f"q{i}r{prec}", p, [pad(a)],
-                        lambda p=p, a=a: F.to_rational(p, a),
-                        (lambda p=p, a=a: F.to_rational_s(p, a)) if small else None)
+                        Routes(lambda p=p, a=a: F.to_rational(p, a),
+                        (lambda p=p, a=a: F.to_rational_s(p, a)) if small else None))
         for i in range(4 * DENSITY[0]):
             a = rand_padic(p, -3, 3, 12 if p < 10 else 2)
-            add_row("to_rational", f"rand{i}", p, [pad(a)], lambda p=p, a=a: F.to_rational(p, a),
-                    (lambda p=p, a=a: F.to_rational_s(p, a)) if p ** a[2] <= 2**32 else None)
+            add_row("to_rational", f"rand{i}", p, [pad(a)], Routes(lambda p=p, a=a: F.to_rational(p, a),
+                    (lambda p=p, a=a: F.to_rational_s(p, a)) if p ** a[2] <= 2**32 else None))
         add_row("to_rational", "zero", p, [pad((4, 0, 0))],
-                lambda p=p: F.to_rational(p, (4, 0, 0)), lambda: (0, 1))
-    add_row("from_digits", "empty", 5, [0], lambda: F.from_digits(5, 0, []))
-    add_row("from_digits", "bad_p", 8, [0, 1], lambda: F.from_digits(8, 0, [1]))
+                Routes(lambda p=p: F.to_rational(p, (4, 0, 0)), lambda: (0, 1)))
+    add_row("from_digits", "empty", 5, [0], Routes(lambda: F.from_digits(5, 0, [])))
+    add_row("from_digits", "bad_p", 8, [0, 1], Routes(lambda: F.from_digits(8, 0, [1])))
     add_row("to_rational", "too_big", 2, [pad((130, 1, 1))],
-            lambda: F.to_rational(2, (130, 1, 1)))
+            Routes(lambda: F.to_rational(2, (130, 1, 1))))
     add_row("to_rational", "too_small", 2, [pad((-130, 1, 1))],
-            lambda: F.to_rational(2, (-130, 1, 1)))
+            Routes(lambda: F.to_rational(2, (-130, 1, 1))))
 
 
 def digits_s(p: int, a: tuple) -> list[int]:
@@ -477,49 +494,49 @@ def hensel_rows() -> None:
         for name, c in polys.items():
             out = len(c) - 1
             add_row("roots_mod_p", name, p, [out, *c],
-                    lambda p=p, c=c, o=out: F.roots_mod_p(p, c, o),
+                    Routes(lambda p=p, c=c, o=out: F.roots_mod_p(p, c, o),
                     (lambda p=p, c=c: roots_mod_p_s(p, c)) if p < 10**4 else None,
-                    (lambda p=p, c=c: x_roots_mod_p(p, c)) if p < 10**4 else None)
+                    (lambda p=p, c=c: x_roots_mod_p(p, c)) if p < 10**4 else None))
             for prec in grid(sorted({1, F.max_precision(p)} | ({3} if p < 10**4 else set()))):
                 add_row("simple_roots", f"{name}r{prec}", p, [prec, out, *c],
-                        lambda p=p, c=c, r=prec, o=out: F.simple_roots(p, c, r, o),
+                        Routes(lambda p=p, c=c, r=prec, o=out: F.simple_roots(p, c, r, o),
                         (lambda p=p, c=c, r=prec: simple_roots_s(p, c, r)) if p < 10**4
                         else None,
                         lambda p=p, c=c, r=prec: x_poly_roots(p, c, r)
-                        if p**r <= 10**6 else None)
+                        if p**r <= 10**6 else None))
                 cands = grid(sorted({0, 1, 2 % p, 3 % p, p - 1}))
                 good = [t for t in cands if F.poly_eval(c, t, p) == 0]
                 bad = [t for t in cands if t not in good][:1]
                 for a0 in good + bad:
                     add_row("hensel_lift", f"{name}a{a0}r{prec}", p, [a0, prec, *c],
-                            lambda p=p, c=c, a=a0, r=prec: F.hensel_lift(p, c, a, r),
-                            lambda p=p, c=c, a=a0, r=prec: F.lift_s(p, c, a, r))
+                            Routes(lambda p=p, c=c, a=a0, r=prec: F.hensel_lift(p, c, a, r),
+                            lambda p=p, c=c, a=a0, r=prec: F.lift_s(p, c, a, r)))
         add_row("roots_mod_p", "zero_poly", p, [2, p, 0, -p],
-                lambda p=p: F.roots_mod_p(p, [p, 0, -p], 2))
+                Routes(lambda p=p: F.roots_mod_p(p, [p, 0, -p], 2)))
         add_row("roots_mod_p", "out_short", p, [1, -2, 0, 1],
-                lambda p=p: F.roots_mod_p(p, [-2, 0, 1], 1))
+                Routes(lambda p=p: F.roots_mod_p(p, [-2, 0, 1], 1)))
         add_row("simple_roots", "out_short", p, [3, 1, -2, 0, 1],
-                lambda p=p: F.simple_roots(p, [-2, 0, 1], 3, 1))
+                Routes(lambda p=p: F.simple_roots(p, [-2, 0, 1], 3, 1)))
         add_row("hensel_lift", "a0_big", p, [p, 3, -2, 0, 1],
-                lambda p=p: F.hensel_lift(p, [-2, 0, 1], p, 3))
-    add_row("roots_mod_p", "empty", 5, [0], lambda: F.roots_mod_p(5, [], 0))
+                Routes(lambda p=p: F.hensel_lift(p, [-2, 0, 1], p, 3)))
+    add_row("roots_mod_p", "empty", 5, [0], Routes(lambda: F.roots_mod_p(5, [], 0)))
     add_row("roots_mod_p", "too_many", 5, [33, *([1] * 34)],
-            lambda: F.roots_mod_p(5, [1] * 34, 33))
+            Routes(lambda: F.roots_mod_p(5, [1] * 34, 33)))
     add_row("roots_mod_p", "p_big", 1048583, [2, -2, 0, 1],
-            lambda: F.roots_mod_p(1048583, [-2, 0, 1], 2))
+            Routes(lambda: F.roots_mod_p(1048583, [-2, 0, 1], 2)))
     add_row("simple_roots", "p_big", 1048583, [2, 2, -2, 0, 1],
-            lambda: F.simple_roots(1048583, [-2, 0, 1], 2, 2))
+            Routes(lambda: F.simple_roots(1048583, [-2, 0, 1], 2, 2)))
     add_row("simple_roots", "prec0", 7, [0, 2, -2, 0, 1],
-            lambda: F.simple_roots(7, [-2, 0, 1], 0, 2))
+            Routes(lambda: F.simple_roots(7, [-2, 0, 1], 0, 2)))
     add_row("hensel_lift", "prec_top", 7, [3, 23, -2, 0, 1],
-            lambda: F.hensel_lift(7, [-2, 0, 1], 3, 23))
+            Routes(lambda: F.hensel_lift(7, [-2, 0, 1], 3, 23)))
     for p in [P61, P62]:
         add_row("hensel_lift", "x2m4_big_p", p, [2, 1, -4, 0, 1],
-                lambda p=p: F.hensel_lift(p, [-4, 0, 1], 2, 1), lambda: (0, 2, 1))
+                Routes(lambda p=p: F.hensel_lift(p, [-4, 0, 1], 2, 1), lambda: (0, 2, 1)))
         add_row("hensel_lift", "x2m4_big_p_minus", p, [p - 2, 1, -4, 0, 1],
-                lambda p=p: F.hensel_lift(p, [-4, 0, 1], p - 2, 1), lambda p=p: (0, p - 2, 1))
-    add_row("hensel_lift", "bad_p", 4, [1, 2, -1, 1], lambda: F.hensel_lift(4, [-1, 1], 1, 2))
-    add_row("hensel_lift", "empty", 5, [1, 2], lambda: F.hensel_lift(5, [], 1, 2))
+                Routes(lambda p=p: F.hensel_lift(p, [-4, 0, 1], p - 2, 1), lambda p=p: (0, p - 2, 1)))
+    add_row("hensel_lift", "bad_p", 4, [1, 2, -1, 1], Routes(lambda: F.hensel_lift(4, [-1, 1], 1, 2)))
+    add_row("hensel_lift", "empty", 5, [1, 2], Routes(lambda: F.hensel_lift(5, [], 1, 2)))
 
 
 def simple_roots_s(p: int, c: list[int], r: int) -> list[tuple]:
@@ -531,14 +548,16 @@ def simple_roots_s(p: int, c: list[int], r: int) -> list[tuple]:
 def roots_mod_p_s(p: int, c: list[int]) -> list[int]:
     """Route S: power sums of each residue (no Horner), NoValue for the zero polynomial."""
     if all(ci % p == 0 for ci in c):
-        raise F.Fail("NoValue")
+        kind = "NoValue"
+        raise F.Fail(kind)
     return [t for t in range(p) if sum(ci * pow(t, i, p) for i, ci in enumerate(c)) % p == 0]
 
 
 def x_roots_mod_p(p: int, c: list[int]) -> list[int]:
     """Route X: sympy polynomial_congruence modulo p."""
     if all(ci % p == 0 for ci in c):
-        raise F.Fail("NoValue")
+        kind = "NoValue"
+        raise F.Fail(kind)
     xs = sympy.symbols("x")
     expr = sum(ci * xs**i for i, ci in enumerate(c))
     if sympy.Poly(expr, xs).degree() < 1:
@@ -575,22 +594,22 @@ def roots_rows() -> None:
         for i, a in enumerate(padic_grid(p, xs)):
             m = p ** a[2] if a[1] else 1
             xs_ok = a[1] != 0 and m <= 10**12 and sqrt_ok(p, a)
-            add_row("sqrt", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.sqrt(p, a),
+            add_row("sqrt", f"x{i}", p, [pad(a)], Routes(lambda p=p, a=a: F.sqrt(p, a),
                     lambda p=p, a=a: F.sqrt_s(p, a),
-                    (lambda p=p, a=a: x_sqrt(p, a)) if xs_ok else None)
-            add_row("is_square", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.is_square(p, a),
-                    lambda p=p, a=a: sqrt_exists(p, a))
+                    (lambda p=p, a=a: x_sqrt(p, a)) if xs_ok else None))
+            add_row("is_square", f"x{i}", p, [pad(a)], Routes(lambda p=p, a=a: F.is_square(p, a),
+                    lambda p=p, a=a: sqrt_exists(p, a)))
         for a in grid(sorted({0, 1, 2 % p, p - 1, p // 2})):
             for prec in grid(sorted({1, 2, top})):
                 small = p <= 1000 and p**prec <= 10**9 and a > 0
                 add_row("teichmuller", f"a{a}r{prec}", p, [a, prec],
-                        lambda p=p, a=a, r=prec: F.teichmuller(p, a, r),
+                        Routes(lambda p=p, a=a, r=prec: F.teichmuller(p, a, r),
                         lambda p=p, a=a, r=prec: F.teichmuller_s(p, a, r),
-                        (lambda p=p, a=a, r=prec: x_teich(p, a, r)) if small else None)
-        add_row("teichmuller", "a_big", p, [p, 2], lambda p=p: F.teichmuller(p, p, 2))
+                        (lambda p=p, a=a, r=prec: x_teich(p, a, r)) if small else None))
+        add_row("teichmuller", "a_big", p, [p, 2], Routes(lambda p=p: F.teichmuller(p, p, 2)))
         add_row("teichmuller", "prec_top", p, [1, top + 1],
-                lambda p=p, t=top: F.teichmuller(p, 1, t + 1))
-    add_row("teichmuller", "bad_p", 21, [1, 2], lambda: F.teichmuller(21, 1, 2))
+                Routes(lambda p=p, t=top: F.teichmuller(p, 1, t + 1)))
+    add_row("teichmuller", "bad_p", 21, [1, 2], Routes(lambda: F.teichmuller(21, 1, 2)))
 
 
 def sqrt_ok(p: int, a: tuple) -> bool:
@@ -635,9 +654,9 @@ def logexp_rows() -> None:
         if p == 2:
             xs += [(0, 3, 2), (0, 5, 3), (0, 2**62 - 1, 62)]
         for i, a in enumerate(padic_grid(p, xs, 14 if p == 2 else 11)):
-            add_row("log", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.log(p, a),
-                    lambda p=p, a=a: F.log_s(p, a))
-        add_row("log", "zero", p, [pad((3, 0, 0))], lambda p=p: F.log(p, (3, 0, 0)))
+            add_row("log", f"x{i}", p, [pad(a)], Routes(lambda p=p, a=a: F.log(p, a),
+                    lambda p=p, a=a: F.log_s(p, a)))
+        add_row("log", "zero", p, [pad((3, 0, 0))], Routes(lambda p=p: F.log(p, (3, 0, 0))))
         t1, t2 = max(1, top - 1), max(1, top - 2)
         es = [(1, 1, t1), (1, rand_unit(p, t1), t1), (2, 1, t2),
               (5, rand_unit(p, 3), 3), (1, 1, 1), (0, 1, 3), (-1, 1, 3), (5, 0, 0), (0, 0, 0),
@@ -647,8 +666,8 @@ def logexp_rows() -> None:
         for i, a in enumerate(padic_grid(p, es, 16)):
             if a[1] and (a[2] < 1 or p ** a[2] > F.MAX_MODULUS):
                 continue
-            add_row("exp", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.exp(p, a),
-                    lambda p=p, a=a: F.exp_s(p, a))
+            add_row("exp", f"x{i}", p, [pad(a)], Routes(lambda p=p, a=a: F.exp(p, a),
+                    lambda p=p, a=a: F.exp_s(p, a)))
 
 
 def gamma_rows() -> None:
@@ -664,17 +683,17 @@ def gamma_rows() -> None:
         for i, a in enumerate(padic_grid(p, xs, 20 if p == 2 else 14)):
             if a[1] and p ** a[2] > F.MAX_MODULUS:
                 continue
-            add_row("morita_gamma", f"x{i}", p, [pad(a)], lambda p=p, a=a: F.morita_gamma(p, a),
-                    lambda p=p, a=a: F.morita_gamma_s(p, a))
+            add_row("morita_gamma", f"x{i}", p, [pad(a)], Routes(lambda p=p, a=a: F.morita_gamma(p, a),
+                    lambda p=p, a=a: F.morita_gamma_s(p, a)))
     add_row("morita_gamma", "p_big", 1048583, [pad((0, 1, 1))],
-            lambda: F.morita_gamma(1048583, (0, 1, 1)))
+            Routes(lambda: F.morita_gamma(1048583, (0, 1, 1))))
 
 
 # ---------------------------------------------------------------- output
 
 
 def sha(path: pathlib.Path) -> str:
-    """The sha256 of a file."""
+    """Return the sha256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -751,7 +770,7 @@ def main() -> int:
     """Generate the fixtures."""
     args, out = options()
     date = args.date
-    for p in ALL_P + [P20, P64, 1048583]:
+    for p in [*ALL_P, P20, P64, 1048583]:
         assert F.is_prime(p) == bool(sympy.isprime(p)) or p > 10**12
     for n in range(2000):
         assert F.is_prime(n) == bool(sympy.isprime(n))
