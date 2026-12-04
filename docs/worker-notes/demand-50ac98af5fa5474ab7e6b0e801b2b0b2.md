@@ -14,3 +14,4 @@ The gate has passed core Rust tests and reached C fixture replay; no source or f
 Full gate continues through existing validation checks; focused cgo replay, race checks, lint and benchmarks remain green.
 The gate reached Go lint, then staticcheck failed on a read-only external cache; rerunning with STATICCHECK_CACHE and GOLANGCI_LINT_CACHE set to writable /tmp paths, without changing the gate.
 Gate rerun continues with writable lint caches; no further source changes, and prior fixture and race agreement remain green.
+Gate rerun continues with writable lint caches; no further source changes, and prior fixture and race agreement remain green.
