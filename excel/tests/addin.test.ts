@@ -87,6 +87,7 @@ await test("Given build inputs, when built, then emitted resources and runtime i
   ])
     assert.ok(readFileSync(path.join(out, file)).length, file);
   if (!process.env.RICEMATH_PADIC_WASM) return;
+  assert.ok(readFileSync(path.join(out, "excel/src/padic.wasm")).length);
   const script = `
     import assert from 'node:assert/strict';
     import { readFileSync } from 'node:fs';
