@@ -131,7 +131,9 @@ function coverage(members: string[]): void {
   }
 }
 await test("Given a missing custom function, when coverage runs, then it names the member", () => {
-  assert.throws(() => coverage(["missingMember"]), /missingMember/u);
+  assert.throws(() => {
+    coverage(["missingMember"]);
+  }, /missingMember/u);
 });
 await test("Given wrapper members, when checked, then each has a custom function", () => {
   coverage(Object.keys(module.f64));
@@ -140,7 +142,8 @@ await test("Given the results file, when replayed, then every R line has equal b
   const lines = readResults(results);
   for (const line of lines) {
     const name =
-      module.functionNames[line.number] ?? assert.fail(`unknown function ${line.number}`);
+      module.functionNames[line.number] ??
+      assert.fail(`unknown function ${line.number.toString()}`);
     assert.ok(name in bound, `missing replay binding: ${name}`);
     assert.equal(run(name, line), (line.status & 255) === 0 ? line.out : "error", name);
   }

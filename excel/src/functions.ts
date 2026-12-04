@@ -518,7 +518,9 @@ export function binomial_padic(p: Num, n: Num, k: Num, prec: Num): Row {
  * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
  */
 export function new_value(p: Num, val: Num, unit: Num, prec: Num): Row {
-  return call(() => toRow(F().new(prime(p), val30(val), u64(unit), small(prec))));
+  return call(() =>
+    toRow(F().call("new", [prime(p), val30(val), u64(unit), small(prec)]) as Padic),
+  );
 }
 /**
  * Reserved wrapper zero constructor; reports an Excel error.
