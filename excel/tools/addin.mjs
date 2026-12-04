@@ -70,12 +70,8 @@ function functionsJson(check) {
   const index = lines.findIndex((line, i) => line !== actual[i]);
   if (index >= 0 || actual.length !== lines.length) {
     const line = index < 0 ? lines.length : index;
-    const id =
-      [
-        ...expected
-          .slice(0, lines.slice(0, line + 1).join("\n").length)
-          .matchAll(/"id": "([^"]+)"/gu),
-      ].at(-1)?.[1] ?? "metadata";
+    const prefix = lines.slice(0, line + 1).join("\n");
+    const id = [...prefix.matchAll(/"id": "([^"]+)"/gu)].at(-1)?.[1] ?? "metadata";
     fail(`${id}: functions.json differs at line ${line + 1}`);
   }
 }
