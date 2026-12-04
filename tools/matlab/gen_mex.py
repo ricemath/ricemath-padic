@@ -76,6 +76,8 @@ def generate(rows: list[Row]) -> dict[Path, str]:
         table += [f"static mxArray *call_{name}(const mxArray **args, mwIndex index) {{"]
         if not inputs:
             table += ["    (void)args; (void)index;"]
+        elif arrays == set(names):
+            table += ["    (void)index;"]
         declarations, actual, outputs = [], [], []
         for position, (typ, arg) in enumerate(arguments):
             if arg in arrays:
@@ -84,9 +86,9 @@ def generate(rows: list[Row]) -> dict[Path, str]:
                 declarations += [f"    {base} {arg}[64] = {{0}};",
                                  f"    const size_t {arg}_size = slice_length(args[{pos}]);"]
                 reader = "read_value" if base == "rm_padic_value" else None
-                value = (f"{reader}(args[{pos}], element)" if reader else
-                         f'({base})read_number(args[{pos}], element, "{base}")')
-                declarations += [f"    for (mwIndex element = 0; element < {arg}_size; ++element) {{",
+                value = (f"{reader}(args[{pos}], (mwIndex)element)" if reader else
+                         f'({base})read_number(args[{pos}], (mwIndex)element, "{base}")')
+                declarations += [f"    for (size_t element = 0; element < {arg}_size; ++element) {{",
                                  f"        {arg}[element] = {value};", "    }"]
                 actual.append(arg)
             elif arg == "out_len":
@@ -124,8 +126,8 @@ def generate(rows: list[Row]) -> dict[Path, str]:
             if buffered:
                 typ, arg = outputs[0]
                 table += [f"    mxArray *result = column(pack_{typ}({arg}[0]), count);",
-                          "    for (mwIndex element = 0; element < count; ++element) {",
-                          f"        set_column(result, element, pack_{typ}({arg}[element]));",
+                          "    for (size_t element = 0; element < count; ++element) {",
+                          f"        set_column(result, (mwIndex)element, pack_{typ}({arg}[element]));",
                           "    }", "    return result;", "}"]
                 continue
             packed = [f"pack_{typ}({arg})" for typ, arg in outputs]
