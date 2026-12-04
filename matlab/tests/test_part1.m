@@ -29,8 +29,8 @@ end
 %!         actual = ricemath_padic_call(names{index}, x);
 %!         assert(actual.p, decode(want{1}));
 %!         assert(actual.unit, decode(want{2}));
-%!         assert(actual.val, typecast(decode(want{3}), "double"));
-%!         assert(actual.prec, typecast(decode(want{4}), "double"));
+%!         assert(typecast(actual.val, "uint64"), decode(want{3}));
+%!         assert(typecast(actual.prec, "uint64"), decode(want{4}));
 %!         break;
 %!     end
 %!     assert(exist("actual", "var") == 1);
@@ -45,7 +45,16 @@ end
 %! assert([y(1, :).unit], uint64([2, 3, 4]));
 %! assert(isempty(ricemath.padic.valuation(5, zeros(0, 3))));
 
-%!error <ricemath:padic:invalid_input> ricemath.padic.from_integer(4, 1, 3)
+%!test
+%! % Given an invalid prime, when called, then its error identifier is preserved.
+%! caught = false;
+%! try
+%!     ricemath.padic.from_integer(4, 1, 3);
+%! catch failure
+%!     caught = true;
+%!     assert(failure.identifier, "ricemath:padic:invalid_input");
+%! end
+%! assert(caught);
 
 %!test
 %! % Given the build, when queried, then version and wrapper coverage match.

@@ -104,7 +104,8 @@ def main() -> int:
         old = path.read_text() if path.exists() else ""
         new = files.get(path, "")
         if options.check and (old != new or path not in files or not path.exists()):
-            print("".join(difflib.unified_diff(old.splitlines(keepends=True), new.splitlines(keepends=True),
+            print("".join(difflib.unified_diff(
+                old.splitlines(keepends=True), new.splitlines(keepends=True),
                                              fromfile=str(path), tofile="regenerated")))
             return 1
         if not options.check:
