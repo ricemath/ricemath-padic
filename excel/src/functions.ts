@@ -299,3 +299,225 @@ export function teichmuller(p: Num, a: Num, prec: Num): Row {
 export function hilbert_symbol(a: Row, b: Row): number {
   return call(() => F().hilbertSymbol(fromRow(a, "a"), fromRow(b, "b")));
 }
+/** Square class representative of a nonzero p-adic number.
+ * @customfunction SQUARE_CLASS
+ * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero; at p=2, prec >= 3.
+ * @returns Dimensionless class representative; large integers are digit text.
+ */
+export function square_class(x: Row): Num {
+  return call(() => text(F().squareClass(px(x))));
+}
+/** Iwasawa logarithm with log p = 0.
+ * @customfunction LOG
+ * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function log(x: Row): Row {
+  return call(() => toRow(F().log(px(x))));
+}
+/** P-adic exponential on its convergence disc.
+ * @customfunction EXP
+ * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Valuation >= 1 for odd p, >= 2 for p=2.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function exp(x: Row): Row {
+  return call(() => toRow(F().exp(px(x))));
+}
+/** Principal factor of the unit part of a nonzero p-adic number.
+ * @customfunction PRINCIPAL_UNIT
+ * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function principal_unit(x: Row): Row {
+  return call(() => toRow(F().principalUnit(px(x))));
+}
+/** Morita gamma on the p-adic integers, with capped precision.
+ * @customfunction MORITA_GAMMA
+ * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. p <= 2^20, val >= 0, absolute precision >= 1.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function morita_gamma(x: Row): Row {
+  return call(() => toRow(F().moritaGamma(px(x))));
+}
+/** Square class of the determinant of a diagonal quadratic form.
+ * @customfunction FORM_DISCRIMINANT
+ * @param diag Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2.
+ * @returns Dimensionless determinant class; large integers are digit text.
+ */
+export function form_discriminant(diag: Row): Num {
+  return call(() => text(F().formDiscriminant(padics(diag))));
+}
+/** Product of Hilbert symbols over pairs of diagonal entries.
+ * @customfunction HASSE_INVARIANT
+ * @param diag Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2.
+ * @returns Dimensionless 1 or -1.
+ */
+export function hasse_invariant(diag: Row): number {
+  return call(() => F().hasseInvariant(padics(diag)));
+}
+/** Test whether a diagonal quadratic form has a nonzero zero vector.
+ * @customfunction IS_ISOTROPIC
+ * @param diag Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2.
+ * @returns TRUE for an isotropic form, else FALSE.
+ */
+export function is_isotropic(diag: Row): boolean {
+  return call(() => F().isIsotropic(padics(diag)));
+}
+/** Raise a principal unit to an integral p-adic exponent.
+ * @customfunction UNIT_POWER
+ * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Valuation zero; unit 1 mod p, or 1 mod 4 at p=2.
+ * @param a Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Same prime as x; val >= 0.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function unit_power(x: Row, a: Row): Row {
+  return call(() => toRow(F().unitPower(px(x), fromRow(a, "a"))));
+}
+/** Unique principal-unit root of coprime order.
+ * @customfunction PRINCIPAL_ROOT
+ * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Principal unit: val=0, unit 1 mod p or 1 mod 4 at p=2.
+ * @param n Dimensionless index, 1 to 2^64-1, coprime to p.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function principal_root(x: Row, n: Num): Row {
+  return call(() => toRow(F().principalRoot(px(x), u64(n))));
+}
+/** Test whether a nonzero p-adic number is an nth power.
+ * @customfunction IS_NTH_POWER
+ * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero, p <= 2^20.
+ * @param n Dimensionless index, 1 to 2^64-1, coprime to p.
+ * @returns TRUE for an nth power, else FALSE.
+ */
+export function is_nth_power(x: Row, n: Num): boolean {
+  return call(() => F().isNthPower(px(x), u64(n)));
+}
+/** An nth root with the input relative precision.
+ * @customfunction NTH_ROOT
+ * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero, p <= 2^20.
+ * @param n Dimensionless index, 1 to 2^64-1, coprime to p.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function nth_root(x: Row, n: Num): Row {
+  return call(() => toRow(F().nthRoot(px(x), u64(n))));
+}
+/**
+ * Number of nth roots of unity in Q_p.
+ * @customfunction NTH_ROOT_COUNT
+ * @param p Dimensionless prime, 2 to 2^20.
+ * @param n Dimensionless index, 1 to 2^64-1, coprime to p.
+ * @returns Dimensionless root count; large integers are digit text.
+ */
+export function nth_root_count(p: Num, n: Num): Num {
+  return call(() => text(F().nthRootCount(prime(p), u64(n))));
+}
+/**
+ * Exponent of p in a nonzero integer.
+ * @customfunction VALUATION
+ * @param p Dimensionless prime, 2 to 2^64-1.
+ * @param n Dimensionless nonzero integer, -2^127 to 2^127-1.
+ * @returns Dimensionless nonnegative exponent.
+ */
+export function valuation(p: Num, n: Num): number {
+  return call(() => F().valuation(prime(p), big(n)));
+}
+/**
+ * P-adic valuation of an exact fraction.
+ * @customfunction RATIONAL_VALUATION
+ * @param p Dimensionless prime, 2 to 2^64-1.
+ * @param num Dimensionless integer numerator, -2^127 to 2^127-1. Nonzero.
+ * @param den Dimensionless nonzero integer denominator, -2^127 to 2^127-1.
+ * @returns Dimensionless exponent.
+ */
+export function rational_valuation(p: Num, num: Num, den: Num): number {
+  return call(() => F().rationalValuation(prime(p), big(num), big(den)));
+}
+/**
+ * P-adic absolute value of an exact fraction.
+ * @customfunction PADIC_ABS
+ * @param p Dimensionless prime, 2 to 2^64-1.
+ * @param num Dimensionless integer numerator, -2^127 to 2^127-1.
+ * @param den Dimensionless nonzero integer denominator, -2^127 to 2^127-1.
+ * @returns Dimensionless exact row [num, den]; large integers are digit text.
+ */
+export function padic_abs(p: Num, num: Num, den: Num): Row {
+  return call(() => [F().padicAbs(prime(p), big(num), big(den)).map(text)]);
+}
+/**
+ * Exponent of p in n!.
+ * @customfunction FACTORIAL_VALUATION
+ * @param p Dimensionless prime, 2 to 2^64-1.
+ * @param n Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.
+ * @returns Dimensionless nonnegative exponent; large integers are digit text.
+ */
+export function factorial_valuation(p: Num, n: Num): Num {
+  return call(() => text(F().factorialValuation(prime(p), u64(n))));
+}
+/**
+ * Exponent of p in C(n, k).
+ * @customfunction BINOMIAL_VALUATION
+ * @param p Dimensionless prime, 2 to 2^64-1.
+ * @param n Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.
+ * @param k Dimensionless whole number, 0 <= k <= n.
+ * @returns Dimensionless nonnegative exponent; large integers are digit text.
+ */
+export function binomial_valuation(p: Num, n: Num, k: Num): Num {
+  return call(() => text(F().binomialValuation(prime(p), u64(n), u64(k))));
+}
+/**
+ * Unit part of n! at valuation zero.
+ * @customfunction FACTORIAL_UNIT
+ * @param p Dimensionless prime, 2 to 2^20.
+ * @param n Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.
+ * @param prec Dimensionless relative precision, 1 to 20 with p^prec <= 2^20.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function factorial_unit(p: Num, n: Num, prec: Num): Row {
+  return call(() => toRow(F().factorialUnit(prime(p), u64(n), small(prec))));
+}
+/**
+ * Factorial n! with relative precision prec.
+ * @customfunction FACTORIAL_PADIC
+ * @param p Dimensionless prime, 2 to 2^20.
+ * @param n Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.
+ * @param prec Dimensionless relative precision, 1 to 20 with p^prec <= 2^20.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function factorial_padic(p: Num, n: Num, prec: Num): Row {
+  return call(() => toRow(F().factorialPadic(prime(p), u64(n), small(prec))));
+}
+/**
+ * Binomial coefficient C(n, k) with relative precision prec.
+ * @customfunction BINOMIAL_PADIC
+ * @param p Dimensionless prime, 2 to 2^20.
+ * @param n Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.
+ * @param k Dimensionless whole number, 0 <= k <= n.
+ * @param prec Dimensionless relative precision, 1 to 20 with p^prec <= 2^20.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function binomial_padic(p: Num, n: Num, k: Num, prec: Num): Row {
+  return call(() => toRow(F().binomialPadic(prime(p), u64(n), u64(k), small(prec))));
+}
+/**
+ * Reserved wrapper constructor; reports an Excel error.
+ * @customfunction NEW
+ * @param p Dimensionless prime, 2 to 2^64-1.
+ * @param val Dimensionless valuation, |val| <= 2^30.
+ * @param unit Dimensionless unit, 0 to 2^64-1.
+ * @param prec Dimensionless precision, 0 to 62.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function new_value(p: Num, val: Num, unit: Num, prec: Num): Row {
+  return call(() =>
+    toRow(F().call("new", [prime(p), val30(val), u64(unit), small(prec)]) as Padic),
+  );
+}
+/**
+ * Reserved wrapper zero constructor; reports an Excel error.
+ * @customfunction ZERO
+ * @param p Dimensionless prime, 2 to 2^64-1.
+ * @param abs_prec Dimensionless absolute precision, |abs_prec| <= 2^30.
+ * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
+ */
+export function zero(p: Num, abs_prec: Num): Row {
+  return call(() => toRow(F().zero(prime(p), val30(abs_prec))));
+}
+export { new_value as new };
