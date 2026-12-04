@@ -7,15 +7,20 @@ type ErrorFactory = (code: ExcelErrorCode, message: string) => unknown;
 let current: Module | undefined;
 let errorFactory: ErrorFactory = (code, message): Error => new Error(`${code}: ${message}`);
 
-export function setEngine(value: Module): void { current = value; }
+export function setEngine(value: Module): void {
+  current = value;
+}
 export function engine(): Module {
   if (!current) throw new Error("Excel engine is not initialized");
   return current;
 }
-export function setErrorFactory(factory: ErrorFactory): void { errorFactory = factory; }
+export function setErrorFactory(factory: ErrorFactory): void {
+  errorFactory = factory;
+}
 export function call<T>(fn: () => T): T {
-  try { return fn(); }
-  catch (error: unknown) {
+  try {
+    return fn();
+  } catch (error: unknown) {
     if (!(error instanceof PadicError)) throw error;
     const code = error.code === "invalid_input" || error.code === "no_value" ? "#NUM!" : "#VALUE!";
     throw errorFactory(code, `${error.input}: ${error.reason}`);
@@ -24,8 +29,18 @@ export function call<T>(fn: () => T): T {
 function invalid(input: string): never {
   throw new PadicError(1, "invalid_input", input, "expected an exact integer in range");
 }
-function integer(value: number | string | undefined, input: string, min: bigint, max: bigint): bigint {
-  if (typeof value === "number" ? !Number.isSafeInteger(value) : typeof value !== "string" || !/^-?\d+$/u.test(value)) return invalid(input);
+function integer(
+  value: number | string | undefined,
+  input: string,
+  min: bigint,
+  max: bigint,
+): bigint {
+  if (
+    typeof value === "number"
+      ? !Number.isSafeInteger(value)
+      : typeof value !== "string" || !/^-?\d+$/u.test(value)
+  )
+    return invalid(input);
   const result = BigInt(value);
   if (result < min || result > max) return invalid(input);
   return result;
@@ -42,6 +57,7 @@ export function fromRow(value: Row, input: string): Padic {
 }
 /** Return p, val, unit, prec; integers beyond the safe double range use decimal text. */
 export function toRow(value: Padic): Row {
-  const cell = (n: bigint): number | string => n > BigInt(Number.MAX_SAFE_INTEGER) ? n.toString() : Number(n);
+  const cell = (n: bigint): number | string =>
+    n > BigInt(Number.MAX_SAFE_INTEGER) ? n.toString() : Number(n);
   return [[cell(value.p), value.val, cell(value.unit), value.prec]];
 }
