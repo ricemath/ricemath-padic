@@ -43,7 +43,7 @@ end
 %! y = ricemath.padic.add(x, ricemath.padic.from_integer(5, [1; 2], 4));
 %! assert(size(y), [2, 3]);
 %! assert([y(1, :).unit], uint64([2, 3, 4]));
-%! assert(isempty(ricemath.padic.valuation(5, zeros(0, 3))));
+%! assert(size(ricemath.padic.valuation(5, zeros(0, 3))), [0, 3]);
 
 %!test
 %! % Given an invalid prime, when called, then its error identifier is preserved.
