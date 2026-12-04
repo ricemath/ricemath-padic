@@ -18,7 +18,7 @@ setEngine(module);
 await test("Given p-adic rows, when dispatched, then wrapper bits match", async (t: TestContext): Promise<void> => {
   const values = [
     module.f64.fromInteger(5n, 7n, 4),
-    module.f64.zero(5n, 4),
+    module.f64.fromInteger(5n, 0n, 4),
     module.f64.fromInteger(2n, -1n, 62),
   ];
   for (const a of values) {
