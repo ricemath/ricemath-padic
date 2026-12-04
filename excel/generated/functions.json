@@ -1,0 +1,1138 @@
+{
+  "functions": [
+    {
+      "id": "ADD",
+      "name": "ADD",
+      "description": "Sum known to the smaller absolute precision.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless p-adic row with the same prime and bounds as a.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUB",
+      "name": "SUB",
+      "description": "Difference known to the smaller absolute precision.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless p-adic row with the same prime and bounds as a.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEG",
+      "name": "NEG",
+      "description": "Additive inverse with the same valuation and precision.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MUL",
+      "name": "MUL",
+      "description": "Product known to the smaller relative precision.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless p-adic row with the same prime and bounds as a.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIV",
+      "name": "DIV",
+      "description": "Quotient known to the smaller relative precision.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless nonzero p-adic row with the same prime and bounds as a.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INVERSE",
+      "name": "INVERSE",
+      "description": "Multiplicative inverse of a nonzero p-adic number.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless nonzero p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POW",
+      "name": "POW",
+      "description": "Integer power of a p-adic number.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Dimensionless whole exponent, -2^63 to 2^63-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FROM_INTEGER",
+      "name": "FROM_INTEGER",
+      "description": "Exact integer as a p-adic number with the given absolute precision.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless whole number, -2^127 to 2^127-1 (digit text above 2^53).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless absolute precision, 0 to 62.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FROM_RATIONAL",
+      "name": "FROM_RATIONAL",
+      "description": "Fraction num/den as a p-adic number with the given precision.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "num",
+          "description": "Dimensionless whole numerator, -2^127 to 2^127-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "den",
+          "description": "Dimensionless whole nonzero denominator, -2^127 to 2^127-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless precision, 0 to 62.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIGITS",
+      "name": "DIGITS",
+      "description": "Digits of a p-adic number, lowest first.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FROM_DIGITS",
+      "name": "FROM_DIGITS",
+      "description": "P-adic number from its digits, lowest first.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "val",
+          "description": "Dimensionless valuation, |val| <= 2^30.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digits",
+          "description": "Dimensionless range of digits from 0 to p-1, row by row.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TO_RATIONAL",
+      "name": "TO_RATIONAL",
+      "description": "Rational number [num, den] that the p-adic number represents.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAHLER_COEFFICIENTS",
+      "name": "MAHLER_COEFFICIENTS",
+      "description": "Mahler coefficients of a function given by its values at 0, 1, 2, and so on.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "Dimensionless range, one p-adic row [p, val, unit, prec] per row.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAHLER_VALUES",
+      "name": "MAHLER_VALUES",
+      "description": "Values of a function given by its Mahler coefficients.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Dimensionless range, one p-adic row [p, val, unit, prec] per row.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROOTS_MOD_P",
+      "name": "ROOTS_MOD_P",
+      "description": "Roots modulo p of an integer polynomial.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coeffs",
+          "description": "Dimensionless range of whole coefficients, lowest degree first.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HENSEL_LIFT",
+      "name": "HENSEL_LIFT",
+      "description": "Hensel lift of a simple root modulo p.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coeffs",
+          "description": "Dimensionless range of whole coefficients, lowest degree first.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a0",
+          "description": "Dimensionless root modulo p, 0 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless precision, 0 to 62.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HENSEL_LIFT_GENERAL",
+      "name": "HENSEL_LIFT_GENERAL",
+      "description": "Hensel lift of a root modulo p whose derivative may vanish to order k.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coeffs",
+          "description": "Dimensionless range of whole coefficients, lowest degree first.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a0",
+          "description": "Dimensionless start value, 0 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless valuation of the derivative at a0, 0 to 62.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless precision, 0 to 62.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIMPLE_ROOTS",
+      "name": "SIMPLE_ROOTS",
+      "description": "All simple roots in the p-adic integers, lifted to the given precision.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coeffs",
+          "description": "Dimensionless range of whole coefficients, lowest degree first.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless precision, 0 to 62.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEWTON_POLYGON",
+      "name": "NEWTON_POLYGON",
+      "description": "Vertices of the Newton polygon of an integer polynomial.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coeffs",
+          "description": "Dimensionless range of whole coefficients, lowest degree first.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROOT_VALUATIONS",
+      "name": "ROOT_VALUATIONS",
+      "description": "Valuations of the roots of an integer polynomial, as slopes of the Newton polygon.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coeffs",
+          "description": "Dimensionless range of whole coefficients, lowest degree first.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROOTS_IN_ZP",
+      "name": "ROOTS_IN_ZP",
+      "description": "All roots in the p-adic integers of an integer polynomial.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coeffs",
+          "description": "Dimensionless range of whole coefficients, lowest degree first.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless precision, 0 to 62.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SQRT",
+      "name": "SQRT",
+      "description": "Square root of a p-adic number.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_SQUARE",
+      "name": "IS_SQUARE",
+      "description": "Test whether a p-adic number is a square.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TEICHMULLER",
+      "name": "TEICHMULLER",
+      "description": "Teichmuller representative of a residue.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless residue, 0 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless precision, 0 to 62.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HILBERT_SYMBOL",
+      "name": "HILBERT_SYMBOL",
+      "description": "Hilbert symbol of two p-adic numbers.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nonzero p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless nonzero p-adic row with the same prime as a.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SQUARE_CLASS",
+      "name": "SQUARE_CLASS",
+      "description": "Square class representative of a nonzero p-adic number.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero; at p=2, prec >= 3.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG",
+      "name": "LOG",
+      "description": "Iwasawa logarithm with log p = 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXP",
+      "name": "EXP",
+      "description": "P-adic exponential on its convergence disc.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Valuation >= 1 for odd p, >= 2 for p=2.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRINCIPAL_UNIT",
+      "name": "PRINCIPAL_UNIT",
+      "description": "Principal factor of the unit part of a nonzero p-adic number.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MORITA_GAMMA",
+      "name": "MORITA_GAMMA",
+      "description": "Morita gamma on the p-adic integers, with capped precision.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. p <= 2^20, val >= 0, absolute precision >= 1.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FORM_DISCRIMINANT",
+      "name": "FORM_DISCRIMINANT",
+      "description": "Square class of the determinant of a diagonal quadratic form.",
+      "parameters": [
+        {
+          "name": "diag",
+          "description": "Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HASSE_INVARIANT",
+      "name": "HASSE_INVARIANT",
+      "description": "Product of Hilbert symbols over pairs of diagonal entries.",
+      "parameters": [
+        {
+          "name": "diag",
+          "description": "Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_ISOTROPIC",
+      "name": "IS_ISOTROPIC",
+      "description": "Test whether a diagonal quadratic form has a nonzero zero vector.",
+      "parameters": [
+        {
+          "name": "diag",
+          "description": "Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNIT_POWER",
+      "name": "UNIT_POWER",
+      "description": "Raise a principal unit to an integral p-adic exponent.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Valuation zero; unit 1 mod p, or 1 mod 4 at p=2.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Same prime as x; val >= 0.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRINCIPAL_ROOT",
+      "name": "PRINCIPAL_ROOT",
+      "description": "Unique principal-unit root of coprime order.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Principal unit: val=0, unit 1 mod p or 1 mod 4 at p=2.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless index, 1 to 2^64-1, coprime to p.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_NTH_POWER",
+      "name": "IS_NTH_POWER",
+      "description": "Test whether a nonzero p-adic number is an nth power.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero, p <= 2^20.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless index, 1 to 2^64-1, coprime to p.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NTH_ROOT",
+      "name": "NTH_ROOT",
+      "description": "An nth root with the input relative precision.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero, p <= 2^20.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless index, 1 to 2^64-1, coprime to p.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NTH_ROOT_COUNT",
+      "name": "NTH_ROOT_COUNT",
+      "description": "Number of nth roots of unity in Q_p.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^20.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless index, 1 to 2^64-1, coprime to p.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VALUATION",
+      "name": "VALUATION",
+      "description": "Exponent of p in a nonzero integer.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless nonzero integer, -2^127 to 2^127-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RATIONAL_VALUATION",
+      "name": "RATIONAL_VALUATION",
+      "description": "P-adic valuation of an exact fraction.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "num",
+          "description": "Dimensionless integer numerator, -2^127 to 2^127-1. Nonzero.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "den",
+          "description": "Dimensionless nonzero integer denominator, -2^127 to 2^127-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PADIC_ABS",
+      "name": "PADIC_ABS",
+      "description": "P-adic absolute value of an exact fraction.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "num",
+          "description": "Dimensionless integer numerator, -2^127 to 2^127-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "den",
+          "description": "Dimensionless nonzero integer denominator, -2^127 to 2^127-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FACTORIAL_VALUATION",
+      "name": "FACTORIAL_VALUATION",
+      "description": "Exponent of p in n!.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BINOMIAL_VALUATION",
+      "name": "BINOMIAL_VALUATION",
+      "description": "Exponent of p in C(n, k).",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless whole number, 0 <= k <= n.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FACTORIAL_UNIT",
+      "name": "FACTORIAL_UNIT",
+      "description": "Unit part of n! at valuation zero.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^20.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless relative precision, 1 to 20 with p^prec <= 2^20.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FACTORIAL_PADIC",
+      "name": "FACTORIAL_PADIC",
+      "description": "Factorial n! with relative precision prec.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^20.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless relative precision, 1 to 20 with p^prec <= 2^20.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BINOMIAL_PADIC",
+      "name": "BINOMIAL_PADIC",
+      "description": "Binomial coefficient C(n, k) with relative precision prec.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^20.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless whole number, 0 <= k <= n.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless relative precision, 1 to 20 with p^prec <= 2^20.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEW",
+      "name": "NEW",
+      "description": "Reserved wrapper constructor; reports an Excel error.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "val",
+          "description": "Dimensionless valuation, |val| <= 2^30.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Dimensionless unit, 0 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prec",
+          "description": "Dimensionless precision, 0 to 62.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZERO",
+      "name": "ZERO",
+      "description": "Reserved wrapper zero constructor; reports an Excel error.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless prime, 2 to 2^64-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abs_prec",
+          "description": "Dimensionless absolute precision, |abs_prec| <= 2^30.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
