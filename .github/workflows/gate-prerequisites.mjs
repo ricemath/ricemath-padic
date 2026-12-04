@@ -14,7 +14,8 @@ const gatePath = path.join(repoRoot, 'tools', 'gate.sh');
 
 const TOOLS = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt',
-  'goimports', 'golangci-lint', 'node', 'perl', 'perlcritic', 'perltidy', 'prove',
+  'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile',
+  'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
   'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
 ];
 const TARGETS = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
@@ -45,6 +46,9 @@ const ITEM3_STEPS = [
   'WebAssembly: example of docs/wasm.md, output as in the document',
   'Python: ruff check and ruff format --check (python/)',
   'Python: package tests under pytest (ctypes over the C library)',
+  'MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)',
+  'MATLAB: MEX gateway C lint',
+  'MATLAB: mkoctfile --mex build and Octave tests',
   'Excel: functions.json matches the JSDoc',
   'Excel: tsc --strict --noEmit',
   'Excel: eslint (typescript-eslint strict) and prettier --check',
@@ -284,8 +288,9 @@ test('named steps have no tool or target skip, and every SKIPPED line is a file 
     assert.match(line, FILE_GUARD, line);
   }
   assert.equal(text.includes('have()'), false);
+  assert.doesNotMatch(text, /\bhave\s+(?:["']?\$|[\w-]+\s*(?:;|&&))/);
   assert.equal(text.includes('have_go'), false);
-  assert.match(text, /for tool in c\+\+ cargo cc clang-tidy cppcheck g\+\+ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc; do/);
+  assert.ok(text.includes(`for tool in ${TOOLS.join(' ')}; do`));
 });
 
 test('an unpinned uses line fails the workflow pin check', async () => {
