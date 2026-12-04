@@ -1,7 +1,7 @@
 function result = roots_in_zp(p, coeffs, prec)
     % ROOTS_IN_ZP Call the C library roots_in_zp function.
     % Usage: result = ricemath.padic.roots_in_zp(p, coeffs, prec).
-    % Inputs: real row/column slices, scalar parameters; abs(integer) < 2^53.
+    % Inputs: real row/column slices, scalars; abs(integer) < 2^53.
     % Slice lengths are inferred; buffer outputs are column vectors.
     % Structs: p/unit or lo/hi uint64; val/prec double; fields use C names.
     % p: prime; val: powers of p; prec: base-p digits; others: integers.

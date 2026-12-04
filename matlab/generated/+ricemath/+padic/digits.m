@@ -1,7 +1,7 @@
 function result = digits(x)
     % DIGITS Call the C library digits function.
     % Usage: result = ricemath.padic.digits(x).
-    % Inputs: real row/column slices, scalar parameters; abs(integer) < 2^53.
+    % Inputs: real row/column slices, scalars; abs(integer) < 2^53.
     % Slice lengths are inferred; buffer outputs are column vectors.
     % Structs: p/unit or lo/hi uint64; val/prec double; fields use C names.
     % p: prime; val: powers of p; prec: base-p digits; others: integers.

@@ -1,7 +1,7 @@
 function result = is_isotropic(diag)
     % IS_ISOTROPIC Call the C library is_isotropic function.
     % Usage: result = ricemath.padic.is_isotropic(diag).
-    % Inputs: real row/column slices, scalar parameters; abs(integer) < 2^53.
+    % Inputs: real row/column slices, scalars; abs(integer) < 2^53.
     % Slice lengths are inferred; buffer outputs are column vectors.
     % Structs: p/unit or lo/hi uint64; val/prec double; fields use C names.
     % p: prime; val: powers of p; prec: base-p digits; others: integers.
