@@ -7,3 +7,4 @@ Focused Windows cross-build and both analyzers pass (no project diagnostics). Wi
 Windows compile and analyzers passed. Wine could not create its socket under read-only /run/user/1001; retrying with XDG_RUNTIME_DIR unset for the sandbox, without changing project behavior. Four selected C signatures match the named base.
 Focused checks still clean; Wine initialization retry in progress. Full gate has passed prerequisites, fixtures, Rust lint and the core Rust suites so far.
 Correction: focused step is generating native fixture_results before starting Wine; no Wine process is running yet. Full gate Rust tests and doctests passed; continuing existing validation.
+Unsetting XDG_RUNTIME_DIR still selected read-only /run/user; retrying direct harness with XDG_RUNTIME_DIR=/tmp, using the generated results already present.
