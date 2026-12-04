@@ -1,9 +1,6 @@
-// Package padiccgo calls the Rust p-adic library through its C API.
-// It requires cgo, a C compiler and target/release/libricemath_padic_capi.a;
-// build the static library with cargo build --release -p ricemath-padic-capi.
-// Padic, Vertex and RootValuation alias the pure Go types. All 46 mathematical
-// functions and both constructors in the current C header are covered; no
-// mathematical function is exclusive to pure Go in this revision.
-// The pure Go package padic is the default for portable, dependency-free builds.
-// With cgo disabled this package contains documentation only.
+// Package padiccgo calls Rust through the C API; pure Go padic is the default.
+// It needs cgo and target/release/libricemath_padic_capi.a, built with
+// cargo build --release -p ricemath-padic-capi. Padic, Vertex and RootValuation
+// alias pure Go types. All 46 current mathematical functions and both constructors
+// are covered; none are exclusive to pure Go. Without cgo, only this doc is built.
 package padiccgo
