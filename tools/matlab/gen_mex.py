@@ -58,6 +58,29 @@ def buffer_capacity(name: str) -> str:
     return "(coeffs_size > 0 ? coeffs_size - 1 : 0)"
 
 
+def slice_declarations(typ: str, arg: str, position: int) -> list[str]:
+    """Emit a bounded input slice and decode each MATLAB element."""
+    base = typ.removeprefix("const ")
+    value = (f"read_value(args[{position}], (mwIndex)element)"
+             if base == "rm_padic_value" else
+             f'({base})read_number(args[{position}], (mwIndex)element, "{base}")')
+    return [f"    {base} {arg}[64] = {{0}};",
+            f"    const size_t {arg}_size = slice_length(args[{position}]);",
+            f"    for (size_t element = 0; element < {arg}_size; ++element) {{",
+            f"        {arg}[element] = {value};", "    }"]
+
+
+def scalar_argument(typ: str, arg: str, position: int, *, vector: bool) -> tuple[list[str], str]:
+    """Emit an input scalar and its C call expression."""
+    declarations = [f"    require_scalar(args[{position}]);"] if vector else []
+    base = typ.removeprefix("const ")
+    reader = {"rm_padic_value": "read_value", "rm_padic_int128": "read_wide"}.get(base)
+    expression = (f"{reader}(args[{position}], index)" if reader else
+                  f'({typ})read_number(args[{position}], index, "{typ}")')
+    declarations.append(f"    {base} {arg} = {expression};")
+    return declarations, f"&{arg}" if reader else arg
+
+
 def call_arguments(name: str, arguments: list[tuple[str, str]]) -> tuple[list, list, list]:
     """Emit C locals and arguments, including inferred lengths and capacities."""
     names = [arg for _, arg in visible(arguments)]
@@ -67,16 +90,7 @@ def call_arguments(name: str, arguments: list[tuple[str, str]]) -> tuple[list, l
     declarations, actual, outputs = [], [], []
     for position, (typ, arg) in enumerate(arguments):
         if arg in arrays:
-            base = typ.removeprefix("const ")
-            pos = names.index(arg)
-            declarations += [f"    {base} {arg}[64] = {{0}};",
-                             f"    const size_t {arg}_size = slice_length(args[{pos}]);"]
-            reader = "read_value" if base == "rm_padic_value" else None
-            value = (f"{reader}(args[{pos}], (mwIndex)element)" if reader else
-                     f'({base})read_number(args[{pos}], (mwIndex)element, "{base}")')
-            loop = f"    for (size_t element = 0; element < {arg}_size; ++element) {{"
-            declarations += [loop,
-                             f"        {arg}[element] = {value};", "    }"]
+            declarations += slice_declarations(typ, arg, names.index(arg))
             actual.append(arg)
         elif arg == "out_len":
             capacity = buffer_capacity(name)
@@ -94,15 +108,9 @@ def call_arguments(name: str, arguments: list[tuple[str, str]]) -> tuple[list, l
             actual.append(arg if buffered else f"&{arg}")
             outputs.append((typ, arg))
         else:
-            pos = names.index(arg)
-            base = typ.removeprefix("const ")
-            if vector:
-                declarations.append(f"    require_scalar(args[{pos}]);")
-            reader = {"rm_padic_value": "read_value", "rm_padic_int128": "read_wide"}.get(base)
-            expression = (f"{reader}(args[{pos}], index)" if reader else
-                          f'({typ})read_number(args[{pos}], index, "{typ}")')
-            declarations.append(f"    {base} {arg} = {expression};")
-            actual.append(f"&{arg}" if reader else arg)
+            scalar, expression = scalar_argument(typ, arg, names.index(arg), vector=vector)
+            declarations += scalar
+            actual.append(expression)
     return declarations, actual, outputs
 
 
