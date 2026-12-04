@@ -92,6 +92,9 @@ function xml(text) {
     }
     const tag = /^<(\/?)([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*"[^"<>]*")*)\s*(\/?)>$/u.exec(token);
     if (!tag) fail("Malformed XML tag");
+    const attrs = [...tag[3].matchAll(/([\w:.-]+)\s*=/gu)].map((m) => m[1]);
+    if (new Set(attrs).size !== attrs.length) fail("Duplicate XML attribute");
+    if (/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-f]+;)/iu.test(tag[3])) fail("XML entity");
     if (tag[1]) {
       if (tag[3].trim() || tag[4] || stack.pop() !== tag[2]) fail("Mismatched XML tag");
     } else {
