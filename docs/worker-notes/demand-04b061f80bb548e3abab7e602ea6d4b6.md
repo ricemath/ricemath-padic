@@ -11,3 +11,4 @@ Corrected callback build passed -Werror, clang-tidy and cppcheck; Wine still fai
 Scope check against the checkout's initial merged head shows only XLL source/header/harness and this required notes file changed in this session. Earlier Office.js and MATLAB changes belong to the launcher's premerged history and are preserved.
 Final gate continues through the standard and no_std Rust suites; no source changes remain planned. The only confirmed execution blocker is Wine's read-only runtime socket directory, and fresh/kept harness timings cannot be claimed without a run.
 The writable cache resolved staticcheck; Go static analysis reports zero issues and the gate is running race tests. Windows compilation and static checks have passed; no harness execution or timing is represented as successful.
+Go race tests and cross builds passed. The unchanged gate is progressing through Perl checks, with the XLL implementation and regression harness complete on disk.
