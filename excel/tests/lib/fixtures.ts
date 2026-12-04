@@ -35,15 +35,13 @@ function dataLines(path: string): string[][] {
 export function readResults(path: string): ResultLine[] {
   return dataLines(path)
     .filter((f): boolean => f[0] === "R")
-    .map(
-      (f): ResultLine => ({
-        kind: f[1] ?? "",
-        number: Number(f[2]),
-        args: words(f[4] ?? "-"),
-        out: f[5] ?? "-",
-        status: Number(f[6]),
-      }),
-    );
+    .map((f): ResultLine => ({
+      kind: f[1] ?? "",
+      number: Number(f[2]),
+      args: words(f[4] ?? "-"),
+      out: f[5] ?? "-",
+      status: Number(f[6]),
+    }));
 }
 /** Fixture rows without the header line. */
 export function readFixtureRows(path: string): string[][] {

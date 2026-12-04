@@ -52,8 +52,7 @@ const bound: Record<string, (a: readonly bigint[]) => Result> = {
   div: (a) => fn.div(padic(a, 0), padic(a, 4)),
   inverse: (a) => fn.inverse(padic(a, 0)),
   pow: (a) => fn.pow(padic(a, 0), signed(at(a, 4))),
-  from_integer: (a) =>
-    fn.from_integer(num(at(a, 0)), wide(at(a, 1), at(a, 2)), small(at(a, 3))),
+  from_integer: (a) => fn.from_integer(num(at(a, 0)), wide(at(a, 1), at(a, 2)), small(at(a, 3))),
   from_rational: (a) =>
     fn.from_rational(
       num(at(a, 0)),
@@ -128,7 +127,10 @@ function run(name: string, line: ResultLine): string {
   };
   if ((line.status & 255) !== 0) {
     const code = (line.status & 255) < 3 ? "#NUM!" : "#VALUE!";
-    assert.throws(outcome, (e: unknown): boolean => e instanceof Error && e.message.startsWith(code));
+    assert.throws(
+      outcome,
+      (e: unknown): boolean => e instanceof Error && e.message.startsWith(code),
+    );
     return "error";
   }
   return expected(name, outcome());
@@ -136,7 +138,10 @@ function run(name: string, line: ResultLine): string {
 
 await test("Given the results file, when replayed, then bound functions give the same bits", () => {
   const lines = readResults(results);
-  const rows = FILES.reduce((n, f): number => n + readFixtureRows(`${import.meta.dirname}/../../${f}`).length, 0);
+  const rows = FILES.reduce(
+    (n, f): number => n + readFixtureRows(`${import.meta.dirname}/../../${f}`).length,
+    0,
+  );
   assert.equal(lines.length, rows, "every fixture row has one R line");
   let replayed = 0;
   const skipped = new Map<string, number>();
