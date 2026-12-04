@@ -234,10 +234,10 @@ successful fixture row, with argument parsing outside the timed loop.
 
 | Benchmark | ns/op |
 |---|---:|
-| LogGo | 4816 |
-| LogCgo | 41419 |
-| AddGo | 2336 |
-| AddCgo | 19549 |
+| LogGo | 7707 |
+| LogCgo | 19663 |
+| AddGo | 3025 |
+| AddCgo | 16290 |
 
 A single iteration includes cold-call overhead and is not a stable performance
 ranking. Choose pure Go by default for portability and a Go-only build. Choose
