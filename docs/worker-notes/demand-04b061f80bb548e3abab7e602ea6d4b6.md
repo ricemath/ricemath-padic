@@ -14,3 +14,5 @@ The writable cache resolved staticcheck; Go static analysis reports zero issues 
 Go race tests and cross builds passed. The unchanged gate is progressing through Perl checks, with the XLL implementation and regression harness complete on disk.
 Perl lint and formatting passed; fixture replay tests are progressing. Waiting for the remaining gate stages without changing unrelated project files or weakening required checks.
 Perl passed 6291 tests and WebAssembly replay matched 6821 rows bit-for-bit. Python wrapper tests are running; no extra implementation change is needed.
+Python passed 6896 tests; MATLAB replay matched 6821 rows across 46 functions with zero differences. Office.js checks are followed by the final XLL build and lint stages; Wine remains the known sandbox restriction.
+Final verification: every gate stage before Wine passed, including Office.js's 20 tests and 6821-row replay, Windows -Werror builds, clang-tidy and cppcheck. Wine exits before harness execution with a read-only /run/user/1000/wine/server-* error; GATE GREEN and fresh/kept-prefix timings remain unverified. Implementation and tests are complete; no gate requirement was weakened.
