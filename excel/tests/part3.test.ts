@@ -56,15 +56,13 @@ await test("Given part 3 inputs, when dispatched, then wrapper values match exac
   }
 });
 await test("Given invalid module inputs, when dispatched, then Excel reports NUM", () => {
-  for (const [name, args] of [
-    ["square_class", [[[2, 0, 1, 1]]]],
-    ["exp", [[[5, 0, 1, 4]]]],
-    ["valuation", [4, 1]],
-    ["factorial_unit", [5, 10, 0]],
-  ] as const) {
-    const dispatch = Reflect.get(fn, name) as (...a: unknown[]) => unknown;
-    assert.throws(() => dispatch(...args), /#NUM!/u, name);
-  }
+  for (const dispatch of [
+    () => fn.square_class([[2, 0, 1, 1]]),
+    () => fn.exp([[5, 0, 1, 4]]),
+    () => fn.valuation(4, 1),
+    () => fn.factorial_unit(5, 10, 0),
+  ])
+    assert.throws(dispatch, /#NUM!/u);
 });
 await test("Given integer boundaries, when dispatched, then exact text and rejection are preserved", () => {
   const dispatch = fn.factorial_valuation;
