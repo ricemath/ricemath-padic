@@ -299,8 +299,7 @@ export function teichmuller(p: Num, a: Num, prec: Num): Row {
 export function hilbert_symbol(a: Row, b: Row): number {
   return call(() => F().hilbertSymbol(fromRow(a, "a"), fromRow(b, "b")));
 }
-/**
- * Square class representative of a nonzero p-adic number.
+/** Square class representative of a nonzero p-adic number.
  * @customfunction SQUARE_CLASS
  * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero; at p=2, prec >= 3.
  * @returns Dimensionless class representative; large integers are digit text.
@@ -308,8 +307,7 @@ export function hilbert_symbol(a: Row, b: Row): number {
 export function square_class(x: Row): Num {
   return call(() => text(F().squareClass(px(x))));
 }
-/**
- * Iwasawa logarithm with log p = 0.
+/** Iwasawa logarithm with log p = 0.
  * @customfunction LOG
  * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero.
  * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
@@ -317,8 +315,7 @@ export function square_class(x: Row): Num {
 export function log(x: Row): Row {
   return call(() => toRow(F().log(px(x))));
 }
-/**
- * P-adic exponential on its convergence disc.
+/** P-adic exponential on its convergence disc.
  * @customfunction EXP
  * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Valuation >= 1 for odd p, >= 2 for p=2.
  * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
@@ -326,8 +323,7 @@ export function log(x: Row): Row {
 export function exp(x: Row): Row {
   return call(() => toRow(F().exp(px(x))));
 }
-/**
- * Principal factor of the unit part of a nonzero p-adic number.
+/** Principal factor of the unit part of a nonzero p-adic number.
  * @customfunction PRINCIPAL_UNIT
  * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero.
  * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
@@ -335,8 +331,7 @@ export function exp(x: Row): Row {
 export function principal_unit(x: Row): Row {
   return call(() => toRow(F().principalUnit(px(x))));
 }
-/**
- * Morita gamma on the p-adic integers, with capped precision.
+/** Morita gamma on the p-adic integers, with capped precision.
  * @customfunction MORITA_GAMMA
  * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. p <= 2^20, val >= 0, absolute precision >= 1.
  * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
@@ -344,8 +339,7 @@ export function principal_unit(x: Row): Row {
 export function morita_gamma(x: Row): Row {
   return call(() => toRow(F().moritaGamma(px(x))));
 }
-/**
- * Square class of the determinant of a diagonal quadratic form.
+/** Square class of the determinant of a diagonal quadratic form.
  * @customfunction FORM_DISCRIMINANT
  * @param diag Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2.
  * @returns Dimensionless determinant class; large integers are digit text.
@@ -353,8 +347,7 @@ export function morita_gamma(x: Row): Row {
 export function form_discriminant(diag: Row): Num {
   return call(() => text(F().formDiscriminant(padics(diag))));
 }
-/**
- * Product of Hilbert symbols over pairs of diagonal entries.
+/** Product of Hilbert symbols over pairs of diagonal entries.
  * @customfunction HASSE_INVARIANT
  * @param diag Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2.
  * @returns Dimensionless 1 or -1.
@@ -362,8 +355,7 @@ export function form_discriminant(diag: Row): Num {
 export function hasse_invariant(diag: Row): number {
   return call(() => F().hasseInvariant(padics(diag)));
 }
-/**
- * Test whether a diagonal quadratic form has a nonzero zero vector.
+/** Test whether a diagonal quadratic form has a nonzero zero vector.
  * @customfunction IS_ISOTROPIC
  * @param diag Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2.
  * @returns TRUE for an isotropic form, else FALSE.
@@ -371,8 +363,7 @@ export function hasse_invariant(diag: Row): number {
 export function is_isotropic(diag: Row): boolean {
   return call(() => F().isIsotropic(padics(diag)));
 }
-/**
- * Raise a principal unit to an integral p-adic exponent.
+/** Raise a principal unit to an integral p-adic exponent.
  * @customfunction UNIT_POWER
  * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Valuation zero; unit 1 mod p, or 1 mod 4 at p=2.
  * @param a Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Same prime as x; val >= 0.
@@ -381,8 +372,7 @@ export function is_isotropic(diag: Row): boolean {
 export function unit_power(x: Row, a: Row): Row {
   return call(() => toRow(F().unitPower(px(x), fromRow(a, "a"))));
 }
-/**
- * Unique principal-unit root of coprime order.
+/** Unique principal-unit root of coprime order.
  * @customfunction PRINCIPAL_ROOT
  * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Principal unit: val=0, unit 1 mod p or 1 mod 4 at p=2.
  * @param n Dimensionless index, 1 to 2^64-1, coprime to p.
@@ -391,8 +381,7 @@ export function unit_power(x: Row, a: Row): Row {
 export function principal_root(x: Row, n: Num): Row {
   return call(() => toRow(F().principalRoot(px(x), u64(n))));
 }
-/**
- * Test whether a nonzero p-adic number is an nth power.
+/** Test whether a nonzero p-adic number is an nth power.
  * @customfunction IS_NTH_POWER
  * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero, p <= 2^20.
  * @param n Dimensionless index, 1 to 2^64-1, coprime to p.
@@ -401,8 +390,7 @@ export function principal_root(x: Row, n: Num): Row {
 export function is_nth_power(x: Row, n: Num): boolean {
   return call(() => F().isNthPower(px(x), u64(n)));
 }
-/**
- * An nth root with the input relative precision.
+/** An nth root with the input relative precision.
  * @customfunction NTH_ROOT
  * @param x Dimensionless p-adic row [p, val, unit, prec]; prime p, |val| <= 2^30, p^prec <= 2^62. Nonzero, p <= 2^20.
  * @param n Dimensionless index, 1 to 2^64-1, coprime to p.
