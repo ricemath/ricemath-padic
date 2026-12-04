@@ -302,8 +302,9 @@ native_output=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGE
 NATIVE=$(printf '%s\n' "$native_output" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_padic_capi.a"
-"$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_padic.xll
-"$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+# Keep the GCC runtime in both artifacts so a clean host needs no MinGW DLLs.
+"$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_padic.xll
+"$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
 XLL_INCLUDE=$(dirname "$($XLL_CC -print-file-name=libmingw32.a)")/include
 clang-tidy --config-file=excel-xll/.clang-tidy excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
