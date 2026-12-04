@@ -42,7 +42,10 @@ await test("Given the document, when the example runs, then its output and sourc
 await test("Given a changed output line, when compared, then the document line is named", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   const expected = outputBlock(document);
-  const changed = document.replace(expected.text, `changed\n${expected.text.split("\n").slice(1).join("\n")}`);
+  const changed = document.replace(
+    expected.text,
+    `changed\n${expected.text.split("\n").slice(1).join("\n")}`,
+  );
   assert.throws(
     (): void => compareOutput(changed, expected.text),
     new RegExp(`docs/excel\\.md line ${String(expected.line)}`, "u"),
@@ -59,7 +62,13 @@ await test("Given the metadata, when the document is checked, then all IDs and u
     assert.ok(document.includes(`\`PADIC.${id}\``), `missing Excel ID ${id}`);
   }
   for (const section of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   }
