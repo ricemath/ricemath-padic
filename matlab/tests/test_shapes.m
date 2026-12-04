@@ -1,10 +1,9 @@
 function test_shapes()
     % TEST_SHAPES Check slice bindings, column outputs and invalid lengths.
+    % Expected cases below were recorded from one direct Rust core run.
+    % Padic fields (p, val, unit, prec) and integer outputs are compared exactly.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
-%! % All expected results below were recorded from one direct Rust core run.
-%! % Padic fields (p, val, unit, prec) and integer outputs are compared exactly.
 
 %!test
 %! % Given a value, when expanded, then digits are an exact uint64 column.
@@ -53,6 +52,17 @@ end
 %!     assert(isstruct(actual));
 %!     assert(sort(fieldnames(actual)), sort({"p"; "unit"; "val"; "prec"}));
 %! end
+
+%!test
+%! % Given maximal supported slices, when round-tripped, then no bits are lost.
+%! bits = ones(1, 62);
+%! x = ricemath.padic.from_digits(2, 0, bits);
+%! assert(x.unit, bitshift(uint64(1), 62) - uint64(1));
+%! assert(ricemath.padic.digits(x), uint64(bits.'));
+%! samples = repmat(ricemath.padic.from_integer(5, 1, 3), 1, 64);
+%! coefficients = ricemath.padic.mahler_coefficients(samples);
+%! assert(size(coefficients), [64, 1]);
+%! assert(ricemath.padic.mahler_values(coefficients), samples.');
 
 %!test
 %! % Given malformed slice lengths, when called, then the identifier is preserved.
