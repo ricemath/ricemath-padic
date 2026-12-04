@@ -63,6 +63,34 @@ static void same(const XLOPER12 *actual, const rm_padic_value *expected) {
         memcpy(&expected_bits, &numbers[i], sizeof(expected_bits)); check(actual_bits == expected_bits);
     }
 }
+/* Given malformed rows, when added, then conversion returns #NUM! safely. */
+static void invalid_cases(BINARY_FN call) {
+    XLOPER12 cells[4] = {0}; XLOPER12 input = {0};
+    for (unsigned i = 0; i < 5; ++i) {
+        row(&input, cells);
+        switch (i) {
+            case 0: input.val.array.columns = 3; break;
+            case 1: cells[2].val.num = 1.5; break;
+            case 2: cells[3].val.num = 63; break;
+            case 3: input.val.array.lparray = NULL; break;
+            default: cells[0].val.num = 9007199254740992.0; break;
+        }
+        const XLOPER12 *bad = call(&input, &input);
+        check(bad->xltype == xltypeErr && bad->val.err == xlerrNum);
+    }
+}
+/* Given a 62-bit unit result, when negated, then decimal text preserves it. */
+static void large_result(UNARY_FN call) {
+    XLOPER12 cells[4] = {0}; XLOPER12 input = {0}; row(&input, cells);
+    cells[0].val.num = 2; cells[1].val.num = 0; cells[2].val.num = 1; cells[3].val.num = 62;
+    rm_padic_value x = {2, 1, 0, 62}; rm_padic_value expected = {0};
+    check(rm_padic_neg(&x, &expected, NULL) == 0);
+    const XLOPER12 *actual = call(&input); char text[21];
+    check(snprintf(text, sizeof(text), "%llu", (unsigned long long)expected.unit) > 0);
+    check(actual->xltype == xltypeMulti && text_is(&actual->val.array.lparray[2], text));
+}
+#define EDGE_BINARY(call) invalid_cases(call)
+#define EDGE_UNARY(call) large_result(call)
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
@@ -81,7 +109,7 @@ int main(int argc, char **argv) {
 #define CALL_UNARY call(&input)
 #define UDF(c, id, shape, help) { \
     shape##_FN call; address = GetProcAddress(dll, "xll_" #c); memcpy((void *)&call, (const void *)&address, sizeof(call)); check(call != NULL); \
-    if (call != NULL) { TEST_##shape(c); cells[0].val.num = 4; \
+    if (call != NULL) { EDGE_##shape(call); TEST_##shape(c); cells[0].val.num = 4; \
         const XLOPER12 *bad = CALL_##shape; check(bad->xltype == xltypeErr && bad->val.err == xlerrNum); \
         row(&input, cells); } }
 #include "udf_list.h"
