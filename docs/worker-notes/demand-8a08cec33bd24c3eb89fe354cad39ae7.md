@@ -6,3 +6,4 @@ Shortened repeated documentation prose: task files now total 394 lines including
 Both focused Octave test files passed. Further condensed the two-form example prose; task files total 389 lines including README. Full gate is progressing through existing language checks.
 Gate Rust tests and doctests passed; validation report and remaining binding checks are running. Diff whitespace check passed; 389 task lines, 396 including this record.
 Full gate stopped only at staticcheck cache writes outside the sandbox. Rerun with XDG_CACHE_HOME and Go lint caches in a writable temporary directory; no repository configuration change.
+- 2026-12-04T21:13:46Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-8a08cec33bd24c3eb89fe354cad39ae7.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
