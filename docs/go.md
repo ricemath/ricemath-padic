@@ -226,18 +226,20 @@ This optional package requires cgo and a C compiler. It covers all 46 mathematic
 functions and both constructors in the current header, using the pure Go `Padic`,
 `Vertex` and `RootValuation` types. Each call owns its error detail record; errors
 support `errors.As` with the pure Go error types. Slice outputs are copied on
-success. With `CGO_ENABLED=0`, only the package documentation is built.
+success. Integer range checks follow the pure Go validation order, including checking
+the denominator first in `RationalValuation` and `PadicAbs`. With `CGO_ENABLED=0`,
+only the package documentation is built.
 
 One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on an
-Intel Xeon E5-2699 v4 @ 2.20GHz gave the following results. Benchmarks use the first
+Intel(R) Xeon(R) CPU @ 2.80GHz gave the following results. Benchmarks use the first
 successful fixture row, with argument parsing outside the timed loop.
 
 | Benchmark | ns/op |
 |---|---:|
-| LogGo | 7707 |
-| LogCgo | 19663 |
-| AddGo | 3025 |
-| AddCgo | 16290 |
+| LogGo | 2774 |
+| LogCgo | 16463 |
+| AddGo | 1590 |
+| AddCgo | 18143 |
 
 A single iteration includes cold-call overhead and is not a stable performance
 ranking. Choose pure Go by default for portability and a Go-only build. Choose
