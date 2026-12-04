@@ -17,3 +17,4 @@ Fixed a status-name reshape issue found by the added coverage checks. Both Rust 
 Final source edits pass diff whitespace and generator reproducibility checks; handwritten additions remain below 400 lines. Gate completed both Rust modes, documentation, microcontroller and C checks, and has reached Go validation.
 Final replay has passed 6000 rows without a difference. Go formatting passed and static analysis is in progress; no additional code changes are planned unless validation identifies a defect.
 Final focused Octave suite passes with zero failures; replay is 6821 rows, 46 functions, zero differences in 58.2 seconds. Gate stopped only because staticcheck tried its read-only default cache; rerunning with task-local writable cache environment variables.
+Gate rerun continues using writable task-local caches; focused Octave suite is already green. Waiting for full gate completion.
