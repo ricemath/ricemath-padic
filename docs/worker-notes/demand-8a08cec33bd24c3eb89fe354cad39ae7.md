@@ -14,3 +14,4 @@ Final implementation frozen: docs and negative output check pass; package versio
 Writable-cache gate rerun remains active; no implementation changes. Final diff is limited to seven authorized deliverables and required worker notes.
 Full gate rerun reached Go analysis with writable cache; awaiting remaining binding and MATLAB stages.
 Go analysis and race tests passed with temporary cache; gate continues cross builds. No code changes needed.
+Go cross builds passed; full gate entered Perl lint and tests. Waiting for MATLAB stage and final GATE GREEN.
