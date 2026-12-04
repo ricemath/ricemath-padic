@@ -3,3 +3,5 @@ Repair only authorized XLL paths and gate integration; preserve core APIs and fi
 Run focused harness checks, then the declared project gate; record results and limitations.
 Merged implementation exists; found optional XLL gate checks conflicting with the approved required-tool policy. Next: reproduce prerequisite failure, update XLL steps and their named-step coverage.
 Reproduced prerequisite regression (44 pass, one failure); removed XLL skips and listed four new steps. All 45 prerequisite tests now pass. Starting focused cross-build and harness.
+Focused Windows cross-build and both analyzers pass (no project diagnostics). Wine harness and full gate now running; required-tool integration preserves all existing gate steps.
+Windows compile and analyzers passed. Wine could not create its socket under read-only /run/user/1001; retrying with XDG_RUNTIME_DIR unset for the sandbox, without changing project behavior. Four selected C signatures match the named base.
