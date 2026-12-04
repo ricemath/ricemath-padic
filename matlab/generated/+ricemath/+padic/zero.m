@@ -1,4 +1,4 @@
-function result = zero(p, absolute_precision)
+function [result, varargout] = zero(p, absolute_precision)
     % ZERO Call the C library zero function.
     % Usage: result = ricemath.padic.zero(p, absolute_precision).
     % Inputs: real arrays broadcast; integers satisfy abs(x) < 2^53.
@@ -7,5 +7,5 @@ function result = zero(p, absolute_precision)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("zero", p, absolute_precision);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("zero", p, absolute_precision);
 end

@@ -1,4 +1,4 @@
-function result = form_discriminant(diag)
+function [result, varargout] = form_discriminant(diag)
     % FORM_DISCRIMINANT Call the C library form_discriminant function.
     % Usage: result = ricemath.padic.form_discriminant(diag).
     % Inputs: real row/column slices, scalars; abs(integer) < 2^53.
@@ -8,5 +8,5 @@ function result = form_discriminant(diag)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("@form_discriminant", diag);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("@form_discriminant", diag);
 end

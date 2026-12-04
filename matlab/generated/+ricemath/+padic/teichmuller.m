@@ -1,4 +1,4 @@
-function result = teichmuller(p, a, prec)
+function [result, varargout] = teichmuller(p, a, prec)
     % TEICHMULLER Call the C library teichmuller function.
     % Usage: result = ricemath.padic.teichmuller(p, a, prec).
     % Inputs: real arrays broadcast; integers satisfy abs(x) < 2^53.
@@ -7,5 +7,5 @@ function result = teichmuller(p, a, prec)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("teichmuller", p, a, prec);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("teichmuller", p, a, prec);
 end
