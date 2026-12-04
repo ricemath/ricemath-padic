@@ -19,40 +19,33 @@ function excel(v: Result): unknown {
   if (typeof v === "object" && "p" in v) return toRow(v);
   return v;
 }
+type Case = [string, unknown[], unknown[]];
+const casesFor = (names: string, native: unknown[], args: unknown[]): Case[] =>
+  names.split(" ").map((name): Case => [name, native, args]);
 // Given two valid inputs per member, when dispatched, then every returned bit matches the wrapper.
 await test("Given part 3 inputs, when dispatched, then wrapper values match exactly", () => {
   for (const p of [2n, 5n]) {
     const x = module.f64.fromInteger(p, 1n + p * p, 6);
     const a = module.f64.fromInteger(p, 2n, 6);
     const e = module.f64.fromInteger(p, p * p, 6);
-    const cases: [string, unknown[], unknown[]][] = [
+    const cases: Case[] = [
       ["square_class", [x], [toRow(x)]],
-      ...["form_discriminant", "hasse_invariant", "is_isotropic"].map(
-        (n): [string, unknown[], unknown[]] => [n, [[x, a]], [[...toRow(x), ...toRow(a)]]],
+      ...casesFor(
+        "form_discriminant hasse_invariant is_isotropic",
+        [[x, a]],
+        [[...toRow(x), ...toRow(a)]],
       ),
-      ...["log", "principal_unit", "morita_gamma"].map((n): [string, unknown[], unknown[]] => [
-        n,
-        [x],
-        [toRow(x)],
-      ]),
+      ...casesFor("log principal_unit morita_gamma", [x], [toRow(x)]),
       ["exp", [e], [toRow(e)]],
       ["unit_power", [x, a], [toRow(x), toRow(a)]],
-      ...["principal_root", "is_nth_power", "nth_root"].map((n): [string, unknown[], unknown[]] => [
-        n,
-        [x, 3n],
-        [toRow(x), 3],
-      ]),
+      ...casesFor("principal_root is_nth_power nth_root", [x, 3n], [toRow(x), 3]),
       ["nth_root_count", [p, 3n], [Number(p), 3]],
       ["valuation", [p, -16n], [Number(p), -16]],
       ["rational_valuation", [p, -16n, 25n], [Number(p), -16, 25]],
       ["padic_abs", [p, -16n, 25n], [Number(p), -16, 25]],
       ["factorial_valuation", [p, 20n], [Number(p), 20]],
       ["binomial_valuation", [p, 20n, 3n], [Number(p), 20, 3]],
-      ...["factorial_unit", "factorial_padic"].map((n): [string, unknown[], unknown[]] => [
-        n,
-        [p, 20n, 4],
-        [Number(p), 20, 4],
-      ]),
+      ...casesFor("factorial_unit factorial_padic", [p, 20n, 4], [Number(p), 20, 4]),
       ["binomial_padic", [p, 20n, 3n, 4], [Number(p), 20, 3, 4]],
     ];
     for (const [name, native, args] of cases) {
