@@ -114,7 +114,7 @@ function checkManifest() {
     fail("Manifest Version mismatch");
   if (!/<bt:String\s+id="Functions.Namespace"\s+DefaultValue="PADIC"\s*\/>/u.test(text))
     fail("Manifest namespace must be PADIC");
-  const urls = [...text.matchAll(/(?:DefaultValue|SourceLocation)="(https:[^"]+)"/gu)];
+  const urls = [...text.matchAll(/<(?:bt:Url|SourceLocation)\b[^>]*\bDefaultValue="([^"]+)"/gu)];
   for (const [, raw] of urls) {
     const url = new URL(raw);
     const file = resources.get(url.pathname);
