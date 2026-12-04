@@ -12,3 +12,4 @@ Race replay passed in 42 seconds with all 4313 rows; source files total 800 line
 Final focused lint and all four direct-call benchmarks passed; updated the document with that run's measurements, and confirmed changes stay in cgo, Go documentation and the required worker notes.
 The gate has passed core Rust tests and reached C fixture replay; no source or fixture files outside the authorized package were changed.
 Full gate continues through existing validation checks; focused cgo replay, race checks, lint and benchmarks remain green.
+The gate reached Go lint, then staticcheck failed on a read-only external cache; rerunning with STATICCHECK_CACHE and GOLANGCI_LINT_CACHE set to writable /tmp paths, without changing the gate.
