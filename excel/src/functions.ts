@@ -65,6 +65,12 @@ function small(value: Num, input: string, max = 62): number {
 function cells(range: Row, input: string, min: bigint, max: bigint): bigint[] {
   return range.flat().map((cell): bigint => whole(cell, input, min, max));
 }
+function poly(range: Row): bigint[] {
+  return cells(range, "coeffs", -I64, I64 - 1n);
+}
+function u64(value: Num, input: string): bigint {
+  return whole(value, input, 0n, U64);
+}
 function padics(range: Row, input: string): Padic[] {
   return range.map((row): Padic => fromRow([row], input));
 }
@@ -210,7 +216,7 @@ export function mahler_values(coeffs: Row): Row {
  */
 export function roots_mod_p(p: Num, coeffs: Row): Row {
   return call(() =>
-    column(engine().f64.rootsModP(prime(p), cells(coeffs, "coeffs", -I64, I64 - 1n))),
+    column(engine().f64.rootsModP(prime(p), poly(coeffs))),
   );
 }
 /**
@@ -227,9 +233,9 @@ export function hensel_lift(p: Num, coeffs: Row, a0: Num, prec: Num): Row {
     toRow(
       engine().f64.henselLift(
         prime(p),
-        whole(a0, "a0", 0n, U64),
+        u64(a0, "a0"),
         small(prec, "prec"),
-        cells(coeffs, "coeffs", -I64, I64 - 1n),
+        poly(coeffs),
       ),
     ),
   );
@@ -249,10 +255,10 @@ export function hensel_lift_general(p: Num, coeffs: Row, a0: Num, k: Num, prec: 
     toRow(
       engine().f64.henselLiftGeneral(
         prime(p),
-        whole(a0, "a0", 0n, U64),
+        u64(a0, "a0"),
         small(k, "k"),
         small(prec, "prec"),
-        cells(coeffs, "coeffs", -I64, I64 - 1n),
+        poly(coeffs),
       ),
     ),
   );
@@ -271,7 +277,7 @@ export function simple_roots(p: Num, coeffs: Row, prec: Num): Row {
       engine().f64.simpleRoots(
         prime(p),
         small(prec, "prec"),
-        cells(coeffs, "coeffs", -I64, I64 - 1n),
+        poly(coeffs),
       ),
     ),
   );
@@ -286,7 +292,7 @@ export function simple_roots(p: Num, coeffs: Row, prec: Num): Row {
 export function newton_polygon(p: Num, coeffs: Row): Row {
   return call(() =>
     engine()
-      .f64.newtonPolygon(prime(p), cells(coeffs, "coeffs", -I64, I64 - 1n))
+      .f64.newtonPolygon(prime(p), poly(coeffs))
       .map((v): Num[] => [v.degree, v.valuation]),
   );
 }
@@ -300,7 +306,7 @@ export function newton_polygon(p: Num, coeffs: Row): Row {
 export function root_valuations(p: Num, coeffs: Row): Row {
   return call(() =>
     engine()
-      .f64.rootValuations(prime(p), cells(coeffs, "coeffs", -I64, I64 - 1n))
+      .f64.rootValuations(prime(p), poly(coeffs))
       .map((v): Num[] => [text(v.numerator), text(v.denominator), v.multiplicity]),
   );
 }
@@ -318,7 +324,7 @@ export function roots_in_zp(p: Num, coeffs: Row, prec: Num): Row {
       engine().f64.rootsInZp(
         prime(p),
         small(prec, "prec"),
-        cells(coeffs, "coeffs", -I64, I64 - 1n),
+        poly(coeffs),
       ),
     ),
   );
@@ -351,7 +357,7 @@ export function is_square(x: Row): boolean {
  */
 export function teichmuller(p: Num, a: Num, prec: Num): Row {
   return call(() =>
-    toRow(engine().f64.teichmuller(prime(p), whole(a, "a", 0n, U64), small(prec, "prec"))),
+    toRow(engine().f64.teichmuller(prime(p), u64(a, "a"), small(prec, "prec"))),
   );
 }
 /**
