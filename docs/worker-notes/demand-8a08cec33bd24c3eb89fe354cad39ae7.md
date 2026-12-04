@@ -20,3 +20,4 @@ Perl passed 6291 tests; WebAssembly replay matched 6821 rows. Full gate now runs
 Full gate exited 0 with GATE GREEN. Existing undefined have helper skipped MATLAB stages; executing the exact MATLAB block with have supplied locally, without changing protected gate code.
 Full MATLAB miss_hit checks passed. Executing C analysis and native-fixture Octave runner directly after the gate block extraction failed; protected gate remains unchanged.
 Direct GCC, clang-tidy and cppcheck runs completed successfully; full Octave runner reached 6000 replay rows without reported differences.
+COMPLETE: tools/gate.sh exited 0, last line GATE GREEN with task-local XDG_CACHE_HOME. Independently ran skipped MATLAB lint/C checks and full run_tests(): exit 0; 6821 rows, 46 fixture functions, 0 differences in 20.9 seconds. Docs/package tests pass; README changes only one line; no protected files changed.
