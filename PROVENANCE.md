@@ -11,6 +11,8 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | crates `padic`, `adic` | not checked | not checked | documentation only, after a licence check | named by the plan as prior work; not on the machine of the seed (no network action), not read |
 | PARI/GP, Sage, FLINT | not installed | GPL / LGPL | nothing | named as other p-adic software; GPL or LGPL: do not read or run (owner decision D9) |
 
+| Microsoft Excel C API reference (public documentation on Microsoft Learn) | public reference | interoperability facts only (owner-approved) | no source fetched or read in this row | used for interoperability facts only; no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
+
 The Rust code is written new from the mathematical definitions. The method details (the normal form,
 the capped relative precision rules, the Miller-Rabin bases, the stop rules of the series, the gamma
 cap and the root choices) were written in the seed session and checked against the oracle.
