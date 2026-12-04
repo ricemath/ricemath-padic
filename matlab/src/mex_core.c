@@ -24,7 +24,7 @@ static void require_scalar(const mxArray *arg) {
     if (mxGetNumberOfElements(arg) != 1) { invalid("Expected a scalar parameter"); }
 }
 static size_t slice_length(const mxArray *arg) {
-    const size_t count = mxGetNumberOfElements(arg);
+    const size_t count = (size_t)mxGetNumberOfElements(arg);
     if (mxGetNumberOfDimensions(arg) != 2 ||
         (mxGetM(arg) > 1 && mxGetN(arg) > 1) || count > 64) {
         invalid("Expected a row or column slice of at most 64 entries");
@@ -127,8 +127,8 @@ static mxArray *column(mxArray *sample, size_t count) {
         for (int index = 0; index < fields; ++index) {
             names[index] = mxGetFieldNameByNumber(sample, index);
         }
-        result = mxCreateStructMatrix(count, 1, fields, names);
-    } else { result = mxCreateNumericMatrix(count, 1, mxGetClassID(sample), mxREAL); }
+        result = mxCreateStructMatrix((mwSize)count, 1, fields, names);
+    } else { result = mxCreateNumericMatrix((mwSize)count, 1, mxGetClassID(sample), mxREAL); }
     mxDestroyArray(sample);
     return result;
 }
@@ -140,7 +140,7 @@ static void set_column(mxArray *result, mwIndex index, mxArray *value) {
         }
     } else {
         const size_t width = mxGetElementSize(value);
-        memcpy((unsigned char *)mxGetData(result) + index * width, mxGetData(value), width);
+        memcpy((unsigned char *)mxGetData(result) + (size_t)index * width, mxGetData(value), width);
     }
     mxDestroyArray(value);
 }
