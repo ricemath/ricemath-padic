@@ -13,3 +13,4 @@ Gate stopped at staticcheck: default cache outside writable roots. Rerun with XD
 Final implementation frozen: docs and negative output check pass; package version, copyright, licence archive, isolated install and checkout rejection pass. Waiting for full gate with writable cache.
 Writable-cache gate rerun remains active; no implementation changes. Final diff is limited to seven authorized deliverables and required worker notes.
 Full gate rerun reached Go analysis with writable cache; awaiting remaining binding and MATLAB stages.
+Go analysis and race tests passed with temporary cache; gate continues cross builds. No code changes needed.
