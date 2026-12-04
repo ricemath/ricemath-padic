@@ -14,6 +14,8 @@
 #include <string.h>
 static unsigned registrations;
 static int failures;
+static unsigned coerces;
+static unsigned frees;
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);
@@ -28,6 +30,7 @@ static int register_row(XLOPER12 *out, XLOPER12 **args) {
         if (text_is(args[1], "xll_" #c)) { \
             check((registrations & (1U << index)) == 0); registrations |= 1U << index; \
             check(text_is(args[2], shape##_TYPE)); check(text_is(args[3], "PADIC." #id)); \
+            check(text_is(args[4], shape##_ARGS)); check(args[5]->xltype == xltypeNum && args[5]->val.num == 1); \
             check(text_is(args[6], "ricemath padic")); check(text_is(args[9], help)); \
             out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess; } ++index;
 #include "udf_list.h"
@@ -39,10 +42,11 @@ static int register_row(XLOPER12 *out, XLOPER12 **args) {
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
-    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
-    if (fn == xlFree) { return xlretSuccess; }
-    if (fn == xlCoerce && count == 2) { *out = *args[0]; out->xltype |= 0x1000U; return xlretSuccess; }
-    if (fn == xlfRegister && count >= 10) { return register_row(out, args); }
+    if (fn == 0x4009 && count == 0 && out != NULL) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
+    if (fn == 0x4000 && count == 1 && args != NULL && args[0] != NULL) { ++frees; return xlretSuccess; }
+    if (fn == 0x4002 && count == 2 && args != NULL && out != NULL) {
+        check(args[1]->xltype == xltypeInt && args[1]->val.w == xltypeMulti); ++coerces; *out = *args[0]; out->xltype |= 0x1000U; return xlretSuccess; }
+    if (fn == 149 && count == 10 && args != NULL && out != NULL) { return register_row(out, args); }
     ++failures; return 1;
 }
 static void row(XLOPER12 *out, XLOPER12 *cells) {
@@ -114,7 +118,7 @@ int main(int argc, char **argv) {
         row(&input, cells); } }
 #include "udf_list.h"
 #undef UDF
-    check(registrations == 15U);
+    check(registrations == 15U); check(coerces > 0 && frees == coerces + 1);
     Lifecycle close; address = GetProcAddress(dll, "xlAutoClose"); memcpy((void *)&close, (const void *)&address, sizeof(close));
     check(close != NULL && close() == 1); check(FreeLibrary(dll) != 0);
     (void)printf("XLL: four registrations and arithmetic checks, %d failures\n", failures);
