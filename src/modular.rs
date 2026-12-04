@@ -155,3 +155,23 @@ mod tests {
         assert_eq!(split_valuation(3, 1 << 100), (0, 1 << 100));
     }
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{inv_mod, pow_mod};
+
+    #[test]
+    fn pow_mod_reduces_large_base_without_overflow() {
+        // `u64::MAX + 2` would overflow: the base must be reduced with `%`.
+        assert_eq!(pow_mod(u64::MAX, 1, 2), 1);
+        assert_eq!(pow_mod(u64::MAX, 3, 7), 1);
+        assert_eq!(pow_mod(u64::MAX, 0, 2), 1);
+    }
+
+    #[test]
+    fn inv_mod_reduces_large_argument_without_overflow() {
+        assert_eq!(inv_mod(u64::MAX, 2), Some(1));
+        assert_eq!(inv_mod(u64::MAX, 4), Some(3));
+        assert_eq!(inv_mod(u64::MAX, 5), None);
+    }
+}

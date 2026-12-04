@@ -135,6 +135,97 @@ function stepBodies(text) {
   return steps;
 }
 
+async function checkReleaseFiles(change = () => {}) {
+  const step = stepBodies(fs.readFileSync(gatePath, 'utf8'))
+    .find(({ name }) => name === 'release files: CITATION.cff and .zenodo.json');
+  assert.ok(step, 'release-file gate step exists');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-release-'));
+  try {
+    for (const name of ['CITATION.cff', '.zenodo.json']) {
+      fs.copyFileSync(path.join(repoRoot, name), path.join(dir, name));
+    }
+    change(dir);
+    return await new Promise((resolve) => {
+      execFile('/bin/bash', ['-euc', step.body], {
+        cwd: dir, encoding: 'utf8', timeout: 5000,
+      }, (err, stdout, stderr) => {
+        resolve({ status: err ? 1 : 0, out: `${stdout}${stderr}` });
+      });
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('release files: real metadata passes', async () => {
+  const result = await checkReleaseFiles();
+  assert.equal(result.status, 0, result.out);
+});
+
+test('CI runs setup, prerequisite tests and the gate for pushes and pull requests', () => {
+  const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read\n/);
+  assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n/);
+  const runs = [...workflow.matchAll(/^      - run: (.+)$/gm)].map((match) => match[1]);
+  assert.deepEqual(runs, [
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ]);
+  assert.deepEqual(checkWorkflowDir(path.join(repoRoot, '.github/workflows')), []);
+});
+
+for (const [field, value] of [
+  ['title', 'other-project'], ['license', 'MIT'],
+  ['publication_date', '2026-12-04'], ['doi', null],
+  ['creators', [{ name: 'Rice, Kevin J.', orcid: 'filled' }]],
+]) {
+  test(`release files: invalid Zenodo ${field} fails`, async () => {
+    const result = await checkReleaseFiles((dir) => {
+      const target = path.join(dir, '.zenodo.json');
+      const data = JSON.parse(fs.readFileSync(target, 'utf8'));
+      data[field] = value;
+      fs.writeFileSync(target, JSON.stringify(data));
+    });
+    assert.equal(result.status, 1, result.out);
+  });
+}
+
+test('release files: explicitly empty citation owner fields pass', async () => {
+  const result = await checkReleaseFiles((dir) => {
+    fs.appendFileSync(path.join(dir, 'CITATION.cff'), '\norcid: ""\ndoi: ""\ndate-released: ""\n');
+  });
+  assert.equal(result.status, 0, result.out);
+});
+
+for (const field of ['orcid', 'date-released']) {
+  test(`release files: filled citation ${field} fails`, async () => {
+    const result = await checkReleaseFiles((dir) => {
+      fs.appendFileSync(path.join(dir, 'CITATION.cff'), `\n    ${field}: "filled"\n`);
+    });
+    assert.equal(result.status, 1, result.out);
+    assert.ok(result.out.includes(field), result.out);
+  });
+}
+
+for (const file of ['CITATION.cff', '.zenodo.json']) {
+  test(`release files: filled doi in ${file} fails`, async () => {
+    const result = await checkReleaseFiles((dir) => {
+      const target = path.join(dir, file);
+      if (file.endsWith('.json')) {
+        const data = JSON.parse(fs.readFileSync(target, 'utf8'));
+        data.doi = '10.0000/test';
+        fs.writeFileSync(target, JSON.stringify(data));
+      } else {
+        fs.appendFileSync(target, '\ndoi: "10.0000/test"\n');
+      }
+    });
+    assert.equal(result.status, 1, result.out);
+    assert.match(result.out, /doi/);
+  });
+}
+
 for (const tool of TOOLS) {
   test(`missing tool ${tool} fails closed before cargo`, async () => {
     await withBin(async (bin) => {

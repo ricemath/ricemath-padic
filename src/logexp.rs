@@ -409,3 +409,16 @@ pub fn nth_root(x: &Padic, n: u64) -> Result<Padic, Error> {
         .map_err(|_| no_value("the root valuation is out of range"))?;
     Padic::normalized(p, v, unit, r)
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::log1p;
+
+    #[test]
+    fn logarithm_series_returns_a_reduced_residue() {
+        // Modulo 16, log(1 + 4) = 4 - 8 = 12; subsequent terms vanish.
+        assert_eq!(log1p(2, 4, 4), Ok(12));
+        // Modulo 9, log(1 + 3) = 3; subsequent terms vanish.
+        assert_eq!(log1p(3, 3, 2), Ok(3));
+    }
+}
