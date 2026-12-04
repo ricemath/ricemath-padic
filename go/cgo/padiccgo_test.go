@@ -251,6 +251,9 @@ func benchmark(b *testing.B, name string, which int) {
 			default:
 				b.Fatal("unsupported benchmark")
 			}
+			if benchmarkError != nil {
+				b.Fatal(benchmarkError)
+			}
 			return
 		}
 	}
@@ -262,13 +265,11 @@ func BenchmarkAddGo(b *testing.B)  { benchmark(b, "add", 1) }
 func BenchmarkAddCgo(b *testing.B) { benchmark(b, "add", 0) }
 
 var operations = map[string][2]any{
-	"valuation": {Valuation, padic.Valuation}, "rational_valuation": {RationalValuation, padic.RationalValuation}, "factorial_valuation": {FactorialValuation, padic.FactorialValuation},
-	"binomial_valuation": {BinomialValuation, padic.BinomialValuation}, "padic_abs": {PadicAbs, padic.PadicAbs}, "from_integer": {FromInteger, padic.FromInteger},
-	"from_rational": {FromRational, padic.FromRational}, "add": {Add, padic.Add}, "sub": {Sub, padic.Sub},
-	"neg": {Neg, padic.Neg}, "mul": {Mul, padic.Mul}, "div": {Div, padic.Div},
-	"inverse": {Inverse, padic.Inverse}, "pow": {Pow, padic.Pow}, "digits": {Digits, padic.Digits},
-	"from_digits": {FromDigits, padic.FromDigits}, "to_rational": {ToRational, padic.ToRational}, "roots_mod_p": {RootsModP, padic.RootsModP},
-	"hensel_lift": {HenselLift, padic.HenselLift}, "simple_roots": {SimpleRoots, padic.SimpleRoots}, "sqrt": {Sqrt, padic.Sqrt},
-	"is_square": {IsSquare, padic.IsSquare}, "teichmuller": {Teichmuller, padic.Teichmuller}, "log": {Log, padic.Log},
+	"valuation": {Valuation, padic.Valuation}, "rational_valuation": {RationalValuation, padic.RationalValuation}, "factorial_valuation": {FactorialValuation, padic.FactorialValuation}, "binomial_valuation": {BinomialValuation, padic.BinomialValuation},
+	"padic_abs": {PadicAbs, padic.PadicAbs}, "from_integer": {FromInteger, padic.FromInteger}, "from_rational": {FromRational, padic.FromRational}, "add": {Add, padic.Add},
+	"sub": {Sub, padic.Sub}, "neg": {Neg, padic.Neg}, "mul": {Mul, padic.Mul}, "div": {Div, padic.Div},
+	"inverse": {Inverse, padic.Inverse}, "pow": {Pow, padic.Pow}, "digits": {Digits, padic.Digits}, "from_digits": {FromDigits, padic.FromDigits},
+	"to_rational": {ToRational, padic.ToRational}, "roots_mod_p": {RootsModP, padic.RootsModP}, "hensel_lift": {HenselLift, padic.HenselLift}, "simple_roots": {SimpleRoots, padic.SimpleRoots},
+	"sqrt": {Sqrt, padic.Sqrt}, "is_square": {IsSquare, padic.IsSquare}, "teichmuller": {Teichmuller, padic.Teichmuller}, "log": {Log, padic.Log},
 	"exp": {Exp, padic.Exp}, "morita_gamma": {MoritaGamma, padic.MoritaGamma},
 }
