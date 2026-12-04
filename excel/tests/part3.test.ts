@@ -10,9 +10,7 @@ const module = await load(
 );
 setEngine(module);
 const cell = (n: bigint): number | string =>
-  n > BigInt(Number.MAX_SAFE_INTEGER) || n < BigInt(Number.MIN_SAFE_INTEGER)
-    ? n.toString()
-    : Number(n);
+  Number.isSafeInteger(Number(n)) ? Number(n) : n.toString();
 function excel(v: Result): unknown {
   if (typeof v === "bigint") return cell(v);
   if (Array.isArray(v)) return [v.map((n) => cell(n as bigint))];
@@ -69,10 +67,7 @@ await test("Given invalid module inputs, when dispatched, then Excel reports NUM
   }
 });
 await test("Given integer boundaries, when dispatched, then exact text and rejection are preserved", () => {
-  const dispatch = Reflect.get(fn, "factorial_valuation") as (
-    p: number,
-    n: number | string,
-  ) => unknown;
+  const dispatch = fn.factorial_valuation;
   const n = (1n << 64n) - 1n;
   assert.equal(dispatch(2, n.toString()), cell(module.f64.factorialValuation(2n, n)));
   for (const n of [NaN, Infinity, 1.5, -1, 2 ** 53, (1n << 64n).toString()])
