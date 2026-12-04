@@ -251,4 +251,48 @@ if have octave && have mkoctfile; then
 fi
 printf 'MATLAB steps: %s seconds\n' "$((SECONDS - matlab_start))"
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+excel_start=$SECONDS
+excel_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  if excel_tool node; then node excel/tools/addin.mjs functions-json --check; fi
+else echo "SKIPPED: excel/tools/addin.mjs is missing"; fi
+step "Excel: tsc --strict --noEmit"
+if excel_tool tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else fail "required package @types/node is missing under $JS_TOOLS"; fi
+fi
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+find excel -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' \) -exec awk '
+  /eslint-disable/ && $0 !~ /^[[:space:]]*\/\/ eslint-disable-next-line [@A-Za-z0-9_/-]+(, [@A-Za-z0-9_/-]+)* -- [^[:space:]].*$/ {
+    printf "%s:%d: eslint-disable requires named rules and -- <reason>\n", FILENAME, FNR; bad=1
+  }
+  END { if (bad) exit 1 }
+' {} +
+if excel_tool eslint; then
+  if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+  else fail "required package typescript-eslint is missing under $JS_TOOLS"; fi
+fi
+if excel_tool prettier; then prettier --config excel/package.json --check excel; fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  if excel_tool node; then node excel/tools/addin.mjs check-manifest; fi
+else echo "SKIPPED: excel/manifest.xml is missing"; fi
+step "Excel: custom functions under Node over the wasm module"
+if excel_tool node; then
+  if [ -f target/wasm/padic.wasm ]; then
+    RICEMATH_PADIC_WASM="$PWD/target/wasm/padic.wasm" RICEMATH_PADIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+  else fail "target/wasm/padic.wasm is missing"; fi
+fi
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  if excel_tool node && excel_tool tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+else echo "SKIPPED: excel/tools/addin.mjs is missing"; fi
+printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
+
 printf '\nGATE GREEN\n'
