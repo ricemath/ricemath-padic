@@ -35,6 +35,7 @@ function integer(
   min: bigint,
   max: bigint,
 ): bigint {
+  if (value === undefined) return invalid(input);
   if (
     typeof value === "number"
       ? !Number.isSafeInteger(value)
@@ -53,7 +54,7 @@ export function fromRow(value: Row, input: string): Padic {
   const val = Number(integer(row[1], `${input}.val`, -(1n << 30n), 1n << 30n));
   const unit = integer(row[2], `${input}.unit`, 0n, (1n << 62n) - 1n);
   const prec = Number(integer(row[3], `${input}.prec`, 0n, 62n));
-  return engine().f64.new(p, val, unit, prec);
+  return engine().f64.call("new", [p, val, unit, prec]) as Padic;
 }
 /** Return p, val, unit, prec; integers beyond the safe double range use decimal text. */
 export function toRow(value: Padic): Row {

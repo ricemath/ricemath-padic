@@ -10,7 +10,7 @@ import { add, sub, neg, mul } from "../src/functions.ts";
 await test("Given no engine, when read, then initialization fails", (): void => {
   assert.throws((): unknown => engine(), /engine.*initialized/u);
 });
-const wasm = process.env["RICEMATH_PADIC_WASM"];
+const wasm = process.env.RICEMATH_PADIC_WASM;
 assert.ok(wasm, "RICEMATH_PADIC_WASM must name the wasm module");
 const module = await load(await readFile(wasm));
 setEngine(module);
@@ -22,13 +22,13 @@ await test("Given p-adic rows, when dispatched, then wrapper bits match", async 
     module.f64.fromInteger(2n, -1n, 62),
   ];
   for (const a of values) {
-    await t.test(`prime ${a.p}, unit ${a.unit}`, (): void => {
+    await t.test(`prime ${a.p.toString()}, unit ${a.unit.toString()}`, (): void => {
       const row = toRow(a);
       assert.deepEqual(neg(row), toRow(module.f64.neg(a)));
       for (const [dispatch, member] of [
-        [add, module.f64.add],
-        [sub, module.f64.sub],
-        [mul, module.f64.mul],
+        [add, (a: Padic, b: Padic): Padic => module.f64.add(a, b)],
+        [sub, (a: Padic, b: Padic): Padic => module.f64.sub(a, b)],
+        [mul, (a: Padic, b: Padic): Padic => module.f64.mul(a, b)],
       ] as const) {
         assert.deepEqual(dispatch(row, row), toRow(member(a, a)));
       }
@@ -58,7 +58,7 @@ await test("Given error kinds, when called, then mapping and factory preserve de
         call((): never => {
           throw new PadicError(1, kind, "a", "reason");
         }),
-      new RegExp(`${code.replaceAll("!", "!")}.*a.*reason`, "u"),
+      new RegExp(`${code}.*a.*reason`, "u"),
     );
   }
   const original = new Error("other exception");
