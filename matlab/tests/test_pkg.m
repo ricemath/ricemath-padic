@@ -21,6 +21,20 @@ function test_pkg(temporary, mex_file)
     archive = build_pkg(fullfile(temporary, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
     assert(strncmp(archive, temporary, numel(temporary)));
+    unpacked = fullfile(temporary, 'unpacked');
+    untar(archive, unpacked);
+    [~, name] = fileparts(archive(1:end - 7));
+    package = fullfile(unpacked, name);
+    for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, license{1})), fileread(fullfile(root, license{1})));
+    end
+    assert(fileread(fullfile(package, 'COPYING')), fileread(fullfile(root, 'LICENSE-MIT')));
+    description = fileread(fullfile(package, 'DESCRIPTION'));
+    copyright = regexp(fileread(fullfile(root, 'LICENSE-MIT')), ...
+                       'Copyright[^\n]+', 'match', 'once');
+    for field = {'Author: ', 'Maintainer: '}
+        assert(~isempty(strfind(description, [field{1}, copyright])));
+    end
     pkg('prefix', fullfile(temporary, 'install'), fullfile(temporary, 'arch'));
     pkg('local_list', fullfile(temporary, 'packages'));
     pkg('install', '-local', archive);
@@ -34,9 +48,7 @@ function test_pkg(temporary, mex_file)
     assert(ricemath.padic.version(), version{1});
     installed = pkg('list', 'ricemath-padic');
     assert(installed{1}.version, version{1});
-    for license = {'LICENSE-MIT', 'LICENSE-APACHE', 'COPYING'}
-        assert(exist(fullfile(installed{1}.dir, 'packinfo', license{1}), 'file'), 2);
-    end
+    assert(exist(fullfile(installed{1}.dir, 'packinfo', 'COPYING'), 'file'), 2);
     pkg('uninstall', '-local', 'ricemath-padic');
     assert(isempty(pkg('list', 'ricemath-padic')));
 end
