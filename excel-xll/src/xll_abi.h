@@ -31,6 +31,8 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
 typedef int (WINAPI *Excel12vFn)(int, XLOPER12 *, int, XLOPER12 **);
 #define BINARY_TYPE "QQQ$"
 #define UNARY_TYPE "QQ$"
+#define BINARY_ARGS "a,b"
+#define UNARY_ARGS "x"
 typedef XLOPER12 *(WINAPI *BINARY_FN)(XLOPER12 *, XLOPER12 *);
 typedef XLOPER12 *(WINAPI *UNARY_FN)(XLOPER12 *);
 #endif

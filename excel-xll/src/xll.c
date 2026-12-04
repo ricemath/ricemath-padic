@@ -1,4 +1,5 @@
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_padic.h"
 #include <math.h>
@@ -103,7 +104,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 name = {0}; if (excel(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
 #define UDF(c, id, shape, help) { \
-    const char *texts[] = {"xll_" #c, shape##_TYPE, "PADIC." #id, "a,b", "1", "ricemath padic", "", "", help}; \
+    const char *texts[] = {"xll_" #c, shape##_TYPE, "PADIC." #id, shape##_ARGS, "1", "ricemath padic", "", "", help}; \
     XLOPER12 values[10] = {0}; XLOPER12 *args[10]; XLOPER12 registered = {0}; XCHAR buffers[9][256]; \
     values[0] = name; args[0] = &values[0]; \
     for (size_t i = 0; i < 9; ++i) { text_value(&values[i + 1], buffers[i], texts[i]); args[i + 1] = &values[i + 1]; } \
@@ -115,8 +116,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(RM_PADIC_UNKNOWN_ERROR); }
     text_value(&result, name, "ricemath padic"); return &result;
