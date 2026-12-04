@@ -8,3 +8,4 @@ Confirmed tests fail before implementation; added all current C exports with per
 Exact agreement passed all 4313 rows, including 3346 equal-bit value rows, in 34 seconds; adjusted benchmarks to time direct function calls and resolved boundary conversion lint issues.
 Focused golangci-lint reports zero issues; race validation is running while documentation and source-size cleanup proceed.
 Documented cgo build/import instructions and benchmark measurements; started the complete declared gate with a writable temporary lint cache.
+Race replay passed in 42 seconds with all 4313 rows; source files total 800 lines after cleanup, with no lint exceptions and all 48 mathematical/constructor wrappers present.
