@@ -17,3 +17,4 @@ Go analysis and race tests passed with temporary cache; gate continues cross bui
 Go cross builds passed; full gate entered Perl lint and tests. Waiting for MATLAB stage and final GATE GREEN.
 Perl fixture replay progressing without failures. Implementation remains unchanged while full gate completes.
 Perl passed 6291 tests; WebAssembly replay matched 6821 rows. Full gate now runs Python binding checks before MATLAB.
+Full gate exited 0 with GATE GREEN. Existing undefined have helper skipped MATLAB stages; executing the exact MATLAB block with have supplied locally, without changing protected gate code.
