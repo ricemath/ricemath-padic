@@ -15,7 +15,7 @@ Results are exact, at the same stated precision. It is not published.
 | 6 | Roots and quadratic forms | done |
 | 7 | Logarithms, exponentials, valuations and gamma | done |
 | 8 | Document and checked examples | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -212,3 +212,37 @@ no value: true
 reason: the valuation of 0 is infinite
 error: no value: the valuation of 0 is infinite
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-padic-rust/go/cgo` (package `padiccgo`) to obtain
+Rust results through the C library. Build the static library before building Go:
+
+```sh
+cargo build --release -p ricemath-padic-capi
+```
+
+This optional package requires cgo and a C compiler. It covers all 46 mathematical
+functions and both constructors in the current header, using the pure Go `Padic`,
+`Vertex` and `RootValuation` types. Each call owns its error detail record; errors
+support `errors.As` with the pure Go error types. Slice outputs are copied on
+success. Integer range checks follow the pure Go validation order, including checking
+the denominator first in `RationalValuation` and `PadicAbs`. With `CGO_ENABLED=0`,
+only the package documentation is built.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on an
+Intel(R) Xeon(R) CPU @ 2.80GHz gave the following results. Benchmarks use the first
+successful fixture row, with argument parsing outside the timed loop.
+
+| Benchmark | ns/op |
+|---|---:|
+| LogGo | 2774 |
+| LogCgo | 16463 |
+| AddGo | 1590 |
+| AddCgo | 18143 |
+
+A single iteration includes cold-call overhead and is not a stable performance
+ranking. Choose pure Go by default for portability and a Go-only build. Choose
+`padiccgo` when using the Rust implementation through the C ABI is required.
+The agreement test checks all 4313 exact fixture rows, including 3346 successful
+rows with identical result fields; the remaining rows check error kinds and names.
