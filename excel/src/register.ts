@@ -2,13 +2,11 @@ import { load } from "../../wasm/js/padic.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as fn from "./functions.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
-declare namespace CustomFunctions {
-  function associate(id: string, fn: unknown): void;
-  const ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
-  class Error {
-    constructor(code: string, message: string);
-  }
-}
+declare const CustomFunctions: {
+  associate(id: string, fn: unknown): void;
+  ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
+  Error: new (code: string, message: string) => Error;
+};
 export const functions = {
   ADD: fn.add,
   SUB: fn.sub,
@@ -61,7 +59,7 @@ export const functions = {
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./padic.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Module fetch failed: ${response.status}`);
+  if (!response.ok) throw new Error(`Module fetch failed: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
