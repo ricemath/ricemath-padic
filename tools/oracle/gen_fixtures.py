@@ -542,7 +542,8 @@ def hensel_rows() -> None:
                 Routes(lambda p=p: F.hensel_lift(p, [-4, 0, 1], 2, 1), lambda: (0, 2, 1)))
         add_row("hensel_lift", "x2m4_big_p_minus", p, [p - 2, 1, -4, 0, 1],
                 Routes(
-                        lambda p=p: F.hensel_lift(p, [-4, 0, 1], p - 2, 1), lambda p=p: (0, p - 2, 1)))
+                        lambda p=p: F.hensel_lift(p, [-4, 0, 1], p - 2, 1),
+                        lambda p=p: (0, p - 2, 1)))
     add_row("hensel_lift", "bad_p", 4, [1, 2, -1, 1], Routes(
             lambda: F.hensel_lift(4, [-1, 1], 1, 2)))
     add_row("hensel_lift", "empty", 5, [1, 2], Routes(lambda: F.hensel_lift(5, [], 1, 2)))

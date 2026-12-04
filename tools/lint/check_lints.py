@@ -241,6 +241,18 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
     return out
 
 
+class RuffCheck(subprocess.Popen[str]):
+    """Run the fixed Ruff check command with an already resolved executable."""
+
+    def __init__(self, executable: str, root: pathlib.Path, targets: list[str]) -> None:
+        """Start Ruff directly, retaining repository-relative target arguments."""
+        super().__init__(
+            [executable, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
+             *targets],
+            cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+
+
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
     """Return the (file, code) pairs of ruff over tools/ and tests/, or None without ruff."""
     ruff = shutil.which("ruff")
@@ -250,14 +262,13 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
                if p.relative_to(root).parts[0] in {"tools", "tests"}]
     if not targets:
         return set()
-    done = subprocess.run(
-        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *targets],
-        executable=ruff, cwd=root, capture_output=True, text=True, check=False,
-    )
+    # Keep the resolved executable and argument vector together. No shell parses targets.
+    runner = RuffCheck(ruff, root, targets)
+    stdout, stderr = runner.communicate()
     try:
-        found = json.loads(done.stdout or "[]")
+        found = json.loads(stdout or "[]")
     except ValueError:
-        faults.append(f"ruff: no JSON output: {done.stderr.strip()[:200]}")
+        faults.append(f"ruff: no JSON output: {stderr.strip()[:200]}")
         return set()
     return {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
             for f in found}
