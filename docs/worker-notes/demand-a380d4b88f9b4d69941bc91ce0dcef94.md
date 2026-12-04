@@ -4,3 +4,4 @@ Keep changes within the named task files plus this required worker record.
 Run focused Node tests, strict tools, and the complete project gate.
 Wrapper arithmetic accepts Padic records with bigint fields; Excel ranges need checked conversion and safe digit-text output.
 Dispatch tests fail on the missing engine as expected. Added checked row conversion, arithmetic dispatch, lint configuration, and the six gate stages.
+Strict checks exposed the wrapper declaration for new as a construct signature; use its typed generic call route without editing wasm files. Focused tests and compilation are running.
