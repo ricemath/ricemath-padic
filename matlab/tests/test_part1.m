@@ -68,3 +68,16 @@ end
 %! for name = names
 %!     assert(exist(fullfile("matlab/generated/+ricemath/+padic", [name{1}, ".m"]), "file"), 2);
 %! end
+
+%!test
+%! % Given malformed inputs, when called, then conversion fails before the C call.
+%! for value = {NaN, Inf, 1.5, 2^53, 1i, sparse(1)}
+%!     caught = false;
+%!     try
+%!         ricemath.padic.from_integer(5, value{1}, 4);
+%!     catch failure
+%!         caught = true;
+%!         assert(failure.identifier, "ricemath:padic:invalid_input");
+%!     end
+%!     assert(caught);
+%! end

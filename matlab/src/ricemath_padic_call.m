@@ -16,7 +16,7 @@ function result = ricemath_padic_call(name, varargin)
     for index = 1:numel(varargin)
         dimensions = size(varargin{index});
         dimensions(end + 1:ndims(shape)) = 1;
-        varargin{index} = repmat(varargin{index}, size(shape) ./ dimensions);
+        varargin{index} = repmat(varargin{index}, size(shape) ./ max(dimensions, 1));
     end
     result = ricemath_padic_mex(name, varargin{:});
     if iscell(result) && ~strcmp(name, 'functions')
