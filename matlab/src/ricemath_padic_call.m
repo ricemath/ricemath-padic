@@ -48,7 +48,7 @@ function value = numeric_input(value)
         if ~isnumeric(value) || ~isreal(value) || issparse(value)
             error('ricemath:padic:invalid_input', 'Expected real full numeric inputs');
         end
-        if ~isinteger(value)
+        if ~isa(value, 'uint64') && ~isa(value, 'int64')
             value = double(value);
         end
     end
