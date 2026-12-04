@@ -1,7 +1,7 @@
 import { call, engine, fromRow, toRow } from "./engine.ts";
 import type { Row } from "./engine.ts";
 import { PadicError } from "../../wasm/js/padic.js";
-import type { Padic } from "../../wasm/js/padic.js";
+import type { Module, Padic } from "../../wasm/js/padic.js";
 
 /**
  * Sum known to the smaller absolute precision.
@@ -68,9 +68,10 @@ function cells(range: Row, input: string, min: bigint, max: bigint): bigint[] {
 function poly(range: Row): bigint[] {
   return cells(range, "coeffs", -I64, I64 - 1n);
 }
-function u64(value: Num, input: string): bigint {
-  return whole(value, input, 0n, U64);
-}
+const u64 = (v: Num): bigint => whole(v, "u64", 0n, U64);
+const big = (v: Num): bigint => whole(v, "big", -I128, I128 - 1n);
+const pr = (v: Num): bigint => prime(v);
+const sm = (v: Num): number => small(v, "prec");
 function padics(range: Row, input: string): Padic[] {
   return range.map((row): Padic => fromRow([row], input));
 }
@@ -86,6 +87,8 @@ function stack(values: readonly Padic[]): Row {
   return values.flatMap((x): Row => toRow(x));
 }
 
+const e = (): Module["f64"] => engine().f64;
+const px = (x: Row): Padic => fromRow(x, "x");
 /**
  * Quotient known to the smaller relative precision.
  * @customfunction DIV
@@ -94,7 +97,7 @@ function stack(values: readonly Padic[]): Row {
  * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
  */
 export function div(a: Row, b: Row): Row {
-  return call(() => toRow(engine().f64.div(fromRow(a, "a"), fromRow(b, "b"))));
+  return call(() => toRow(e().div(fromRow(a, "a"), fromRow(b, "b"))));
 }
 /**
  * Multiplicative inverse of a nonzero p-adic number.
@@ -103,7 +106,7 @@ export function div(a: Row, b: Row): Row {
  * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
  */
 export function inverse(x: Row): Row {
-  return call(() => toRow(engine().f64.inverse(fromRow(x, "x"))));
+  return call(() => toRow(e().inverse(px(x))));
 }
 /**
  * Integer power of a p-adic number.
@@ -113,7 +116,7 @@ export function inverse(x: Row): Row {
  * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
  */
 export function pow(x: Row, e: Num): Row {
-  return call(() => toRow(engine().f64.pow(fromRow(x, "x"), whole(e, "e", -I64, I64 - 1n))));
+  return call(() => toRow(e().pow(px(x), whole(e, "e", -I64, I64 - 1n))));
 }
 /**
  * Exact integer as a p-adic number with the given absolute precision.
@@ -125,7 +128,7 @@ export function pow(x: Row, e: Num): Row {
  */
 export function from_integer(p: Num, n: Num, prec: Num): Row {
   return call(() =>
-    toRow(engine().f64.fromInteger(prime(p), whole(n, "n", -I128, I128 - 1n), small(prec, "prec"))),
+    toRow(e().fromInteger(pr(p), big(n), sm(prec))),
   );
 }
 /**
@@ -140,11 +143,11 @@ export function from_integer(p: Num, n: Num, prec: Num): Row {
 export function from_rational(p: Num, num: Num, den: Num, prec: Num): Row {
   return call(() =>
     toRow(
-      engine().f64.fromRational(
-        prime(p),
-        whole(num, "num", -I128, I128 - 1n),
-        whole(den, "den", -I128, I128 - 1n),
-        small(prec, "prec"),
+      e().fromRational(
+        pr(p),
+        big(num),
+        big(den),
+        sm(prec),
       ),
     ),
   );
@@ -156,7 +159,7 @@ export function from_rational(p: Num, num: Num, den: Num, prec: Num): Row {
  * @returns Dimensionless column of digits from 0 to p-1.
  */
 export function digits(x: Row): Row {
-  return call(() => column(engine().f64.digits(fromRow(x, "x"))));
+  return call(() => column(e().digits(px(x))));
 }
 /**
  * P-adic number from its digits, lowest first.
@@ -169,8 +172,8 @@ export function digits(x: Row): Row {
 export function from_digits(p: Num, val: Num, digits: Row): Row {
   return call(() =>
     toRow(
-      engine().f64.fromDigits(
-        prime(p),
+      e().fromDigits(
+        pr(p),
         Number(whole(val, "val", -(1n << 30n), 1n << 30n)),
         cells(digits, "digits", 0n, U64),
       ),
@@ -185,7 +188,7 @@ export function from_digits(p: Num, val: Num, digits: Row): Row {
  */
 export function to_rational(x: Row): Row {
   return call(() => {
-    const [num, den] = engine().f64.toRational(fromRow(x, "x"));
+    const [num, den] = e().toRational(px(x));
     return [[text(num), text(den)]];
   });
 }
@@ -196,7 +199,7 @@ export function to_rational(x: Row): Row {
  * @returns Dimensionless range, one p-adic row per coefficient.
  */
 export function mahler_coefficients(values: Row): Row {
-  return call(() => stack(engine().f64.mahlerCoefficients(padics(values, "values"))));
+  return call(() => stack(e().mahlerCoefficients(padics(values, "values"))));
 }
 /**
  * Values of a function given by its Mahler coefficients.
@@ -205,7 +208,7 @@ export function mahler_coefficients(values: Row): Row {
  * @returns Dimensionless range, one p-adic row per value.
  */
 export function mahler_values(coeffs: Row): Row {
-  return call(() => stack(engine().f64.mahlerValues(padics(coeffs, "coeffs"))));
+  return call(() => stack(e().mahlerValues(padics(coeffs, "coeffs"))));
 }
 /**
  * Roots modulo p of an integer polynomial.
@@ -216,7 +219,7 @@ export function mahler_values(coeffs: Row): Row {
  */
 export function roots_mod_p(p: Num, coeffs: Row): Row {
   return call(() =>
-    column(engine().f64.rootsModP(prime(p), poly(coeffs))),
+    column(e().rootsModP(pr(p), poly(coeffs))),
   );
 }
 /**
@@ -231,10 +234,10 @@ export function roots_mod_p(p: Num, coeffs: Row): Row {
 export function hensel_lift(p: Num, coeffs: Row, a0: Num, prec: Num): Row {
   return call(() =>
     toRow(
-      engine().f64.henselLift(
-        prime(p),
-        u64(a0, "a0"),
-        small(prec, "prec"),
+      e().henselLift(
+        pr(p),
+        u64(a0),
+        sm(prec),
         poly(coeffs),
       ),
     ),
@@ -253,11 +256,11 @@ export function hensel_lift(p: Num, coeffs: Row, a0: Num, prec: Num): Row {
 export function hensel_lift_general(p: Num, coeffs: Row, a0: Num, k: Num, prec: Num): Row {
   return call(() =>
     toRow(
-      engine().f64.henselLiftGeneral(
-        prime(p),
-        u64(a0, "a0"),
-        small(k, "k"),
-        small(prec, "prec"),
+      e().henselLiftGeneral(
+        pr(p),
+        u64(a0),
+        sm(k),
+        sm(prec),
         poly(coeffs),
       ),
     ),
@@ -274,9 +277,9 @@ export function hensel_lift_general(p: Num, coeffs: Row, a0: Num, k: Num, prec: 
 export function simple_roots(p: Num, coeffs: Row, prec: Num): Row {
   return call(() =>
     stack(
-      engine().f64.simpleRoots(
-        prime(p),
-        small(prec, "prec"),
+      e().simpleRoots(
+        pr(p),
+        sm(prec),
         poly(coeffs),
       ),
     ),
@@ -291,8 +294,8 @@ export function simple_roots(p: Num, coeffs: Row, prec: Num): Row {
  */
 export function newton_polygon(p: Num, coeffs: Row): Row {
   return call(() =>
-    engine()
-      .f64.newtonPolygon(prime(p), poly(coeffs))
+    e()
+      .newtonPolygon(pr(p), poly(coeffs))
       .map((v): Num[] => [v.degree, v.valuation]),
   );
 }
@@ -305,8 +308,8 @@ export function newton_polygon(p: Num, coeffs: Row): Row {
  */
 export function root_valuations(p: Num, coeffs: Row): Row {
   return call(() =>
-    engine()
-      .f64.rootValuations(prime(p), poly(coeffs))
+    e()
+      .rootValuations(pr(p), poly(coeffs))
       .map((v): Num[] => [text(v.numerator), text(v.denominator), v.multiplicity]),
   );
 }
@@ -321,9 +324,9 @@ export function root_valuations(p: Num, coeffs: Row): Row {
 export function roots_in_zp(p: Num, coeffs: Row, prec: Num): Row {
   return call(() =>
     stack(
-      engine().f64.rootsInZp(
-        prime(p),
-        small(prec, "prec"),
+      e().rootsInZp(
+        pr(p),
+        sm(prec),
         poly(coeffs),
       ),
     ),
@@ -336,7 +339,7 @@ export function roots_in_zp(p: Num, coeffs: Row, prec: Num): Row {
  * @returns Dimensionless p-adic row [p, val, unit, prec]; large integers are digit text.
  */
 export function sqrt(x: Row): Row {
-  return call(() => toRow(engine().f64.sqrt(fromRow(x, "x"))));
+  return call(() => toRow(e().sqrt(px(x))));
 }
 /**
  * Test whether a p-adic number is a square.
@@ -345,7 +348,7 @@ export function sqrt(x: Row): Row {
  * @returns TRUE when x is a square, else FALSE.
  */
 export function is_square(x: Row): boolean {
-  return call(() => engine().f64.isSquare(fromRow(x, "x")));
+  return call(() => e().isSquare(px(x)));
 }
 /**
  * Teichmuller representative of a residue.
@@ -357,7 +360,7 @@ export function is_square(x: Row): boolean {
  */
 export function teichmuller(p: Num, a: Num, prec: Num): Row {
   return call(() =>
-    toRow(engine().f64.teichmuller(prime(p), u64(a, "a"), small(prec, "prec"))),
+    toRow(e().teichmuller(pr(p), u64(a), sm(prec))),
   );
 }
 /**
@@ -368,5 +371,5 @@ export function teichmuller(p: Num, a: Num, prec: Num): Row {
  * @returns Dimensionless 1 or -1.
  */
 export function hilbert_symbol(a: Row, b: Row): number {
-  return call(() => engine().f64.hilbertSymbol(fromRow(a, "a"), fromRow(b, "b")));
+  return call(() => e().hilbertSymbol(fromRow(a, "a"), fromRow(b, "b")));
 }
