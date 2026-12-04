@@ -379,7 +379,7 @@ pub fn newton_polygon(p: u64, coeffs: &[i64], out: &mut [(u32, u32)]) -> Result<
     if coeffs.iter().all(|c| *c == 0) {
         return Err(invalid("coeffs", "must not be identically zero"));
     }
-    if out.len() < coeffs.len() {
+    if out.len() > coeffs.len() {
         return Err(invalid("out", "must have room for every coefficient"));
     }
     let mut count = 0;
