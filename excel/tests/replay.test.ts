@@ -28,9 +28,13 @@ const num = (n: bigint): Cell => cell(BigInt.asUintN(64, n));
 const signed = (n: bigint): Cell => cell(BigInt.asIntN(64, n));
 const at = (a: Words, i: number): bigint => a[i] ?? 0n;
 const small = (a: Words, i: number): number => toNumber(at(a, i));
-const wide = (a: Words, i: number): Cell => cell(BigInt.asIntN(128, at(a, i) | (at(a, i + 1) << 64n)));
-const padic = (a: Words, i: number): Row => [[num(at(a, i)), small(a, i + 2), num(at(a, i + 1)), small(a, i + 3)]];
-const padics = (a: Words): Row => Array.from({ length: a.length / 4 }, (_, i) => padic(a, 4 * i)[0] ?? []);
+const wide = (a: Words, i: number): Cell =>
+  cell(BigInt.asIntN(128, at(a, i) | (at(a, i + 1) << 64n)));
+const padic = (a: Words, i: number): Row => [
+  [num(at(a, i)), small(a, i + 2), num(at(a, i + 1)), small(a, i + 3)],
+];
+const padics = (a: Words): Row =>
+  Array.from({ length: a.length / 4 }, (_, i) => padic(a, 4 * i)[0] ?? []);
 const col = (a: Words, from: number, map = signed): Row => a.slice(from).map((n) => [map(n)]);
 const pu = (a: Words): Cell => num(at(a, 0));
 
@@ -66,8 +70,8 @@ const bound: Record<string, (a: Words) => Result> = {
 const f64 = (n: Cell | undefined): string => hex(fromNumber(Number(n)));
 const u64 = (c: Cell | undefined): string => hex(BigInt(c ?? 0));
 const PADIC = new Set(["add", "sub", "mul", "neg", "div", "inverse", "pow", "sqrt", "teichmuller"]);
-const PADICS = ["from_integer", "from_rational", "from_digits", "mahler_values", "hensel_lift"];
-PADICS.concat(["mahler_coefficients", "hensel_lift_general", "simple_roots", "roots_in_zp"])
+["from_integer", "from_rational", "from_digits", "mahler_values", "hensel_lift"]
+  .concat(["mahler_coefficients", "hensel_lift_general", "simple_roots", "roots_in_zp"])
   .forEach((n) => PADIC.add(n));
 /** Value words of the native result for the Excel value of a function. */
 function expected(name: string, value: Result): string {
@@ -76,8 +80,10 @@ function expected(name: string, value: Result): string {
   for (const r of value) {
     const [a, b, c, d] = r;
     if (name === "to_rational") {
-      const n = BigInt.asUintN(128, BigInt(a ?? 0)) | (BigInt.asUintN(128, BigInt(b ?? 0)) << 128n);
-      out.push(hex(n), hex(n >> 64n), hex(n >> 128n), hex(n >> 192n));
+      for (const c of r) {
+        const n = BigInt.asUintN(128, BigInt(c));
+        out.push(hex(n), hex(n >> 64n));
+      }
     } else if (PADIC.has(name)) out.push(u64(a), u64(c), f64(b), f64(d));
     else if (name === "newton_polygon") out.push(f64(a), f64(b));
     else if (name === "root_valuations") out.push(u64(a), u64(b), f64(c));
@@ -97,13 +103,20 @@ await test("Given the results file, when replayed, then bound functions give the
   const lines = readResults(results);
   const count = (f: string): number =>
     dataLines(`${import.meta.dirname}/../../${f}`).filter((r) => r[0] !== "function").length;
-  assert.equal(lines.length, FILES.reduce((n, f) => n + count(f), 0), "one R line per row");
+  assert.equal(
+    lines.length,
+    FILES.reduce((n, f) => n + count(f), 0),
+    "one R line per row",
+  );
   let replayed = 0;
   const skipped = new Map<string, number>();
   for (const line of lines) {
     const name = module.functionNames[line.number] ?? "";
     if (!(name in bound)) skipped.set(name, (skipped.get(name) ?? 0) + 1);
-    else if (run(name, line) !== "error" || ++replayed < 0) replayed += 0;
+    else {
+      run(name, line);
+      replayed += 1;
+    }
   }
   console.log(`replayed ${replayed.toString()} lines; not bound yet:`, Object.fromEntries(skipped));
   assert.ok(replayed > 0);
