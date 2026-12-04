@@ -9,7 +9,7 @@ identities, not hand-entered fixtures. Production code is unchanged.
 
 | Location | Mutation | Observable check |
 |---|---|---|
-| convert split 20:14 | `<` to `>` | `signed_integer_units_are_opposites` checks the signs of the residues of 2 and -2. |
+| convert split 20:14 | `<` to `>` | Private `split_keeps_the_integer_sign` checks signed units directly because flipping both rational operands hides the changed sign. |
 | expansion from_digits 114:27 | `>` to `>=` | `digits_accept_both_valuation_limits` accepts both inclusive valuation limits. |
 | logexp log1p 80:30 | `%` to `+` | Private `logarithm_series_returns_a_reduced_residue` checks the returned residue modulo 9. |
 | logexp log1p 82:34 | `%` to `+` | Private `logarithm_series_returns_a_reduced_residue` checks the returned residue modulo 16. |

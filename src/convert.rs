@@ -95,3 +95,15 @@ pub fn from_rational(p: u64, num: i128, den: i128, prec: u32) -> Result<Padic, E
     let unit = mul_mod(un, inv_mod(ud, m).unwrap_or(0), m);
     Padic::normalized(p, i64::from(a) - i64::from(b), unit, prec)
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::split;
+
+    #[test]
+    fn split_keeps_the_integer_sign() {
+        // The signed units of 2 and -2 modulo 125 are 2 and 123.
+        assert_eq!(split(5, 2, 125), (0, 2));
+        assert_eq!(split(5, -2, 125), (0, 123));
+    }
+}
