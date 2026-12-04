@@ -2,9 +2,13 @@
 #include "ricemath_padic.h"
 #include <math.h>
 #include <stdio.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <string.h>
 static Excel12vFn excel;
-static _Thread_local XLOPER12 result, cells[4];
+static _Thread_local XLOPER12 result;
+static _Thread_local XLOPER12 cells[4];
 static _Thread_local XCHAR digits[4][21];
 static XLOPER12 *error_result(int32_t code) {
     int32_t kind = rm_padic_error_kind(code);
@@ -31,14 +35,14 @@ static int integer(const XLOPER12 *cell, uint64_t *out) {
     *out = value; return 1;
 }
 static int read_value(XLOPER12 *input, rm_padic_value *out) {
-    XLOPER12 coerced = {0}, type = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 coerced = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || excel == NULL || excel(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
     int ok = 0;
     if (coerced.xltype == xltypeMulti && coerced.val.array.rows == 1 &&
         coerced.val.array.columns == 4 && coerced.val.array.lparray != NULL) {
         const XLOPER12 *v = coerced.val.array.lparray;
-        uint64_t p = 0, unit = 0, prec = 0;
+        uint64_t p = 0; uint64_t unit = 0; uint64_t prec = 0;
         double val = v[1].val.num;
         if (integer(&v[0], &p) && v[1].xltype == xltypeNum &&
             val >= -RM_PADIC_MAX_VALUATION && val <= RM_PADIC_MAX_VALUATION && floor(val) == val &&
@@ -69,12 +73,12 @@ static XLOPER12 *value_result(int32_t code, const rm_padic_value *value) {
 typedef int32_t (*BinaryCore)(const rm_padic_value *, const rm_padic_value *, rm_padic_value *, rm_padic_error_detail *);
 typedef int32_t (*UnaryCore)(const rm_padic_value *, rm_padic_value *, rm_padic_error_detail *);
 static XLOPER12 *binary(BinaryCore fn, XLOPER12 *a, XLOPER12 *b) {
-    rm_padic_value x = {0}, y = {0}, out = {0};
+    rm_padic_value x = {0}; rm_padic_value y = {0}; rm_padic_value out = {0};
     if (!read_value(a, &x) || !read_value(b, &y)) { return error_result(RM_PADIC_INVALID_INPUT); }
     int32_t code = fn(&x, &y, &out, NULL); return value_result(code, &out);
 }
 static XLOPER12 *unary(UnaryCore fn, XLOPER12 *a) {
-    rm_padic_value x = {0}, out = {0};
+    rm_padic_value x = {0}; rm_padic_value out = {0};
     if (!read_value(a, &x)) { return error_result(RM_PADIC_INVALID_INPUT); }
     int32_t code = fn(&x, &out, NULL); return value_result(code, &out);
 }
@@ -94,13 +98,13 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof(excel) == sizeof(address), "Windows function pointers");
-    memcpy(&excel, &address, sizeof(excel));
+    memcpy((void *)&excel, (const void *)&address, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 name = {0}; if (excel(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
 #define UDF(c, id, shape, help) { \
     const char *texts[] = {"xll_" #c, shape##_TYPE, "PADIC." #id, "a,b", "1", "ricemath padic", "", "", help}; \
-    XLOPER12 values[10] = {0}, *args[10], registered = {0}; XCHAR buffers[9][256]; \
+    XLOPER12 values[10] = {0}; XLOPER12 *args[10]; XLOPER12 registered = {0}; XCHAR buffers[9][256]; \
     values[0] = name; args[0] = &values[0]; \
     for (size_t i = 0; i < 9; ++i) { text_value(&values[i + 1], buffers[i], texts[i]); args[i + 1] = &values[i + 1]; } \
     values[5].xltype = xltypeNum; values[5].val.num = 1; \
