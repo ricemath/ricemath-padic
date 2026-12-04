@@ -63,8 +63,8 @@ def slice_declarations(typ: str, arg: str, position: int) -> list[str]:
     base = typ.removeprefix("const ")
     value = (f"read_value(args[{position}], (mwIndex)element)"
              if base == "rm_padic_value" else
-             f'read_{base}(args[{position}], (mwIndex)element)')
-    return [f"    {base} {arg}[64] = {{0}};",
+             f"read_{base}(args[{position}], (mwIndex)element)")
+    return [f"    {base} {arg}[65] = {{0}};",
             f"    const size_t {arg}_size = slice_length(args[{position}]);",
             f"    for (size_t element = 0; element < {arg}_size; ++element) {{",
             f"        {arg}[element] = {value};", "    }"]
@@ -76,7 +76,7 @@ def scalar_argument(typ: str, arg: str, position: int, *, vector: bool) -> tuple
     base = typ.removeprefix("const ")
     reader = {"rm_padic_value": "read_value", "rm_padic_int128": "read_wide"}.get(base)
     expression = (f"{reader}(args[{position}], index)" if reader else
-                  (f'read_{typ}(args[{position}], index)' if typ in {'uint64_t', 'int64_t'} else
+                  (f"read_{typ}(args[{position}], index)" if typ in {"uint64_t", "int64_t"} else
                    f'({typ})read_number(args[{position}], index, "{typ}")'))
     declarations.append(f"    {base} {arg} = {expression};")
     return declarations, f"&{arg}" if reader else arg
@@ -140,9 +140,11 @@ def generate(rows: list[Row]) -> dict[Path, str]:
                       f"    % {COPYRIGHT}"]
         call_args = ", " + ", ".join(names) if names else ""
         dispatch = "@" + name if vector else name
-        help_lines += [f'    [result, varargout{{1:nargout-1}}] = ricemath_padic_call("{dispatch}"{call_args});', "end", ""]
+        help_lines += [(f'    [result, varargout{{1:nargout-1}}] = '
+                        f'ricemath_padic_call("{dispatch}"{call_args});'), "end", ""]
         files[DEST / "+ricemath/+padic" / f"{name}.m"] = "\n".join(help_lines)
-        table += [f"static mxArray *call_{name}(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {{"]
+        table += [(f"static mxArray *call_{name}(const mxArray **args, mwIndex index, "
+                   "rm_padic_error_detail *fault) {")]
         if not inputs:
             table += ["    (void)args; (void)index;"]
         elif arrays == set(names):
@@ -151,7 +153,8 @@ def generate(rows: list[Row]) -> dict[Path, str]:
         table += declarations
         call = f"{cname}({', '.join(actual)})"
         if outputs:
-            table += [f"    if (check_status({call}, &detail, fault)) {{ return mxCreateDoubleMatrix(0, 0, mxREAL); }}"]
+            table += [(f"    if (check_status({call}, &detail, fault)) {{ "
+                       "return mxCreateDoubleMatrix(0, 0, mxREAL); }")]
             if buffered:
                 typ, arg = outputs[0]
                 table += [f"    mxArray *result = column(pack_{typ}({arg}[0]), count);",

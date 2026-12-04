@@ -15,7 +15,8 @@ end
 %!     [result, err] = calls{index}();
 %!     assert(isempty(result));
 %!     assert(err.kind_name, kinds{index});
-%!     assert(err.status, [257, 2](index));
+%!     codes = [257, 2];
+%!     assert(err.status, codes(index));
 %!     assert(err.field, fields{index});
 %!     assert(err.message, messages{index});
 %!     assert(~isfield(err, "expected"));

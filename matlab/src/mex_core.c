@@ -26,8 +26,8 @@ static void require_scalar(const mxArray *arg) {
 static size_t slice_length(const mxArray *arg) {
     const size_t count = mxGetNumberOfElements(arg);
     if (mxGetNumberOfDimensions(arg) != 2 ||
-        (mxGetM(arg) > 1 && mxGetN(arg) > 1) || count > 64) {
-        invalid("Expected a row or column slice of at most 64 entries");
+        (mxGetM(arg) > 1 && mxGetN(arg) > 1) || count > 65) {
+        invalid("Expected a row or column slice of at most 65 entries");
     }
     return count;
 }
