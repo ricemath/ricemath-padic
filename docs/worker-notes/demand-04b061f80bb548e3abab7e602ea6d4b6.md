@@ -3,3 +3,4 @@ I will complete only authorized XLL, provenance and gate integration changes.
 I will exercise the harness and gate, recording failures and resulting fixes here.
 The inherited XLL confuses the Excel12v wrapper and MdCallBack12 ABI; harness now models the callback argument order and Excel-owned coercion results before the source fix. Full baseline gate is running.
 Focused Windows build and analysis are running with the corrected harness against the inherited implementation. A writable XDG runtime directory is supplied to Wine; no service or global setting is changed.
+Added a wrapper that preserves Excel12v call order internally and calls MdCallBack12 with the host ABI. Coercion now masks ownership flags before inspecting the returned type; the red harness binary is entering Wine.

@@ -7,7 +7,10 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-static Excel12vFn excel;
+static MdCallBack12Fn callback;
+static int excel(int function, XLOPER12 *out, int count, XLOPER12 **args) {
+    return callback(function, count, args, out);
+}
 static _Thread_local XLOPER12 result;
 static _Thread_local XLOPER12 cells[4];
 static _Thread_local XCHAR digits[4][21];
@@ -38,9 +41,9 @@ static int integer(const XLOPER12 *cell, uint64_t *out) {
 static int read_value(XLOPER12 *input, rm_padic_value *out) {
     XLOPER12 coerced = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
-    if (input == NULL || excel == NULL || excel(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
+    if (input == NULL || callback == NULL || excel(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
     int ok = 0;
-    if (coerced.xltype == xltypeMulti && coerced.val.array.rows == 1 &&
+    if ((coerced.xltype & ~(uint32_t)(xlbitXLFree | xlbitDLLFree)) == xltypeMulti && coerced.val.array.rows == 1 &&
         coerced.val.array.columns == 4 && coerced.val.array.lparray != NULL) {
         const XLOPER12 *v = coerced.val.array.lparray;
         uint64_t p = 0; uint64_t unit = 0; uint64_t prec = 0;
@@ -98,9 +101,9 @@ static void text_value(XLOPER12 *out, XCHAR *buffer, const char *text) {
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    _Static_assert(sizeof(excel) == sizeof(address), "Windows function pointers");
-    memcpy((void *)&excel, (const void *)&address, sizeof(excel));
-    if (excel == NULL) { return 0; }
+    _Static_assert(sizeof(callback) == sizeof(address), "Windows function pointers");
+    memcpy((void *)&callback, (const void *)&address, sizeof(callback));
+    if (callback == NULL) { return 0; }
     XLOPER12 name = {0}; if (excel(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
 #define UDF(c, id, shape, help) { \
