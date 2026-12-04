@@ -11,6 +11,7 @@ This file imports nothing from the crate.
 
 from fractions import Fraction
 from math import factorial
+from typing import NoReturn
 
 MAX_MODULUS = 1 << 62
 MAX_VALUATION = 1 << 30
@@ -19,7 +20,7 @@ GAMMA_MODULUS = 1 << 20
 MAX_COEFFS = 33
 
 
-class Fail(Exception):
+class FailError(Exception):
     """A function gives no value: NoValue or InvalidInput:<name>."""
 
     def __init__(self, kind: str) -> None:
@@ -28,14 +29,23 @@ class Fail(Exception):
         self.kind = kind
 
 
-def no_value() -> Fail:
-    """The NoValue failure."""
-    return Fail("NoValue")
+Fail = FailError  # The name that the generators catch.
+__all__ = ["Fail"]
 
 
-def invalid(name: str) -> Fail:
-    """The InvalidInput failure of the argument name."""
-    return Fail(f"InvalidInput:{name}")
+def no_value() -> FailError:
+    """Return the NoValue failure."""
+    return FailError("NoValue")
+
+
+def invalid(name: str) -> FailError:
+    """Return the InvalidInput failure of the argument name."""
+    return FailError(f"InvalidInput:{name}")
+
+
+def reject(name: str) -> NoReturn:
+    """Raise the InvalidInput failure of the argument name."""
+    raise invalid(name)
 
 
 # ------------------------------------------------------------------ shared checks
@@ -69,11 +79,11 @@ def is_prime(n: int) -> bool:
 def check_p(p: int) -> None:
     """P must be a prime below 2^64."""
     if not (0 <= p < 1 << 64) or not is_prime(p):
-        raise invalid("p")
+        reject("p")
 
 
 def max_precision(p: int) -> int:
-    """The largest n with p^n <= 2^62 (0 when p > 2^62)."""
+    """Return the largest n with p^n <= 2^62 (0 when p > 2^62)."""
     n = 0
     while p ** (n + 1) <= MAX_MODULUS:
         n += 1
@@ -81,13 +91,13 @@ def max_precision(p: int) -> int:
 
 
 def check_prec(p: int, prec: int, name: str = "prec") -> None:
-    """A precision is at least 1 and p^prec <= 2^62."""
+    """Require a precision of at least 1 with p^prec <= 2^62."""
     if prec < 1 or p**prec > MAX_MODULUS:
         raise invalid(name)
 
 
 def val_int(p: int, n: int) -> int:
-    """The valuation of a nonzero integer by repeated division."""
+    """Return the valuation of a nonzero integer by repeated division."""
     v = 0
     while n % p == 0:
         n //= p
@@ -96,7 +106,7 @@ def val_int(p: int, n: int) -> int:
 
 
 def normalized(p: int, val: int, residue: int, prec: int) -> tuple[int, int, int]:
-    """The value p^val * residue known modulo p^(val + prec), in normal form."""
+    """Return the value p^val * residue known modulo p^(val + prec), in normal form."""
     m = p**prec
     residue %= m
     if residue == 0:
@@ -116,15 +126,18 @@ def check_padic(p: int, x: tuple[int, int, int]) -> None:
     if u == 0:
         assert r == 0
     else:
-        assert r >= 1 and p**r <= MAX_MODULUS and 0 < u < p**r and u % p != 0
+        assert r >= 1
+        assert p**r <= MAX_MODULUS
+        assert 0 < u < p**r
+        assert u % p != 0
 
 
 def abs_prec(x: tuple[int, int, int]) -> int:
-    """The absolute precision v + r."""
+    """Return the absolute precision v + r."""
     return x[0] + x[2]
 
 
-# ------------------------------------------------------------------ valuation (seed)
+# ------------------------------------------------------------------ valuation, seed rows
 
 
 def valuation(p: int, n: int) -> int:
@@ -149,7 +162,7 @@ def rational_valuation(p: int, num: int, den: int) -> int:
     """v_p(num / den)."""
     check_p(p)
     if den == 0:
-        raise invalid("den")
+        reject("den")
     if num == 0:
         raise no_value()
     return val_int(p, abs(num)) - val_int(p, abs(den))
@@ -166,7 +179,7 @@ def factorial_valuation(p: int, n: int) -> int:
 
 
 def digit_sum(p: int, n: int) -> int:
-    """The sum of the base-p digits of n >= 0."""
+    """Return the sum of the base-p digits of n >= 0."""
     s = 0
     while n:
         s += n % p
@@ -205,7 +218,7 @@ def padic_abs(p: int, num: int, den: int) -> tuple[int, int]:
     """|num / den|_p = p^(-v) as (numerator, denominator); 0 gives (0, 1)."""
     check_p(p)
     if den == 0:
-        raise invalid("den")
+        reject("den")
     if num == 0:
         return (0, 1)
     v = val_int(p, abs(num)) - val_int(p, abs(den))
@@ -220,7 +233,7 @@ def padic_abs_s(p: int, num: int, den: int) -> tuple[int, int]:
     return (f.numerator, f.denominator)
 
 
-# ------------------------------------------------------------------ convert (seed)
+# ------------------------------------------------------------------ convert, seed rows
 
 
 def from_integer(p: int, n: int, prec: int) -> tuple[int, int, int]:
@@ -237,7 +250,7 @@ def from_rational(p: int, num: int, den: int, prec: int) -> tuple[int, int, int]
     """Num / den as a p-adic value of relative precision prec."""
     check_p(p)
     if den == 0:
-        raise invalid("den")
+        reject("den")
     check_prec(p, prec)
     if num == 0:
         return (prec, 0, 0)
@@ -269,7 +282,7 @@ def from_rational_s(p: int, num: int, den: int, prec: int) -> tuple[int, int, in
 def same_prime(p: int, q: int) -> None:
     """Both arguments must have the same prime."""
     if p != q:
-        raise invalid("b")
+        reject("b")
 
 
 def neg(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
@@ -281,7 +294,7 @@ def neg(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
 
 
 def add(p: int, a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int, int, int]:
-    """A + b known to the smaller absolute precision."""
+    """Return a + b known to the smaller absolute precision."""
     big_a = min(abs_prec(a), abs_prec(b))
     w = min(a[0], b[0])
     if w >= big_a:
@@ -298,7 +311,7 @@ def add_s(p: int, a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int
 
 
 def reduce_fraction(p: int, f: Fraction, big_a: int) -> tuple[int, int, int]:
-    """The normal form of the rational f known modulo p^big_a (absolute precision)."""
+    """Return the normal form of the rational f known modulo p^big_a (absolute precision)."""
     if f == 0:
         return (big_a, 0, 0)
     v = val_int(p, abs(f.numerator)) - val_int(p, f.denominator)
@@ -311,7 +324,7 @@ def reduce_fraction(p: int, f: Fraction, big_a: int) -> tuple[int, int, int]:
 
 
 def mul(p: int, a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int, int, int]:
-    """A * b."""
+    """Return a * b."""
     if (a[1] == 0 and b[1] == 0) or a[1] == 0 or b[1] == 0:
         out = (a[0] + b[0], 0, 0)
     else:
@@ -323,7 +336,7 @@ def mul(p: int, a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int, 
 
 
 def div(p: int, a: tuple[int, int, int], b: tuple[int, int, int]) -> tuple[int, int, int]:
-    """A / b; NoValue when b is a zero."""
+    """Return a / b; NoValue when b is a zero."""
     if b[1] == 0:
         raise no_value()
     if a[1] == 0:
@@ -344,7 +357,7 @@ def neg_s(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
     return reduce_fraction(p, -Fraction(x[1]) * Fraction(p) ** x[0], abs_prec(x))
 
 
-def mul_s(p: int, a: tuple[int, int, int], b: tuple[int, int, int], inverse_b: bool) -> tuple:
+def mul_s(p: int, a: tuple[int, int, int], b: tuple[int, int, int], *, inverse_b: bool) -> tuple:
     """Route S of mul and div: the unit parts as fractions, the precision min(r_a, r_b)."""
     if b[1] == 0 and inverse_b:
         raise no_value()
@@ -403,10 +416,10 @@ def power_s(p: int, x: tuple[int, int, int], e: int) -> tuple[int, int, int]:
 
 
 def digits(p: int, x: tuple[int, int, int], out_len: int) -> list[int]:
-    """The r base-p digits of the unit, lowest first."""
-    v, u, r = x
+    """Return the r base-p digits of the unit, lowest first."""
+    _, u, r = x
     if out_len < r:
-        raise invalid("out")
+        reject("out")
     ds = []
     for _ in range(r):
         ds.append(u % p)
@@ -418,15 +431,15 @@ def from_digits(p: int, val: int, ds: list[int]) -> tuple[int, int, int]:
     """p^val * sum d_i p^i known modulo p^(val + len)."""
     check_p(p)
     if abs(val) > MAX_VALUATION:
-        raise invalid("val")
+        reject("val")
     if not ds or any(d >= p for d in ds) or p ** len(ds) > MAX_MODULUS:
-        raise invalid("digits")
+        reject("digits")
     res = sum(d * p**i for i, d in enumerate(ds))
     return normalized(p, val, res, len(ds))
 
 
 def isqrt(n: int) -> int:
-    """The integer square root."""
+    """Return the integer square root."""
     if n < 2:
         return n
     x = n
@@ -482,7 +495,7 @@ def to_rational_s(p: int, x: tuple[int, int, int]) -> tuple[int, int]:
 def check_coeffs(coeffs: list[int]) -> None:
     """1 to 33 coefficients, each an i64."""
     if not 1 <= len(coeffs) <= MAX_COEFFS or any(not -(1 << 63) <= c < 1 << 63 for c in coeffs):
-        raise invalid("coeffs")
+        reject("coeffs")
 
 
 def poly_eval(coeffs: list[int], t: int, m: int) -> int:
@@ -494,18 +507,18 @@ def poly_eval(coeffs: list[int], t: int, m: int) -> int:
 
 
 def deriv(coeffs: list[int]) -> list[int]:
-    """The derivative coefficients."""
+    """Return the derivative coefficients."""
     return [i * c for i, c in enumerate(coeffs)][1:] or [0]
 
 
 def roots_mod_p(p: int, coeffs: list[int], out_len: int) -> list[int]:
-    """The roots of f modulo p, ascending, by trial."""
+    """Return the roots of f modulo p, ascending, by trial."""
     check_p(p)
     if p > MAX_TRIAL_PRIME:
-        raise invalid("p")
+        reject("p")
     check_coeffs(coeffs)
     if out_len < len(coeffs) - 1:
-        raise invalid("out")
+        reject("out")
     if all(c % p == 0 for c in coeffs):
         raise no_value()
     return [t for t in range(p) if poly_eval(coeffs, t, p) == 0]
@@ -536,11 +549,11 @@ def lift_s(p: int, coeffs: list[int], a0: int, prec: int) -> tuple[int, int, int
 
 
 def hensel_lift(p: int, coeffs: list[int], a0: int, prec: int) -> tuple[int, int, int]:
-    """The root of f in Z_p that is a0 modulo p (a simple root), to absolute precision prec."""
+    """Return the root of f in Z_p that is a0 modulo p (a simple root), to precision prec."""
     check_p(p)
     check_coeffs(coeffs)
     if a0 >= p:
-        raise invalid("a0")
+        reject("a0")
     check_prec(p, prec)
     return lift(p, coeffs, a0, prec)
 
@@ -549,11 +562,11 @@ def simple_roots(p: int, coeffs: list[int], prec: int, out_len: int) -> list[tup
     """Every root of f in Z_p that is simple modulo p, ascending by its residue modulo p."""
     check_p(p)
     if p > MAX_TRIAL_PRIME:
-        raise invalid("p")
+        reject("p")
     check_coeffs(coeffs)
     check_prec(p, prec)
     if out_len < len(coeffs) - 1:
-        raise invalid("out")
+        reject("out")
     if all(c % p == 0 for c in coeffs):
         raise no_value()
     df = deriv(coeffs)
@@ -571,7 +584,7 @@ def legendre(a: int, p: int) -> int:
 
 
 def sqrt(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
-    """The square root with the stated root choice."""
+    """Return the square root with the stated root choice."""
     v, u, r = x
     if u == 0:
         return (-((-v) // 2), 0, 0)
@@ -594,7 +607,7 @@ def sqrt(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
 
 
 def sqrt2_lift(u: int, r: int) -> int:
-    """The root y = 1 mod 4 of y^2 = u modulo 2^(r-1) (u = 1 mod 8), bit by bit."""
+    """Return the root y = 1 mod 4 of y^2 = u modulo 2^(r-1) (u = 1 mod 8), bit by bit."""
     y = 1
     for k in range(3, r):
         if (y * y - u) % 2 ** (k + 1):
@@ -603,7 +616,7 @@ def sqrt2_lift(u: int, r: int) -> int:
 
 
 def tonelli(a: int, p: int) -> int:
-    """A square root of the residue a modulo the odd prime p (Tonelli-Shanks)."""
+    """Return a square root of the residue a modulo the odd prime p (Tonelli-Shanks)."""
     q, s = p - 1, 0
     while q % 2 == 0:
         q //= 2
@@ -650,16 +663,19 @@ def sqrt_s(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
 
 
 def verified_sqrt(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
-    """Route S for large moduli: the route O root, accepted only when y^2 = u modulo p^r and
-    the root choice holds.
+    """Route S for large moduli: check the route O root.
+
+    The root is accepted only when y^2 = u modulo p^r and the root choice holds.
     """
-    v, u, r = x
+    _, u, r = x
     out = sqrt(p, x)
     y = out[1]
     if p == 2:
-        assert (y * y - u) % 2**r == 0 and y % 4 == 1
+        assert (y * y - u) % 2**r == 0
+        assert y % 4 == 1
     else:
-        assert (y * y - u) % p**r == 0 and y % p <= (p - 1) // 2
+        assert (y * y - u) % p**r == 0
+        assert y % p <= (p - 1) // 2
     return out
 
 
@@ -681,7 +697,7 @@ def teichmuller(p: int, a: int, prec: int) -> tuple[int, int, int]:
     """omega(a) by prec - 1 p-th powers modulo p^prec."""
     check_p(p)
     if a >= p:
-        raise invalid("a")
+        reject("a")
     check_prec(p, prec)
     if a == 0:
         return (prec, 0, 0)
@@ -709,7 +725,7 @@ def teichmuller_s(p: int, a: int, prec: int) -> tuple[int, int, int]:
 
 
 def log(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
-    """The Iwasawa logarithm (log p = 0) of the unit part, to absolute precision r."""
+    """Return the Iwasawa logarithm (log p = 0) of the unit part, to absolute precision r."""
     _, u, r = x
     if u == 0:
         raise no_value()
@@ -774,12 +790,12 @@ def frac_log1p(p: int, t: Fraction, r: int) -> Fraction:
 
 
 def exp_prec(p: int, a: int) -> int:
-    """The absolute precision of exp: min(a, max_precision(p))."""
+    """Return the absolute precision of exp: min(a, max_precision(p))."""
     return min(a, max_precision(p))
 
 
 def exp(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
-    """exp(x) for v(x) >= 1 (p odd) or >= 2 (p = 2), to absolute precision min(v + r, max)."""
+    """Return exp of x for v(x) >= 1 (p odd) or >= 2 (p = 2), to precision min(v + r, max)."""
     v, u, r = x
     lowest = 2 if p == 2 else 1
     if u == 0:
@@ -825,8 +841,9 @@ def exp_s(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
 
 
 def gamma_prec(p: int, a: int) -> int:
-    """The absolute precision of the gamma result: min(a, largest b with p^b <= 2^20); 2 -> 1
-    for p = 2.
+    """Return the absolute precision of the gamma result.
+
+    It is min(a, largest b with p^b <= 2^20); 2 -> 1 for p = 2.
     """
     cap = 0
     while p ** (cap + 1) <= GAMMA_MODULUS:
@@ -849,7 +866,7 @@ def gamma_product(p: int, n: int, m: int) -> int:
 def morita_gamma(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
     """Gamma_p(x) for x in Z_p by the product formula at n = x mod p^b."""
     if p > GAMMA_MODULUS:
-        raise invalid("x")
+        reject("x")
     v, u, _ = x
     a = abs_prec(x)
     if v < 0 or a < 1:
@@ -861,11 +878,13 @@ def morita_gamma(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
 
 
 def morita_gamma_s(p: int, x: tuple[int, int, int]) -> tuple[int, int, int]:
-    """Route S: the recursion Gamma(t + 1) = -t Gamma(t) (or -Gamma(t) when p | t) from
-    Gamma(0) = 1, run to the representative n + p^b.
+    """Route S: the gamma recursion.
+
+    Gamma(t + 1) = -t Gamma(t) (or -Gamma(t) when p | t) from Gamma(0) = 1, run to the
+    representative n + p^b.
     """
     if p > GAMMA_MODULUS:
-        raise invalid("x")
+        reject("x")
     v, u, _ = x
     a = abs_prec(x)
     if v < 0 or a < 1:
