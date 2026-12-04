@@ -1,4 +1,4 @@
-function result = hensel_lift(p, coeffs, a0, prec)
+function [result, varargout] = hensel_lift(p, coeffs, a0, prec)
     % HENSEL_LIFT Call the C library hensel_lift function.
     % Usage: result = ricemath.padic.hensel_lift(p, coeffs, a0, prec).
     % Inputs: real row/column slices, scalars; abs(integer) < 2^53.
@@ -8,5 +8,5 @@ function result = hensel_lift(p, coeffs, a0, prec)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("@hensel_lift", p, coeffs, a0, prec);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("@hensel_lift", p, coeffs, a0, prec);
 end

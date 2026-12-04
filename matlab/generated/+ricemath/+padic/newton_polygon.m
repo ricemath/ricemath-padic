@@ -1,4 +1,4 @@
-function result = newton_polygon(p, coeffs)
+function [result, varargout] = newton_polygon(p, coeffs)
     % NEWTON_POLYGON Call the C library newton_polygon function.
     % Usage: result = ricemath.padic.newton_polygon(p, coeffs).
     % Inputs: real row/column slices, scalars; abs(integer) < 2^53.
@@ -8,5 +8,5 @@ function result = newton_polygon(p, coeffs)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("@newton_polygon", p, coeffs);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("@newton_polygon", p, coeffs);
 end

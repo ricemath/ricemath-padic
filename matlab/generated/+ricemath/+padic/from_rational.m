@@ -1,4 +1,4 @@
-function result = from_rational(p, num, den, prec)
+function [result, varargout] = from_rational(p, num, den, prec)
     % FROM_RATIONAL Call the C library from_rational function.
     % Usage: result = ricemath.padic.from_rational(p, num, den, prec).
     % Inputs: real arrays broadcast; integers satisfy abs(x) < 2^53.
@@ -7,5 +7,5 @@ function result = from_rational(p, num, den, prec)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("from_rational", p, num, den, prec);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("from_rational", p, num, den, prec);
 end

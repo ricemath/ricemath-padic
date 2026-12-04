@@ -144,6 +144,7 @@ The C library `capi/` gives every function to C, also without `std`, with the re
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published.
 See [docs/c-api.md](docs/c-api.md).
 The pure-Perl port needs no compiler; see [docs/perl.md](docs/perl.md).
+- MATLAB/Octave functions call the C library; see [docs/matlab.md](docs/matlab.md).
 
 ## JavaScript and WebAssembly
 

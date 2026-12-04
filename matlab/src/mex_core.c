@@ -10,7 +10,7 @@ typedef struct entry {
     const char *name;
     int count;
     int vector;
-    mxArray *(*call)(const mxArray **args, mwIndex index);
+    mxArray *(*call)(const mxArray **args, mwIndex index, rm_padic_error_detail *fault);
 } entry;
 
 static void invalid(const char *reason) {
@@ -26,8 +26,8 @@ static void require_scalar(const mxArray *arg) {
 static size_t slice_length(const mxArray *arg) {
     const size_t count = mxGetNumberOfElements(arg);
     if (mxGetNumberOfDimensions(arg) != 2 ||
-        (mxGetM(arg) > 1 && mxGetN(arg) > 1) || count > 64) {
-        invalid("Expected a row or column slice of at most 64 entries");
+        (mxGetM(arg) > 1 && mxGetN(arg) > 1) || count > 65) {
+        invalid("Expected a row or column slice of at most 65 entries");
     }
     return count;
 }
@@ -45,6 +45,18 @@ static double read_number(const mxArray *arg, mwIndex index, const char *type) {
         invalid("Integer outside the exact input range");
     }
     return value;
+}
+static uint64_t read_uint64_t(const mxArray *arg, mwIndex index) {
+    if (mxIsUint64(arg) && !mxIsComplex(arg)) {
+        return ((const uint64_t *)mxGetData(arg))[offset(arg, index)];
+    }
+    return (uint64_t)read_number(arg, index, "uint64_t");
+}
+static int64_t read_int64_t(const mxArray *arg, mwIndex index) {
+    if (mxIsInt64(arg) && !mxIsComplex(arg)) {
+        return ((const int64_t *)mxGetData(arg))[offset(arg, index)];
+    }
+    return (int64_t)read_number(arg, index, "int64_t");
 }
 static const mxArray *field(const mxArray *arg, mwIndex index, const char *name) {
     const mxArray *value = mxGetField(arg, offset(arg, index), name);
@@ -144,23 +156,40 @@ static void set_column(mxArray *result, mwIndex index, mxArray *value) {
     }
     mxDestroyArray(value);
 }
-static void check_status(int32_t code, const rm_padic_error_detail *detail) {
-    if (code != 0) {
-        char identifier[80];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:padic:%s",
-                       rm_padic_error_kind_name(code));
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+static int check_status(int32_t code, const rm_padic_error_detail *detail,
+                        rm_padic_error_detail *fault) {
+    *fault = *detail;
+    return code != 0;
+}
+static mxArray *pack_error(const rm_padic_error_detail *detail) {
+    const char *names[] = {"status", "kind_name", "field", "reason"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, names);
+    mxSetField(result, 0, "status", pack_int32_t(detail->code));
+    mxSetField(result, 0, "kind_name", mxCreateString(rm_padic_error_kind_name(detail->code)));
+    mxSetField(result, 0, "field", mxCreateString(detail->field));
+    mxSetField(result, 0, "reason", mxCreateString(detail->reason));
+    const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t values[] = {detail->expected, detail->found, detail->index};
+    const double scalars[] = {detail->expected_value, detail->found_value};
+    for (unsigned int index = 0; index < 5; ++index) {
+        if ((detail->set & (1U << index)) != 0) {
+            const int slot = mxAddField(result, numbers[index]);
+            mxSetFieldByNumber(result, 0, slot, index < 3 ? pack_uint64_t(values[index]) :
+                               mxCreateDoubleScalar(scalars[index - 3]));
+        }
     }
+    return result;
 }
 #include "ricemath_padic_mex_table.h"
 
-static mxArray *invoke(const char *name, int nrhs, const mxArray *prhs[]) {
+static mxArray *invoke(const char *name, int nrhs, const mxArray *prhs[],
+                       rm_padic_error_detail *fault) {
     const entry *selected = NULL;
     for (size_t index = 0; index < sizeof(entries) / sizeof(entries[0]); ++index) {
         if (strcmp(name, entries[index].name) == 0) { selected = &entries[index]; break; }
     }
     if (selected == NULL || selected->count != nrhs - 1) { invalid("Unknown name or arity"); }
-    if (selected->vector != 0) { return selected->call(prhs + 1, 0); }
+    if (selected->vector != 0) { return selected->call(prhs + 1, 0, fault); }
     mwSize length = 1;
     for (int arg = 1; arg < nrhs; ++arg) {
         if (mxGetNumberOfElements(prhs[arg]) != 1) { length = (mwSize)mxGetNumberOfElements(prhs[arg]); }
@@ -171,14 +200,19 @@ static mxArray *invoke(const char *name, int nrhs, const mxArray *prhs[]) {
     }
     mxArray *result = mxCreateCellMatrix(1, length);
     for (mwIndex index = 0; index < length; ++index) {
-        mxSetCell(result, index, selected->call(prhs + 1, index));
+        mxSetCell(result, index, selected->call(prhs + 1, index, fault));
+        if (fault->code != 0) {
+            mxDestroyArray(result);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
+        }
     }
     return result;
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[80];
-    if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) ||
+    if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("Expected a function name"); }
+    rm_padic_error_detail fault = {0};
     mxArray *result = NULL;
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
         const size_t count = sizeof(entries) / sizeof(entries[0]);
@@ -188,6 +222,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         }
     } else if (strcmp(name, "version") == 0 && nrhs == 1) {
         result = mxCreateString(rm_padic_version());
-    } else { result = invoke(name, nrhs, prhs); }
-    if (nlhs == 1) { plhs[0] = result; } else { mxDestroyArray(result); }
+    } else { result = invoke(name, nrhs, prhs, &fault); }
+    if (nlhs == 2) { plhs[1] = fault.code == 0 ? mxCreateDoubleMatrix(0, 0, mxREAL) : pack_error(&fault); }
+    if (nlhs >= 1) { plhs[0] = result; } else { mxDestroyArray(result); }
 }
