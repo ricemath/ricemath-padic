@@ -72,3 +72,40 @@ await test("Given registration, when inspected, then its map has exactly the met
   ) as { functions: { id: string }[] };
   assert.deepEqual(ids, metadata.functions.map((f) => f.id).sort());
 });
+await test("Given build inputs, when built, then emitted resources and runtime initialize", () => {
+  const out = mkdtempSync(path.join(tmpdir(), "padic-dist-"));
+  const built = run(root, "build", out);
+  assert.equal(built.status, 0, String(built.stderr));
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "wasm/js/padic.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ])
+    assert.ok(readFileSync(path.join(out, file)).length, file);
+  if (!process.env.RICEMATH_PADIC_WASM) return;
+  const script = `
+    import assert from 'node:assert/strict';
+    import { readFileSync } from 'node:fs';
+    const ids = [];
+    let ready;
+    globalThis.Office = { onReady: callback => { ready = callback(); } };
+    globalThis.CustomFunctions = { associate: (id, fn) => { assert.equal(typeof fn, 'function'); ids.push(id); },
+      ErrorCode: { invalidNumber: 'NUM', notAvailable: 'NA', invalidValue: 'VALUE' },
+      Error: class extends Error { constructor(code, message) { super(message); this.code = code; } } };
+    globalThis.fetch = async url => { assert.ok(url.pathname.endsWith('/excel/src/padic.wasm')); return new Response(readFileSync(process.env.RICEMATH_PADIC_WASM)); };
+    const { functions } = await import('./excel/src/register.js');
+    await ready;
+    assert.deepEqual(ids.sort(), Object.keys(functions).sort());
+    assert.equal(functions.VALUATION(5, 25), 2);
+    assert.throws(() => functions.VALUATION(4, 1), error => error.code === 'NUM');
+  `;
+  const runtime = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+    cwd: out,
+    encoding: "utf8",
+  });
+  assert.equal(runtime.status, 0, runtime.stderr);
+});
