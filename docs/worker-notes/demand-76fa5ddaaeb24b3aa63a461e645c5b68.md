@@ -7,3 +7,4 @@ Confirmed the first error test fails on the original single-output wrapper. Impl
 Both error-form tests now pass, including success reset and broadcast failure. Running full fixture replay; split message formatting into a helper to keep miss_hit complexity within limits.
 Full wire replay and project gate are running. MATLAB style, lint and metrics pass after the helper split; regenerated bindings pass their reproducibility check.
 Replay reached 6821 rows and 46 functions; ten oversized Mahler rows exposed a gateway precheck that hid C details. Raised bounded input storage to 65 so core rejects those rows itself; fixed generator ruff findings and reran replay and gate.
+The gate passed general lint and entered the Rust suite. Replaced replay hex conversion with integer shifts to avoid floating-point parsing overhead; replay prints its own elapsed seconds.
