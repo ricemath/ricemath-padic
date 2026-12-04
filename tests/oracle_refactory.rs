@@ -97,4 +97,16 @@ for _ in range(20):
         if unit % 3:
             break
     assert rand_padic(3) == (v, unit, r)
+
+# Given a fixture sampler, when it selects units, then rejection preserves the seeded stream.
+for p in (2, 3, 101):
+    RNG.seed(20261201)
+    reference.seed(20261201)
+    for r in (1, 2, 4):
+        for _ in range(20):
+            unit = reference.randrange(1, p**r)
+            while unit % p == 0:
+                unit = reference.randrange(1, p**r)
+            assert RNG.unit(p, r) == unit
+    assert RNG.getstate() == reference.getstate()
 ";

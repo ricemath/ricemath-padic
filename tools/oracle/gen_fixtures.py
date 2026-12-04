@@ -38,8 +38,17 @@ FIX = ROOT / "tests" / "fixtures"
 VERSION = "1.0"
 SOURCES = ["tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"]
 COLUMNS = ["function", "case", "p", "args", "error", "o", "x"]
+
+
 class FixtureRandom(random.Random):
     """Keep a reproducible, non-cryptographic stream for fixture sampling."""
+
+    def unit(self, p: int, r: int) -> int:
+        """Sample a unit modulo p^r by rejecting multiples of p."""
+        while True:
+            u = self.randrange(1, p**r)
+            if u % p:
+                return u
 
 
 RNG = FixtureRandom(20261201)
@@ -213,10 +222,7 @@ def padic_grid(p: int, values: list[tuple], count: int | None = None) -> list[tu
 
 def rand_unit(p: int, r: int) -> int:
     """Return a random unit modulo p^r."""
-    while True:
-        u = RNG.randrange(1, p**r)
-        if u % p:
-            return u
+    return RNG.unit(p, r)
 
 
 def rand_padic(p: int, vmin: int = -5, vmax: int = 8, rmax: int | None = None) -> tuple:
