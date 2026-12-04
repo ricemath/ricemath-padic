@@ -19,3 +19,4 @@ Final replay has passed 6000 rows without a difference. Go formatting passed and
 Final focused Octave suite passes with zero failures; replay is 6821 rows, 46 functions, zero differences in 58.2 seconds. Gate stopped only because staticcheck tried its read-only default cache; rerunning with task-local writable cache environment variables.
 Gate rerun continues using writable task-local caches; focused Octave suite is already green. Waiting for full gate completion.
 Gate rerun continues using writable task-local caches; focused Octave suite is already green. Waiting for full gate completion.
+Gate rerun continues using writable task-local caches; focused Octave suite is already green. Waiting for full gate completion.
