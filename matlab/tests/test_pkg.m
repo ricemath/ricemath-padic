@@ -6,13 +6,16 @@ function test_pkg(temporary, mex_file)
         temporary = tempname();
         mkdir(temporary);
         cleanup = onCleanup(@() rmdir(temporary, 's'));
-        expression = sprintf("addpath('%s'); test_pkg('%s', '%s');", ...
+        expression = sprintf(["try; addpath('%s'); test_pkg('%s', '%s'); ", ...
+                              "fprintf('PACKAGE TEST PASSED\\n'); ", ...
+                              "catch failure; disp(failure.message); exit(1); end; exit(0);"], ...
                              escape_octave(fullfile(root, 'matlab', 'tests')), ...
                              escape_octave(temporary), escape_octave(which('ricemath_padic_mex')));
         command = ['octave --no-gui --no-window-system --norc --quiet --eval ', ...
                    shell_quote(expression)];
         [status, output] = system(command);
         assert(status == 0, output);
+        assert(~isempty(strfind(output, 'PACKAGE TEST PASSED')), output);
         clear cleanup;
         assert(~isfolder(temporary));
         return
@@ -23,8 +26,8 @@ function test_pkg(temporary, mex_file)
     assert(strncmp(archive, temporary, numel(temporary)));
     unpacked = fullfile(temporary, 'unpacked');
     untar(archive, unpacked);
-    [~, name] = fileparts(archive(1:end - 7));
-    package = fullfile(unpacked, name);
+    [~, name, extension] = fileparts(archive(1:end - 7));
+    package = fullfile(unpacked, [name, extension]);
     for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
         assert(fileread(fullfile(package, license{1})), fileread(fullfile(root, license{1})));
     end
