@@ -7,3 +7,4 @@ Dispatch tests fail on the missing engine as expected. Added checked row convers
 Strict checks exposed the wrapper declaration for new as a construct signature; use its typed generic call route without editing wasm files. Focused tests and compilation are running.
 Focused Node suite passes all eight checks in 0.13 seconds; full gate started. Conversion builds the wrapper record directly so it does not depend on unrelated constructor exports.
 Full gate stops at the protected gate-prerequisites regression test: it rejects all Excel tool-skip messages. Existing required tsc preflight also contradicts the absent-tsc acceptance criterion; both need an owner scope decision.
+Source and test TypeScript, strict ESLint, and Prettier checks all pass. Checking the isolated Excel gate section and byte-for-byte file immutability before requesting the protected-scope decision.
