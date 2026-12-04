@@ -3,3 +3,4 @@ Read the C API and pure Go replay helpers, then write agreement tests before wra
 Verify fixture agreement, concurrent error isolation, benchmarks, and cgo-disabled builds.
 Run the declared project gate and record results and any limitations here.
 - 2026-12-04T05:50:19Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-50ac98af5fa5474ab7e6b0e801b2b0b2.md, go/cgo/padiccgo_test.go.
+Read the current header: all 46 mathematical functions now have C exports; wrote fixture agreement, concurrency and benchmark tests first, expecting missing-wrapper build failures.
