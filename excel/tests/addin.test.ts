@@ -56,6 +56,7 @@ await test("Given a manifest, when checked, then wrong namespace and missing res
   for (const [before, after] of [
     ['DefaultValue="PADIC"', 'DefaultValue="WRONG"'],
     ["functions.html", "missing.html"],
+    ["https://localhost:3000/", "http://localhost:3000/"],
     ["</OfficeApp>", "</Broken>"],
   ]) {
     assert.ok(before && after);
