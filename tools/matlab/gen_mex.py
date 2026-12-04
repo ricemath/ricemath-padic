@@ -27,7 +27,8 @@ def bindings() -> tuple[list[Row], list[str]]:
         for arg in arguments:
             match = re.fullmatch(r"(.+?)[ *]+(\w+)", arg)
             if match is None:
-                raise ValueError(f"Unsupported C argument in {cname}: {arg}")
+                message = f"Unsupported C argument in {cname}: {arg}"
+                raise ValueError(message)
             parsed.append(match.groups())
         rows.append((result, cname, name, parsed))
     return rows, skipped
