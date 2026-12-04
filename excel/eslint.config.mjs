@@ -10,9 +10,7 @@ const tseslint = require("typescript-eslint");
 const ts = require("typescript");
 const root = fileURLToPath(new URL(".", import.meta.url));
 const program = ts.createProgram(
-  ["src/engine.ts", "src/functions.ts", "tests/dispatch.test.ts"].map((name) =>
-    path.join(root, name),
-  ),
+  ts.sys.readDirectory(root, [".ts"], undefined, ["src/**/*.ts", "tests/**/*.ts"]),
   {
     ...ts.getParsedCommandLineOfConfigFile(
       path.join(root, "tsconfig.json"),
