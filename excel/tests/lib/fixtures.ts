@@ -10,40 +10,25 @@ export type ResultLine = Readonly<{
 }>;
 
 const view = new DataView(new ArrayBuffer(8));
+export const toNumber = (bits: bigint): number => (view.setBigUint64(0, bits), view.getFloat64(0));
+export const fromNumber = (x: number): bigint => (view.setFloat64(0, x), view.getBigUint64(0));
+export const hex = (bits: bigint): string => BigInt.asUintN(64, bits).toString(16).padStart(16, "0");
 /** A `-` field is none; it is never parsed as hex. */
-export function words(field: string): bigint[] {
-  return field === "-" ? [] : field.split(",").map((h): bigint => BigInt(`0x${h}`));
-}
-export function toNumber(bits: bigint): number {
-  view.setBigUint64(0, bits);
-  return view.getFloat64(0);
-}
-export function fromNumber(value: number): bigint {
-  view.setFloat64(0, value);
-  return view.getBigUint64(0);
-}
-export function hex(bits: bigint): string {
-  return BigInt.asUintN(64, bits).toString(16).padStart(16, "0");
-}
-function dataLines(path: string): string[][] {
-  return readFileSync(path, "utf8")
-    .split("\n")
-    .filter((line): boolean => line !== "" && !line.startsWith("#"))
-    .map((line): string[] => line.split("\t"));
+const words = (f = "-"): bigint[] => (f === "-" ? [] : f.split(",").map((h) => BigInt(`0x${h}`)));
+/** Tab fields of a file; empty and `#` lines are skipped. */
+export function dataLines(path: string): string[][] {
+  const lines = readFileSync(path, "utf8").split("\n");
+  return lines.filter((l) => l !== "" && !l.startsWith("#")).map((l) => l.split("\t"));
 }
 /** Read the `R` lines; only f64 bit patterns are kept. */
 export function readResults(path: string): ResultLine[] {
   return dataLines(path)
-    .filter((f): boolean => f[0] === "R")
-    .map((f): ResultLine => ({
+    .filter((f) => f[0] === "R")
+    .map((f) => ({
       kind: f[1] ?? "",
       number: Number(f[2]),
-      args: words(f[4] ?? "-"),
+      args: words(f[4]),
       out: f[5] ?? "-",
       status: Number(f[6]),
     }));
-}
-/** Fixture rows without the header line. */
-export function readFixtureRows(path: string): string[][] {
-  return dataLines(path).filter((f, i): boolean => !(i === 0 && f[0] === "function"));
 }
