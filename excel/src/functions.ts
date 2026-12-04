@@ -119,9 +119,7 @@ export function pow(x: Row, e: Num): Row {
  */
 export function from_integer(p: Num, n: Num, prec: Num): Row {
   return call(() =>
-    toRow(
-      engine().f64.fromInteger(prime(p), whole(n, "n", -I128, I128 - 1n), small(prec, "prec")),
-    ),
+    toRow(engine().f64.fromInteger(prime(p), whole(n, "n", -I128, I128 - 1n), small(prec, "prec"))),
   );
 }
 /**
@@ -211,7 +209,9 @@ export function mahler_values(coeffs: Row): Row {
  * @returns Dimensionless column of roots from 0 to p-1.
  */
 export function roots_mod_p(p: Num, coeffs: Row): Row {
-  return call(() => column(engine().f64.rootsModP(prime(p), cells(coeffs, "coeffs", -I64, I64 - 1n))));
+  return call(() =>
+    column(engine().f64.rootsModP(prime(p), cells(coeffs, "coeffs", -I64, I64 - 1n))),
+  );
 }
 /**
  * Hensel lift of a simple root modulo p.
