@@ -1,4 +1,4 @@
-function result = is_isotropic(diag)
+function [result, varargout] = is_isotropic(diag)
     % IS_ISOTROPIC Call the C library is_isotropic function.
     % Usage: result = ricemath.padic.is_isotropic(diag).
     % Inputs: real row/column slices, scalars; abs(integer) < 2^53.
@@ -8,5 +8,5 @@ function result = is_isotropic(diag)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("@is_isotropic", diag);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("@is_isotropic", diag);
 end

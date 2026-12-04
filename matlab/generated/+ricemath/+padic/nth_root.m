@@ -1,4 +1,4 @@
-function result = nth_root(x, n)
+function [result, varargout] = nth_root(x, n)
     % NTH_ROOT Call the C library nth_root function.
     % Usage: result = ricemath.padic.nth_root(x, n).
     % Inputs: real arrays broadcast; integers satisfy abs(x) < 2^53.
@@ -7,5 +7,5 @@ function result = nth_root(x, n)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("nth_root", x, n);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("nth_root", x, n);
 end

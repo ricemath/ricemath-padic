@@ -1,4 +1,4 @@
-function result = principal_root(x, n)
+function [result, varargout] = principal_root(x, n)
     % PRINCIPAL_ROOT Call the C library principal_root function.
     % Usage: result = ricemath.padic.principal_root(x, n).
     % Inputs: real arrays broadcast; integers satisfy abs(x) < 2^53.
@@ -7,5 +7,5 @@ function result = principal_root(x, n)
     % Outputs: exact integer or struct with the C output field names.
     % Errors: ricemath:padic:<kind>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_padic_call("principal_root", x, n);
+    [result, varargout{1:nargout-1}] = ricemath_padic_call("principal_root", x, n);
 end
