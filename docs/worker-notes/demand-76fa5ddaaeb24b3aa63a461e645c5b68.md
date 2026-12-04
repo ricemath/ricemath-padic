@@ -11,3 +11,4 @@ The gate passed general lint and entered the Rust suite. Replaced replay hex con
 All 6821 rows are wired through public wrappers. GCC strict warnings pass; general gate lint is green. Waiting on full replay timing and the gate; no fixture or core changes were made.
 All 6821 fixture rows now match status, bits and field with zero differences. Corrected Octave syntax in the constructor smoke check; measuring the faster integer-only replay next.
 Replay has zero fixture differences, but initial full test took 94.7 seconds. Batched hex decoding and skipped scalar broadcast allocations to meet the one-minute requirement; rerunning the complete Octave suite.
+Batched parsing reduced replay progress to roughly five seconds per thousand rows after preparation. Gate Rust tests and doctests pass; waiting on the remaining binding checks.
