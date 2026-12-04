@@ -3,6 +3,7 @@ function test_replay()
     % Copyright (c) 2026 Kevin J. Rice
     path = getenv('RICEMATH_PADIC_RESULTS');
     assert(~isempty(path), 'RICEMATH_PADIC_RESULTS must name the native results file');
+    started = tic;
     rows = strsplit(strtrim(fileread(path)), '\n');
     names = {'add', 'sub', 'mul', 'div', 'neg', 'inverse', 'log', 'exp', ...
              'morita_gamma', 'sqrt', 'pow', 'is_square', 'teichmuller', ...
@@ -35,8 +36,8 @@ function test_replay()
             end
         end
     end
-    fprintf('MATLAB replay: %d rows, %d functions, %d differences\n', ...
-            count, sum(seen), numel(differences));
+    fprintf('MATLAB replay: %d rows, %d functions, %d differences, %.3g seconds\n', ...
+            count, sum(seen), numel(differences), toc(started));
     fprintf('%s\n', differences{1:min(10, numel(differences))});
     assert(isempty(differences), 'MATLAB fixture replay differs');
     assert(count == expected, 'MATLAB replay count differs from END');
@@ -75,8 +76,14 @@ function bits = slots(text)
     bits = zeros(1, 0, 'uint64');
     if ~strcmp(text, '-')
         hex = char(strsplit(text, ','));
-        bits = (bitshift(uint64(hex2dec(hex(:, 1:8))), 32) + ...
-                uint64(hex2dec(hex(:, 9:16)))).';
+        digits = uint64(hex) - uint64('0');
+        letters = hex >= 'a';
+        digits(letters) = digits(letters) - uint64(39);
+        bits = zeros(size(hex, 1), 1, 'uint64');
+        for column = 1:16
+            bits = bitor(bitshift(bits, 4), digits(:, column));
+        end
+        bits = bits.';
     end
 end
 
