@@ -105,12 +105,7 @@ Ordinary real numeric inputs become double: finite integers with `abs(x) < 2^53`
 
 `pow(x, e)` takes a signed numeric exponent; `unit_power(x, a)` takes a p-adic exponent. `diag` holds p-adic diagonal entries; Mahler `values` holds p-adic samples or coefficients. `padic_abs` returns unsigned wide records; `to_rational`, `square_class`, `form_discriminant` return signed records.
 
-Every wrapper supports both forms:
-
-```octave
-result = ricemath.padic.from_integer(5, 1, 4);
-[result, err] = ricemath.padic.from_integer(4, 1, 4);
-```
+Every wrapper supports `result = ricemath.padic.from_integer(5, 1, 4)` and `[result, err] = ricemath.padic.from_integer(4, 1, 4)`.
 
 One output throws on C errors with identifier `ricemath:padic:<kind_name>`; kinds: `invalid_input`, `no_value`, `null_pointer`, `panic`, `unknown_error`. Two outputs return `result = []` and an error struct on C errors, or `err = []` on success. Conversion/shape errors can throw `ricemath:padic:invalid_input` in either form; broadcast incompatibility can raise the host's dimension error.
 
