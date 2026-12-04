@@ -1,5 +1,11 @@
 /* Given an Excel host, when loaded, then registration and C arithmetic agree. */
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
 #include "xll_abi.h"
 #include "ricemath_padic.h"
 #include <stdio.h>
@@ -15,13 +21,8 @@ static int text_is(const XLOPER12 *value, const char *text) {
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
-int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
-    static XCHAR name[] = {4, 't', 'e', 's', 't'};
-    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
-    if (fn == xlFree) { return xlretSuccess; }
-    if (fn == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
-    if (fn == xlfRegister && count >= 10) {
+static int register_row(XLOPER12 *out, XLOPER12 **args) {
+    {
         unsigned index = 0;
 #define UDF(c, id, shape, help) \
         if (text_is(args[1], "xll_" #c)) { \
@@ -31,7 +32,17 @@ int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
             out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess; } ++index;
 #include "udf_list.h"
 #undef UDF
+        (void)index;
     }
+    ++failures; return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
+int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+    static XCHAR name[] = {4, 't', 'e', 's', 't'};
+    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
+    if (fn == xlFree) { return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
+    if (fn == xlfRegister && count >= 10) { return register_row(out, args); }
     ++failures; return 1;
 }
 static void row(XLOPER12 *out, XLOPER12 *cells) {
@@ -71,7 +82,7 @@ int main(int argc, char **argv) {
 #define UDF(c, id, shape, help) { \
     shape##_FN call; address = GetProcAddress(dll, "xll_" #c); memcpy((void *)&call, (const void *)&address, sizeof(call)); check(call != NULL); \
     if (call != NULL) { TEST_##shape(c); cells[0].val.num = 4; \
-        XLOPER12 *bad = CALL_##shape; check(bad->xltype == xltypeErr && bad->val.err == xlerrNum); \
+        const XLOPER12 *bad = CALL_##shape; check(bad->xltype == xltypeErr && bad->val.err == xlerrNum); \
         row(&input, cells); } }
 #include "udf_list.h"
 #undef UDF
