@@ -8,3 +8,4 @@ Both error-form tests now pass, including success reset and broadcast failure. R
 Full wire replay and project gate are running. MATLAB style, lint and metrics pass after the helper split; regenerated bindings pass their reproducibility check.
 Replay reached 6821 rows and 46 functions; ten oversized Mahler rows exposed a gateway precheck that hid C details. Raised bounded input storage to 65 so core rejects those rows itself; fixed generator ruff findings and reran replay and gate.
 The gate passed general lint and entered the Rust suite. Replaced replay hex conversion with integer shifts to avoid floating-point parsing overhead; replay prints its own elapsed seconds.
+All 6821 rows are wired through public wrappers. GCC strict warnings pass; general gate lint is green. Waiting on full replay timing and the gate; no fixture or core changes were made.
