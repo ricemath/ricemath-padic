@@ -7,3 +7,4 @@ Read the current header: all 46 mathematical functions now have C exports; wrote
 Confirmed tests fail before implementation; added all current C exports with per-call error records and safe copied C buffers, and started focused replay and lint checks.
 Exact agreement passed all 4313 rows, including 3346 equal-bit value rows, in 34 seconds; adjusted benchmarks to time direct function calls and resolved boundary conversion lint issues.
 Focused golangci-lint reports zero issues; race validation is running while documentation and source-size cleanup proceed.
+Documented cgo build/import instructions and benchmark measurements; started the complete declared gate with a writable temporary lint cache.
