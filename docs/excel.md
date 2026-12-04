@@ -31,31 +31,31 @@ lifts generally require at least one digit, and the modulus bound always applies
 
 | Excel name | Arguments (units and ranges) | Rust function |
 |---|---|---|
-| `PADIC.ADD` | `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62.; `b`: Dimensionless p-adic row with the same prime and bounds as a. | `arith::add` |
-| `PADIC.SUB` | `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62.; `b`: Dimensionless p-adic row with the same prime and bounds as a. | `arith::sub` |
+| `PADIC.ADD` | `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62; `b`: Dimensionless p-adic row with the same prime and bounds as a. | `arith::add` |
+| `PADIC.SUB` | `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62; `b`: Dimensionless p-adic row with the same prime and bounds as a. | `arith::sub` |
 | `PADIC.NEG` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. | `arith::neg` |
-| `PADIC.MUL` | `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62.; `b`: Dimensionless p-adic row with the same prime and bounds as a. | `arith::mul` |
-| `PADIC.DIV` | `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62.; `b`: Dimensionless nonzero p-adic row with the same prime and bounds as a. | `arith::div` |
+| `PADIC.MUL` | `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62; `b`: Dimensionless p-adic row with the same prime and bounds as a. | `arith::mul` |
+| `PADIC.DIV` | `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62; `b`: Dimensionless nonzero p-adic row with the same prime and bounds as a. | `arith::div` |
 | `PADIC.INVERSE` | `x`: Dimensionless nonzero p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30. | `arith::inverse` |
-| `PADIC.POW` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30.; `e`: Dimensionless whole exponent, -2^63 to 2^63-1. | `arith::pow` |
-| `PADIC.FROM_INTEGER` | `p`: Dimensionless prime, 2 to 2^64-1.; `n`: Dimensionless whole number, -2^127 to 2^127-1 (digit text above 2^53).; `prec`: Dimensionless absolute precision, 0 to 62. | `convert::from_integer` |
-| `PADIC.FROM_RATIONAL` | `p`: Dimensionless prime, 2 to 2^64-1.; `num`: Dimensionless whole numerator, -2^127 to 2^127-1.; `den`: Dimensionless whole nonzero denominator, -2^127 to 2^127-1.; `prec`: Dimensionless precision, 0 to 62. | `convert::from_rational` |
+| `PADIC.POW` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30; `e`: Dimensionless whole exponent, -2^63 to 2^63-1. | `arith::pow` |
+| `PADIC.FROM_INTEGER` | `p`: Dimensionless prime, 2 to 2^64-1; `n`: Dimensionless whole number, -2^127 to 2^127-1 (digit text above 2^53); `prec`: Dimensionless absolute precision, 0 to 62. | `convert::from_integer` |
+| `PADIC.FROM_RATIONAL` | `p`: Dimensionless prime, 2 to 2^64-1; `num`: Dimensionless whole numerator, -2^127 to 2^127-1; `den`: Dimensionless whole nonzero denominator, -2^127 to 2^127-1; `prec`: Dimensionless precision, 0 to 62. | `convert::from_rational` |
 | `PADIC.DIGITS` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30. | `expansion::digits` |
-| `PADIC.FROM_DIGITS` | `p`: Dimensionless prime, 2 to 2^64-1.; `val`: Dimensionless valuation, &#124;val&#124; <= 2^30.; `digits`: Dimensionless range of digits from 0 to p-1, row by row. | `expansion::from_digits` |
+| `PADIC.FROM_DIGITS` | `p`: Dimensionless prime, 2 to 2^64-1; `val`: Dimensionless valuation, &#124;val&#124; <= 2^30; `digits`: Dimensionless range of digits from 0 to p-1, row by row. | `expansion::from_digits` |
 | `PADIC.TO_RATIONAL` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30. | `expansion::to_rational` |
 | `PADIC.MAHLER_COEFFICIENTS` | `values`: Dimensionless range, one p-adic row [p, val, unit, prec] per row. | `expansion::mahler_coefficients` |
 | `PADIC.MAHLER_VALUES` | `coeffs`: Dimensionless range, one p-adic row [p, val, unit, prec] per row. | `expansion::mahler_values` |
-| `PADIC.ROOTS_MOD_P` | `p`: Dimensionless prime, 2 to 2^64-1.; `coeffs`: Dimensionless range of whole coefficients, lowest degree first. | `hensel::roots_mod_p` |
-| `PADIC.HENSEL_LIFT` | `p`: Dimensionless prime, 2 to 2^64-1.; `coeffs`: Dimensionless range of whole coefficients, lowest degree first.; `a0`: Dimensionless root modulo p, 0 to 2^64-1.; `prec`: Dimensionless precision, 0 to 62. | `hensel::hensel_lift` |
-| `PADIC.HENSEL_LIFT_GENERAL` | `p`: Dimensionless prime, 2 to 2^64-1.; `coeffs`: Dimensionless range of whole coefficients, lowest degree first.; `a0`: Dimensionless start value, 0 to 2^64-1.; `k`: Dimensionless valuation of the derivative at a0, 0 to 62.; `prec`: Dimensionless precision, 0 to 62. | `hensel::hensel_lift_general` |
-| `PADIC.SIMPLE_ROOTS` | `p`: Dimensionless prime, 2 to 2^64-1.; `coeffs`: Dimensionless range of whole coefficients, lowest degree first.; `prec`: Dimensionless precision, 0 to 62. | `hensel::simple_roots` |
-| `PADIC.NEWTON_POLYGON` | `p`: Dimensionless prime, 2 to 2^64-1.; `coeffs`: Dimensionless range of whole coefficients, lowest degree first. | `hensel::newton_polygon` |
-| `PADIC.ROOT_VALUATIONS` | `p`: Dimensionless prime, 2 to 2^64-1.; `coeffs`: Dimensionless range of whole coefficients, lowest degree first. | `hensel::root_valuations` |
-| `PADIC.ROOTS_IN_ZP` | `p`: Dimensionless prime, 2 to 2^64-1.; `coeffs`: Dimensionless range of whole coefficients, lowest degree first.; `prec`: Dimensionless precision, 0 to 62. | `hensel::roots_in_zp` |
+| `PADIC.ROOTS_MOD_P` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first. | `hensel::roots_mod_p` |
+| `PADIC.HENSEL_LIFT` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first; `a0`: Dimensionless root modulo p, 0 to 2^64-1; `prec`: Dimensionless precision, 0 to 62. | `hensel::hensel_lift` |
+| `PADIC.HENSEL_LIFT_GENERAL` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first; `a0`: Dimensionless start value, 0 to 2^64-1; `k`: Dimensionless valuation of the derivative at a0, 0 to 62; `prec`: Dimensionless precision, 0 to 62. | `hensel::hensel_lift_general` |
+| `PADIC.SIMPLE_ROOTS` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first; `prec`: Dimensionless precision, 0 to 62. | `hensel::simple_roots` |
+| `PADIC.NEWTON_POLYGON` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first. | `hensel::newton_polygon` |
+| `PADIC.ROOT_VALUATIONS` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first. | `hensel::root_valuations` |
+| `PADIC.ROOTS_IN_ZP` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first; `prec`: Dimensionless precision, 0 to 62. | `hensel::roots_in_zp` |
 | `PADIC.SQRT` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30. | `roots::sqrt` |
 | `PADIC.IS_SQUARE` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30. | `roots::is_square` |
-| `PADIC.TEICHMULLER` | `p`: Dimensionless prime, 2 to 2^64-1.; `a`: Dimensionless residue, 0 to 2^64-1.; `prec`: Dimensionless precision, 0 to 62. | `roots::teichmuller` |
-| `PADIC.HILBERT_SYMBOL` | `a`: Dimensionless nonzero p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30.; `b`: Dimensionless nonzero p-adic row with the same prime as a. | `roots::hilbert_symbol` |
+| `PADIC.TEICHMULLER` | `p`: Dimensionless prime, 2 to 2^64-1; `a`: Dimensionless residue, 0 to 2^64-1; `prec`: Dimensionless precision, 0 to 62. | `roots::teichmuller` |
+| `PADIC.HILBERT_SYMBOL` | `a`: Dimensionless nonzero p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30; `b`: Dimensionless nonzero p-adic row with the same prime as a. | `roots::hilbert_symbol` |
 | `PADIC.SQUARE_CLASS` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Nonzero; at p=2, prec >= 3. | `roots::square_class` |
 | `PADIC.LOG` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Nonzero. | `logexp::log` |
 | `PADIC.EXP` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Valuation >= 1 for odd p, >= 2 for p=2. | `logexp::exp` |
@@ -64,21 +64,21 @@ lifts generally require at least one digit, and the modulus bound always applies
 | `PADIC.FORM_DISCRIMINANT` | `diag`: Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2. | `roots::form_discriminant` |
 | `PADIC.HASSE_INVARIANT` | `diag`: Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2. | `roots::hasse_invariant` |
 | `PADIC.IS_ISOTROPIC` | `diag`: Dimensionless range of 1 to 8 nonzero p-adic rows [p, val, unit, prec]; one prime, prec >= 3 at p=2. | `roots::is_isotropic` |
-| `PADIC.UNIT_POWER` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Valuation zero; unit 1 mod p, or 1 mod 4 at p=2.; `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Same prime as x; val >= 0. | `logexp::unit_power` |
-| `PADIC.PRINCIPAL_ROOT` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Principal unit: val=0, unit 1 mod p or 1 mod 4 at p=2.; `n`: Dimensionless index, 1 to 2^64-1, coprime to p. | `logexp::principal_root` |
-| `PADIC.IS_NTH_POWER` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Nonzero, p <= 2^20.; `n`: Dimensionless index, 1 to 2^64-1, coprime to p. | `logexp::is_nth_power` |
-| `PADIC.NTH_ROOT` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Nonzero, p <= 2^20.; `n`: Dimensionless index, 1 to 2^64-1, coprime to p. | `logexp::nth_root` |
-| `PADIC.NTH_ROOT_COUNT` | `p`: Dimensionless prime, 2 to 2^20.; `n`: Dimensionless index, 1 to 2^64-1, coprime to p. | `logexp::nth_root_count` |
-| `PADIC.VALUATION` | `p`: Dimensionless prime, 2 to 2^64-1.; `n`: Dimensionless nonzero integer, -2^127 to 2^127-1. | `valuation::valuation` |
-| `PADIC.RATIONAL_VALUATION` | `p`: Dimensionless prime, 2 to 2^64-1.; `num`: Dimensionless integer numerator, -2^127 to 2^127-1. Nonzero.; `den`: Dimensionless nonzero integer denominator, -2^127 to 2^127-1. | `valuation::rational_valuation` |
-| `PADIC.PADIC_ABS` | `p`: Dimensionless prime, 2 to 2^64-1.; `num`: Dimensionless integer numerator, -2^127 to 2^127-1.; `den`: Dimensionless nonzero integer denominator, -2^127 to 2^127-1. | `valuation::padic_abs` |
-| `PADIC.FACTORIAL_VALUATION` | `p`: Dimensionless prime, 2 to 2^64-1.; `n`: Dimensionless whole number, 0 to 2^64-1; digit text above 2^53. | `valuation::factorial_valuation` |
-| `PADIC.BINOMIAL_VALUATION` | `p`: Dimensionless prime, 2 to 2^64-1.; `n`: Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.; `k`: Dimensionless whole number, 0 <= k <= n. | `valuation::binomial_valuation` |
-| `PADIC.FACTORIAL_UNIT` | `p`: Dimensionless prime, 2 to 2^20.; `n`: Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.; `prec`: Dimensionless relative precision, 1 to 20 with p^prec <= 2^20. | `gamma::factorial_unit` |
-| `PADIC.FACTORIAL_PADIC` | `p`: Dimensionless prime, 2 to 2^20.; `n`: Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.; `prec`: Dimensionless relative precision, 1 to 20 with p^prec <= 2^20. | `gamma::factorial_padic` |
-| `PADIC.BINOMIAL_PADIC` | `p`: Dimensionless prime, 2 to 2^20.; `n`: Dimensionless whole number, 0 to 2^64-1; digit text above 2^53.; `k`: Dimensionless whole number, 0 <= k <= n.; `prec`: Dimensionless relative precision, 1 to 20 with p^prec <= 2^20. | `gamma::binomial_padic` |
-| `PADIC.NEW` | `p`: Dimensionless prime, 2 to 2^64-1.; `val`: Dimensionless valuation, &#124;val&#124; <= 2^30.; `unit`: Dimensionless unit, 0 to 2^64-1.; `prec`: Dimensionless precision, 0 to 62. | `Padic::new` (reserved in Wasm; returns `#VALUE!`) |
-| `PADIC.ZERO` | `p`: Dimensionless prime, 2 to 2^64-1.; `abs_prec`: Dimensionless absolute precision, &#124;abs_prec&#124; <= 2^30. | `Padic::zero` (reserved in Wasm; returns `#VALUE!`) |
+| `PADIC.UNIT_POWER` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Valuation zero; unit 1 mod p, or 1 mod 4 at p=2; `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Same prime as x; val >= 0. | `logexp::unit_power` |
+| `PADIC.PRINCIPAL_ROOT` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Principal unit: val=0, unit 1 mod p or 1 mod 4 at p=2; `n`: Dimensionless index, 1 to 2^64-1, coprime to p. | `logexp::principal_root` |
+| `PADIC.IS_NTH_POWER` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Nonzero, p <= 2^20; `n`: Dimensionless index, 1 to 2^64-1, coprime to p. | `logexp::is_nth_power` |
+| `PADIC.NTH_ROOT` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. Nonzero, p <= 2^20; `n`: Dimensionless index, 1 to 2^64-1, coprime to p. | `logexp::nth_root` |
+| `PADIC.NTH_ROOT_COUNT` | `p`: Dimensionless prime, 2 to 2^20; `n`: Dimensionless index, 1 to 2^64-1, coprime to p. | `logexp::nth_root_count` |
+| `PADIC.VALUATION` | `p`: Dimensionless prime, 2 to 2^64-1; `n`: Dimensionless nonzero integer, -2^127 to 2^127-1. | `valuation::valuation` |
+| `PADIC.RATIONAL_VALUATION` | `p`: Dimensionless prime, 2 to 2^64-1; `num`: Dimensionless integer numerator, -2^127 to 2^127-1. Nonzero; `den`: Dimensionless nonzero integer denominator, -2^127 to 2^127-1. | `valuation::rational_valuation` |
+| `PADIC.PADIC_ABS` | `p`: Dimensionless prime, 2 to 2^64-1; `num`: Dimensionless integer numerator, -2^127 to 2^127-1; `den`: Dimensionless nonzero integer denominator, -2^127 to 2^127-1. | `valuation::padic_abs` |
+| `PADIC.FACTORIAL_VALUATION` | `p`: Dimensionless prime, 2 to 2^64-1; `n`: Dimensionless whole number, 0 to 2^64-1; digit text above 2^53. | `valuation::factorial_valuation` |
+| `PADIC.BINOMIAL_VALUATION` | `p`: Dimensionless prime, 2 to 2^64-1; `n`: Dimensionless whole number, 0 to 2^64-1; digit text above 2^53; `k`: Dimensionless whole number, 0 <= k <= n. | `valuation::binomial_valuation` |
+| `PADIC.FACTORIAL_UNIT` | `p`: Dimensionless prime, 2 to 2^20; `n`: Dimensionless whole number, 0 to 2^64-1; digit text above 2^53; `prec`: Dimensionless relative precision, 1 to 20 with p^prec <= 2^20. | `gamma::factorial_unit` |
+| `PADIC.FACTORIAL_PADIC` | `p`: Dimensionless prime, 2 to 2^20; `n`: Dimensionless whole number, 0 to 2^64-1; digit text above 2^53; `prec`: Dimensionless relative precision, 1 to 20 with p^prec <= 2^20. | `gamma::factorial_padic` |
+| `PADIC.BINOMIAL_PADIC` | `p`: Dimensionless prime, 2 to 2^20; `n`: Dimensionless whole number, 0 to 2^64-1; digit text above 2^53; `k`: Dimensionless whole number, 0 <= k <= n; `prec`: Dimensionless relative precision, 1 to 20 with p^prec <= 2^20. | `gamma::binomial_padic` |
+| `PADIC.NEW` | `p`: Dimensionless prime, 2 to 2^64-1; `val`: Dimensionless valuation, &#124;val&#124; <= 2^30; `unit`: Dimensionless unit, 0 to 2^64-1; `prec`: Dimensionless precision, 0 to 62. | `Padic::new` (reserved in Wasm; returns `#VALUE!`) |
+| `PADIC.ZERO` | `p`: Dimensionless prime, 2 to 2^64-1; `abs_prec`: Dimensionless absolute precision, &#124;abs_prec&#124; <= 2^30. | `Padic::zero` (reserved in Wasm; returns `#VALUE!`) |
 
 `ADD` and `SUB` retain the smaller absolute precision; `MUL` and `DIV` retain the smaller
 relative precision. `TO_RATIONAL` reconstructs a bounded rational and spills `[num, den]`;
