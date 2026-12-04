@@ -3,6 +3,7 @@
 #include "ricemath_padic.h"
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct entry {
@@ -13,6 +14,7 @@ typedef struct entry {
 
 static void invalid(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:padic:invalid_input", "%s", reason);
+    abort();
 }
 static mwIndex offset(const mxArray *arg, mwIndex index) {
     return mxGetNumberOfElements(arg) == 1 ? 0 : index;
@@ -98,38 +100,40 @@ static void check_status(int32_t code, const rm_padic_error_detail *detail) {
 }
 #include "ricemath_padic_mex_table.h"
 
+static mxArray *invoke(const char *name, int nrhs, const mxArray *prhs[]) {
+    const entry *selected = NULL;
+    for (size_t index = 0; index < sizeof(entries) / sizeof(entries[0]); ++index) {
+        if (strcmp(name, entries[index].name) == 0) { selected = &entries[index]; break; }
+    }
+    if (selected == NULL || selected->count != nrhs - 1) { invalid("Unknown name or arity"); }
+    mwSize length = 1;
+    for (int arg = 1; arg < nrhs; ++arg) {
+        if (mxGetNumberOfElements(prhs[arg]) != 1) { length = mxGetNumberOfElements(prhs[arg]); }
+    }
+    for (int arg = 1; arg < nrhs; ++arg) {
+        const mwSize size = mxGetNumberOfElements(prhs[arg]);
+        if (size != 1 && size != length) { invalid("Input shapes must agree"); }
+    }
+    mxArray *result = mxCreateCellMatrix(1, length);
+    for (mwIndex index = 0; index < length; ++index) {
+        mxSetCell(result, index, selected->call(prhs + 1, index));
+    }
+    return result;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[80];
     if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("Expected a function name"); }
-    const size_t count = sizeof(entries) / sizeof(entries[0]);
     mxArray *result = NULL;
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
+        const size_t count = sizeof(entries) / sizeof(entries[0]);
         result = mxCreateCellMatrix(1, count);
         for (size_t index = 0; index < count; ++index) {
             mxSetCell(result, index, mxCreateString(entries[index].name));
         }
     } else if (strcmp(name, "version") == 0 && nrhs == 1) {
         result = mxCreateString(rm_padic_version());
-    } else {
-        const entry *selected = NULL;
-        for (size_t index = 0; index < count; ++index) {
-            if (strcmp(name, entries[index].name) == 0) { selected = &entries[index]; break; }
-        }
-        if (selected == NULL || selected->count != nrhs - 1) { invalid("Unknown name or arity"); }
-        mwSize length = 1;
-        for (int arg = 1; arg < nrhs; ++arg) {
-            if (mxGetNumberOfElements(prhs[arg]) != 1) { length = mxGetNumberOfElements(prhs[arg]); }
-        }
-        for (int arg = 1; arg < nrhs; ++arg) {
-            const mwSize size = mxGetNumberOfElements(prhs[arg]);
-            if (size != 1 && size != length) { invalid("Input shapes must agree"); }
-        }
-        result = mxCreateCellMatrix(1, length);
-        for (mwIndex index = 0; index < length; ++index) {
-            mxSetCell(result, index, selected->call(prhs + 1, index));
-        }
-    }
+    } else { result = invoke(name, nrhs, prhs); }
     if (nlhs == 1) { plhs[0] = result; } else { mxDestroyArray(result); }
 }
