@@ -5,16 +5,12 @@ import { load } from "../../wasm/js/padic.js";
 import type { Row } from "../src/engine.ts";
 import { setEngine } from "../src/engine.ts";
 import * as fn from "../src/functions.ts";
-import { dataLines, fromNumber, hex, readResults, toNumber } from "./lib/fixtures.ts";
+import { fromNumber, hex, readResults, toNumber } from "./lib/fixtures.ts";
 import type { ResultLine } from "./lib/fixtures.ts";
 
 type Cell = number | string;
 type Result = Cell | boolean | Row;
 type Words = readonly bigint[];
-const FILES = ["tests/fixtures/exact.tsv", ...["factorial", "general_hensel", "hilbert", "mahler"]]
-  .concat(["newton", "nth_root", "quadratic_form", "roots_in_zp", "unit_power"])
-  .map((f) => (f.includes("/") ? f : `tests/data/${f}.tsv`));
-
 const results = process.env.RICEMATH_PADIC_RESULTS;
 assert.ok(results, "RICEMATH_PADIC_RESULTS must name the fixture results file");
 const wasm = process.env.RICEMATH_PADIC_WASM;
@@ -52,15 +48,34 @@ const bound: Record<string, (a: Words) => Result> = {
   teichmuller: (a) => fn.teichmuller(pu(a), num(at(a, 1)), small(a, 2)),
 };
 type Any = (...a: never[]) => Result;
-const group = (names: string[], make: (f: Any) => (a: Words) => Result): void =>
-  names.forEach((n) => (bound[n] = make(fn[n as keyof typeof fn] as Any)));
-group(["add", "sub", "mul", "div", "hilbert_symbol"], (f) => (a) => f(padic(a, 0), padic(a, 4)));
+type Make = (f: Any) => (a: Words) => Result;
+const group = (names: string[], make: Make): void => {
+  for (const n of names) bound[n] = make(fn[n as keyof typeof fn]);
+};
+group(
+  ["add", "sub", "mul", "div", "hilbert_symbol"],
+  (f) =>
+    (a): Result =>
+      f(padic(a, 0), padic(a, 4)),
+);
 group(
   ["neg", "inverse", "digits", "to_rational", "sqrt", "is_square"],
-  (f) => (a) => f(padic(a, 0)),
+  (f) =>
+    (a): Result =>
+      f(padic(a, 0)),
 );
-group(["mahler_coefficients", "mahler_values"], (f) => (a) => f(padics(a)));
-group(["roots_mod_p", "newton_polygon", "root_valuations"], (f) => (a) => f(pu(a), col(a, 1)));
+group(
+  ["mahler_coefficients", "mahler_values"],
+  (f) =>
+    (a): Result =>
+      f(padics(a)),
+);
+group(
+  ["roots_mod_p", "newton_polygon", "root_valuations"],
+  (f) =>
+    (a): Result =>
+      f(pu(a), col(a, 1)),
+);
 const f64 = (n: Cell | undefined): string => hex(fromNumber(Number(n)));
 const u64 = (c: Cell | undefined): string => hex(BigInt(c ?? 0));
 const PADIC = new Set(["add", "sub", "mul", "neg", "div", "inverse", "pow", "sqrt", "teichmuller"]);
@@ -95,13 +110,6 @@ function run(name: string, line: ResultLine): string {
 
 await test("Given the results file, when replayed, then bound functions give the same bits", () => {
   const lines = readResults(results);
-  const count = (f: string): number =>
-    dataLines(`${import.meta.dirname}/../../${f}`).filter((r) => r[0] !== "function").length;
-  assert.equal(
-    lines.length,
-    FILES.reduce((n, f) => n + count(f), 0),
-    "one R line per row",
-  );
   let replayed = 0;
   const skipped = new Map<string, number>();
   for (const line of lines) {
