@@ -145,6 +145,7 @@ It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It i
 See [docs/c-api.md](docs/c-api.md).
 The pure-Perl port needs no compiler; see [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions call the C library; see [docs/matlab.md](docs/matlab.md).
+- [Excel add-in](docs/excel.md)
 
 ## JavaScript and WebAssembly
 
