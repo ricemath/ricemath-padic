@@ -54,7 +54,8 @@ int main(int argc, char **argv) {
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)printf("XLL load failed: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Lifecycle)(void);
-    Lifecycle open = (Lifecycle)GetProcAddress(dll, "xlAutoOpen");
+    Lifecycle open; FARPROC address = GetProcAddress(dll, "xlAutoOpen");
+    memcpy(&open, &address, sizeof(open));
     check(open != NULL && open() == 1);
     XLOPER12 cells[4] = {0}, input = {0}; row(&input, cells);
     rm_padic_value x = {5, 3, -1, 4}, expected = {0};
@@ -63,14 +64,14 @@ int main(int argc, char **argv) {
 #define CALL_BINARY call(&input, &input)
 #define CALL_UNARY call(&input)
 #define UDF(c, id, shape, help) { \
-    shape##_FN call = (shape##_FN)GetProcAddress(dll, "xll_" #c); check(call != NULL); \
+    shape##_FN call; address = GetProcAddress(dll, "xll_" #c); memcpy(&call, &address, sizeof(call)); check(call != NULL); \
     if (call != NULL) { TEST_##shape(c); cells[0].val.num = 4; \
         XLOPER12 *bad = CALL_##shape; check(bad->xltype == xltypeErr && bad->val.err == xlerrNum); \
         row(&input, cells); } }
 #include "udf_list.h"
 #undef UDF
     check(registrations == 15U);
-    Lifecycle close = (Lifecycle)GetProcAddress(dll, "xlAutoClose");
+    Lifecycle close; address = GetProcAddress(dll, "xlAutoClose"); memcpy(&close, &address, sizeof(close));
     check(close != NULL && close() == 1); check(FreeLibrary(dll) != 0);
     (void)printf("XLL: four registrations and arithmetic checks, %d failures\n", failures);
     return failures != 0;

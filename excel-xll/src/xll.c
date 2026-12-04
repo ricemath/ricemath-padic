@@ -15,7 +15,7 @@ static XLOPER12 *error_result(int32_t code) {
 static int integer(const XLOPER12 *cell, uint64_t *out) {
     if (cell->xltype == xltypeNum) {
         double n = cell->val.num;
-        if (!isfinite(n) || n < 0 || n > 9007199254740991.0 || floor(n) != n) { return 0; }
+        if (!(n >= 0 && n <= 9007199254740991.0) || floor(n) != n) { return 0; }
         *out = (uint64_t)n; return 1;
     }
     if (cell->xltype != xltypeStr || cell->val.str == NULL) { return 0; }
@@ -40,7 +40,7 @@ static int read_value(XLOPER12 *input, rm_padic_value *out) {
         const XLOPER12 *v = coerced.val.array.lparray;
         uint64_t p = 0, unit = 0, prec = 0;
         double val = v[1].val.num;
-        if (integer(&v[0], &p) && v[1].xltype == xltypeNum && isfinite(val) &&
+        if (integer(&v[0], &p) && v[1].xltype == xltypeNum &&
             val >= -RM_PADIC_MAX_VALUATION && val <= RM_PADIC_MAX_VALUATION && floor(val) == val &&
             integer(&v[2], &unit) && integer(&v[3], &prec) && prec <= 62) {
             *out = (rm_padic_value){p, unit, (int32_t)val, (uint32_t)prec}; ok = 1;
@@ -92,7 +92,9 @@ static void text_value(XLOPER12 *out, XCHAR *buffer, const char *text) {
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
-    excel = (Excel12vFn)GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    _Static_assert(sizeof(excel) == sizeof(address), "Windows function pointers");
+    memcpy(&excel, &address, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 name = {0}; if (excel(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
@@ -111,7 +113,7 @@ __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
 XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
-    static XCHAR name[256];
+    static _Thread_local XCHAR name[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(RM_PADIC_UNKNOWN_ERROR); }
     text_value(&result, name, "ricemath padic"); return &result;
 }
