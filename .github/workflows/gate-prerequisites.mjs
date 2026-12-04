@@ -55,6 +55,10 @@ const ITEM3_STEPS = [
   'Excel: manifest check',
   'Excel: custom functions under Node over the wasm module',
   'Excel: add-in build',
+  'XLL: capi static library (windows-gnu)',
+  'XLL: cross build with -Werror',
+  'XLL: clang-tidy and cppcheck',
+  'XLL: UDF harness under wine',
 ];
 
 function checkWorkflowDir(dir) {
