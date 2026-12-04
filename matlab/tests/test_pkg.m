@@ -43,7 +43,9 @@ end
 
 function quoted = shell_quote(text)
     % Keep the complete expression one literal POSIX shell argument.
-    quoted = ["'", strrep(text, "'", "'\"'\"'"), "'"];
+    quote = char(39);
+    replacement = [quote, char(34), quote, char(34), quote];
+    quoted = [quote, strrep(text, quote, replacement), quote];
 end
 
 %!test
