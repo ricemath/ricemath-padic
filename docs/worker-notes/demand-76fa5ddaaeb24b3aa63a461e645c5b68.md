@@ -12,3 +12,4 @@ All 6821 rows are wired through public wrappers. GCC strict warnings pass; gener
 All 6821 fixture rows now match status, bits and field with zero differences. Corrected Octave syntax in the constructor smoke check; measuring the faster integer-only replay next.
 Replay has zero fixture differences, but initial full test took 94.7 seconds. Batched hex decoding and skipped scalar broadcast allocations to meet the one-minute requirement; rerunning the complete Octave suite.
 Batched parsing reduced replay progress to roughly five seconds per thousand rows after preparation. Gate Rust tests and doctests pass; waiting on the remaining binding checks.
+Kept ordinary small integer conversion compatible while preserving 64-bit wire inputs. Remaining timing measurements overlap earlier replay processes; the gate will measure the final tests without those earlier runs.
