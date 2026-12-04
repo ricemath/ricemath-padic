@@ -1,10 +1,10 @@
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_padic.h"
 #include <math.h>
 #include <stdio.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #include <string.h>
 static Excel12vFn excel;
 static _Thread_local XLOPER12 result;
