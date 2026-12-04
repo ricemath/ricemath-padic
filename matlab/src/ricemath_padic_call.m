@@ -10,11 +10,11 @@ function [result, err] = ricemath_padic_call(name, varargin)
     for index = 1:numel(varargin)
         value = varargin{index};
         varargin{index} = numeric_input(value);
-        if ~vector_call
+        if ~vector_call && ~isscalar(value)
             shape = bsxfun(@plus, shape, zeros(size(value)));
         end
     end
-    if ~vector_call
+    if ~vector_call && ~isscalar(shape)
         for index = 1:numel(varargin)
             dimensions = size(varargin{index});
             dimensions(end + 1:ndims(shape)) = 1;
