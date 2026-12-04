@@ -219,13 +219,13 @@ printf 'MATLAB steps: %s seconds\n' "$((SECONDS - matlab_start))"
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 excel_start=$SECONDS
-excel_have() { command -v "$1" >/dev/null 2>&1 || { printf 'SKIPPED: %s is missing\n' "$1"; return 1; }; }
+excel_tool() { command -v "$1" >/dev/null 2>&1 || { printf 'SKIPPED: %s is missing\n' "$1"; return 1; }; }
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
-  if excel_have node; then node excel/tools/addin.mjs functions-json --check; fi
+  if excel_tool node; then node excel/tools/addin.mjs functions-json --check; fi
 else echo "SKIPPED: excel/tools/addin.mjs is missing"; fi
 step "Excel: tsc --strict --noEmit"
-if excel_have tsc; then
+if excel_tool tsc; then
   tsc -p excel/tsconfig.json --noEmit
   if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
     tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
@@ -238,25 +238,25 @@ find excel -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' \) -exec awk
   }
   END { if (bad) exit 1 }
 ' {} +
-if excel_have eslint; then
+if excel_tool eslint; then
   if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
     eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
   else echo "SKIPPED: typescript-eslint is missing"; fi
 fi
-if excel_have prettier; then prettier --config excel/package.json --check excel; fi
+if excel_tool prettier; then prettier --config excel/package.json --check excel; fi
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
-  if excel_have node; then node excel/tools/addin.mjs check-manifest; fi
+  if excel_tool node; then node excel/tools/addin.mjs check-manifest; fi
 else echo "SKIPPED: excel/manifest.xml is missing"; fi
 step "Excel: custom functions under Node over the wasm module"
-if excel_have node; then
+if excel_tool node; then
   if [ -f target/wasm/padic.wasm ]; then
     RICEMATH_PADIC_WASM="$PWD/target/wasm/padic.wasm" RICEMATH_PADIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
   else echo "SKIPPED: wasm target is missing"; fi
 fi
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
-  if excel_have node && excel_have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+  if excel_tool node && excel_tool tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
 else echo "SKIPPED: excel/tools/addin.mjs is missing"; fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
 
