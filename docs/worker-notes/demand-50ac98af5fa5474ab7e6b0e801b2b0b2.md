@@ -10,3 +10,4 @@ Focused golangci-lint reports zero issues; race validation is running while docu
 Documented cgo build/import instructions and benchmark measurements; started the complete declared gate with a writable temporary lint cache.
 Race replay passed in 42 seconds with all 4313 rows; source files total 800 lines after cleanup, with no lint exceptions and all 48 mathematical/constructor wrappers present.
 Final focused lint and all four direct-call benchmarks passed; updated the document with that run's measurements, and confirmed changes stay in cgo, Go documentation and the required worker notes.
+The gate has passed core Rust tests and reached C fixture replay; no source or fixture files outside the authorized package were changed.
