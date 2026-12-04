@@ -123,17 +123,27 @@ function run(name: string, line: ResultLine): string {
   return "error";
 }
 
-function coverage(members: string[]): void {
+const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+const ids = [...source.matchAll(/@customfunction (\w+)/gu)].map((m) => m[1]);
+function coverage(members: string[], tags = ids): void {
   for (const member of members.filter((n) => n !== "call")) {
     const name = member.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
     assert.equal(typeof Reflect.get(fn, name), "function", `missing custom function: ${member}`);
     assert.ok(name in bound, `missing replay binding: ${member}`);
+    assert.equal(
+      tags.filter((id) => id === name.toUpperCase()).length,
+      1,
+      `custom function ID: ${member}`,
+    );
   }
 }
 await test("Given a missing custom function, when coverage runs, then it names the member", () => {
   assert.throws(() => {
     coverage(["missingMember"]);
   }, /missingMember/u);
+  assert.throws(() => {
+    coverage(["log"], []);
+  }, /log/u);
 });
 await test("Given wrapper members, when checked, then each has a custom function", () => {
   coverage(Object.keys(module.f64));
