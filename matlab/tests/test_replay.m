@@ -29,6 +29,9 @@ function test_replay()
             name = names{number};
             seen(number) = true;
             count = count + 1;
+            if mod(count, 1000) == 0
+                fprintf('MATLAB replay: %d rows in %.3g seconds\n', count, toc(started));
+            end
             try
                 check_row(name, number, fields);
             catch failure
@@ -47,7 +50,8 @@ function test_replay()
     extras = {'new', 'zero', 'error_kind', 'error_kind_name', 'version'};
     assert(isempty(setxor(ricemath_padic_mex('functions'), [names, extras])));
     assert(ricemath.padic.new(5, 0, 1, 3), ricemath.padic.from_integer(5, 1, 3));
-    assert(ricemath.padic.zero(5, 3).unit, uint64(0));
+    zero = ricemath.padic.zero(5, 3);
+    assert(zero.unit, uint64(0));
     assert(ricemath.padic.error_kind(257), 1);
     assert(ricemath.padic.error_kind_name(257), 'invalid_input');
     assert(~isempty(ricemath.padic.version()));
