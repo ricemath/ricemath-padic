@@ -32,6 +32,11 @@ function test_pkg(temporary, mex_file)
     config = fileread(fullfile(root, 'Cargo.toml'));
     version = regexp(config, 'version = "([^"\n]+)"', 'tokens', 'once');
     assert(ricemath.padic.version(), version{1});
+    installed = pkg('list', 'ricemath-padic');
+    assert(installed{1}.version, version{1});
+    for license = {'LICENSE-MIT', 'LICENSE-APACHE', 'COPYING'}
+        assert(exist(fullfile(installed{1}.dir, 'packinfo', license{1}), 'file'), 2);
+    end
     pkg('uninstall', '-local', 'ricemath-padic');
     assert(isempty(pkg('list', 'ricemath-padic')));
 end
@@ -53,3 +58,19 @@ end
 %! started = tic;
 %! test_pkg();
 %! assert(toc(started) < 60);
+
+%!test
+%! % Given a checkout output path, when building, then rejection creates no directory.
+%! original_path = path();
+%! cleanup = onCleanup(@() path(original_path));
+%! addpath('matlab/pkg');
+%! output = tempname(fullfile(pwd(), 'matlab', 'pkg'));
+%! caught = false;
+%! try
+%!     build_pkg(output, which('ricemath_padic_mex'));
+%! catch failure
+%!     caught = true;
+%!     assert(~isempty(strfind(failure.message, 'outside the checkout')));
+%! end
+%! assert(caught);
+%! assert(~isfolder(output));
