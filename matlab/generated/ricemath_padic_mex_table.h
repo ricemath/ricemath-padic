@@ -196,7 +196,7 @@ static mxArray *call_from_digits(const mxArray **args, mwIndex index, rm_padic_e
     uint64_t p = read_uint64_t(args[0], index);
     require_scalar(args[1]);
     int32_t val = (int32_t)read_number(args[1], index, "int32_t");
-    uint64_t digits[64] = {0};
+    uint64_t digits[65] = {0};
     const size_t digits_size = slice_length(args[2]);
     for (size_t element = 0; element < digits_size; ++element) {
         digits[element] = read_uint64_t(args[2], (mwIndex)element);
@@ -217,7 +217,7 @@ static mxArray *call_to_rational(const mxArray **args, mwIndex index, rm_padic_e
 static mxArray *call_roots_mod_p(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     require_scalar(args[0]);
     uint64_t p = read_uint64_t(args[0], index);
-    int64_t coeffs[64] = {0};
+    int64_t coeffs[65] = {0};
     const size_t coeffs_size = slice_length(args[1]);
     for (size_t element = 0; element < coeffs_size; ++element) {
         coeffs[element] = read_int64_t(args[1], (mwIndex)element);
@@ -235,7 +235,7 @@ static mxArray *call_roots_mod_p(const mxArray **args, mwIndex index, rm_padic_e
 static mxArray *call_hensel_lift(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     require_scalar(args[0]);
     uint64_t p = read_uint64_t(args[0], index);
-    int64_t coeffs[64] = {0};
+    int64_t coeffs[65] = {0};
     const size_t coeffs_size = slice_length(args[1]);
     for (size_t element = 0; element < coeffs_size; ++element) {
         coeffs[element] = read_int64_t(args[1], (mwIndex)element);
@@ -252,7 +252,7 @@ static mxArray *call_hensel_lift(const mxArray **args, mwIndex index, rm_padic_e
 static mxArray *call_simple_roots(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     require_scalar(args[0]);
     uint64_t p = read_uint64_t(args[0], index);
-    int64_t coeffs[64] = {0};
+    int64_t coeffs[65] = {0};
     const size_t coeffs_size = slice_length(args[1]);
     for (size_t element = 0; element < coeffs_size; ++element) {
         coeffs[element] = read_int64_t(args[1], (mwIndex)element);
@@ -286,7 +286,7 @@ static mxArray *call_version(const mxArray **args, mwIndex index, rm_padic_error
 }
 static mxArray *call_mahler_coefficients(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     (void)index;
-    rm_padic_value values[64] = {0};
+    rm_padic_value values[65] = {0};
     const size_t values_size = slice_length(args[0]);
     for (size_t element = 0; element < values_size; ++element) {
         values[element] = read_value(args[0], (mwIndex)element);
@@ -303,7 +303,7 @@ static mxArray *call_mahler_coefficients(const mxArray **args, mwIndex index, rm
 }
 static mxArray *call_mahler_values(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     (void)index;
-    rm_padic_value values[64] = {0};
+    rm_padic_value values[65] = {0};
     const size_t values_size = slice_length(args[0]);
     for (size_t element = 0; element < values_size; ++element) {
         values[element] = read_value(args[0], (mwIndex)element);
@@ -321,7 +321,7 @@ static mxArray *call_mahler_values(const mxArray **args, mwIndex index, rm_padic
 static mxArray *call_hensel_lift_general(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     require_scalar(args[0]);
     uint64_t p = read_uint64_t(args[0], index);
-    int64_t coeffs[64] = {0};
+    int64_t coeffs[65] = {0};
     const size_t coeffs_size = slice_length(args[1]);
     for (size_t element = 0; element < coeffs_size; ++element) {
         coeffs[element] = read_int64_t(args[1], (mwIndex)element);
@@ -340,7 +340,7 @@ static mxArray *call_hensel_lift_general(const mxArray **args, mwIndex index, rm
 static mxArray *call_newton_polygon(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     require_scalar(args[0]);
     uint64_t p = read_uint64_t(args[0], index);
-    int64_t coeffs[64] = {0};
+    int64_t coeffs[65] = {0};
     const size_t coeffs_size = slice_length(args[1]);
     for (size_t element = 0; element < coeffs_size; ++element) {
         coeffs[element] = read_int64_t(args[1], (mwIndex)element);
@@ -358,7 +358,7 @@ static mxArray *call_newton_polygon(const mxArray **args, mwIndex index, rm_padi
 static mxArray *call_root_valuations(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     require_scalar(args[0]);
     uint64_t p = read_uint64_t(args[0], index);
-    int64_t coeffs[64] = {0};
+    int64_t coeffs[65] = {0};
     const size_t coeffs_size = slice_length(args[1]);
     for (size_t element = 0; element < coeffs_size; ++element) {
         coeffs[element] = read_int64_t(args[1], (mwIndex)element);
@@ -376,7 +376,7 @@ static mxArray *call_root_valuations(const mxArray **args, mwIndex index, rm_pad
 static mxArray *call_roots_in_zp(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     require_scalar(args[0]);
     uint64_t p = read_uint64_t(args[0], index);
-    int64_t coeffs[64] = {0};
+    int64_t coeffs[65] = {0};
     const size_t coeffs_size = slice_length(args[1]);
     for (size_t element = 0; element < coeffs_size; ++element) {
         coeffs[element] = read_int64_t(args[1], (mwIndex)element);
@@ -485,7 +485,7 @@ static mxArray *call_square_class(const mxArray **args, mwIndex index, rm_padic_
 }
 static mxArray *call_form_discriminant(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     (void)index;
-    rm_padic_value diag[64] = {0};
+    rm_padic_value diag[65] = {0};
     const size_t diag_size = slice_length(args[0]);
     for (size_t element = 0; element < diag_size; ++element) {
         diag[element] = read_value(args[0], (mwIndex)element);
@@ -497,7 +497,7 @@ static mxArray *call_form_discriminant(const mxArray **args, mwIndex index, rm_p
 }
 static mxArray *call_hasse_invariant(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     (void)index;
-    rm_padic_value diag[64] = {0};
+    rm_padic_value diag[65] = {0};
     const size_t diag_size = slice_length(args[0]);
     for (size_t element = 0; element < diag_size; ++element) {
         diag[element] = read_value(args[0], (mwIndex)element);
@@ -509,7 +509,7 @@ static mxArray *call_hasse_invariant(const mxArray **args, mwIndex index, rm_pad
 }
 static mxArray *call_is_isotropic(const mxArray **args, mwIndex index, rm_padic_error_detail *fault) {
     (void)index;
-    rm_padic_value diag[64] = {0};
+    rm_padic_value diag[65] = {0};
     const size_t diag_size = slice_length(args[0]);
     for (size_t element = 0; element < diag_size; ++element) {
         diag[element] = read_value(args[0], (mwIndex)element);
