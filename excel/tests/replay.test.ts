@@ -40,33 +40,27 @@ const pu = (a: Words): Cell => num(at(a, 0));
 
 /** Excel call per function name, from the argument words of the native replay. */
 const bound: Record<string, (a: Words) => Result> = {
-  add: (a) => fn.add(padic(a, 0), padic(a, 4)),
-  sub: (a) => fn.sub(padic(a, 0), padic(a, 4)),
-  mul: (a) => fn.mul(padic(a, 0), padic(a, 4)),
-  neg: (a) => fn.neg(padic(a, 0)),
-  div: (a) => fn.div(padic(a, 0), padic(a, 4)),
-  inverse: (a) => fn.inverse(padic(a, 0)),
   pow: (a) => fn.pow(padic(a, 0), signed(at(a, 4))),
   from_integer: (a) => fn.from_integer(pu(a), wide(a, 1), small(a, 3)),
   from_rational: (a) => fn.from_rational(pu(a), wide(a, 1), wide(a, 3), small(a, 5)),
-  digits: (a) => fn.digits(padic(a, 0)),
   from_digits: (a) => fn.from_digits(pu(a), small(a, 1), col(a, 2, num)),
-  to_rational: (a) => fn.to_rational(padic(a, 0)),
-  mahler_coefficients: (a) => fn.mahler_coefficients(padics(a)),
-  mahler_values: (a) => fn.mahler_values(padics(a)),
-  roots_mod_p: (a) => fn.roots_mod_p(pu(a), col(a, 1)),
   hensel_lift: (a) => fn.hensel_lift(pu(a), col(a, 3), num(at(a, 1)), small(a, 2)),
   hensel_lift_general: (a) =>
     fn.hensel_lift_general(pu(a), col(a, 4), num(at(a, 1)), small(a, 2), small(a, 3)),
   simple_roots: (a) => fn.simple_roots(pu(a), col(a, 2), small(a, 1)),
-  newton_polygon: (a) => fn.newton_polygon(pu(a), col(a, 1)),
-  root_valuations: (a) => fn.root_valuations(pu(a), col(a, 1)),
   roots_in_zp: (a) => fn.roots_in_zp(pu(a), col(a, 2), small(a, 1)),
-  sqrt: (a) => fn.sqrt(padic(a, 0)),
-  is_square: (a) => fn.is_square(padic(a, 0)),
   teichmuller: (a) => fn.teichmuller(pu(a), num(at(a, 1)), small(a, 2)),
-  hilbert_symbol: (a) => fn.hilbert_symbol(padic(a, 0), padic(a, 4)),
 };
+type Any = (...a: never[]) => Result;
+const group = (names: string[], make: (f: Any) => (a: Words) => Result): void =>
+  names.forEach((n) => (bound[n] = make(fn[n as keyof typeof fn] as Any)));
+group(["add", "sub", "mul", "div", "hilbert_symbol"], (f) => (a) => f(padic(a, 0), padic(a, 4)));
+group(
+  ["neg", "inverse", "digits", "to_rational", "sqrt", "is_square"],
+  (f) => (a) => f(padic(a, 0)),
+);
+group(["mahler_coefficients", "mahler_values"], (f) => (a) => f(padics(a)));
+group(["roots_mod_p", "newton_polygon", "root_valuations"], (f) => (a) => f(pu(a), col(a, 1)));
 const f64 = (n: Cell | undefined): string => hex(fromNumber(Number(n)));
 const u64 = (c: Cell | undefined): string => hex(BigInt(c ?? 0));
 const PADIC = new Set(["add", "sub", "mul", "neg", "div", "inverse", "pow", "sqrt", "teichmuller"]);
