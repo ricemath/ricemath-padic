@@ -240,6 +240,20 @@ fn main() -> ExitCode {
 mod tests {
     use super::{Table, report};
 
+    /// Given a malformed fixture table, parsing reports the missing header or bad row.
+    #[test]
+    fn malformed_fixture_tables_are_rejected() {
+        assert!(Table::parse("# comment\n").is_err());
+        assert!(Table::parse("function\tp\nadd\n").is_err());
+    }
+
+    /// Given a missing column, lookup returns an error instead of indexing a row.
+    #[test]
+    fn missing_fixture_columns_are_rejected() {
+        let table = Table::parse("function\nadd\n").unwrap();
+        assert_eq!(table.col("p").unwrap_err(), "exact.tsv: no column p");
+    }
+
     /// A changed `o` value in a copy of the table fails the report and names the row;
     /// `main` turns that error into the exit code 1.
     #[test]
