@@ -137,7 +137,7 @@ fn one<V: core::fmt::Display>(v: V) -> Vec<String> {
     }]
 }
 
-fn pair<A: core::fmt::Display, B: core::fmt::Display>(v: (A, B)) -> Vec<String> {
+fn pair<A: Copy + core::fmt::Display, B: Copy + core::fmt::Display>(v: (A, B)) -> Vec<String> {
     vec![v.0.to_string(), v.1.to_string()]
 }
 
@@ -147,8 +147,6 @@ fn error_ok<V>(want: &str, got: &Result<V, Error>) -> bool {
         None => want == "NoValue" && matches!(got, Err(Error::NoValue { .. })),
     }
 }
-
-type Fields = Result<Vec<String>, Error>;
 
 /// An integer argument in the type of the parameter. The error name matches no fixture row.
 fn num<T: TryFrom<i128>>(field: &str) -> Result<T, Error> {
@@ -168,7 +166,7 @@ fn texts(out: &[u64], n: usize) -> Vec<String> {
 }
 
 /// Calls `function` of the modules `valuation`, `convert` and `arith`; `None` if it is
-/// not one of them.
+/// not one of them (returned as `Ok(None)`).
 fn call_basic(function: &str, p: u64, a: &[String]) -> Result<Option<Vec<String>>, Error> {
     let x = |s: &String| padic(p, s);
     Ok(Some(match (function, a) {
