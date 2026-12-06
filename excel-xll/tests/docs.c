@@ -60,8 +60,8 @@ static int docs_compare(FILE *file, char output[4][256], size_t *line_number) {
         const char *expected = i == 0 ? "```text" : (i == 5 ? "```" : output[i - 1]);
         int read = docs_readline(file, line, sizeof(line)); ++*line_number;
         if (!read || strcmp(line, expected) != 0) {
-            (void)printf("docs/excel-xll.md:%zu: expected: %s\nfound: %s\n",
-                         *line_number, expected, read ? line : "<end or invalid line>"); return 0;
+            (void)printf("docs/excel-xll.md:%llu: expected: %s\nfound: %s\n",
+                         (unsigned long long)*line_number, expected, read ? line : "<end or invalid line>"); return 0;
         }
     }
     return 1;
@@ -76,7 +76,7 @@ static void docs_check(HMODULE dll) {
     while (docs_readline(file, line, sizeof(line))) {
         ++line_number;
         if (!docs_id(line, &seen)) {
-            (void)printf("docs/excel-xll.md:%zu: unknown or duplicate function: %s\n", line_number, line);
+            (void)printf("docs/excel-xll.md:%llu: unknown or duplicate function: %s\n", (unsigned long long)line_number, line);
             check(0); break;
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
