@@ -38,7 +38,9 @@ static int docs_readline(FILE *file, char *line, size_t capacity) {
     if (capacity > INT_MAX || fgets(line, (int)capacity, file) == NULL) { return 0; }
     size_t length = strlen(line);
     if (length > 0 && line[length - 1] != '\n' && !feof(file)) { return 0; }
-    line[strcspn(line, "\r\n")] = '\0'; return 1;
+    size_t end = strcspn(line, "\r\n");
+    if (end >= capacity) { return 0; }
+    line[end] = '\0'; return 1;
 }
 static int docs_id(const char *line, uint64_t *seen) {
     if (strncmp(line, "| `PADIC.", 9) != 0) { return 1; }
@@ -56,8 +58,9 @@ static int docs_id(const char *line, uint64_t *seen) {
 }
 static int docs_compare(FILE *file, char output[4][256], size_t *line_number) {
     char line[2048] = {0};
+    const char *lines[] = {"```text", output[0], output[1], output[2], output[3], "```"};
     for (size_t i = 0; i < 6; ++i) {
-        const char *expected = i == 0 ? "```text" : (i == 5 ? "```" : output[i - 1]);
+        const char *expected = lines[i];
         int read = docs_readline(file, line, sizeof(line)); ++*line_number;
         if (!read || strcmp(line, expected) != 0) {
             (void)printf("docs/excel-xll.md:%llu: expected: %s\nfound: %s\n",
