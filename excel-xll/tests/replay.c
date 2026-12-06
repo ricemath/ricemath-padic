@@ -145,10 +145,15 @@ static const struct { const char *name; const char *layout; char output; } repla
     {"hasse_invariant", "V", 'b'},
     {"is_isotropic", "V", 'b'},
 };
-static XLOPER12 *invoke(HMODULE dll, const char *name, XLOPER12 *args) {
-#define UDF(c, id, shape, help) if (strcmp(name, #c) == 0) { FARPROC address = GetProcAddress(dll, "xll_" #c); if (address != NULL) { return invoke_##shape(address, args); } }
+static const struct { const char *name; XLOPER12 *(*call)(FARPROC, XLOPER12 *); } invocations[] = {
+#define UDF(c, id, shape, help) {#c, invoke_##shape},
 #include "udf_list.h"
 #undef UDF
+};
+static XLOPER12 *invoke(HMODULE dll, const char *name, XLOPER12 *args) {
+    for (size_t i = 0; i < sizeof(invocations) / sizeof(*invocations); ++i) {
+        if (strcmp(name, invocations[i].name) == 0) { char symbol[80]; (void)snprintf(symbol, sizeof(symbol), "xll_%s", name); FARPROC address = GetProcAddress(dll, symbol); if (address != NULL) { return invocations[i].call(address, args); } }
+    }
     return NULL;
 }
 static int equal_cell(const XLOPER12 *a, const XLOPER12 *b) {
