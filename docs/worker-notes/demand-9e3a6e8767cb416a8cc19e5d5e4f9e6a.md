@@ -22,3 +22,4 @@ MATLAB checks reached the MEX build and Octave tests. Octave printed a shutdown 
 MATLAB replay passed 6,821 rows across 46 functions with zero differences; Octave shutdown output did not stop the gate. Excel metadata, strict type checks, lint and formatting passed, and Node tests are progressing.
 The Excel Node suite completed with zero failures and the add-in build passed. XLL Windows cross-build passed; the gate is now running XLL static analysis and its remaining tests.
 The gate passed through XLL static analysis, then Wine failed to create its runtime directory in read-only /run/user/1000. I will also set XDG_RUNTIME_DIR to target/tool-runtime and rerun the unchanged gate; this is an environment restriction, not a test assertion failure.
+The final gate rerun has writable cache and runtime directories. The code diff remains the six error checks in logexp.go/gamma.go, signatures and arithmetic unchanged, with no fixture or baseline edits.
