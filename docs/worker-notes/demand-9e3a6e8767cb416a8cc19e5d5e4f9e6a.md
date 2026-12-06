@@ -19,3 +19,4 @@ The Perl test suite passed. The gate has reached WebAssembly build/type checks a
 WebAssembly fixture replay and the documented example passed. Python lint and formatting passed. A direct comparison confirms all exported function signatures in the two changed Go files match the base; Rust/C/TypeScript API files are unchanged.
 All 6,896 Python binding tests passed. MATLAB generated-file and lint checks have progressed to the MEX C gateway; full gate validation continues without a code failure.
 MATLAB checks reached the MEX build and Octave tests. Octave printed a shutdown exception message; I am waiting for the gate status to distinguish a real test failure from shutdown output.
+MATLAB replay passed 6,821 rows across 46 functions with zero differences; Octave shutdown output did not stop the gate. Excel metadata, strict type checks, lint and formatting passed, and Node tests are progressing.
