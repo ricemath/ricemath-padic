@@ -91,6 +91,11 @@ run reached 6,821 MATLAB replay rows with zero differences but failed that isola
 Use a fresh isolated temporary directory outside the checkout for TMPDIR and retain the local
 cache for a full rerun; do not change the package test or the package-output guard.
 
+Validation outcome: the second full run passed through Octave, Excel and XLL static analysis,
+then exited 1 because Wine could not create server state in the read-only system runtime
+directory. A writable XDG_RUNTIME_DIR did not resolve that failure. The XLL Wine harness
+remains unverified; the full gate did not reach GATE GREEN. No test or guard was weakened.
+
 ## Ranked candidates and decisions before starting
 
 1. **C1 truncate** — [draft](proposed/truncate.yaml); approve name and absolute-precision rejection policy.
