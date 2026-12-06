@@ -56,7 +56,7 @@ static int docs_id(const char *line, uint64_t *seen) {
     }
     return 0;
 }
-static int docs_compare(FILE *file, char output[4][256], size_t *line_number) {
+static int docs_compare(FILE *file, const char *const output[4], size_t *line_number) {
     char line[2048] = {0};
     const char *lines[] = {"```text", output[0], output[1], output[2], output[3], "```"};
     for (size_t i = 0; i < 6; ++i) {
@@ -73,6 +73,7 @@ static int docs_compare(FILE *file, char output[4][256], size_t *line_number) {
 static void docs_check(HMODULE dll) {
     char output[4][256] = {{0}};
     if (!docs_example(dll, output)) { (void)puts("XLL documentation example failed"); check(0); return; }
+    const char *lines[] = {output[0], output[1], output[2], output[3]};
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { (void)puts("docs/excel-xll.md: missing or unreadable"); check(0); return; }
     char line[2048]; size_t line_number = 0; uint64_t seen = 0; unsigned examples = 0;
@@ -83,7 +84,7 @@ static void docs_check(HMODULE dll) {
             check(0); break;
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
-            ++examples; if (!docs_compare(file, output, &line_number)) { check(0); break; }
+            ++examples; if (!docs_compare(file, lines, &line_number)) { check(0); break; }
         }
     }
     if (seen != (UINT64_C(1) << (sizeof(expected_rows) / sizeof(*expected_rows))) - 1 || examples != 1) {
