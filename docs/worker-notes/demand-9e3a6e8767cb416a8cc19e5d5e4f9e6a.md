@@ -20,3 +20,4 @@ WebAssembly fixture replay and the documented example passed. Python lint and fo
 All 6,896 Python binding tests passed. MATLAB generated-file and lint checks have progressed to the MEX C gateway; full gate validation continues without a code failure.
 MATLAB checks reached the MEX build and Octave tests. Octave printed a shutdown exception message; I am waiting for the gate status to distinguish a real test failure from shutdown output.
 MATLAB replay passed 6,821 rows across 46 functions with zero differences; Octave shutdown output did not stop the gate. Excel metadata, strict type checks, lint and formatting passed, and Node tests are progressing.
+The Excel Node suite completed with zero failures and the add-in build passed. XLL Windows cross-build passed; the gate is now running XLL static analysis and its remaining tests.
