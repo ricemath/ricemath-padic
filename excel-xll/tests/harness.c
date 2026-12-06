@@ -7,6 +7,7 @@
 #include <winnls.h>
 #include <errhandlingapi.h>
 #include "xll_abi.h"
+#include "docs.h"
 #include "ricemath_padic.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -101,7 +102,6 @@ static void large_result(UNARY_FN call) {
 #define EDGE_BINARY(call) invalid_cases(call)
 #define EDGE_UNARY(call) large_result(call)
 #include "replay.c" // NOLINT(bugprone-suspicious-include)
-#include "docs.c" // NOLINT(bugprone-suspicious-include): Compile the checked example into the harness.
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
@@ -119,7 +119,7 @@ int main(int argc, char **argv) {
     UNARY_FN neg; address = GetProcAddress(dll, "xll_neg"); memcpy((void *)&neg, (const void *)&address, sizeof(neg)); if (neg != NULL) { large_result(neg); }
     check(registrations == (UINT64_C(1) << 46) - 1); check(coerces > 0 && frees == coerces + 1);
     if (argc < 3) { check(0); } else { replay(dll, argv[2]); }
-    docs_check(dll);
+    failures += docs_check(dll);
     Lifecycle close; address = GetProcAddress(dll, "xlAutoClose"); memcpy((void *)&close, (const void *)&address, sizeof(close));
     check(close != NULL && close() == 1); check(FreeLibrary(dll) != 0);
     (void)printf("XLL: 46 registrations and fixture checks, %d failures\n", failures);
