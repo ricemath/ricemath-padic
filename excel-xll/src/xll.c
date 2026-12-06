@@ -12,8 +12,8 @@ static int excel(int function, XLOPER12 *out, int count, XLOPER12 **args) {
     return callback(function, count, args, out);
 }
 static _Thread_local XLOPER12 result;
-static _Thread_local XLOPER12 cells[4];
-static _Thread_local XCHAR digits[4][21];
+static _Thread_local XLOPER12 cells[1024];
+static _Thread_local XCHAR digits[1024][21];
 static XLOPER12 *error_result(int32_t code) {
     int32_t kind = rm_padic_error_kind(code);
     result.xltype = xltypeErr;
@@ -57,7 +57,7 @@ static int read_value(XLOPER12 *input, rm_padic_value *out) {
     XLOPER12 *owned[] = {&coerced}; (void)excel(xlFree, NULL, 1, owned); return ok;
 }
 static void put_integer(size_t i, uint64_t n) {
-    if (i >= 4) { return; }
+    if (i >= 1024) { return; }
     cells[i].xltype = xltypeNum; cells[i].val.num = (double)n;
     if (n > UINT64_C(9007199254740991)) {
         char text[21]; int length = snprintf(text, sizeof(text), "%llu", (unsigned long long)n);
@@ -74,22 +74,252 @@ static XLOPER12 *value_result(int32_t code, const rm_padic_value *value) {
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = 1; result.val.array.columns = 4; return &result;
 }
-typedef int32_t (*BinaryCore)(const rm_padic_value *, const rm_padic_value *, rm_padic_value *, rm_padic_error_detail *);
-typedef int32_t (*UnaryCore)(const rm_padic_value *, rm_padic_value *, rm_padic_error_detail *);
-static XLOPER12 *binary(BinaryCore fn, XLOPER12 *a, XLOPER12 *b) {
-    rm_padic_value x = {0}; rm_padic_value y = {0}; rm_padic_value out = {0};
-    if (!read_value(a, &x) || !read_value(b, &y)) { return error_result(RM_PADIC_INVALID_INPUT); }
-    int32_t code = fn(&x, &y, &out, NULL); return value_result(code, &out);
+/* B scalars use the exactly representable integer domain, including 2^53. */
+static int scalar(double n, int64_t low, uint64_t high, int64_t *out) {
+    if (!isfinite(n) || n < (double)low || n > (double)high || floor(n) != n) { return 0; }
+    *out = (int64_t)n; return 1;
 }
-static XLOPER12 *unary(UnaryCore fn, XLOPER12 *a) {
-    rm_padic_value x = {0}; rm_padic_value out = {0};
-    if (!read_value(a, &x)) { return error_result(RM_PADIC_INVALID_INPUT); }
-    int32_t code = fn(&x, &out, NULL); return value_result(code, &out);
+static int read_slice(XLOPER12 *input, void *out, size_t *len, char kind) {
+    XLOPER12 coerced = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
+    if (input == NULL || callback == NULL || excel(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
+    int ok = 0; size_t n = 0;
+    if ((coerced.xltype & ~(uint32_t)(xlbitXLFree | xlbitDLLFree)) == xltypeMulti && coerced.val.array.rows >= 0 && coerced.val.array.columns >= 0) {
+        n = (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns;
+        ok = n <= 512 && (n == 0 || coerced.val.array.lparray != NULL) && (kind != 'V' || coerced.val.array.columns == 4);
+    }
+    for (size_t i = 0; ok && i < n; ++i) {
+        XLOPER12 *cell = &coerced.val.array.lparray[i]; int64_t v = 0;
+        if (kind == 'V') {
+            XLOPER12 row = {.xltype = xltypeMulti}; row.val.array.rows = 1; row.val.array.columns = 4; row.val.array.lparray = cell;
+            ok = read_value(&row, &((rm_padic_value *)out)[i / 4]); i += 3;
+        } else {
+            ok = cell->xltype == xltypeNum && scalar(cell->val.num, kind == 'C' ? -INT64_C(9007199254740992) : 0, UINT64_C(9007199254740992), &v);
+            if (kind == 'C') { ((int64_t *)out)[i] = v; } else { ((uint64_t *)out)[i] = (uint64_t)v; }
+        }
+    }
+    XLOPER12 *owned[] = {&coerced}; (void)excel(xlFree, NULL, 1, owned); *len = kind == 'V' ? n / 4 : n; return ok;
 }
-#define BINARY(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a, XLOPER12 *b); \
-    XLOPER12 *WINAPI xll_##c(XLOPER12 *a, XLOPER12 *b) { return binary(rm_padic_##c, a, b); }
-#define UNARY(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a); \
-    XLOPER12 *WINAPI xll_##c(XLOPER12 *a) { return unary(rm_padic_##c, a); }
+static XLOPER12 *row_result(size_t n) {
+    result.xltype = xltypeMulti; result.val.array.rows = 1; result.val.array.columns = (int32_t)n; result.val.array.lparray = cells; return &result;
+}
+static void put_value(size_t offset, const rm_padic_value *v) {
+    put_integer(offset, v->p); put_integer(offset + 2, v->unit); put_integer(offset + 3, v->prec);
+    cells[offset + 1].xltype = xltypeNum; cells[offset + 1].val.num = v->val;
+}
+static int number128(rm_padic_int128 n, int is_signed, double *out) {
+    int64_t v = 0; memcpy(&v, &n.lo, sizeof(v));
+    if (n.hi == 0 && n.lo <= UINT64_C(9007199254740992)) { *out = (double)n.lo; return 1; }
+    if (is_signed && n.hi == UINT64_MAX && v >= -INT64_C(9007199254740992) && v < 0) { *out = (double)v; return 1; }
+    return 0;
+}
+static XLOPER12 *numeric_result(int32_t code, double n) {
+    if (code != 0) { return error_result(code); }
+    if (!isfinite(n) || fabs(n) > 9007199254740992.0) { return error_result(RM_PADIC_NO_VALUE); }
+    result.xltype = xltypeNum; result.val.num = n; return &result;
+}
+typedef int32_t (*BINARY_Core)(const rm_padic_value *, const rm_padic_value *, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_BINARY(BINARY_Core fn, XLOPER12 *a0, XLOPER12 *a1) {
+    rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_value v1 = {0}; if (!read_value(a1, &v1)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn(&v0, &v1, &out, NULL); return value_result(code, &out);
+}
+#define BINARY(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, XLOPER12 *a1); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, XLOPER12 *a1) { return shape_BINARY(rm_padic_##c, a0, a1); }
+typedef int32_t (*UNARY_Core)(const rm_padic_value *, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_UNARY(UNARY_Core fn, XLOPER12 *a0) {
+    rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn(&v0, &out, NULL); return value_result(code, &out);
+}
+#define UNARY(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0) { return shape_UNARY(rm_padic_##c, a0); }
+typedef int32_t (*S2_Core)(const rm_padic_value *, int64_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S2(S2_Core fn, XLOPER12 *a0, double a1) {
+    rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, -INT64_C(9007199254740992), UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn(&v0, (int64_t)t1, &out, NULL); return value_result(code, &out);
+}
+#define S2(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, double a1); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, double a1) { return shape_S2(rm_padic_##c, a0, a1); }
+typedef int32_t (*S3_Core)(uint64_t, const rm_padic_int128 *, uint32_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S3(S3_Core fn, double a0, double a1, double a2) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, -INT64_C(9007199254740992), UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_int128 v1 = rm_padic_int128_from_i64(t1); int64_t t2 = 0; if (!scalar(a2, 0, UINT32_MAX, &t2)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn((uint64_t)t0, &v1, (uint32_t)t2, &out, NULL); return value_result(code, &out);
+}
+#define S3(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2); \
+    XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2) { return shape_S3(rm_padic_##c, a0, a1, a2); }
+typedef int32_t (*S4_Core)(uint64_t, const rm_padic_int128 *, const rm_padic_int128 *, uint32_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S4(S4_Core fn, double a0, double a1, double a2, double a3) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, -INT64_C(9007199254740992), UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_int128 v1 = rm_padic_int128_from_i64(t1); int64_t t2 = 0; if (!scalar(a2, -INT64_C(9007199254740992), UINT64_C(9007199254740992), &t2)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_int128 v2 = rm_padic_int128_from_i64(t2); int64_t t3 = 0; if (!scalar(a3, 0, UINT32_MAX, &t3)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn((uint64_t)t0, &v1, &v2, (uint32_t)t3, &out, NULL); return value_result(code, &out);
+}
+#define S4(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2, double a3); \
+    XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2, double a3) { return shape_S4(rm_padic_##c, a0, a1, a2, a3); }
+typedef int32_t (*S5_Core)(const rm_padic_value *, uint64_t *, size_t, size_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S5(S5_Core fn, XLOPER12 *a0) {
+    rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    uint64_t out[256] = {0}; size_t count = 0; int32_t code = fn(&v0, out, 256, &count, NULL); if (code != 0) { return error_result(code); } for (size_t i = 0; i < count; ++i) { put_integer(i, out[i]); } return row_result(count * 1);
+}
+#define S5(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0) { return shape_S5(rm_padic_##c, a0); }
+typedef int32_t (*S6_Core)(uint64_t, int64_t, const uint64_t *, size_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S6(S6_Core fn, double a0, double a1, XLOPER12 *a2) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, -INT64_C(9007199254740992), UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } uint64_t v2[512] = {0}; size_t n2 = 0; if (!read_slice(a2, v2, &n2, 'D')) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn((uint64_t)t0, (int64_t)t1, v2, n2, &out, NULL); return value_result(code, &out);
+}
+#define S6(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, XLOPER12 *a2); \
+    XLOPER12 *WINAPI xll_##c(double a0, double a1, XLOPER12 *a2) { return shape_S6(rm_padic_##c, a0, a1, a2); }
+typedef int32_t (*S7_Core)(const rm_padic_value *, rm_padic_int128 *, rm_padic_int128 *, rm_padic_error_detail *);
+static XLOPER12 *shape_S7(S7_Core fn, XLOPER12 *a0) {
+    rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_int128 out = {0}; rm_padic_int128 den = {0}; int32_t code = fn(&v0, &out, &den, NULL); if (code != 0) { return error_result(code); } double n = 0; if (!number128(out, 1, &n)) { return error_result(RM_PADIC_NO_VALUE); } double d = 0; if (!number128(den, 1, &d)) { return error_result(RM_PADIC_NO_VALUE); } cells[0].xltype = xltypeNum; cells[0].val.num = n; cells[1].xltype = xltypeNum; cells[1].val.num = d; return row_result(2);
+}
+#define S7(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0) { return shape_S7(rm_padic_##c, a0); }
+typedef int32_t (*S8_Core)(const rm_padic_value *, size_t, rm_padic_value *, size_t, size_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S8(S8_Core fn, XLOPER12 *a0) {
+    rm_padic_value v0[512] = {0}; size_t n0 = 0; if (!read_slice(a0, v0, &n0, 'V')) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out[256] = {0}; size_t count = 0; int32_t code = fn(v0, n0, out, 256, &count, NULL); if (code != 0) { return error_result(code); } for (size_t i = 0; i < count; ++i) { put_value(i * 4, &out[i]); } return row_result(count * 4);
+}
+#define S8(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0) { return shape_S8(rm_padic_##c, a0); }
+typedef int32_t (*S9_Core)(uint64_t, const int64_t *, size_t, uint64_t *, size_t, size_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S9(S9_Core fn, double a0, XLOPER12 *a1) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t v1[512] = {0}; size_t n1 = 0; if (!read_slice(a1, v1, &n1, 'C')) { return error_result(RM_PADIC_INVALID_INPUT); }
+    uint64_t out[256] = {0}; size_t count = 0; int32_t code = fn((uint64_t)t0, v1, n1, out, 256, &count, NULL); if (code != 0) { return error_result(code); } for (size_t i = 0; i < count; ++i) { put_integer(i, out[i]); } return row_result(count * 1);
+}
+#define S9(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1); \
+    XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1) { return shape_S9(rm_padic_##c, a0, a1); }
+typedef int32_t (*S10_Core)(uint64_t, const int64_t *, size_t, uint64_t, uint32_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S10(S10_Core fn, double a0, XLOPER12 *a1, double a2, double a3) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t v1[512] = {0}; size_t n1 = 0; if (!read_slice(a1, v1, &n1, 'C')) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t2 = 0; if (!scalar(a2, 0, UINT64_C(9007199254740992), &t2)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t3 = 0; if (!scalar(a3, 0, UINT32_MAX, &t3)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn((uint64_t)t0, v1, n1, (uint64_t)t2, (uint32_t)t3, &out, NULL); return value_result(code, &out);
+}
+#define S10(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1, double a2, double a3); \
+    XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1, double a2, double a3) { return shape_S10(rm_padic_##c, a0, a1, a2, a3); }
+typedef int32_t (*S11_Core)(uint64_t, const int64_t *, size_t, uint64_t, uint32_t, uint32_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S11(S11_Core fn, double a0, XLOPER12 *a1, double a2, double a3, double a4) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t v1[512] = {0}; size_t n1 = 0; if (!read_slice(a1, v1, &n1, 'C')) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t2 = 0; if (!scalar(a2, 0, UINT64_C(9007199254740992), &t2)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t3 = 0; if (!scalar(a3, 0, UINT32_MAX, &t3)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t4 = 0; if (!scalar(a4, 0, UINT32_MAX, &t4)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn((uint64_t)t0, v1, n1, (uint64_t)t2, (uint32_t)t3, (uint32_t)t4, &out, NULL); return value_result(code, &out);
+}
+#define S11(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1, double a2, double a3, double a4); \
+    XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1, double a2, double a3, double a4) { return shape_S11(rm_padic_##c, a0, a1, a2, a3, a4); }
+typedef int32_t (*S12_Core)(uint64_t, const int64_t *, size_t, uint32_t, rm_padic_value *, size_t, size_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S12(S12_Core fn, double a0, XLOPER12 *a1, double a2) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t v1[512] = {0}; size_t n1 = 0; if (!read_slice(a1, v1, &n1, 'C')) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t2 = 0; if (!scalar(a2, 0, UINT32_MAX, &t2)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out[256] = {0}; size_t count = 0; int32_t code = fn((uint64_t)t0, v1, n1, (uint32_t)t2, out, 256, &count, NULL); if (code != 0) { return error_result(code); } for (size_t i = 0; i < count; ++i) { put_value(i * 4, &out[i]); } return row_result(count * 4);
+}
+#define S12(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1, double a2); \
+    XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1, double a2) { return shape_S12(rm_padic_##c, a0, a1, a2); }
+typedef int32_t (*S13_Core)(uint64_t, const int64_t *, size_t, rm_padic_vertex *, size_t, size_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S13(S13_Core fn, double a0, XLOPER12 *a1) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t v1[512] = {0}; size_t n1 = 0; if (!read_slice(a1, v1, &n1, 'C')) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_vertex out[256] = {0}; size_t count = 0; int32_t code = fn((uint64_t)t0, v1, n1, out, 256, &count, NULL); if (code != 0) { return error_result(code); } for (size_t i = 0; i < count; ++i) { put_integer(i * 2, out[i].degree); put_integer(i * 2 + 1, out[i].valuation); } return row_result(count * 2);
+}
+#define S13(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1); \
+    XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1) { return shape_S13(rm_padic_##c, a0, a1); }
+typedef int32_t (*S14_Core)(uint64_t, const int64_t *, size_t, rm_padic_root_valuation *, size_t, size_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S14(S14_Core fn, double a0, XLOPER12 *a1) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t v1[512] = {0}; size_t n1 = 0; if (!read_slice(a1, v1, &n1, 'C')) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_root_valuation out[256] = {0}; size_t count = 0; int32_t code = fn((uint64_t)t0, v1, n1, out, 256, &count, NULL); if (code != 0) { return error_result(code); } for (size_t i = 0; i < count; ++i) { cells[i * 3].xltype = xltypeNum; cells[i * 3].val.num = (double)out[i].numerator; put_integer(i * 3 + 1, out[i].denominator); put_integer(i * 3 + 2, out[i].multiplicity); } return row_result(count * 3);
+}
+#define S14(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1); \
+    XLOPER12 *WINAPI xll_##c(double a0, XLOPER12 *a1) { return shape_S14(rm_padic_##c, a0, a1); }
+typedef int32_t (*S15_Core)(const rm_padic_value *, int32_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S15(S15_Core fn, XLOPER12 *a0) {
+    rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    int32_t out = {0}; int32_t code = fn(&v0, &out, NULL); return numeric_result(code, (double)out);
+}
+#define S15(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0) { return shape_S15(rm_padic_##c, a0); }
+typedef int32_t (*S16_Core)(uint64_t, uint64_t, uint32_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S16(S16_Core fn, double a0, double a1, double a2) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, 0, UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t2 = 0; if (!scalar(a2, 0, UINT32_MAX, &t2)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn((uint64_t)t0, (uint64_t)t1, (uint32_t)t2, &out, NULL); return value_result(code, &out);
+}
+#define S16(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2); \
+    XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2) { return shape_S16(rm_padic_##c, a0, a1, a2); }
+typedef int32_t (*S17_Core)(const rm_padic_value *, const rm_padic_value *, int32_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S17(S17_Core fn, XLOPER12 *a0, XLOPER12 *a1) {
+    rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_value v1 = {0}; if (!read_value(a1, &v1)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    int32_t out = {0}; int32_t code = fn(&v0, &v1, &out, NULL); return numeric_result(code, (double)out);
+}
+#define S17(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, XLOPER12 *a1); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, XLOPER12 *a1) { return shape_S17(rm_padic_##c, a0, a1); }
+typedef int32_t (*S18_Core)(const rm_padic_value *, rm_padic_int128 *, rm_padic_error_detail *);
+static XLOPER12 *shape_S18(S18_Core fn, XLOPER12 *a0) {
+    rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_int128 out = {0}; int32_t code = fn(&v0, &out, NULL); if (code != 0) { return error_result(code); } double n = 0; if (!number128(out, 1, &n)) { return error_result(RM_PADIC_NO_VALUE); } return numeric_result(0, n);
+}
+#define S18(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0) { return shape_S18(rm_padic_##c, a0); }
+typedef int32_t (*S19_Core)(const rm_padic_value *, size_t, rm_padic_int128 *, rm_padic_error_detail *);
+static XLOPER12 *shape_S19(S19_Core fn, XLOPER12 *a0) {
+    rm_padic_value v0[512] = {0}; size_t n0 = 0; if (!read_slice(a0, v0, &n0, 'V')) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_int128 out = {0}; int32_t code = fn(v0, n0, &out, NULL); if (code != 0) { return error_result(code); } double n = 0; if (!number128(out, 1, &n)) { return error_result(RM_PADIC_NO_VALUE); } return numeric_result(0, n);
+}
+#define S19(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0) { return shape_S19(rm_padic_##c, a0); }
+typedef int32_t (*S20_Core)(const rm_padic_value *, size_t, int32_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S20(S20_Core fn, XLOPER12 *a0) {
+    rm_padic_value v0[512] = {0}; size_t n0 = 0; if (!read_slice(a0, v0, &n0, 'V')) { return error_result(RM_PADIC_INVALID_INPUT); }
+    int32_t out = {0}; int32_t code = fn(v0, n0, &out, NULL); return numeric_result(code, (double)out);
+}
+#define S20(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0) { return shape_S20(rm_padic_##c, a0); }
+typedef int32_t (*S21_Core)(const rm_padic_value *, uint64_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S21(S21_Core fn, XLOPER12 *a0, double a1) {
+    rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, 0, UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn(&v0, (uint64_t)t1, &out, NULL); return value_result(code, &out);
+}
+#define S21(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, double a1); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, double a1) { return shape_S21(rm_padic_##c, a0, a1); }
+typedef int32_t (*S22_Core)(uint64_t, uint64_t, uint64_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S22(S22_Core fn, double a0, double a1) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, 0, UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    uint64_t out = {0}; int32_t code = fn((uint64_t)t0, (uint64_t)t1, &out, NULL); return numeric_result(code, (double)out);
+}
+#define S22(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1); \
+    XLOPER12 *WINAPI xll_##c(double a0, double a1) { return shape_S22(rm_padic_##c, a0, a1); }
+typedef int32_t (*S23_Core)(const rm_padic_value *, uint64_t, int32_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S23(S23_Core fn, XLOPER12 *a0, double a1) {
+    rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, 0, UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    int32_t out = {0}; int32_t code = fn(&v0, (uint64_t)t1, &out, NULL); return numeric_result(code, (double)out);
+}
+#define S23(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, double a1); \
+    XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, double a1) { return shape_S23(rm_padic_##c, a0, a1); }
+typedef int32_t (*S24_Core)(uint64_t, const rm_padic_int128 *, uint32_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S24(S24_Core fn, double a0, double a1) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, -INT64_C(9007199254740992), UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_int128 v1 = rm_padic_int128_from_i64(t1);
+    uint32_t out = {0}; int32_t code = fn((uint64_t)t0, &v1, &out, NULL); return numeric_result(code, (double)out);
+}
+#define S24(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1); \
+    XLOPER12 *WINAPI xll_##c(double a0, double a1) { return shape_S24(rm_padic_##c, a0, a1); }
+typedef int32_t (*S25_Core)(uint64_t, const rm_padic_int128 *, const rm_padic_int128 *, int32_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S25(S25_Core fn, double a0, double a1, double a2) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, -INT64_C(9007199254740992), UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_int128 v1 = rm_padic_int128_from_i64(t1); int64_t t2 = 0; if (!scalar(a2, -INT64_C(9007199254740992), UINT64_C(9007199254740992), &t2)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_int128 v2 = rm_padic_int128_from_i64(t2);
+    int32_t out = {0}; int32_t code = fn((uint64_t)t0, &v1, &v2, &out, NULL); return numeric_result(code, (double)out);
+}
+#define S25(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2); \
+    XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2) { return shape_S25(rm_padic_##c, a0, a1, a2); }
+typedef int32_t (*S26_Core)(uint64_t, uint64_t, uint64_t, uint64_t *, rm_padic_error_detail *);
+static XLOPER12 *shape_S26(S26_Core fn, double a0, double a1, double a2) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, 0, UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t2 = 0; if (!scalar(a2, 0, UINT64_C(9007199254740992), &t2)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    uint64_t out = {0}; int32_t code = fn((uint64_t)t0, (uint64_t)t1, (uint64_t)t2, &out, NULL); return numeric_result(code, (double)out);
+}
+#define S26(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2); \
+    XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2) { return shape_S26(rm_padic_##c, a0, a1, a2); }
+typedef int32_t (*S27_Core)(uint64_t, const rm_padic_int128 *, const rm_padic_int128 *, rm_padic_int128 *, rm_padic_int128 *, rm_padic_error_detail *);
+static XLOPER12 *shape_S27(S27_Core fn, double a0, double a1, double a2) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, -INT64_C(9007199254740992), UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_int128 v1 = rm_padic_int128_from_i64(t1); int64_t t2 = 0; if (!scalar(a2, -INT64_C(9007199254740992), UINT64_C(9007199254740992), &t2)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_int128 v2 = rm_padic_int128_from_i64(t2);
+    rm_padic_int128 out = {0}; rm_padic_int128 den = {0}; int32_t code = fn((uint64_t)t0, &v1, &v2, &out, &den, NULL); if (code != 0) { return error_result(code); } double n = 0; if (!number128(out, 1, &n)) { return error_result(RM_PADIC_NO_VALUE); } double d = 0; if (!number128(den, 1, &d)) { return error_result(RM_PADIC_NO_VALUE); } cells[0].xltype = xltypeNum; cells[0].val.num = n; cells[1].xltype = xltypeNum; cells[1].val.num = d; return row_result(2);
+}
+#define S27(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2); \
+    XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2) { return shape_S27(rm_padic_##c, a0, a1, a2); }
+typedef int32_t (*S28_Core)(uint64_t, uint64_t, uint64_t, uint32_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S28(S28_Core fn, double a0, double a1, double a2, double a3) {
+    int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, 0, UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t2 = 0; if (!scalar(a2, 0, UINT64_C(9007199254740992), &t2)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t3 = 0; if (!scalar(a3, 0, UINT32_MAX, &t3)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0}; int32_t code = fn((uint64_t)t0, (uint64_t)t1, (uint64_t)t2, (uint32_t)t3, &out, NULL); return value_result(code, &out);
+}
+#define S28(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2, double a3); \
+    XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2, double a3) { return shape_S28(rm_padic_##c, a0, a1, a2, a3); }
 #define UDF(c, id, shape, help) shape(c)
 #include "udf_list.h"
 #undef UDF
