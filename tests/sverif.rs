@@ -122,6 +122,11 @@ fn replay_fresh(keep: &dyn Fn(&str) -> bool) -> (usize, Vec<String>) {
         }
         n += 1;
         let got = call(f[0], uint(f[2]), &fields(f[3]));
+        assert_eq!(
+            got,
+            call(f[0], uint(f[2]), &fields(f[3])),
+            "nondeterministic: {l}"
+        );
         if f[4] != "-" {
             if !error_ok(f[4], &got) {
                 bad.push(format!(
@@ -259,4 +264,94 @@ fn fresh_extended_families() {
         assert!(n >= 8, "missing fresh coverage for {name}: {n}");
         assert!(bad.is_empty(), "{name}: {}", bad.join("\n"));
     }
+}
+
+/// Given invalid collection boundaries, each API reports its documented argument.
+#[test]
+fn collection_edges_and_error_display() {
+    let x = padic(2, "0:1:3");
+    let mut out = [x; 64];
+    for n in [0, 65] {
+        let values = vec![x; n];
+        assert!(expansion::mahler_coefficients(&values, &mut out).is_err());
+        assert!(expansion::mahler_values(&values, &mut out).is_err());
+    }
+    assert_eq!(expansion::mahler_coefficients(&[x], &mut out), Ok(1));
+    assert_eq!(expansion::mahler_values(&[x; 64], &mut out), Ok(64));
+    assert!(expansion::mahler_values(&[x; 2], &mut out[..1]).is_err());
+    for n in [0, 9] {
+        assert!(roots::is_isotropic(&vec![x; n]).is_err());
+    }
+    for n in [1, 2, 3, 4, 5, 8] {
+        assert!(roots::is_isotropic(&vec![x; n]).is_ok());
+    }
+    let low = padic(2, "0:1:2");
+    assert!(roots::hilbert_symbol(&low, &x).is_err());
+    assert!(roots::square_class(&low).is_err());
+    assert!(roots::form_discriminant(&[low]).is_err());
+    assert!(roots::hasse_invariant(&[low]).is_err());
+    assert!(roots::is_isotropic(&[low]).is_err());
+    let invalid = valuation(4, 1).unwrap_err();
+    let missing = inverse(&Padic::zero(2, 0).unwrap()).unwrap_err();
+    assert!(matches!(invalid, Error::InvalidInput { name: "p", .. }));
+    assert!(matches!(missing, Error::NoValue { .. }));
+    assert!(invalid.to_string().contains('p'));
+    assert!(!missing.to_string().is_empty());
+}
+
+/// Proof of the inaccurate root export claim; module paths remain available.
+#[test]
+#[ignore = "SVERIF F3: the root export documentation omits later function exports"]
+fn root_export_claim() {
+    let source = include_str!("../src/lib.rs");
+    let exports = source.split("// Root-level re-exports").nth(1).unwrap();
+    assert!(exports.contains("mahler_coefficients"));
+}
+
+/// Proof that the release plan still calls implemented functions later work.
+#[test]
+#[ignore = "SVERIF F4: PLAN.md still defers implemented Mahler and Newton functions"]
+fn plan_scope_claim() {
+    assert!(!include_str!("../PLAN.md").contains("Newton polygons, the Mahler"));
+}
+
+/// Proof that two spec citations have no provenance inventory entries.
+#[test]
+#[ignore = "SVERIF F5: Mahler and Granville are absent from PROVENANCE.md"]
+fn citation_inventory_claim() {
+    let inventory = include_str!("../PROVENANCE.md");
+    for name in ["Mahler", "Granville"] {
+        assert!(inventory.contains(name), "missing citation source: {name}");
+    }
+}
+
+/// Coverage proof: these APIs still have fixture replay but no fresh SVERIF draw.
+#[test]
+#[ignore = "SVERIF F6: remaining fresh oracle and cross-surface coverage is incomplete"]
+fn complete_fresh_function_coverage() {
+    let points = include_str!("sverif/generated/fresh_points.tsv");
+    for name in [
+        "digits",
+        "to_rational",
+        "roots_in_zp",
+        "newton_polygon",
+        "unit_power",
+        "factorial_unit",
+    ] {
+        assert!(
+            points
+                .lines()
+                .any(|line| line.starts_with(&format!("{name}\t"))),
+            "no fresh rows for {name}"
+        );
+    }
+}
+
+/// D4.4's literal relative-precision bound conflicts with exp's absolute rule.
+#[test]
+#[ignore = "SVERIF F7: D4.4 confuses relative precision with information preservation"]
+fn literal_relative_precision_claim() {
+    let x = Padic::new(5, 1, 1, 2).unwrap();
+    let y = exp(&x).unwrap();
+    assert!(y.precision() <= x.precision());
 }
