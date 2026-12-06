@@ -1,0 +1,43 @@
+# Draft only; fixture and test paths are planned, not present.
+name: truncate
+module: expansion
+status: proposed
+row: PROPOSED-TRUNCATE
+functions: [truncate]
+signatures: |
+  pub fn truncate(x: &Padic, absolute_precision: i32) -> Result<Padic, Error>
+summary: "Reduce a value to a requested absolute precision without inventing digits"
+fixture: ../data/truncate.tsv truncate
+formula: >-
+  Let B=absolute_precision and A=x.absolute_precision(). Reject B>A.
+  If x is zero or B<=v, return O(p^B). Otherwise keep v and reduce u
+  modulo p^(B-v), with relative precision B-v. Compute exponent differences checked.
+range_note: >-
+  Every valid Padic, including zero. InvalidInput named absolute_precision for B>A.
+  NoValue if a resulting zero bound is outside +-MAX_VALUATION. Nonzero valuations
+  already satisfy the bound; B may exceed MAX_VALUATION when the result is nonzero.
+  No allocation, float, dependency or new tool. Core estimate one Medium row.
+citations:
+  - source: "Repository spec/arith.yaml; precision use case in docs/sverif/dod.md"
+    locator: "formula; D4.5"
+    read: direct
+  - source: "Gouvea, p-adic Numbers (book, as published; citation only)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Independent Python integer residue reduction; generated exact success/error replay"
+    test: tests/truncate.rs
+  - route: X
+    what: "none; route S drops base-p digits independently of O, including zero/error bounds"
+    test: tests/truncate.rs
+  - route: P
+    what: >-
+      Given a representable B<=A, when truncating twice, then idempotence holds
+      (truncate_idempotent). Given C<=B<=A, when truncating successively, then the
+      result equals direct truncation to C (truncate_nested). Given B>A or an
+      unrepresentable zero bound, when called, then the specified error occurs
+      (truncate_boundaries); include B=v, negative v, p=2 and largest modulus.
+      Every new test must run under one minute; no whole-board reads or Petri change.
+    test: tests/truncate.rs
+types: [Padic, i32]

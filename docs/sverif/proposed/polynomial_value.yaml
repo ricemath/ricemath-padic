@@ -1,0 +1,47 @@
+# Draft only; fixture and test paths are planned, not present.
+name: polynomial_value
+module: hensel
+status: proposed
+row: PROPOSED-POLYNOMIAL-VALUE
+functions: [polynomial_value]
+signatures: |
+  pub fn polynomial_value(coeffs: &[i64], x: &Padic) -> Result<Padic, Error>
+summary: "Evaluate an integer polynomial on Z_p at a conservative common absolute precision"
+fixture: ../data/polynomial_value.tsv polynomial_value
+formula: >-
+  Coefficients are constant first. Let R be the largest r with p^r<=2^62 and
+  B=min(x.absolute_precision(),R). Evaluate Horner modulo p^B on the residue
+  of x, then normalize the residue at absolute bound B. B=0 returns O(p^0).
+  Integer coefficients are exact, so f is 1-Lipschitz on Z_p and this cap is safe.
+range_note: >-
+  Check coeffs first: 1..33 entries, else InvalidInput coeffs. Require integral x:
+  nonzero v>=0, zero A>=0, else InvalidInput x. If R=0, give NoValue.
+  Output absolute precision is exactly B, including constant and zero polynomials;
+  deliberately do not infer extra digits from constants, cancellation or derivatives.
+  Signed coefficients including i64::MIN reduce before arithmetic. Core one to two
+  Medium rows; no new tool, dependency or research. Nonintegral arguments are deferred.
+citations:
+  - source: "Repository spec/hensel.yaml"
+    locator: "signatures; range_note; validation route P"
+    read: direct
+  - source: "Cohen, A Course in Computational Algebraic Number Theory (book, as published; citation only)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Independent Python integer modular Horner; generated exact replay of normalized fields and errors"
+    test: tests/polynomial_value.rs
+  - route: X
+    what: "none; route S evaluates a direct power sum in exact fractions and reduces only at the end"
+    test: tests/polynomial_value.rs
+  - route: P
+    what: >-
+      Given a certified integral Hensel root, when evaluated, then the result is
+      zero at bound B (evaluate_hensel_roots). Given constant and linear polynomials,
+      when evaluated, then the capped arithmetic result agrees (evaluate_simple).
+      Given invalid lengths or nonintegral x, when called, then named errors follow
+      argument order (evaluate_boundaries); include zero x, B=0, degree 32,
+      cancellation, i64::MIN, p=2 at maximum modulus, and prime with R=0.
+      Every new test must run under one minute; no whole-board reads or Petri change.
+    test: tests/polynomial_value.rs
+types: [i64, Padic]
