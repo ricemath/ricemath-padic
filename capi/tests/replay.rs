@@ -604,9 +604,9 @@ fn null_arrays() {
             "factorial_unit" | "factorial_padic" | "binomial_padic" => {
                 let (p,n,k,r) = (parse(c[1]),parse(c[2]),parse(c[3]),parse(c[4]));
                 match c[0] {
-                    "factorial_unit" => scalar!(c[5],c[6],["p","n","prec","out"],VALUE,show_value; |o,d| rm_padic_factorial_unit(p,n,r,o,d)),
-                    "factorial_padic" => scalar!(c[5],c[6],["p","n","prec","out"],VALUE,show_value; |o,d| rm_padic_factorial_padic(p,n,r,o,d)),
-                    _ => scalar!(c[5],c[6],["p","n","k","prec","out"],VALUE,show_value; |o,d| rm_padic_binomial_padic(p,n,k,r,o,d)),
+                    "factorial_unit" => scalar!(c[5],c[6],["p","n","prec","out"],VALUE,|x| { assert_eq!(x.p,p); show_value(x) }; |o,d| rm_padic_factorial_unit(p,n,r,o,d)),
+                    "factorial_padic" => scalar!(c[5],c[6],["p","n","prec","out"],VALUE,|x| { assert_eq!(x.p,p); show_value(x) }; |o,d| rm_padic_factorial_padic(p,n,r,o,d)),
+                    _ => scalar!(c[5],c[6],["p","n","k","prec","out"],VALUE,|x| { assert_eq!(x.p,p); show_value(x) }; |o,d| rm_padic_binomial_padic(p,n,k,r,o,d)),
                 }
             }
             "principal_unit" | "unit_power" | "principal_root" | "nth_root" | "is_nth_power" | "nth_root_count" => {
@@ -614,20 +614,20 @@ fn null_arrays() {
                 // nth_root_count rows still carry the generator's x column.
                 let x = value(p,c[3]);
                 match c[0] {
-                    "principal_unit" => scalar!(c[5],c[6],["x","out"],VALUE,show_value; |o,d| rm_padic_principal_unit(&x,o,d)),
-                    "unit_power" => { let a = value(p,c[4]); scalar!(c[5],c[6],["x","a","out"],VALUE,show_value; |o,d| rm_padic_unit_power(&x,&a,o,d)); }
-                    "principal_root" => scalar!(c[5],c[6],["x","n","out"],VALUE,show_value; |o,d| rm_padic_principal_root(&x,parse(c[4]),o,d)),
-                    "nth_root" => scalar!(c[5],c[6],["x","n","out"],VALUE,show_value; |o,d| rm_padic_nth_root(&x,parse(c[4]),o,d)),
-                    "is_nth_power" => scalar!(c[5],c[6],["x","n","out"],99_i32,ToString::to_string; |o,d| rm_padic_is_nth_power(&x,parse(c[4]),o,d)),
+                    "principal_unit" => scalar!(c[5],c[6],["x","out"],VALUE,|x| { assert_eq!(x.p,p); show_value(x) }; |o,d| rm_padic_principal_unit(&raw const x,o,d)),
+                    "unit_power" => { let a = value(p,c[4]); scalar!(c[5],c[6],["x","a","out"],VALUE,|x| { assert_eq!(x.p,p); show_value(x) }; |o,d| rm_padic_unit_power(&raw const x,&raw const a,o,d)); }
+                    "principal_root" => scalar!(c[5],c[6],["x","n","out"],VALUE,|x| { assert_eq!(x.p,p); show_value(x) }; |o,d| rm_padic_principal_root(&raw const x,parse(c[4]),o,d)),
+                    "nth_root" => scalar!(c[5],c[6],["x","n","out"],VALUE,|x| { assert_eq!(x.p,p); show_value(x) }; |o,d| rm_padic_nth_root(&raw const x,parse(c[4]),o,d)),
+                    "is_nth_power" => scalar!(c[5],c[6],["x","n","out"],99_i32,ToString::to_string; |o,d| rm_padic_is_nth_power(&raw const x,parse(c[4]),o,d)),
                     _ => scalar!(c[5],c[6],["p","n","out"],99_u64,ToString::to_string; |o,d| rm_padic_nth_root_count(p,parse(c[4]),o,d)),
                 }
             }
             "hilbert_symbol" | "square_class" => {
                 let p = parse(c[2]); let a: Vec<_> = fields(c[3]).map(|s| value(p,s)).collect();
                 if c[0] == "hilbert_symbol" {
-                    scalar!(c[4],c[5],["a","b","out"],99_i32,ToString::to_string; |o,d| rm_padic_hilbert_symbol(&a[0],&a[1],o,d));
+                    scalar!(c[4],c[5],["a","b","out"],99_i32,ToString::to_string; |o,d| rm_padic_hilbert_symbol(&raw const a[0],&raw const a[1],o,d));
                 } else {
-                    scalar!(c[4],c[5],["x","out"],BITS,|x| int128_of(x).to_string(); |o,d| rm_padic_square_class(&a[0],o,d));
+                    scalar!(c[4],c[5],["x","out"],BITS,|x| int128_of(x).to_string(); |o,d| rm_padic_square_class(&raw const a[0],o,d));
                 }
             }
             "form_discriminant" | "hasse_invariant" | "is_isotropic" => {
@@ -640,7 +640,7 @@ fn null_arrays() {
             }
             "hensel_lift_general" => {
                 let (p,r) = (parse(c[2]),parse(c[6])); let cs: Vec<i64> = fields(c[3]).map(parse).collect();
-                scalar!(c[7],c[8],["p","coeffs","coeffs_len","a0","k","prec","out"],VALUE,|x| representative(x,r); |o,d| rm_padic_hensel_lift_general(p,cs.as_ptr(),cs.len(),parse(c[4]),parse(c[5]),r,o,d));
+                scalar!(c[7],c[8],["p","coeffs","coeffs_len","a0","k","prec","out"],VALUE,|x| { assert_eq!(x.p,p); representative(x,r) }; |o,d| rm_padic_hensel_lift_general(p,cs.as_ptr(),cs.len(),parse(c[4]),parse(c[5]),r,o,d));
             }
             _ => run_array(c),
         }
@@ -652,14 +652,14 @@ fn null_arrays() {
         if c[0].starts_with("mahler_") {
             let len = parse(c[3]); let xs: Vec<_> = fields(c[4]).map(|s| value(p,s)).collect();
             let call = if c[0] == "mahler_coefficients" { rm_padic_mahler_coefficients } else { rm_padic_mahler_values };
-            scalar!(c[5],c[6],[if c[0] == "mahler_coefficients" { "values" } else { "coeffs" },"len","out","out_len","count"],(vec![VALUE;len],99_usize),|o: &(Vec<RmPadicValue>,usize)| o.0.iter().take(o.1).map(show_value).collect::<Vec<_>>().join(";");
+            scalar!(c[5],c[6],[if c[0] == "mahler_coefficients" { "values" } else { "coeffs" },"len","out","out_len","count"],(vec![VALUE;len],99_usize),|o: &(Vec<RmPadicValue>,usize)| { assert!(o.1 <= len); o.0.iter().take(o.1).map(|x| { assert_eq!(x.p,p); show_value(x) }).collect::<Vec<_>>().join(";") };
                 |o,d| call(xs.as_ptr(),xs.len(),o.0.as_mut_ptr(),len,&raw mut o.1,d));
             return;
         }
         let cs: Vec<i64> = fields(c[3]).map(parse).collect();
         if c[0] == "roots_in_zp" {
             let (r,len) = (parse(c[4]),parse(c[5]));
-            scalar!(c[6],if c[7] == "-" { "" } else { c[7] },["p","coeffs","coeffs_len","prec","out","out_len","count"],(vec![VALUE;len],99_usize),|o: &(Vec<RmPadicValue>,usize)| { assert!(o.1 <= len); o.0.iter().take(o.1).map(|x| representative(x,r)).collect::<Vec<_>>().join(";") };
+            scalar!(c[6],if c[7] == "-" { "" } else { c[7] },["p","coeffs","coeffs_len","prec","out","out_len","count"],(vec![VALUE;len],99_usize),|o: &(Vec<RmPadicValue>,usize)| { assert!(o.1 <= len); o.0.iter().take(o.1).map(|x| { assert_eq!(x.p,p); representative(x,r) }).collect::<Vec<_>>().join(";") };
                 |o,d| rm_padic_roots_in_zp(p,cs.as_ptr(),cs.len(),r,o.0.as_mut_ptr(),len,&raw mut o.1,d));
         } else {
             let len = parse(c[4]);
