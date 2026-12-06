@@ -59,7 +59,7 @@ optional error detail are added internally; see the [C API](c-api.md).
 | `PADIC.MAHLER_VALUES` | `coeffs`: Dimensionless range, one p-adic row [p, val, unit, prec] per row. | `rm_padic_mahler_values` |
 | `PADIC.ROOTS_MOD_P` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first. | `rm_padic_roots_mod_p` |
 | `PADIC.HENSEL_LIFT` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first; `a0`: Dimensionless root modulo p, 0 to 2^64-1; `prec`: Dimensionless precision, 0 to 62. | `rm_padic_hensel_lift` |
-| `PADIC.HENSEL_LIFT_GENERAL` | `p`: Dimensionless prime; `coeffs`: Dimensionless polynomial range; `a0`: Dimensionless starting integer; `k`: Derivative valuation (exponent of p); `prec`: Absolute precision (base-p digits). | `rm_padic_hensel_lift_general` |
+| `PADIC.HENSEL_LIFT_GENERAL` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first; `a0`: Dimensionless start value, 0 to 2^64-1; `k`: Dimensionless valuation of the derivative at a0, 0 to 62; `prec`: Dimensionless precision, 0 to 62. | `rm_padic_hensel_lift_general` |
 | `PADIC.SIMPLE_ROOTS` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first; `prec`: Dimensionless precision, 0 to 62. | `rm_padic_simple_roots` |
 | `PADIC.NEWTON_POLYGON` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first. | `rm_padic_newton_polygon` |
 | `PADIC.ROOT_VALUATIONS` | `p`: Dimensionless prime, 2 to 2^64-1; `coeffs`: Dimensionless range of whole coefficients, lowest degree first. | `rm_padic_root_valuations` |
