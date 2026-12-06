@@ -97,6 +97,17 @@ static XLOPER12 *invoke_S25(FARPROC address, XLOPER12 *args) { typedef XLOPER12 
 static XLOPER12 *invoke_S26(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
 static XLOPER12 *invoke_S27(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
 static XLOPER12 *invoke_S28(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num, args[3].val.num); }
+#include <math.h>
+/* Given B scalars at and outside the domain, when converted, then exact bounds apply. */
+static void scalar_boundaries(HMODULE dll) {
+    FARPROC address = GetProcAddress(dll, "xll_from_integer"); if (address == NULL) { check(0); return; }
+    XLOPER12 args[3] = {0}; num_cell(&args[0], 2); num_cell(&args[2], 3);
+    const double invalid[] = {9007199254740994.0, -9007199254740994.0, 1.5, NAN, INFINITY};
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) { num_cell(&args[1], invalid[i]); const XLOPER12 *got = invoke_S3(address, args); check(got->xltype == xltypeErr && got->val.err == xlerrNum); }
+    num_cell(&args[1], 9007199254740992.0); check(invoke_S3(address, args)->xltype == xltypeMulti);
+    num_cell(&args[1], -9007199254740992.0); check(invoke_S3(address, args)->xltype == xltypeMulti);
+    double n = 0; check(!scalar_bits('u', (uint64_t[]){UINT64_C(9007199254740993)}, &n)); check(!scalar_bits('i', (uint64_t[]){(uint64_t)-INT64_C(9007199254740993)}, &n));
+}
 static const struct { const char *name; const char *layout; char output; } replay_functions[] = {
 {"add", "vv", 'v'}, {"sub", "vv", 'v'}, {"mul", "vv", 'v'}, {"div", "vv", 'v'},
 {"neg", "v", 'v'}, {"inverse", "v", 'v'}, {"log", "v", 'v'}, {"exp", "v", 'v'},
