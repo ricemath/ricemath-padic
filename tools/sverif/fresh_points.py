@@ -248,7 +248,7 @@ def nth_test(p: int, x: tuple, n: int) -> bool:
 
 def form(p: int, xs: list, name: str) -> object:
     """Evaluate determinant, Hasse and dimension rules; certify small forms by lifting."""
-    diag = tuple(u * p**v for v, u, _r in xs)
+    diag = tuple((u if 2*u < p**r else u - p**r) * p**v for v, u, r in xs)
     d = FORMS.square_class(math.prod(diag), p)
     eps = math.prod(FORMS.hilbert(a, b, p) for a, b in combinations(diag, 2))
     n = len(diag)

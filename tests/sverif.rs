@@ -4,7 +4,6 @@
 mod common;
 
 use common::{error_ok, fields, int, one, padic, pair, show, uint};
-use ricemath_padic::Error;
 use ricemath_padic::arith::{add, div, inverse, mul, neg, pow, sub};
 use ricemath_padic::convert::{from_integer, from_rational};
 use ricemath_padic::gamma::morita_gamma;
@@ -13,12 +12,34 @@ use ricemath_padic::roots::{is_square, sqrt, teichmuller};
 use ricemath_padic::valuation::{
     binomial_valuation, factorial_valuation, padic_abs, rational_valuation, valuation,
 };
+use ricemath_padic::{Error, Padic};
+use ricemath_padic::{expansion, hensel, logexp, roots};
 
 fn small(field: &str) -> u32 {
     u32::try_from(uint(field)).expect("precision")
 }
 
 type Out = Result<Vec<String>, Error>;
+
+fn integer_list(text: &str) -> Vec<i64> {
+    if text == "-" {
+        return Vec::new();
+    }
+    text.split(',')
+        .map(|x| x.parse().expect("coefficient"))
+        .collect()
+}
+
+fn value_list(p: u64, text: &str) -> Vec<Padic> {
+    if text == "-" {
+        return Vec::new();
+    }
+    text.split(',').map(|x| padic(p, x)).collect()
+}
+
+fn show_values(xs: &[Padic]) -> Vec<String> {
+    xs.iter().flat_map(|x| show(*x)).collect()
+}
 
 fn call(name: &str, p: u64, a: &[String]) -> Out {
     let x = |i: usize| padic(p, &a[i]);
@@ -43,6 +64,42 @@ fn call(name: &str, p: u64, a: &[String]) -> Out {
         "exp" => exp(&x(0)).map(show),
         "morita_gamma" => morita_gamma(&x(0)).map(show),
         "teichmuller" => teichmuller(p, uint(&a[0]), small(&a[1])).map(show),
+        "roots_mod_p" => {
+            let mut out = vec![0; usize::try_from(uint(&a[1])).unwrap()];
+            hensel::roots_mod_p(p, &integer_list(&a[0]), &mut out)
+                .map(|n| out[..n].iter().map(ToString::to_string).collect())
+        }
+        "hensel_lift" => {
+            hensel::hensel_lift(p, &integer_list(&a[0]), uint(&a[1]), small(&a[2])).map(show)
+        }
+        "hensel_lift_general" => hensel::hensel_lift_general(
+            p,
+            &integer_list(&a[0]),
+            uint(&a[1]),
+            small(&a[2]),
+            small(&a[3]),
+        )
+        .map(show),
+        "simple_roots" => {
+            let mut out = vec![Padic::zero(p, 0)?; usize::try_from(uint(&a[2])).unwrap()];
+            hensel::simple_roots(p, &integer_list(&a[0]), small(&a[1]), &mut out)
+                .map(|n| show_values(&out[..n]))
+        }
+        "mahler_coefficients" | "mahler_values" => {
+            let mut out = vec![Padic::zero(p, 0)?; usize::try_from(uint(&a[1])).unwrap()];
+            let f = if name == "mahler_coefficients" {
+                expansion::mahler_coefficients
+            } else {
+                expansion::mahler_values
+            };
+            f(&value_list(p, &a[0]), &mut out).map(|n| show_values(&out[..n]))
+        }
+        "nth_root" => logexp::nth_root(&x(0), uint(&a[1])).map(show),
+        "is_nth_power" => logexp::is_nth_power(&x(0), uint(&a[1])).map(one),
+        "nth_root_count" => logexp::nth_root_count(p, uint(&a[0])).map(one),
+        "form_discriminant" => roots::form_discriminant(&value_list(p, &a[0])).map(one),
+        "hasse_invariant" => roots::hasse_invariant(&value_list(p, &a[0])).map(one),
+        "is_isotropic" => roots::is_isotropic(&value_list(p, &a[0])).map(one),
         other => panic!("unknown function {other}"),
     }
 }
@@ -185,9 +242,18 @@ fn special_values() {
 #[test]
 fn fresh_extended_families() {
     for name in [
-        "roots_mod_p", "hensel_lift", "simple_roots", "hensel_lift_general",
-        "mahler_coefficients", "mahler_values", "nth_root", "is_nth_power",
-        "nth_root_count", "form_discriminant", "hasse_invariant", "is_isotropic",
+        "roots_mod_p",
+        "hensel_lift",
+        "simple_roots",
+        "hensel_lift_general",
+        "mahler_coefficients",
+        "mahler_values",
+        "nth_root",
+        "is_nth_power",
+        "nth_root_count",
+        "form_discriminant",
+        "hasse_invariant",
+        "is_isotropic",
     ] {
         let (n, bad) = replay_fresh(&|f| f == name);
         assert!(n >= 8, "missing fresh coverage for {name}: {n}");
