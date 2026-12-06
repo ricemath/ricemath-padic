@@ -28,3 +28,4 @@ Rust workspace and validation-report checks passed again. The final gate continu
 The final rerun passed no_std, C checks, and all Go checks including race tests and cross builds. Perl checks are in progress; prior runs passed this suite.
 Perl lint and formatting passed on the final rerun; its tests are still running. No additional source changes are indicated by validation.
 The existing Perl suite continues without a failure report. All implementation work is complete; the final full gate result remains the only outstanding item.
+Perl passed again. The final run reached WebAssembly checks and is progressing toward the Wine harness with its writable runtime directory.
