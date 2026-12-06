@@ -121,7 +121,7 @@ def main():
             add("neg", p, [xs], lambda: F.neg(p, x))
             add("inverse", p, [xs], lambda: F.inverse(p, x))
             for e in (-3, 0, 1, 7, 2**40):
-                add("pow", p, [xs, str(e)], lambda: F.power(p, x, e), lambda: F.power_s(p, x, e))
+                add("pow", p, [xs, str(e)], lambda: F.power(p, x, e), (lambda: F.power_s(p, x, e)) if abs(e) < 500 else None)
             add("sqrt", p, [xs], lambda: F.sqrt(p, x), lambda: F.sqrt_s(p, x))
             add("is_square", p, [xs], lambda: F.is_square(p, x))
             add("log", p, [xs], lambda: F.log(p, x), lambda: F.log_s(p, x))

@@ -1,3 +1,4 @@
 Plan: read dod.md, write fresh_points.py generator, tests/sverif.rs, report, followups. Commit often.
 - 2026-12-06T21:22:23Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-f1baf74883dd429182a08aa9ce94a8dc.md, tools/sverif/fresh_points.py.
 - 2026-12-06T21:23:25Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: docs/worker-notes/demand-f1baf74883dd429182a08aa9ce94a8dc.md, tools/sverif/fresh_points.py.
+generator written; was slow (a route S brute force); fixing
