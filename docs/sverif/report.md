@@ -121,11 +121,11 @@ Base: fe9262c. Date: 2026-12-06. The crate has no float: every value is exact, s
 | D7.7 | SKIPPED | not checked in this run (time budget of one session); see F2 |
 | D7.8 | SKIPPED | not checked in this run (time budget of one session); see F2 |
 | D7.9 | yes | gate run at the head ended with GATE GREEN (see the end of this run) |
-| D7.10 | no | capi/tests/replay.rs replays only some functions; see F1 |
+| D7.10 | yes | capi/tests/replay.rs now directly replays all 20 mathematical exports named by F1 against generated oracle data, with separate constructor, helper and error tests |
 
 ## Findings
 
-- F1 (grade B, statements D7.10, D5.1): capi/tests/replay.rs does not name 21 of the 51 `rm_padic_*` functions (binomial_padic, factorial_padic, factorial_unit, form_discriminant, hasse_invariant, hensel_lift_general, hilbert_symbol, is_isotropic, is_nth_power, mahler_coefficients, mahler_values, newton_polygon, nth_root, nth_root_count, principal_root, principal_unit, roots_in_zp, root_valuations, square_class, unit_power, and the helpers error_kind, error_kind_name, new, version, zero). capi/tests/smoke.c calls each one once. Proof: `for n in <names>; do grep -c $n capi/tests/replay.rs; done` gives 0. No function is missing, so the grade is B, not C.
+- F1 (resolved, statements D7.10, D5.1): capi/tests/replay.rs has a separate generated-data replay test for each of the 20 mathematical exports named in the original finding, plus tests for new, zero, error_kind, error_kind_name and version. The original count of 21 was inconsistent with its list of 20 mathematical exports and five helpers. Successful results compare directly with tools/oracle-generated tests/data rows; constructors use tests/fixtures/exact.tsv. Invalid-input rows verify the encoded argument position and detail field; no-value rows verify RM_PADIC_NO_VALUE. Calls also run with null detail, and error outputs must remain untouched.
 - F2 (grade B, SKIPPED statements): every statement of the table with result SKIPPED was not checked. Reason: one session of 30 turns; the checks that ran are the ones in the table. Missing tools: mpmath and sympy are not installed (no network try was made, so route X has no upstream value: PROVENANCE.md names no upstream p-adic code); `cargo public-api` is not installed; coverage (`cargo llvm-cov`) was not run (coverage is not correctness evidence). wasm, Go cgo and Python bindings were not read.
 
 ## Other checks
