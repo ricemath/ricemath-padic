@@ -9,10 +9,11 @@
 #include "xll_abi.h"
 #include "ricemath_padic.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-static unsigned registrations;
+static uint64_t registrations;
 static int failures;
 static unsigned coerces;
 static unsigned frees;
@@ -23,19 +24,18 @@ static int text_is(const XLOPER12 *value, const char *text) {
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;
 }
-static int register_row(XLOPER12 *out, XLOPER12 **args) {
-    {
-        unsigned index = 0;
-#define UDF(c, id, shape, help) \
-        if (text_is(args[1], "xll_" #c)) { \
-            check((registrations & (1U << index)) == 0); registrations |= 1U << index; \
-            check(text_is(args[2], shape##_TYPE)); check(text_is(args[3], "PADIC." #id)); \
-            check(text_is(args[4], shape##_ARGS)); check(args[5]->xltype == xltypeNum && args[5]->val.num == 1); \
-            check(text_is(args[6], "ricemath padic")); check(text_is(args[9], help)); \
-            out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess; } ++index;
+static const char *const expected_rows[][5] = {
+#define UDF(c, id, shape, help) {"xll_" #c, shape##_META, "PADIC." #id, help},
 #include "udf_list.h"
 #undef UDF
-        (void)index;
+};
+static int register_row(XLOPER12 *out, XLOPER12 **args) {
+    for (size_t i = 0; i < sizeof(expected_rows) / sizeof(*expected_rows); ++i) {
+        if (!text_is(args[1], expected_rows[i][0])) { continue; }
+        uint64_t bit = UINT64_C(1) << i; check((registrations & bit) == 0); registrations |= bit;
+        check(text_is(args[2], expected_rows[i][1])); check(text_is(args[3], expected_rows[i][3])); check(text_is(args[4], expected_rows[i][2]));
+        check(args[5]->xltype == xltypeNum && args[5]->val.num == 1); check(text_is(args[6], "ricemath padic")); check(text_is(args[9], expected_rows[i][4]));
+        out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;
     }
     ++failures; return 1;
 }
@@ -99,6 +99,7 @@ static void large_result(UNARY_FN call) {
 }
 #define EDGE_BINARY(call) invalid_cases(call)
 #define EDGE_UNARY(call) large_result(call)
+#include "replay.c" // NOLINT(bugprone-suspicious-include)
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
@@ -108,23 +109,16 @@ int main(int argc, char **argv) {
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open; FARPROC address = GetProcAddress(dll, "xlAutoOpen");
     memcpy((void *)&open, (const void *)&address, sizeof(open));
-    check(open != NULL && open() == 1);
+    check(open != NULL && open() == 1); coverage(dll); scalar_boundaries(dll);
     XLOPER12 cells[4] = {0}; XLOPER12 input = {0}; row(&input, cells);
     rm_padic_value x = {5, 3, -1, 4}; rm_padic_value expected = {0};
-#define TEST_BINARY(c) check(rm_padic_##c(&x, &x, &expected, NULL) == 0); same(call(&input, &input), &expected)
-#define TEST_UNARY(c) check(rm_padic_##c(&x, &expected, NULL) == 0); same(call(&input), &expected)
-#define CALL_BINARY call(&input, &input)
-#define CALL_UNARY call(&input)
-#define UDF(c, id, shape, help) { \
-    shape##_FN call; address = GetProcAddress(dll, "xll_" #c); memcpy((void *)&call, (const void *)&address, sizeof(call)); check(call != NULL); \
-    if (call != NULL) { EDGE_##shape(call); TEST_##shape(c); cells[0].val.num = 4; \
-        const XLOPER12 *bad = CALL_##shape; check(bad->xltype == xltypeErr && bad->val.err == xlerrNum); \
-        row(&input, cells); } }
-#include "udf_list.h"
-#undef UDF
-    check(registrations == 15U); check(coerces > 0 && frees == coerces + 1);
+    BINARY_FN call; address = GetProcAddress(dll, "xll_add"); memcpy((void *)&call, (const void *)&address, sizeof(call));
+    check(call != NULL); if (call != NULL) { invalid_cases(call); check(rm_padic_add(&x, &x, &expected, NULL) == 0); same(call(&input, &input), &expected); }
+    UNARY_FN neg; address = GetProcAddress(dll, "xll_neg"); memcpy((void *)&neg, (const void *)&address, sizeof(neg)); if (neg != NULL) { large_result(neg); }
+    check(registrations == (UINT64_C(1) << 46) - 1); check(coerces > 0 && frees == coerces + 1);
+    if (argc < 3) { check(0); } else { replay(dll, argv[2]); }
     Lifecycle close; address = GetProcAddress(dll, "xlAutoClose"); memcpy((void *)&close, (const void *)&address, sizeof(close));
     check(close != NULL && close() == 1); check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: four registrations and arithmetic checks, %d failures\n", failures);
+    (void)printf("XLL: 46 registrations and fixture checks, %d failures\n", failures);
     return failures != 0;
 }
