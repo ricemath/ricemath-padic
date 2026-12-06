@@ -18,3 +18,4 @@ The gate is still running the existing Perl suite without a reported failure. Al
 The Perl test suite passed. The gate has reached WebAssembly build/type checks and Node fixture replay against native results; no source edits followed the successful Go validation.
 WebAssembly fixture replay and the documented example passed. Python lint and formatting passed. A direct comparison confirms all exported function signatures in the two changed Go files match the base; Rust/C/TypeScript API files are unchanged.
 All 6,896 Python binding tests passed. MATLAB generated-file and lint checks have progressed to the MEX C gateway; full gate validation continues without a code failure.
+MATLAB checks reached the MEX build and Octave tests. Octave printed a shutdown exception message; I am waiting for the gate status to distinguish a real test failure from shutdown output.
