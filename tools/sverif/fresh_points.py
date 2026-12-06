@@ -11,8 +11,8 @@ import importlib.metadata
 import importlib.util
 import math
 import platform
-from itertools import combinations
 import sys
+from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -248,13 +248,21 @@ def nth_test(p: int, x: tuple, n: int) -> bool:
 
 def form(p: int, xs: list, name: str) -> object:
     """Evaluate determinant, Hasse and dimension rules; certify small forms by lifting."""
-    diag = tuple((u if 2*u < p**r else u - p**r) * p**v for v, u, r in xs)
+    diag = tuple((u if 2 * u < p**r else u - p**r) * p**v for v, u, r in xs)
     d = FORMS.square_class(math.prod(diag), p)
     eps = math.prod(FORMS.hilbert(a, b, p) for a, b in combinations(diag, 2))
     n = len(diag)
-    iso = (False if n == 1 else d == FORMS.square_class(-1, p) if n == 2
-           else FORMS.hilbert(-1, -d, p) == eps if n == 3
-           else d != 1 or eps == FORMS.hilbert(-1, -1, p) if n == 4 else True)
+    iso = (
+        False
+        if n == 1
+        else d == FORMS.square_class(-1, p)
+        if n == 2
+        else FORMS.hilbert(-1, -d, p) == eps
+        if n == 3
+        else d != 1 or eps == FORMS.hilbert(-1, -1, p)
+        if n == 4
+        else True
+    )
     if n <= 3:
         independent = FORMS.brute(diag, p)
         assert independent is not None and iso == independent
@@ -273,12 +281,18 @@ def extended_points(rng: Rng, add: object) -> None:
             add("roots_mod_p", p, [c, 1], (formulas.roots_mod_p, None))
             add("hensel_lift", p, [c, a, r], (formulas.hensel_lift, formulas.lift_s))
             add("simple_roots", p, [c, r, 1], (formulas.simple_roots, None))
-            add("hensel_lift_general", p, [[p*x for x in c], a, 1, r], (general, None))
+            add("hensel_lift_general", p, [[p * x for x in c], a, 1, r], (general, None))
             xs = [draw_padic(rng, p) for _ in range(rng.between(1, 12))]
             for name, forward in (("mahler_coefficients", True), ("mahler_values", False)):
-                add(name, p, [xs, len(xs)], (
-                    lambda q, ys, _size, f=forward: MAHLER.route_o(q, ys, forward=f),
-                    lambda q, ys, _size, f=forward: MAHLER.route_s(q, ys, forward=f)))
+                add(
+                    name,
+                    p,
+                    [xs, len(xs)],
+                    (
+                        lambda q, ys, _size, f=forward: MAHLER.route_o(q, ys, forward=f),
+                        lambda q, ys, _size, f=forward: MAHLER.route_s(q, ys, forward=f),
+                    ),
+                )
             n = rng.pick([t for t in range(1, 12) if t % p])
             x = (n * rng.between(-2, 2), rng.between(1, p**r - 1), r)
             if x[1] % p:
@@ -286,7 +300,7 @@ def extended_points(rng: Rng, add: object) -> None:
                     add(name, p, [x, n], (route, None))
             for n in range(1, 12):
                 if n % p:
-                    add("nth_root_count", p, [n], (lambda q, e: math.gcd(e, q-1), None))
+                    add("nth_root_count", p, [n], (lambda q, e: math.gcd(e, q - 1), None))
     for p in (2, 3):
         for n in range(1, 9):
             for _ in range(3):
