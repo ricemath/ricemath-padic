@@ -1,0 +1,3 @@
+I will inspect the repository plan and listed Go lint sites, then remove the targeted exceptions with behavior preserved.
+I will keep arithmetic order and public signatures unchanged and reduce only the matching lint baseline entries.
+I will run focused Go checks and the declared project gate, recording results and any environment limitations here.
