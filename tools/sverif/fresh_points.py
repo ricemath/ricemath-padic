@@ -6,20 +6,23 @@ is for route X: no upstream p-adic code of PROVENANCE.md exists, so the column x
 """
 
 import argparse
-import datetime
+import datetime as dt
+import importlib.util
 import importlib.metadata
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-import formulas  # the oracle
+_SPEC = importlib.util.spec_from_file_location(
+    "formulas", ROOT / "tools" / "oracle" / "formulas.py"
+)
+formulas = importlib.util.module_from_spec(_SPEC)
+sys.modules["formulas"] = formulas
+_SPEC.loader.exec_module(formulas)
 
 PRIMES = [2, 3, 5, 7, 13, 101, 65537]
 BIG = max(
-    n
-    for n in range(formulas.MAX_MODULUS, formulas.MAX_MODULUS - 200, -1)
-    if formulas.is_prime(n)
+    n for n in range(formulas.MAX_MODULUS, formulas.MAX_MODULUS - 200, -1) if formulas.is_prime(n)
 )
 INT_FNS = {
     "valuation": (formulas.valuation, formulas.valuation_s),
@@ -58,13 +61,9 @@ class Rng:
 
     def below(self, n: int) -> int:
         """Return an integer in 0 .. n-1."""
-        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (
-            1 << 64
-        )
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (1 << 64)
         high = self.state >> 20
-        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (
-            1 << 64
-        )
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (1 << 64)
         return ((high << 44) | (self.state >> 20)) % n
 
     def between(self, lo: int, hi: int) -> int:
@@ -137,9 +136,7 @@ def int_args(rng: Rng, p: int, name: str) -> list:
     n = rng.pick([rng.between(-(10**6), 10**6), rng.between(-(2**100), 2**100)]) or 7
     den = rng.pick([1, 2, 3, 9, 25, 1 << 40]) * rng.pick([1, p, p * p])
     den = den if den < 2**120 else 3
-    m = rng.pick(
-        [rng.between(0, 5000), p * rng.between(1, 50), p * p + rng.between(-1, 1)]
-    )
+    m = rng.pick([rng.between(0, 5000), p * rng.between(1, 50), p * p + rng.between(-1, 1)])
     m = m if m < 2**63 else rng.between(0, 5000)
     prec = rng.pick(
         [
@@ -161,6 +158,24 @@ def int_args(rng: Rng, p: int, name: str) -> list:
         "from_rational": [n, den, prec],
     }
     return table[name]
+
+
+def padic_points(rng: Rng, p: int, add: object) -> None:
+    """Draw the p-adic arguments of the prime p and call add for each function."""
+    x, y = draw_padic(rng, p), draw_padic(rng, p)
+    for name, routes in ONE_FNS.items():
+        add(name, p, [x], routes)
+    for name, routes in TWO_FNS.items():
+        add(name, p, [x, y], routes)
+    add("sub", p, [x, y], (lambda q, a, b: formulas.add(q, a, formulas.neg(q, b)), None))
+    for e in (-3, 0, 1, 7, 2**40):
+        add("pow", p, [x, e], (formulas.power, formulas.power_s if abs(e) < 500 else None))
+    edge = (1 if p > 2 else 2, rng.between(1, p - 1) if p > 2 else 1, 1)
+    add("exp", p, [edge], ONE_FNS["exp"])
+    add("exp", p, [(edge[0] - 1, edge[1], 1)], ONE_FNS["exp"])
+    for prec in (1, formulas.max_precision(p), formulas.max_precision(p) + 1):
+        add("teichmuller", p, [rng.below(p), prec], (formulas.teichmuller, formulas.teichmuller_s))
+    add("teichmuller", p, [p, 2], (formulas.teichmuller, None))
 
 
 def points(seed: int) -> list:
@@ -186,38 +201,9 @@ def points(seed: int) -> list:
             for name, routes in INT_FNS.items():
                 for _ in range(2 if name.startswith("from_") else 1):
                     add(name, p, int_args(rng, p, name), routes)
-        if p == BIG:
-            continue
-        for _ in range(5):
-            x, y = draw_padic(rng, p), draw_padic(rng, p)
-            for name, routes in ONE_FNS.items():
-                add(name, p, [x], routes)
-            for name, routes in TWO_FNS.items():
-                add(name, p, [x, y], routes)
-            add(
-                "sub",
-                p,
-                [x, y],
-                (lambda q, a, b: formulas.add(q, a, formulas.neg(q, b)), None),
-            )
-            for e in (-3, 0, 1, 7, 2**40):
-                add(
-                    "pow",
-                    p,
-                    [x, e],
-                    (formulas.power, formulas.power_s if abs(e) < 500 else None),
-                )
-            edge = (1 if p > 2 else 2, rng.between(1, p - 1) if p > 2 else 1, 1)
-            add("exp", p, [edge], ONE_FNS["exp"])
-            add("exp", p, [(edge[0] - 1, edge[1], 1)], ONE_FNS["exp"])
-            for prec in (1, formulas.max_precision(p), formulas.max_precision(p) + 1):
-                add(
-                    "teichmuller",
-                    p,
-                    [rng.below(p), prec],
-                    (formulas.teichmuller, formulas.teichmuller_s),
-                )
-            add("teichmuller", p, [p, 2], (formulas.teichmuller, None))
+        if p != BIG:
+            for _ in range(5):
+                padic_points(rng, p, add)
     return rows
 
 
@@ -226,25 +212,21 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     ap.add_argument("--seed", type=int, default=20261206)
-    ap.add_argument(
-        "--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv")
-    )
+    ap.add_argument("--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv"))
     a = ap.parse_args()
     try:
         mp = importlib.metadata.version("mpmath")
     except importlib.metadata.PackageNotFoundError:
         mp = "none"
     up = "none" if not a.upstream_src else "path given, no route X"
-    date = datetime.datetime.now(tz=datetime.UTC).date().isoformat()
+    date = dt.datetime.now(tz=dt.UTC).date().isoformat()
     rows = points(a.seed)
     lines = [
         f"# generator: tools/sverif/fresh_points.py {date} mpmath {mp} upstream {up}",
         "# columns as tests/fixtures/exact.tsv; x is '-' (no upstream route); values are exact",
         "function\tcase\tp\targs\terror\to\tx",
     ]
-    lines += [
-        f"{r[0]}\tf{i}\t{r[1]}\t{r[2]}\t{r[3]}\t{r[4]}\t-" for i, r in enumerate(rows)
-    ]
+    lines += [f"{r[0]}\tf{i}\t{r[1]}\t{r[2]}\t{r[3]}\t{r[4]}\t-" for i, r in enumerate(rows)]
     Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(rows)} rows")
 
