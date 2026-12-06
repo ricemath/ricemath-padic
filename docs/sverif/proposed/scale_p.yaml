@@ -1,0 +1,44 @@
+# Draft only; fixture and test paths are planned, not present.
+name: scale_p
+module: convert
+status: proposed
+row: PROPOSED-SCALE-P
+functions: [scale_p]
+signatures: |
+  pub fn scale_p(x: &Padic, exponent: i32) -> Result<Padic, Error>
+summary: "Multiply by an exact integral power of the base prime by shifting the valuation"
+fixture: "proposed: generated scale_p rows; generator and seed-module scope need authorization"
+formula: >-
+  For nonzero (v,u,r), return (v+exponent,u,r); its absolute precision shifts
+  from A to A+exponent. For O(p^A), return O(p^(A+exponent)). All additions
+  are checked before construction; never construct a finite-precision multiplier.
+range_note: >-
+  Every valid Padic and i32 exponent. NoValue for checked arithmetic failure or
+  resulting valuation/zero bound outside +-MAX_VALUATION. No InvalidInput case
+  for valid typed inputs. No allocation, dependency, new tool or mathematical research.
+  Core estimate one Medium row; convert is a protected seed module until authorized.
+citations:
+  - source: "Repository PLAN.md and spec/arith.yaml"
+    locator: "Design points C1 and C6; formula"
+    read: direct
+  - source: "Gouvea, p-adic Numbers (book, as published; citation only)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Independent Python integer exponent shifts and explicit representability checks; exact generated replay"
+    test: tests/scale_p.rs
+  - route: X
+    what: "none; route S scales exact representative fractions and error bounds, reduced independently"
+    test: tests/scale_p.rs
+  - route: P
+    what: >-
+      Given representable opposite shifts, when applied successively, then all
+      original fields return (scale_inverse). Given zero, when shifted, then its
+      absolute bound shifts exactly (scale_zero). Given extreme exponents and
+      valuations, when shifted, then NoValue replaces overflow (scale_boundaries).
+      Given a nonzero input, when shifted, then unit and relative precision are
+      unchanged (scale_precision); include p=2 and the maximum modulus.
+      Every new test must run under one minute; no whole-board reads or Petri change.
+    test: tests/scale_p.rs
+types: [Padic, i32]
