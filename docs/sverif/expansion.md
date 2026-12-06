@@ -85,6 +85,12 @@ file is part of this proposal. C1-C4 tests and Given/When/Then cases are named i
 The fixed toolchain/lint gates suffice for C1-C4; no new tool or lint checker is proposed.
 The release done bar D1-D7 applies to future delivery, not just presence of these draft files.
 
+Gate environment: the packet's temporary directory inside the checkout conflicts with the
+existing Octave package-isolation test, which requires output outside the checkout. The first
+run reached 6,821 MATLAB replay rows with zero differences but failed that isolation test.
+Use a fresh isolated temporary directory outside the checkout for TMPDIR and retain the local
+cache for a full rerun; do not change the package test or the package-output guard.
+
 ## Ranked candidates and decisions before starting
 
 1. **C1 truncate** — [draft](proposed/truncate.yaml); approve name and absolute-precision rejection policy.
