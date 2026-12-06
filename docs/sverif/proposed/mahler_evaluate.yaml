@@ -1,0 +1,50 @@
+# Draft only; fixture and test paths are planned, not present.
+name: mahler_evaluate
+module: expansion
+status: proposed
+row: PROPOSED-MAHLER-EVALUATE
+functions: [mahler_evaluate]
+signatures: |
+  pub fn mahler_evaluate(coeffs: &[Padic], x: u64) -> Result<Padic, Error>
+summary: "Evaluate a finite Mahler polynomial at one nonnegative integer argument"
+fixture: "proposed: generated mahler_evaluate rows; generator scope needs authorization"
+formula: >-
+  f(x)=sum a_k*C(x,k), k=0..min(x,n-1). Compute exact nonnegative binomials
+  in i128 by c_0=1 and c_(k+1)=c_k*(x-k)/(k+1), cancelling denominator factors
+  with the two numerator factors before checked multiplication. Let
+  B=min_i absolute_precision(a_i), including inactive terms. Scale each active
+  coefficient exactly by c_k, add, and reduce to absolute precision B.
+range_note: >-
+  Check coeffs length 1..64, then entries for one prime; InvalidInput coeffs
+  otherwise. Require every entry integral (nonzero v>=0, zero A>=0), else
+  InvalidInput coeffs. Use B=min(B,R), R=max r with p^r<=2^62; R=0 gives NoValue.
+  Return NoValue if any required binomial exceeds i128::MAX even if its coefficient
+  is zero; coefficients with k>x need no binomial. Zero output has bound B.
+  Scale and sum as modular residues at B, avoiding intermediate Padic overflow.
+  Core one to two Medium rows; no new tool/dependency; general p-adic arguments deferred.
+citations:
+  - source: "Repository spec/mahler.yaml"
+    locator: "formula; range_note; validation route P"
+    read: direct
+  - source: "Robert, A Course in p-adic Analysis (book, as published; citation only)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Independent Python integer binomial sum with explicit i128 cap; exact generated fields/errors"
+    test: tests/mahler_evaluate.rs
+  - route: X
+    what: "none; route S uses finite-difference continuation for small integer x, without O's binomial routine"
+    test: tests/mahler_evaluate.rs
+  - route: P
+    what: >-
+      Given integral same-prime coefficients and x<n, when evaluated, then the
+      capped mahler_values entry agrees (evaluate_grid). Given one nonzero
+      coefficient, when evaluated, then its binomial basis value agrees
+      (evaluate_basis). Given x=0, x beyond the grid, unequal precisions, p=2,
+      zero coefficients, lengths 0/1/64/65, mixed primes, nonintegral values or
+      overflowing binomials, when called, then the specified result/error occurs
+      (evaluate_boundaries). Every new test must run under one minute;
+      no whole-board reads or Petri change.
+    test: tests/mahler_evaluate.rs
+types: [Padic, u64]
