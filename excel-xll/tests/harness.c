@@ -9,10 +9,12 @@
 #include "xll_abi.h"
 #include "ricemath_padic.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-static unsigned registrations;
+static uint64_t registrations;
 static int failures;
 static unsigned coerces;
 static unsigned frees;
@@ -28,7 +30,7 @@ static int register_row(XLOPER12 *out, XLOPER12 **args) {
         unsigned index = 0;
 #define UDF(c, id, shape, help) \
         if (text_is(args[1], "xll_" #c)) { \
-            check((registrations & (1U << index)) == 0); registrations |= 1U << index; \
+            check((registrations & (UINT64_C(1) << index)) == 0); registrations |= UINT64_C(1) << index; \
             check(text_is(args[2], shape##_TYPE)); check(text_is(args[3], "PADIC." #id)); \
             check(text_is(args[4], shape##_ARGS)); check(args[5]->xltype == xltypeNum && args[5]->val.num == 1); \
             check(text_is(args[6], "ricemath padic")); check(text_is(args[9], help)); \
@@ -112,20 +114,13 @@ int main(int argc, char **argv) {
     check(open != NULL && open() == 1); coverage(dll);
     XLOPER12 cells[4] = {0}; XLOPER12 input = {0}; row(&input, cells);
     rm_padic_value x = {5, 3, -1, 4}; rm_padic_value expected = {0};
-#define TEST_BINARY(c) check(rm_padic_##c(&x, &x, &expected, NULL) == 0); same(call(&input, &input), &expected)
-#define TEST_UNARY(c) check(rm_padic_##c(&x, &expected, NULL) == 0); same(call(&input), &expected)
-#define CALL_BINARY call(&input, &input)
-#define CALL_UNARY call(&input)
-#define UDF(c, id, shape, help) { \
-    shape##_FN call; address = GetProcAddress(dll, "xll_" #c); memcpy((void *)&call, (const void *)&address, sizeof(call)); check(call != NULL); \
-    if (call != NULL) { EDGE_##shape(call); TEST_##shape(c); cells[0].val.num = 4; \
-        const XLOPER12 *bad = CALL_##shape; check(bad->xltype == xltypeErr && bad->val.err == xlerrNum); \
-        row(&input, cells); } }
-#include "udf_list.h"
-#undef UDF
-    check(registrations == 15U); check(coerces > 0 && frees == coerces + 1);
+    BINARY_FN call; address = GetProcAddress(dll, "xll_add"); memcpy(&call, &address, sizeof(call));
+    check(call != NULL); if (call != NULL) { invalid_cases(call); check(rm_padic_add(&x, &x, &expected, NULL) == 0); same(call(&input, &input), &expected); }
+    UNARY_FN neg; address = GetProcAddress(dll, "xll_neg"); memcpy(&neg, &address, sizeof(neg)); if (neg != NULL) { large_result(neg); }
+    check(registrations == (UINT64_C(1) << 46) - 1); check(coerces > 0 && frees == coerces + 1);
+    if (argc < 3) { check(0); } else { replay(dll, argv[2]); }
     Lifecycle close; address = GetProcAddress(dll, "xlAutoClose"); memcpy((void *)&close, (const void *)&address, sizeof(close));
     check(close != NULL && close() == 1); check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: four registrations and arithmetic checks, %d failures\n", failures);
+    (void)printf("XLL: 46 registrations and fixture checks, %d failures\n", failures);
     return failures != 0;
 }
