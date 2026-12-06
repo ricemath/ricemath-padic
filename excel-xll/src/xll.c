@@ -272,7 +272,7 @@ static XLOPER12 *shape_S21(S21_Core fn, XLOPER12 *a0, double a1) {
 typedef int32_t (*S22_Core)(uint64_t, uint64_t, uint64_t *, rm_padic_error_detail *);
 static XLOPER12 *shape_S22(S22_Core fn, double a0, double a1) {
     int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, 0, UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); }
-    uint64_t out = {0}; int32_t code = fn((uint64_t)t0, (uint64_t)t1, &out, NULL); return numeric_result(code, (double)out);
+    uint64_t out = {0}; int32_t code = fn((uint64_t)t0, (uint64_t)t1, &out, NULL); if (code == 0 && out > UINT64_C(9007199254740992)) { return error_result(RM_PADIC_NO_VALUE); } return numeric_result(code, (double)out);
 }
 #define S22(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1); \
     XLOPER12 *WINAPI xll_##c(double a0, double a1) { return shape_S22(rm_padic_##c, a0, a1); }
@@ -300,7 +300,7 @@ static XLOPER12 *shape_S25(S25_Core fn, double a0, double a1, double a2) {
 typedef int32_t (*S26_Core)(uint64_t, uint64_t, uint64_t, uint64_t *, rm_padic_error_detail *);
 static XLOPER12 *shape_S26(S26_Core fn, double a0, double a1, double a2) {
     int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, 0, UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t2 = 0; if (!scalar(a2, 0, UINT64_C(9007199254740992), &t2)) { return error_result(RM_PADIC_INVALID_INPUT); }
-    uint64_t out = {0}; int32_t code = fn((uint64_t)t0, (uint64_t)t1, (uint64_t)t2, &out, NULL); return numeric_result(code, (double)out);
+    uint64_t out = {0}; int32_t code = fn((uint64_t)t0, (uint64_t)t1, (uint64_t)t2, &out, NULL); if (code == 0 && out > UINT64_C(9007199254740992)) { return error_result(RM_PADIC_NO_VALUE); } return numeric_result(code, (double)out);
 }
 #define S26(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2); \
     XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2) { return shape_S26(rm_padic_##c, a0, a1, a2); }
