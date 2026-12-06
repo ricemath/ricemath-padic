@@ -25,7 +25,7 @@ static int text_is(const XLOPER12 *value, const char *text) {
     return 1;
 }
 static const char *const expected_rows[][5] = {
-#define UDF(c, id, shape, help) {"xll_" #c, shape##_TYPE, "PADIC." #id, shape##_ARGS, help},
+#define UDF(c, id, shape, help) {"xll_" #c, shape##_META, "PADIC." #id, help},
 #include "udf_list.h"
 #undef UDF
 };
@@ -33,7 +33,7 @@ static int register_row(XLOPER12 *out, XLOPER12 **args) {
     for (size_t i = 0; i < sizeof(expected_rows) / sizeof(*expected_rows); ++i) {
         if (!text_is(args[1], expected_rows[i][0])) { continue; }
         uint64_t bit = UINT64_C(1) << i; check((registrations & bit) == 0); registrations |= bit;
-        for (size_t j = 1; j < 4; ++j) { check(text_is(args[j + 1], expected_rows[i][j])); }
+        check(text_is(args[2], expected_rows[i][1])); check(text_is(args[3], expected_rows[i][3])); check(text_is(args[4], expected_rows[i][2]));
         check(args[5]->xltype == xltypeNum && args[5]->val.num == 1); check(text_is(args[6], "ricemath padic")); check(text_is(args[9], expected_rows[i][4]));
         out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;
     }
@@ -109,7 +109,7 @@ int main(int argc, char **argv) {
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open; FARPROC address = GetProcAddress(dll, "xlAutoOpen");
     memcpy((void *)&open, (const void *)&address, sizeof(open));
-    check(open != NULL && open() == 1); coverage(dll);
+    check(open != NULL && open() == 1); coverage(dll); scalar_boundaries(dll);
     XLOPER12 cells[4] = {0}; XLOPER12 input = {0}; row(&input, cells);
     rm_padic_value x = {5, 3, -1, 4}; rm_padic_value expected = {0};
     BINARY_FN call; address = GetProcAddress(dll, "xll_add"); memcpy((void *)&call, (const void *)&address, sizeof(call));

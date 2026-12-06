@@ -182,14 +182,14 @@ static void text_value(XLOPER12 *out, XCHAR *buffer, const char *text) {
     out->xltype = xltypeStr; out->val.str = buffer;
 }
 static const char *const registration_rows[][9] = {
-#define UDF(c, id, shape, help) {"xll_" #c, shape##_TYPE, "PADIC." #id, shape##_ARGS, "1", "ricemath padic", "", "", help},
+#define UDF(c, id, shape, help) {"xll_" #c, shape##_META, "PADIC." #id, "1", "ricemath padic", "", "", help},
 #include "udf_list.h"
 #undef UDF
 };
 static int register_one(XLOPER12 name, const char *const *texts) {
     XLOPER12 values[10] = {0}; XLOPER12 *args[10]; XLOPER12 registered = {0}; XCHAR buffers[9][256];
     values[0] = name; args[0] = &values[0];
-    for (size_t i = 0; i < 9; ++i) { text_value(&values[i + 1], buffers[i], texts[i]); args[i + 1] = &values[i + 1]; }
+    for (size_t i = 0; i < 9; ++i) { size_t field = i == 2 ? 3 : i == 3 ? 2 : i; text_value(&values[i + 1], buffers[i], texts[field]); args[i + 1] = &values[i + 1]; }
     values[5].xltype = xltypeNum; values[5].val.num = 1;
     return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype != xltypeErr;
 }
