@@ -9,8 +9,7 @@
 #include <string.h>
 static MdCallBack12Fn callback;
 static int excel(int function, XLOPER12 *out, int count, XLOPER12 **args) {
-    return callback(function, count, args, out);
-}
+    return callback(function, count, args, out); }
 static _Thread_local XLOPER12 result;
 static _Thread_local XLOPER12 cells[1024];
 static _Thread_local XCHAR digits[1024][21];
@@ -18,8 +17,7 @@ static XLOPER12 *error_result(int32_t code) {
     int32_t kind = rm_padic_error_kind(code);
     result.xltype = xltypeErr;
     result.val.err = (kind == RM_PADIC_INVALID_INPUT || kind == RM_PADIC_NO_VALUE) ? xlerrNum : xlerrValue;
-    return &result;
-}
+    return &result; }
 static int integer(const XLOPER12 *cell, uint64_t *out) {
     if (cell->xltype == xltypeNum) {
         double n = cell->val.num;
@@ -36,8 +34,7 @@ static int integer(const XLOPER12 *cell, uint64_t *out) {
         if (value > (UINT64_MAX - digit) / 10) { return 0; }
         value = value * 10 + digit;
     }
-    *out = value; return 1;
-}
+    *out = value; return 1; }
 static int read_value(XLOPER12 *input, rm_padic_value *out) {
     XLOPER12 coerced = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
@@ -54,8 +51,7 @@ static int read_value(XLOPER12 *input, rm_padic_value *out) {
             *out = (rm_padic_value){p, unit, (int32_t)val, (uint32_t)prec}; ok = 1;
         }
     }
-    XLOPER12 *owned[] = {&coerced}; (void)excel(xlFree, NULL, 1, owned); return ok;
-}
+    XLOPER12 *owned[] = {&coerced}; (void)excel(xlFree, NULL, 1, owned); return ok; }
 static void put_integer(size_t i, uint64_t n) {
     if (i >= 1024) { return; }
     cells[i].xltype = xltypeNum; cells[i].val.num = (double)n;
@@ -65,26 +61,22 @@ static void put_integer(size_t i, uint64_t n) {
         digits[i][0] = (XCHAR)length;
         for (size_t j = 0; j < (size_t)length && j < 20; ++j) { digits[i][j + 1] = (XCHAR)(unsigned char)text[j]; }
         cells[i].xltype = xltypeStr; cells[i].val.str = digits[i];
-    }
-}
+    } }
 static XLOPER12 *value_result(int32_t code, const rm_padic_value *value) {
     if (code != RM_PADIC_OK) { return error_result(code); }
     put_integer(0, value->p); put_integer(2, value->unit); put_integer(3, value->prec);
     cells[1].xltype = xltypeNum; cells[1].val.num = value->val;
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
-    result.val.array.rows = 1; result.val.array.columns = 4; return &result;
-}
+    result.val.array.rows = 1; result.val.array.columns = 4; return &result; }
 /* B scalars use the exactly representable integer domain, including 2^53. */
 static int scalar(double n, int64_t low, uint64_t high, int64_t *out) {
     if (!(n >= (double)low && n <= (double)high) || floor(n) != n) { return 0; }
-    *out = (int64_t)n; return 1;
-}
+    *out = (int64_t)n; return 1; }
 static int slice_item(XLOPER12 *cell, void *out, size_t i, char kind) {
     if (kind == 'V') { XLOPER12 row = {.xltype = xltypeMulti}; row.val.array.rows = 1; row.val.array.columns = 4; row.val.array.lparray = cell; return read_value(&row, &((rm_padic_value *)out)[i / 4]); }
     int64_t v = 0; int64_t low = kind == 'C' ? -INT64_C(9007199254740992) : 0;
     int ok = cell->xltype == xltypeNum && scalar(cell->val.num, low, UINT64_C(9007199254740992), &v);
-    if (kind == 'C') { ((int64_t *)out)[i] = v; } else { ((uint64_t *)out)[i] = (uint64_t)v; } return ok;
-}
+    if (kind == 'C') { ((int64_t *)out)[i] = v; } else { ((uint64_t *)out)[i] = (uint64_t)v; } return ok; }
 static int read_slice(XLOPER12 *input, void *out, size_t *len, char kind) {
     XLOPER12 coerced = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
     if (input == NULL || callback == NULL || excel(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
@@ -95,26 +87,21 @@ static int read_slice(XLOPER12 *input, void *out, size_t *len, char kind) {
     }
     size_t step = kind == 'V' ? 4 : 1;
     for (size_t i = 0; ok && i < n; i += step) { ok = slice_item(&coerced.val.array.lparray[i], out, i, kind); }
-    XLOPER12 *owned[] = {&coerced}; (void)excel(xlFree, NULL, 1, owned); *len = kind == 'V' ? n / 4 : n; return ok;
-}
+    XLOPER12 *owned[] = {&coerced}; (void)excel(xlFree, NULL, 1, owned); *len = kind == 'V' ? n / 4 : n; return ok; }
 static XLOPER12 *row_result(size_t n) {
-    result.xltype = xltypeMulti; result.val.array.rows = 1; result.val.array.columns = (int32_t)n; result.val.array.lparray = cells; return &result;
-}
+    result.xltype = xltypeMulti; result.val.array.rows = 1; result.val.array.columns = (int32_t)n; result.val.array.lparray = cells; return &result; }
 static void put_value(size_t offset, const rm_padic_value *v) {
     put_integer(offset, v->p); put_integer(offset + 2, v->unit); put_integer(offset + 3, v->prec);
-    cells[offset + 1].xltype = xltypeNum; cells[offset + 1].val.num = v->val;
-}
+    cells[offset + 1].xltype = xltypeNum; cells[offset + 1].val.num = v->val; }
 static int number128(rm_padic_int128 n, int is_signed, double *out) {
     int64_t v = 0; memcpy(&v, &n.lo, sizeof(v));
     if (n.hi == 0 && n.lo <= UINT64_C(9007199254740992)) { *out = (double)n.lo; return 1; }
     if (is_signed && n.hi == UINT64_MAX && v >= -INT64_C(9007199254740992) && v < 0) { *out = (double)v; return 1; }
-    return 0;
-}
+    return 0; }
 static XLOPER12 *numeric_result(int32_t code, double n) {
     if (code != 0) { return error_result(code); }
     if (!(n >= -9007199254740992.0 && n <= 9007199254740992.0)) { return error_result(RM_PADIC_NO_VALUE); }
-    result.xltype = xltypeNum; result.val.num = n; return &result;
-}
+    result.xltype = xltypeNum; result.val.num = n; return &result; }
 typedef int32_t (*BINARY_Core)(const rm_padic_value *, const rm_padic_value *, rm_padic_value *, rm_padic_error_detail *); static XLOPER12 *shape_BINARY(BINARY_Core fn, XLOPER12 *a0, XLOPER12 *a1) { rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_value v1 = {0}; if (!read_value(a1, &v1)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_value out = {0}; int32_t code = fn(&v0, &v1, &out, NULL); return value_result(code, &out); }
 #define BINARY(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, XLOPER12 *a1); XLOPER12 *WINAPI xll_##c(XLOPER12 *a0, XLOPER12 *a1) { return shape_BINARY(rm_padic_##c, a0, a1); }
 typedef int32_t (*UNARY_Core)(const rm_padic_value *, rm_padic_value *, rm_padic_error_detail *); static XLOPER12 *shape_UNARY(UNARY_Core fn, XLOPER12 *a0) { rm_padic_value v0 = {0}; if (!read_value(a0, &v0)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_value out = {0}; int32_t code = fn(&v0, &out, NULL); return value_result(code, &out); }
@@ -179,8 +166,7 @@ typedef int32_t (*S28_Core)(uint64_t, uint64_t, uint64_t, uint32_t, rm_padic_val
 static void text_value(XLOPER12 *out, XCHAR *buffer, const char *text) {
     size_t n = strlen(text); if (n > 255) { n = 255; } buffer[0] = (XCHAR)n;
     for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)text[i]; }
-    out->xltype = xltypeStr; out->val.str = buffer;
-}
+    out->xltype = xltypeStr; out->val.str = buffer; }
 static const char *const registration_rows[][9] = {
 #define UDF(c, id, shape, help) {"xll_" #c, shape##_META, "PADIC." #id, "1", "ricemath padic", "", "", help},
 #include "udf_list.h"
@@ -191,8 +177,7 @@ static int register_one(XLOPER12 name, const char *const *texts) {
     values[0] = name; args[0] = &values[0];
     for (size_t i = 0; i < 9; ++i) { size_t field = i == 2 ? 3 : i == 3 ? 2 : i; text_value(&values[i + 1], buffers[i], texts[field]); args[i + 1] = &values[i + 1]; }
     values[5] = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
-    return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype != xltypeErr;
-}
+    return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype != xltypeErr; }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
@@ -202,13 +187,11 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 name = {0}; if (excel(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof(registration_rows) / sizeof(*registration_rows); ++i) { if (!register_one(name, registration_rows[i])) { ok = 0; } }
-    XLOPER12 *owned[] = {&name}; (void)excel(xlFree, NULL, 1, owned); return ok;
-}
+    XLOPER12 *owned[] = {&name}; (void)excel(xlFree, NULL, 1, owned); return ok; }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(RM_PADIC_UNKNOWN_ERROR); }
-    text_value(&result, name, "ricemath padic"); return &result;
-}
+    text_value(&result, name, "ricemath padic"); return &result; }
