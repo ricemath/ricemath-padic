@@ -87,3 +87,10 @@ For modular helper replacements, the relevant caller is `src/roots.rs`'s
 explicit iteration cap and rely on correct modular powers and products. A helper
 mutation can remove those mathematical progress guarantees; a timeout there is
 not evidence that the helper itself contains a loop.
+
+The final focused cargo-mutants 27.1.0 run completed: **20 tested, 19 missed,
+1 caught, no timeouts or unviable mutants** (5 minutes; exit 2 reflects the
+19 equivalent survivors). Every reported survivor has a row above. The unmutated
+regression file passed all four tests, including the common helper check, in
+0.03 seconds in the initial focused test run. The unrestricted 518-mutant scan
+was not completed; this report claims coverage of the packet's 20 survivors.
