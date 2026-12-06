@@ -214,4 +214,8 @@ are displayed exactly. Array separators depend on Excel locale.
 
 <!-- expected output of the XLL harness example -->
 ```text
+PADIC.ADD({5,-1,3,4},{5,-1,3,4}) = [5, -1, 6, 4]
+PADIC.FROM_RATIONAL(5,1,3,4) = [5, 0, 417, 4]
+PADIC.VALUATION(5,3125) = 5
+PADIC.VALUATION(5,0) = #NUM!
 ```
