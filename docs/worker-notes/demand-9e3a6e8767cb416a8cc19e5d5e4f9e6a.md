@@ -12,3 +12,4 @@ The gate rerun uses writable tool caches and is progressing through its checks. 
 The gate rerun passed lint checks and Rust workspace tests reported so far. I am waiting for the remaining binding checks; no additional code or test changes are indicated.
 The repeated workspace tests and validation report checks passed. The gate continues through no_std and binding checks with writable caches; the implementation is ready pending full validation.
 Writable caches resolved the staticcheck failure; staticcheck and golangci-lint now pass with zero issues. The gate passed C smoke/examples and no_std builds and has reached Go race tests and benchmarks.
+Go race tests passed for both packages, and benchmarks completed without errors. The gate is checking cross builds and the remaining language bindings; no implementation change is needed.
