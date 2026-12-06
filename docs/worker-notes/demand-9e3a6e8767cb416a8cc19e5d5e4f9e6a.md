@@ -9,3 +9,4 @@ Go tests passed for the pure Go and C wrapper packages, including fixture agreem
 The validation report matches its committed output. The gate is passing the no_std test run; the six checked calls remain the only code changes and the zero baseline cannot shrink further.
 The gate stopped at staticcheck because its default cache is outside the writable sandbox. All preceding checks passed. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to target/ so tool caches are writable.
 The gate rerun uses writable tool caches and is progressing through its checks. The source is unchanged since the successful focused Go tests and zero-issue lint run.
+The gate rerun passed lint checks and Rust workspace tests reported so far. I am waiting for the remaining binding checks; no additional code or test changes are indicated.
