@@ -482,13 +482,13 @@ mod oracle_replay {
                 if c[0] == "hilbert_symbol" {
                     scalar!(c[4],c[5],["a","b","out"],99_i32,ToString::to_string; |o,d| rm_padic_hilbert_symbol(&a[0],&a[1],o,d));
                 } else {
-                    scalar!(c[4],c[5],["x","out"],BITS,|x| int128_to_i128(*x).to_string(); |o,d| rm_padic_square_class(&a[0],o,d));
+                    scalar!(c[4],c[5],["x","out"],BITS,|x| int128_of(x).to_string(); |o,d| rm_padic_square_class(&a[0],o,d));
                 }
             }
             "form_discriminant" | "hasse_invariant" | "is_isotropic" => {
                 let diag: Vec<_> = fields(c[2]).map(|s| value(parse(c[1]),s)).collect();
                 match c[0] {
-                    "form_discriminant" => scalar!(c[3],c[4],["diag","diag_len","out"],BITS,|x| int128_to_i128(*x).to_string(); |o,d| rm_padic_form_discriminant(diag.as_ptr(),diag.len(),o,d)),
+                    "form_discriminant" => scalar!(c[3],c[4],["diag","diag_len","out"],BITS,|x| int128_of(x).to_string(); |o,d| rm_padic_form_discriminant(diag.as_ptr(),diag.len(),o,d)),
                     "hasse_invariant" => scalar!(c[3],c[4],["diag","diag_len","out"],99_i32,ToString::to_string; |o,d| rm_padic_hasse_invariant(diag.as_ptr(),diag.len(),o,d)),
                     _ => scalar!(c[3],c[4],["diag","diag_len","out"],99_i32,|x| { assert!([0,1].contains(x)); (*x != 0).to_string() }; |o,d| rm_padic_is_isotropic(diag.as_ptr(),diag.len(),o,d)),
                 }
