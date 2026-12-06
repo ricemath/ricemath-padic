@@ -94,3 +94,14 @@ The final focused cargo-mutants 27.1.0 run completed: **20 tested, 19 missed,
 regression file passed all four tests, including the common helper check, in
 0.03 seconds in the initial focused test run. The unrestricted 518-mutant scan
 was not completed; this report claims coverage of the packet's 20 survivors.
+
+The project gate did **not** reach `GATE GREEN` within the session. Its final
+retry passed Rust workspace and no_std tests, validation reporting, documentation,
+microcontroller and C checks, Go checks and cross-builds, all 6291 Perl tests,
+WebAssembly's 6821-row equal-bit replay and example, and Python lint. It was
+interrupted during `python/tests` at the session deadline; the remaining Python,
+MATLAB, Excel and XLL stages need a full gate run. The successful retry environment
+used `TMPDIR=target/tmp`, `XDG_CACHE_HOME=target/cache`,
+`GOCACHE=target/cache/go-build`, and `GOLANGCI_LINT_CACHE=target/cache/golangci-lint`
+(all resolved to absolute checkout paths), avoiding full or read-only default
+locations without changing repository configuration.
