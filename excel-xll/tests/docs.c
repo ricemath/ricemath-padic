@@ -5,7 +5,6 @@
 #include <stdint.h>
 #include <limits.h>
 #include <string.h>
-#include "udf_list.h"
 static const char *const docs_ids[] = {
 #define UDF(c, id, shape, help) "PADIC." #id,
 #include "udf_list.h"
