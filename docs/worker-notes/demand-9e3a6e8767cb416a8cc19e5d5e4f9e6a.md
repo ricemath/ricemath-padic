@@ -25,3 +25,4 @@ The gate passed through XLL static analysis, then Wine failed to create its runt
 The final gate rerun has writable cache and runtime directories. The code diff remains the six error checks in logexp.go/gamma.go, signatures and arithmetic unchanged, with no fixture or baseline edits.
 The final rerun passed fixture integrity, Clippy, lint-standard and format checks and is running Rust tests. No repository configuration changed for either environment workaround.
 Rust workspace and validation-report checks passed again. The final gate continues through no_std and the bindings; the completed source changes are unchanged.
+The final rerun passed no_std, C checks, and all Go checks including race tests and cross builds. Perl checks are in progress; prior runs passed this suite.
