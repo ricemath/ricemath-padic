@@ -11,3 +11,4 @@ The gate stopped at staticcheck because its default cache is outside the writabl
 The gate rerun uses writable tool caches and is progressing through its checks. The source is unchanged since the successful focused Go tests and zero-issue lint run.
 The gate rerun passed lint checks and Rust workspace tests reported so far. I am waiting for the remaining binding checks; no additional code or test changes are indicated.
 The repeated workspace tests and validation report checks passed. The gate continues through no_std and binding checks with writable caches; the implementation is ready pending full validation.
+Writable caches resolved the staticcheck failure; staticcheck and golangci-lint now pass with zero issues. The gate passed C smoke/examples and no_std builds and has reached Go race tests and benchmarks.
