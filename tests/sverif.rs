@@ -180,3 +180,17 @@ fn special_values() {
     assert!(inverse(&padic(7, "3:0:0")).is_err());
     assert!(matches!(valuation(4, 5), Err(Error::InvalidInput { .. })));
 }
+
+/// Given newly drawn families, replay each named API, including successful rows.
+#[test]
+fn fresh_extended_families() {
+    for name in [
+        "roots_mod_p", "hensel_lift", "simple_roots", "hensel_lift_general",
+        "mahler_coefficients", "mahler_values", "nth_root", "is_nth_power",
+        "nth_root_count", "form_discriminant", "hasse_invariant", "is_isotropic",
+    ] {
+        let (n, bad) = replay_fresh(&|f| f == name);
+        assert!(n >= 8, "missing fresh coverage for {name}: {n}");
+        assert!(bad.is_empty(), "{name}: {}", bad.join("\n"));
+    }
+}
