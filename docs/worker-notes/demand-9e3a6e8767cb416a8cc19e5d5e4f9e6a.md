@@ -33,3 +33,4 @@ WebAssembly replay and the example passed again. Python binding tests are runnin
 All 6,896 Python tests passed again. MATLAB checks reached the MEX gateway and Octave replay on the final gate run.
 MATLAB replay again passed 6,821 rows with zero differences. The final gate is checking Excel and will then reach the previously blocked Wine harness.
 Excel tests passed with zero failures and the add-in build passed. XLL cross-build passed; static analysis precedes the Wine harness retry with writable XDG_RUNTIME_DIR.
+The final rerun again reached Wine and failed on /run/user/1000 despite the runtime override. Every preceding check passed. I am checking the gate invocation to determine whether it overrides the environment; no repository check will be weakened.
