@@ -190,7 +190,7 @@ static int register_one(XLOPER12 name, const char *const *texts) {
     XLOPER12 values[10] = {0}; XLOPER12 *args[10]; XLOPER12 registered = {0}; XCHAR buffers[9][256];
     values[0] = name; args[0] = &values[0];
     for (size_t i = 0; i < 9; ++i) { size_t field = i == 2 ? 3 : i == 3 ? 2 : i; text_value(&values[i + 1], buffers[i], texts[field]); args[i + 1] = &values[i + 1]; }
-    values[5].xltype = xltypeNum; values[5].val.num = 1;
+    values[5] = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
     return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype != xltypeErr;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);

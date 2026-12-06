@@ -102,7 +102,7 @@ static XLOPER12 *invoke_S28(FARPROC address, XLOPER12 *args) { typedef XLOPER12 
 static void scalar_boundaries(HMODULE dll) {
     FARPROC address = GetProcAddress(dll, "xll_from_integer"); if (address == NULL) { check(0); return; }
     XLOPER12 args[3] = {0}; num_cell(&args[0], 2); num_cell(&args[2], 3);
-    const double invalid[] = {9007199254740994.0, -9007199254740994.0, 1.5, NAN, INFINITY};
+    const double invalid[] = {9007199254740994.0, -9007199254740994.0, 1.5, (double)NAN, (double)INFINITY};
     for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) { num_cell(&args[1], invalid[i]); const XLOPER12 *got = invoke_S3(address, args); check(got->xltype == xltypeErr && got->val.err == xlerrNum); }
     num_cell(&args[1], 9007199254740992.0); check(invoke_S3(address, args)->xltype == xltypeMulti);
     num_cell(&args[1], -9007199254740992.0); check(invoke_S3(address, args)->xltype == xltypeMulti);
