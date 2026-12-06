@@ -7,7 +7,7 @@ functions: [polynomial_value]
 signatures: |
   pub fn polynomial_value(coeffs: &[i64], x: &Padic) -> Result<Padic, Error>
 summary: "Evaluate an integer polynomial on Z_p at a conservative common absolute precision"
-fixture: "proposed: generated polynomial_value rows; generator scope needs authorization"
+fixture: ../data/polynomial_value.tsv polynomial_value
 formula: >-
   Coefficients are constant first. Let R be the largest r with p^r<=2^62 and
   B=min(x.absolute_precision(),R). Evaluate Horner modulo p^B on the residue
