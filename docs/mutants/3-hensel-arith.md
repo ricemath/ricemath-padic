@@ -67,8 +67,8 @@ The original algorithms terminate; no production defect was found.
 | `src/modular.rs:25`, `pow_mod`, loop condition | `>` to `>=` | **No limit:** every unsigned exponent satisfies `e >= 0`, including after right shifts reach 0. |
 | `src/modular.rs:26`, `pow_mod`, parity test | `&` to `^` | The unchanged exponent shifts right to 0 in at most 64 iterations. |
 | `src/modular.rs:30`, `pow_mod`, exponent update | `>>=` to `<<=` | Left shifts discard high bits, reaching 0 in at most 64 iterations, so this particular mutation remains bounded. |
-| `src/modular.rs:40`, `inv_mod`, quotient | `/` to `%` | **No limit:** the changed update need not decrease remainders, for example `(r0,r1)=(2,1)` cycles through `(1,2)` and `(2,1)` with constant coefficients. |
-| `src/modular.rs:41`, `inv_mod`, remainder update | `*` to `/` | Euclidean descent is lost with no iteration cap; division by zero can terminate a run, but no progress bound survives this mutation. |
+| `src/modular.rs:40`, `inv_mod`, quotient | `/` to `%` | **No limit:** the changed update need not decrease remainders, for example `(r0,r1)=(2,1)` cycles through `(1,2)`, `(2,-1)`, `(-1,2)` and back to `(2,1)`, with bounded alternating coefficients. |
+| `src/modular.rs:41`, `inv_mod`, remainder update | `*` to `/` | **No limit:** starting from `(r0,r1)=(3,2)` alternates with `(2,3)`, until coefficient overflow in checked builds; there is no iteration cap. |
 | `src/modular.rs:107`, `split_valuation`, loop guard | `&&` to `||` | **No limit:** a nondivisible positive value eventually becomes 0, then `0 % q == 0` keeps the loop running, until counter overflow panics in checked builds. |
 
 ## Validation
