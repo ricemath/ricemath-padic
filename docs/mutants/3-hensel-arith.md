@@ -21,7 +21,7 @@ including errors, rather than identical execution time or internal step counts.
 | `src/arith.rs:229`, `mul`, zero guard | `||` to `&&` | With exactly one zero, the fallthrough has relative precision 0 and modulus 1, so normalization returns the same zero and valuation as the original early return. |
 | `src/arith.rs:357`, `pow`, inverse selection | `<` to `<=` | The added case is exponent 0 on a nonzero unit, whose inverse exists and whose zeroth power is the same 1 modulo `m`. |
 | `src/convert.rs:20`, `split`, sign selection | `<` to `<=` | Public callers skip a zero numerator and reject a zero denominator, and even a direct zero input has remainder 0 and identical signed residues. |
-| `src/expansion.rs:170`, `to_rational`, sign selection | `<` to `<=` | Euclidean denominator coefficients begin at 0 and 1 and thereafter alternate sign with strictly increasing magnitude, so the current `t` never equals 0. |
+| `src/expansion.rs:170`, `to_rational`, sign selection | `<` to `<=` | Euclidean denominator coefficients begin at 0 and 1, and each subsequent coefficient has opposite sign to its nonzero predecessor and magnitude at least 1, so the current `t` never equals 0. |
 | `src/gamma.rs:69`, `morita_gamma`, prime cap | `>` to `>=` | A `Padic` prime cannot equal the composite boundary `2^20`. |
 | `src/gamma.rs:126`, `factorial_unit`, prime cap | `>` to `>=` | `check_prime` rejects the composite boundary `2^20` before this comparison. |
 | `src/gamma.rs:212`, `binomial_padic`, valuation cap | `>` to `==` | Kummer carries for two `u64` summands bound the binomial valuation by 64, below `2^30`, so both comparisons are false. |
