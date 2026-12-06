@@ -101,7 +101,9 @@ static void large_result(UNARY_FN call) {
 #define EDGE_BINARY(call) invalid_cases(call)
 #define EDGE_UNARY(call) large_result(call)
 #include "replay.c" // NOLINT(bugprone-suspicious-include)
-#include "docs.c"
+#define XLL_DOC_CHECK "docs.c"
+#include XLL_DOC_CHECK
+#undef XLL_DOC_CHECK
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
