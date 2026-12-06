@@ -99,6 +99,7 @@ static void large_result(UNARY_FN call) {
 }
 #define EDGE_BINARY(call) invalid_cases(call)
 #define EDGE_UNARY(call) large_result(call)
+#include "replay.c" // NOLINT(bugprone-suspicious-include)
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
@@ -108,7 +109,7 @@ int main(int argc, char **argv) {
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open; FARPROC address = GetProcAddress(dll, "xlAutoOpen");
     memcpy((void *)&open, (const void *)&address, sizeof(open));
-    check(open != NULL && open() == 1);
+    check(open != NULL && open() == 1); coverage(dll);
     XLOPER12 cells[4] = {0}; XLOPER12 input = {0}; row(&input, cells);
     rm_padic_value x = {5, 3, -1, 4}; rm_padic_value expected = {0};
 #define TEST_BINARY(c) check(rm_padic_##c(&x, &x, &expected, NULL) == 0); same(call(&input, &input), &expected)
