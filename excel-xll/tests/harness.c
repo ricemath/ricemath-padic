@@ -7,11 +7,13 @@
 #include <winnls.h>
 #include <errhandlingapi.h>
 #include "xll_abi.h"
+#include "docs.h"
 #include "ricemath_padic.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <limits.h>
 #include <string.h>
 static uint64_t registrations;
 static int failures;
@@ -117,6 +119,7 @@ int main(int argc, char **argv) {
     UNARY_FN neg; address = GetProcAddress(dll, "xll_neg"); memcpy((void *)&neg, (const void *)&address, sizeof(neg)); if (neg != NULL) { large_result(neg); }
     check(registrations == (UINT64_C(1) << 46) - 1); check(coerces > 0 && frees == coerces + 1);
     if (argc < 3) { check(0); } else { replay(dll, argv[2]); }
+    failures += docs_check(dll);
     Lifecycle close; address = GetProcAddress(dll, "xlAutoClose"); memcpy((void *)&close, (const void *)&address, sizeof(close));
     check(close != NULL && close() == 1); check(FreeLibrary(dll) != 0);
     (void)printf("XLL: 46 registrations and fixture checks, %d failures\n", failures);
