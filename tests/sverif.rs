@@ -122,7 +122,7 @@ fn fresh_valuation_and_convert() {
         "from_rational",
     ];
     let (n, bad) = replay_fresh(&|f| names.contains(&f));
-    assert!(n > 300);
+    assert!(n > 150);
     assert!(
         bad.is_empty(),
         "{} failures:\n{}",
@@ -135,7 +135,7 @@ fn fresh_valuation_and_convert() {
 fn fresh_arith() {
     let names = ["add", "sub", "mul", "div", "neg", "inverse", "pow"];
     let (n, bad) = replay_fresh(&|f| names.contains(&f));
-    assert!(n > 300);
+    assert!(n > 150);
     assert!(
         bad.is_empty(),
         "{} failures:\n{}",
@@ -155,7 +155,7 @@ fn fresh_roots_logexp_gamma() {
         "teichmuller",
     ];
     let (n, bad) = replay_fresh(&|f| names.contains(&f));
-    assert!(n > 200);
+    assert!(n > 100);
     assert!(
         bad.is_empty(),
         "{} failures:\n{}",

@@ -130,7 +130,7 @@ Base: fe9262c. Date: 2026-12-06. The crate has no float: every value is exact, s
 
 ## Other checks
 
-- Fresh points: tools/sverif/fresh_points.py wrote 1089 rows for 20 functions (hensel and list functions are not drawn). All 1089 pass: tests fresh_valuation_and_convert, fresh_arith, fresh_roots_logexp_gamma. The header names the generator, the date, `mpmath none` (SKIPPED: mpmath not installed) and `upstream none`.
+- Fresh points: tools/sverif/fresh_points.py wrote 937 rows for 20 functions (hensel and list functions are not drawn). All 937 pass: tests fresh_valuation_and_convert, fresh_arith, fresh_roots_logexp_gamma. The header names the generator, the date, `mpmath none` (SKIPPED: mpmath not installed) and `upstream none`.
 - Stubs: `grep -rnE todo!|unimplemented!|panic! src/` has no code hit.
 - Docs: `python3 -I tools/lint/check_fn_docs.py` printed "54 public functions, all sections present".
 - Go pure: every exported function is named in a go/*_test.go file.
