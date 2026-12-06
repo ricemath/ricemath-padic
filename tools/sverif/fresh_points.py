@@ -132,7 +132,7 @@ def fixture_keys() -> set:
             keys.add((f[0], f[2], f[3]))
     for path in (ROOT / "tests/data").glob("*.tsv"):
         for line in path.read_text(encoding="utf-8").splitlines():
-            if line.startswith("#") or line.startswith("function"):
+            if line.startswith(("#", "function")):
                 continue
             f = line.split("\t")
             if path.stem == "nth_root":
@@ -265,9 +265,11 @@ def form(p: int, xs: list, name: str) -> object:
     )
     if n <= 3:
         independent = FORMS.brute(diag, p)
-        assert independent is not None and iso == independent
+        assert independent is not None
+        assert iso == independent
     else:
-        assert diag[0] == -diag[1] and iso
+        assert diag[0] == -diag[1]
+        assert iso
     return {"form_discriminant": d, "hasse_invariant": eps, "is_isotropic": iso}[name]
 
 
@@ -301,6 +303,11 @@ def extended_points(rng: Rng, add: object) -> None:
             for n in range(1, 12):
                 if n % p:
                     add("nth_root_count", p, [n], (lambda q, e: math.gcd(e, q - 1), None))
+    form_points(rng, add)
+
+
+def form_points(rng: Rng, add: object) -> None:
+    """Draw dimensions one through eight, certifying isotropy independently."""
     for p in (2, 3):
         for n in range(1, 9):
             for _ in range(3):
@@ -357,7 +364,10 @@ def main() -> None:
     date = dt.datetime.now(tz=dt.UTC).date().isoformat()
     rows = points(a.seed)
     lines = [
-        f"# generator: tools/sverif/fresh_points.py v2 {date} Python {platform.python_version()} mpmath {mp} upstream {up} seed {a.seed}",
+        (
+            f"# generator: tools/sverif/fresh_points.py v2 {date} "
+            f"Python {platform.python_version()} mpmath {mp} upstream {up} seed {a.seed}"
+        ),
         "# columns as tests/fixtures/exact.tsv; x is '-' (no upstream route); values are exact",
         "function\tcase\tp\targs\terror\to\tx",
     ]
