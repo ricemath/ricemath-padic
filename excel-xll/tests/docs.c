@@ -1,7 +1,6 @@
 /* Given the guide, when the harness runs, then registered IDs and examples agree. */
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
-#include <winnt.h>
 #include <libloaderapi.h>
 #include "docs.h"
 #include "xll_abi.h"
