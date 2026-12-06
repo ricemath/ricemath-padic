@@ -358,14 +358,14 @@ fn null_arrays() {
     null_array!("out",5; (vec![VALUE],99); |o,d| rm_padic_simple_roots(5,c.as_ptr(),c.len(),2,ptr::null_mut(),0,&raw mut o.1,d));
 }
 
-#[cfg(test)]
-mod oracle_replay {
-    use super::{BITS, VALUE, detail, parse, value};
-    use core::{ffi::CStr, ptr};
-    use ricemath_padic_capi::*;
+    #[cfg(test)]
+    mod oracle_replay {
+        use super::{BITS, VALUE, detail, parse, value};
+        use core::{ffi::CStr, ptr};
+        use ricemath_padic_capi::*;
 
-    // Given generated oracle rows, when each C export runs, then exact results agree.
-    macro_rules! oracle_tests {
+        // Given generated oracle rows, when each C export runs, then exact results agree.
+        macro_rules! oracle_tests {
         ($file:literal; $($name:ident),+ $(,)?) => {$ (
             #[test]
             fn $name() {
@@ -383,68 +383,213 @@ mod oracle_replay {
             }
         )+};
     }
-    oracle_tests!("factorial"; factorial_unit, factorial_padic, binomial_padic);
-    oracle_tests!("unit_power"; principal_unit, unit_power, principal_root);
-    oracle_tests!("nth_root"; nth_root, is_nth_power, nth_root_count);
-    oracle_tests!("hilbert"; hilbert_symbol, square_class);
-    oracle_tests!("quadratic_form"; form_discriminant, hasse_invariant, is_isotropic);
-    oracle_tests!("mahler"; mahler_coefficients, mahler_values);
-    oracle_tests!("general_hensel"; hensel_lift_general);
-    oracle_tests!("newton"; newton_polygon, root_valuations);
-    oracle_tests!("roots_in_zp"; roots_in_zp);
+        oracle_tests!("factorial"; factorial_unit, factorial_padic, binomial_padic);
+        oracle_tests!("unit_power"; principal_unit, unit_power, principal_root);
+        oracle_tests!("nth_root"; nth_root, is_nth_power, nth_root_count);
+        oracle_tests!("hilbert"; hilbert_symbol, square_class);
+        oracle_tests!("quadratic_form"; form_discriminant, hasse_invariant, is_isotropic);
+        oracle_tests!("mahler"; mahler_coefficients, mahler_values);
+        oracle_tests!("general_hensel"; hensel_lift_general);
+        oracle_tests!("newton"; newton_polygon, root_valuations);
+        oracle_tests!("roots_in_zp"; roots_in_zp);
 
-    fn show_value(x: &RmPadicValue) -> String {
-        format!("{}:{}:{}", x.val, x.unit, x.prec)
-    }
+        // Given constructor values from the integer oracle, when C constructs them, then fields agree.
+        #[test]
+        fn new() {
+            constructors(false);
+        }
 
-    fn fields(text: &str) -> impl Iterator<Item = &str> {
-        text.split(';').filter(|s| !s.is_empty() && *s != "-")
-    }
+        #[test]
+        fn zero() {
+            constructors(true);
+        }
 
-    fn representative(x: &RmPadicValue, prec: u32) -> String {
-        assert_eq!(i64::from(x.val) + i64::from(x.prec), i64::from(prec));
-        (x.unit * x.p.pow(u32::try_from(x.val).unwrap())).to_string()
-    }
+        fn constructors(zero: bool) {
+            let mut count = 0;
+            for line in include_str!("../../tests/fixtures/exact.tsv")
+                .lines()
+                .filter(|s| !s.starts_with('#'))
+                .skip(1)
+            {
+                let c: Vec<_> = line.split('\t').collect();
+                if c[0] != "from_integer" || c[4] != "-" {
+                    continue;
+                }
+                let expected = value(parse(c[2]), c[5]);
+                if (expected.unit == 0) != zero {
+                    continue;
+                }
+                oracle(
+                    VALUE,
+                    "-",
+                    c[5],
+                    &[],
+                    |out, d| {
+                        if zero {
+                            // SAFETY: Output and optional detail are distinct live typed storage.
+                            unsafe { rm_padic_zero(expected.p, expected.val, out, d) }
+                        } else {
+                            // SAFETY: Output and optional detail are distinct live typed storage.
+                            unsafe {
+                                rm_padic_new(
+                                    expected.p,
+                                    expected.val,
+                                    expected.unit,
+                                    expected.prec,
+                                    out,
+                                    d,
+                                )
+                            }
+                        }
+                    },
+                    show_value,
+                );
+                count += 1;
+            }
+            assert!(count > 0);
+        }
 
-    // Compare directly with generated data; no core function supplies the expectation.
-    fn oracle<T: Clone + core::fmt::Debug>(
-        marker: T,
-        error: &str,
-        expected: &str,
-        names: &[&str],
-        mut call: impl FnMut(&mut T, *mut RmPadicErrorDetail) -> i32,
-        show: impl Fn(&T) -> String,
-    ) {
-        for with_detail in [true, false] {
-            let mut out = marker.clone();
-            let mut d = detail(99);
-            let code = call(&mut out, if with_detail { &raw mut d } else { ptr::null_mut() });
-            if error == "-" {
-                assert_eq!(code, RM_PADIC_OK);
-                assert_eq!(show(&out), expected);
-                if with_detail { assert_eq!(d, detail(0)); }
-            } else {
-                let (kind, position) = if let Some(field) = error.strip_prefix("InvalidInput:") {
-                    (RM_PADIC_INVALID_INPUT, names.iter().position(|n| *n == field).unwrap() + 1)
+        // Given every error kind, when the helpers decode it, then kind and name match the ABI.
+        #[test]
+        fn error_kind() {
+            for (kind, _) in error_kinds() {
+                for position in [0, 1, 7] {
+                    assert_eq!(rm_padic_error_kind(kind + 256 * position), kind);
+                }
+            }
+        }
+
+        fn error_kinds() -> [(i32, &'static str); 6] {
+            [
+                (RM_PADIC_OK, "ok"),
+                (RM_PADIC_INVALID_INPUT, "invalid_input"),
+                (RM_PADIC_NO_VALUE, "no_value"),
+                (RM_PADIC_NULL_POINTER, "null_pointer"),
+                (RM_PADIC_PANIC, "panic"),
+                (RM_PADIC_UNKNOWN_ERROR, "unknown_error"),
+            ]
+        }
+
+        #[test]
+        fn error_kind_name() {
+            for (kind, name) in error_kinds().into_iter().chain([(99, "unknown")]) {
+                // SAFETY: The API returns a static NUL-terminated string for every code.
+                assert_eq!(
+                    unsafe { CStr::from_ptr(rm_padic_error_kind_name(kind)) }
+                        .to_str()
+                        .unwrap(),
+                    name
+                );
+            }
+        }
+
+        #[test]
+        fn version() {
+            // SAFETY: The API returns a static NUL-terminated version string.
+            let actual = unsafe { CStr::from_ptr(rm_padic_version()) }
+                .to_str()
+                .unwrap();
+            assert_eq!(actual, env!("CARGO_PKG_VERSION"));
+        }
+
+        // Given invalid-input oracle rows, when C replays them, then code and argument detail agree.
+        #[test]
+        fn invalid_argument_detail() {
+            replay_error("InvalidInput:");
+        }
+
+        // Given no-value oracle rows, when C replays them, then it returns RM_PADIC_NO_VALUE.
+        #[test]
+        fn no_value() {
+            replay_error("NoValue");
+        }
+
+        fn replay_error(error: &str) {
+            let mut count = 0;
+            for line in include_str!("../../tests/data/nth_root.tsv")
+                .lines()
+                .filter(|s| !s.starts_with('#'))
+                .skip(1)
+            {
+                let c: Vec<_> = line.split('\t').collect();
+                if c[5].starts_with(error) {
+                    run(&c);
+                    count += 1;
+                }
+            }
+            assert!(count > 0);
+        }
+
+        fn show_value(x: &RmPadicValue) -> String {
+            format!("{}:{}:{}", x.val, x.unit, x.prec)
+        }
+
+        fn fields(text: &str) -> impl Iterator<Item = &str> {
+            text.split(';').filter(|s| !s.is_empty() && *s != "-")
+        }
+
+        fn representative(x: &RmPadicValue, prec: u32) -> String {
+            assert_eq!(i64::from(x.val) + i64::from(x.prec), i64::from(prec));
+            (x.unit * x.p.pow(u32::try_from(x.val).unwrap())).to_string()
+        }
+
+        // Compare directly with generated data; no core function supplies the expectation.
+        fn oracle<T: Clone + core::fmt::Debug>(
+            marker: T,
+            error: &str,
+            expected: &str,
+            names: &[&str],
+            mut call: impl FnMut(&mut T, *mut RmPadicErrorDetail) -> i32,
+            show: impl Fn(&T) -> String,
+        ) {
+            for with_detail in [true, false] {
+                let mut out = marker.clone();
+                let mut d = detail(99);
+                let code = call(
+                    &mut out,
+                    if with_detail {
+                        &raw mut d
+                    } else {
+                        ptr::null_mut()
+                    },
+                );
+                if error == "-" {
+                    assert_eq!(code, RM_PADIC_OK);
+                    assert_eq!(show(&out), expected);
+                    if with_detail {
+                        assert_eq!(d, detail(0));
+                    }
                 } else {
-                    assert_eq!(error, "NoValue");
-                    (RM_PADIC_NO_VALUE, 0)
-                };
-                assert_eq!(code, kind + 256 * i32::try_from(position).unwrap());
-                assert_eq!(rm_padic_error_kind(code), kind);
-                assert_eq!(format!("{out:?}"), format!("{marker:?}"));
-                if with_detail {
-                    assert_eq!(d.code, code);
-                    if let Some(field) = error.strip_prefix("InvalidInput:") {
-                        // SAFETY: The C detail field is a live, NUL-terminated array.
-                        assert_eq!(unsafe { CStr::from_ptr(d.field.as_ptr()) }.to_str().unwrap(), field);
+                    let (kind, position) = if let Some(field) = error.strip_prefix("InvalidInput:")
+                    {
+                        (
+                            RM_PADIC_INVALID_INPUT,
+                            names.iter().position(|n| *n == field).map_or(0, |i| i + 1),
+                        )
+                    } else {
+                        assert_eq!(error, "NoValue");
+                        (RM_PADIC_NO_VALUE, 0)
+                    };
+                    assert_eq!(code, kind + 256 * i32::try_from(position).unwrap());
+                    assert_eq!(rm_padic_error_kind(code), kind);
+                    assert_eq!(format!("{out:?}"), format!("{marker:?}"));
+                    if with_detail {
+                        assert_eq!(d.code, code);
+                        if let Some(field) = error.strip_prefix("InvalidInput:") {
+                            // SAFETY: The C detail field is a live, NUL-terminated array.
+                            assert_eq!(
+                                unsafe { CStr::from_ptr(d.field.as_ptr()) }
+                                    .to_str()
+                                    .unwrap(),
+                                field
+                            );
+                        }
                     }
                 }
             }
         }
-    }
 
-    macro_rules! scalar {
+        macro_rules! scalar {
         ($error:expr, $expected:expr, [$($name:expr),*], $marker:expr, $show:expr; |$out:ident, $d:ident| $call:expr) => {
             oracle($marker, $error, $expected, &[$($name),*], |$out, $d| {
                 // SAFETY: Inputs, output and optional detail are distinct live typed storage.
@@ -453,7 +598,7 @@ mod oracle_replay {
         };
     }
 
-    #[rustfmt::skip]
+        #[rustfmt::skip]
     fn run(c: &[&str]) {
         match c[0] {
             "factorial_unit" | "factorial_padic" | "binomial_padic" => {
@@ -501,7 +646,7 @@ mod oracle_replay {
         }
     }
 
-    #[rustfmt::skip]
+        #[rustfmt::skip]
     fn run_array(c: &[&str]) {
         let p = parse(c[2]);
         if c[0].starts_with("mahler_") {
@@ -528,5 +673,5 @@ mod oracle_replay {
             }
         }
     }
-}
+    }
 }
