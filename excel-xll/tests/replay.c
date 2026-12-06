@@ -2,56 +2,28 @@
 static void coverage(HMODULE dll) {
     const char *names[] = {"div", "inverse", "pow", "from_integer", "from_rational", "digits", "from_digits", "to_rational", "mahler_coefficients", "mahler_values", "roots_mod_p", "hensel_lift", "hensel_lift_general", "simple_roots", "newton_polygon", "root_valuations", "roots_in_zp", "sqrt", "is_square", "teichmuller", "hilbert_symbol", "square_class", "form_discriminant", "hasse_invariant", "is_isotropic", "log", "exp", "principal_unit", "unit_power", "principal_root", "nth_root_count", "is_nth_power", "nth_root", "valuation", "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "morita_gamma", "factorial_unit", "factorial_padic", "binomial_padic"};
     for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
-        char symbol[80]; (void)snprintf(symbol, sizeof(symbol), "xll_%s", names[i]);
-        if (GetProcAddress(dll, symbol) == NULL) { (void)printf("missing C export UDF rm_padic_%s\n", names[i]); check(0); }
-    } }
+        char symbol[80]; (void)snprintf(symbol, sizeof(symbol), "xll_%s", names[i]); if (GetProcAddress(dll, symbol) == NULL) { (void)printf("missing C export UDF rm_padic_%s\n", names[i]); check(0); } } }
 static size_t slots(char *field, uint64_t *out) {
-    if (strcmp(field, "-") == 0) { return 0; }
-    size_t n = 0; char *context = NULL;
-    for (const char *p = strtok_s(field, ",", &context); p != NULL && n < 2048; p = strtok_s(NULL, ",", &context)) {
-        char *end = NULL; out[n++] = strtoull(p, &end, 16); check(end != p && *end == '\0');
-    }
-    return n; }
+    if (strcmp(field, "-") == 0) { return 0; } size_t n = 0; char *context = NULL; for (const char *p = strtok_s(field, ",", &context); p != NULL && n < 2048; p = strtok_s(NULL, ",", &context)) {
+        char *end = NULL; out[n++] = strtoull(p, &end, 16); check(end != p && *end == '\0'); } return n; }
 static double floating(uint64_t bits) { double n = 0; memcpy(&n, &bits, sizeof(n)); return n; }
 static void num_cell(XLOPER12 *out, double n) { out->xltype = xltypeNum; out->val.num = n; }
 static void multi_cell(XLOPER12 *out, XLOPER12 *data, size_t n, size_t width) {
     out->xltype = xltypeMulti; out->val.array.lparray = data; out->val.array.rows = (int32_t)(n / width); out->val.array.columns = (int32_t)width; }
 static int signed_number(uint64_t lo, uint64_t hi, double *out) {
-    int64_t v = 0; memcpy(&v, &lo, sizeof(v));
-    if (hi == 0 && lo <= UINT64_C(9007199254740992)) { *out = (double)lo; return 1; }
-    if (hi == UINT64_MAX && v < 0 && v >= -INT64_C(9007199254740992)) { *out = (double)v; return 1; }
-    return 0; }
+    int64_t v = 0; memcpy(&v, &lo, sizeof(v)); if (hi == 0 && lo <= UINT64_C(9007199254740992)) { *out = (double)lo; return 1; } if (hi == UINT64_MAX && v < 0 && v >= -INT64_C(9007199254740992)) { *out = (double)v; return 1; } return 0; }
 static void uint_cell(XLOPER12 *cell, uint64_t n, XCHAR *buffer) {
-    if (n <= UINT64_C(9007199254740991)) { num_cell(cell, (double)n); return; }
-    char text[21]; int length = snprintf(text, sizeof(text), "%llu", (unsigned long long)n); check(length > 0 && length <= 20);
-    buffer[0] = (XCHAR)length; for (int j = 0; j < length; ++j) { buffer[j + 1] = (XCHAR)(unsigned char)text[j]; }
-    cell->xltype = xltypeStr; cell->val.str = buffer; }
+    if (n <= UINT64_C(9007199254740991)) { num_cell(cell, (double)n); return; } char text[21]; int length = snprintf(text, sizeof(text), "%llu", (unsigned long long)n); check(length > 0 && length <= 20); buffer[0] = (XCHAR)length; for (int j = 0; j < length; ++j) { buffer[j + 1] = (XCHAR)(unsigned char)text[j]; } cell->xltype = xltypeStr; cell->val.str = buffer; }
 static size_t decode_values(const uint64_t *bits, size_t n, XLOPER12 *out, XCHAR text[][21]) {
-    check(n % 4 == 0);
-    for (size_t i = 0; i + 3 < n; i += 4) {
-        uint_cell(&out[i], bits[i], text[i]); num_cell(&out[i + 1], floating(bits[i + 2]));
-        uint_cell(&out[i + 2], bits[i + 1], text[i + 2]); num_cell(&out[i + 3], floating(bits[i + 3]));
-    }
-    return n; }
+    check(n % 4 == 0); for (size_t i = 0; i + 3 < n; i += 4) {
+        uint_cell(&out[i], bits[i], text[i]); num_cell(&out[i + 1], floating(bits[i + 2])); uint_cell(&out[i + 2], bits[i + 1], text[i + 2]); num_cell(&out[i + 3], floating(bits[i + 3])); } return n; }
 static int scalar_bits(char kind, const uint64_t *bits, double *out) {
-    if (kind == 'j') { return signed_number(bits[0], bits[1], out); }
-    if (kind == 's') { *out = floating(bits[0]); return 1; }
-    if (kind == 'i' || kind == 'C') { int64_t v = 0; memcpy(&v, bits, sizeof(v)); *out = (double)v; return v >= -INT64_C(9007199254740992) && v <= INT64_C(9007199254740992); }
-    *out = (double)bits[0]; return bits[0] <= UINT64_C(9007199254740992); }
+    if (kind == 'j') { return signed_number(bits[0], bits[1], out); } if (kind == 's') { *out = floating(bits[0]); return 1; } if (kind == 'i' || kind == 'C') { int64_t v = 0; memcpy(&v, bits, sizeof(v)); *out = (double)v; return v >= -INT64_C(9007199254740992) && v <= INT64_C(9007199254740992); } *out = (double)bits[0]; return bits[0] <= UINT64_C(9007199254740992); }
 struct Decoder { const uint64_t *bits; size_t n; size_t pos; size_t used; XLOPER12 data[2048]; XCHAR text[2048][21]; };
 static int decode_arg(struct Decoder *d, char kind, XLOPER12 *out) {
-    size_t count = kind == 'v' ? 4 : 1; double value = 0;
-    if (kind == 'C' || kind == 'D' || kind == 'V') { count = d->n - d->pos; }
-    if (kind == 'j') { count = 2; }
-    if (count > d->n - d->pos) { check(0); return 0; }
-    const uint64_t *bits = d->bits + d->pos; XLOPER12 *data = d->data + d->used;
-    if (kind == 'v' || kind == 'V') {
-        (void)decode_values(bits, count, data, d->text + d->used); multi_cell(out, data, count, 4); d->used += count;
-    } else if (kind == 'C' || kind == 'D') {
-        for (size_t j = 0; j < count; ++j) { if (!scalar_bits(kind, bits + j, &value)) { return 0; } num_cell(&data[j], value); }
-        multi_cell(out, data, count, count == 0 ? 1 : count); d->used += count;
-    } else { if (!scalar_bits(kind, bits, &value)) { return 0; } num_cell(out, value); }
-    d->pos += count; return 1; }
+    size_t count = kind == 'v' ? 4 : 1; double value = 0; if (kind == 'C' || kind == 'D' || kind == 'V') { count = d->n - d->pos; } if (kind == 'j') { count = 2; } if (count > d->n - d->pos) { check(0); return 0; } const uint64_t *bits = d->bits + d->pos; XLOPER12 *data = d->data + d->used; if (kind == 'v' || kind == 'V') {
+        (void)decode_values(bits, count, data, d->text + d->used); multi_cell(out, data, count, 4); d->used += count; } else if (kind == 'C' || kind == 'D') {
+        for (size_t j = 0; j < count; ++j) { if (!scalar_bits(kind, bits + j, &value)) { return 0; } num_cell(&data[j], value); } multi_cell(out, data, count, count == 0 ? 1 : count); d->used += count; } else { if (!scalar_bits(kind, bits, &value)) { return 0; } num_cell(out, value); } d->pos += count; return 1; }
 /* Exempt precisely scalar integers outside [-2^53,2^53], independently of case names. */
 static int decode_args(const char *layout, const uint64_t *bits, size_t n, XLOPER12 *args) {
     struct Decoder d = {.bits = bits, .n = n};

@@ -175,8 +175,9 @@ static const char *const registration_rows[][9] = {
 static int register_one(XLOPER12 name, const char *const *texts) {
     XLOPER12 values[10] = {0}; XLOPER12 *args[10]; XLOPER12 registered = {0}; XCHAR buffers[9][256];
     values[0] = name; args[0] = &values[0];
-    for (size_t i = 0; i < 9; ++i) { size_t field = i == 2 ? 3 : i == 3 ? 2 : i; text_value(&values[i + 1], buffers[i], texts[field]); args[i + 1] = &values[i + 1]; }
-    values[5] = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
+    const size_t order[] = {0, 1, 3, 2, 4, 5, 6, 7, 8};
+    for (size_t i = 0; i < 9; ++i) { text_value(&values[i + 1], buffers[i], texts[order[i]]); }
+    values[5] = (XLOPER12){.val.num = 1, .xltype = xltypeNum}; for (size_t i = 1; i < 10; ++i) { args[i] = &values[i]; }
     return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype != xltypeErr; }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
