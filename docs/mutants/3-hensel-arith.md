@@ -77,3 +77,9 @@ The unrestricted command discovered 518 mutants and passed its unmutated baselin
 it was interrupted to keep within the session budget. The repeat restricts the
 mutation names to the 20 specified survivors, runs the full package tests, and
 uses two workers to obey the repository CPU limit. Results are recorded below.
+
+For modular helper replacements, the relevant caller is `src/roots.rs`'s
+`tonelli`: the nonresidue search and the inner repeated-squaring search have no
+explicit iteration cap and rely on correct modular powers and products. A helper
+mutation can remove those mathematical progress guarantees; a timeout there is
+not evidence that the helper itself contains a loop.
