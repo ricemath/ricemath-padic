@@ -7,7 +7,7 @@ functions: [mahler_evaluate]
 signatures: |
   pub fn mahler_evaluate(coeffs: &[Padic], x: u64) -> Result<Padic, Error>
 summary: "Evaluate a finite Mahler polynomial at one nonnegative integer argument"
-fixture: "proposed: generated mahler_evaluate rows; generator scope needs authorization"
+fixture: ../data/mahler_evaluate.tsv mahler_evaluate
 formula: >-
   f(x)=sum a_k*C(x,k), k=0..min(x,n-1). Compute exact nonnegative binomials
   in i128 by c_0=1 and c_(k+1)=c_k*(x-k)/(k+1), cancelling denominator factors

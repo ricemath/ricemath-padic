@@ -46,7 +46,7 @@ and tests. The top four drafts specify their bounded domains without further mat
 |---|---|---|---|---|---|
 | C1 Convenience | `truncate(x: &Padic, absolute_precision: i32) -> Result<Padic, Error>` | Callers comparing results need a shared absolute precision without rebuilding digits (R: spec/arith.yaml; D4.5). | R; B: Gouvea, unread, citation only. | O: residue reduction; S: digit prefix; X: none; P: idempotence and nested truncation. | 1 m; draft truncate.yaml; no new tool, lint checker, crate or research. |
 | C2 Convenience | `scale_p(x: &Padic, exponent: i32) -> Result<Padic, Error>` | Callers with a valuation shift avoid constructing an approximate power of p and losing digits (R: PLAN.md C1; spec/arith.yaml). | R; B: Gouvea, unread, citation only. | O: shift v and A; S: scaled exact fractions; X: none; P: inverse shifts, including zero bounds. | 1 m; draft scale_p.yaml; no new tool, lint checker, crate or research. |
-| C3 Convenience | `polynomial_value(coeffs: &[i64], x: &Padic) -> Result<Padic, Error>` | A caller with Hensel's coefficient slice can check the polynomial at a result without writing its own precision loop (R: spec/hensel.yaml). | R; B: Cohen, unread, citation only. | O: modular Horner; S: direct powers in fractions; X: none; P: constant/linear cases and certified roots. | 1-2 m; draft polynomial_value.yaml; no new tool or crate; retain bounded Z_p domain. |
+| A4 Adjacent | `polynomial_value(coeffs: &[i64], x: &Padic) -> Result<Padic, Error>` | A caller with Hensel's coefficient slice can check the polynomial at a result without writing its own precision loop (R: spec/hensel.yaml). | R; B: Cohen, unread, citation only. | O: modular Horner; S: direct powers in fractions; X: none; P: constant/linear cases and certified roots. | DISC-7 owner; 1-2 m; draft polynomial_value.yaml; no new tool or crate; retain bounded Z_p domain. |
 | C4 Convenience | `mahler_evaluate(coeffs: &[Padic], x: u64) -> Result<Padic, Error>` | A caller with Mahler coefficients wants one integer argument rather than all consecutive values (R: spec/mahler.yaml). | R; B: Robert, unread, citation only. | O: binomial sum; S: repeated differences at small x; X: none; P: agreement with mahler_values. | 1-2 m; draft mahler_evaluate.yaml; checked binomial intermediates; no new tool, lint checker or crate. |
 | C5 Convenience | `batch_inverse(xs: &[Padic], out: &mut [Padic]) -> Result<usize, Error>` | A caller with many values can use one checked slice API (R: spec/arith.yaml inverse; frequent batch use is an inference). | R; B: Cohen, unread, citation only. | O: per-entry modular inversion; S: Euclid; X: mod_inverse via existing spec route; P: each product is one to common precision. | 1-2 m; decide scalar loop versus shared inversion, maximum length, zero and partial-output policy; no new dependency or checker. |
 | C6 Convenience | `nth_roots(x: &Padic, n: u64, out: &mut [Padic]) -> Result<usize, Error>` | Callers need every branch rather than the selected nth_root (R: spec/nth_root.yaml). | R; B: Robert, unread, citation only. | O: torsion multiplication; S: small-modulus enumeration; X: nthroot_mod only after domain check; P: count and powers. | 2 m; keep n coprime to p; decide order, capacity and p cap; research branch precision at p=2; no new crate/checker. |
@@ -70,7 +70,7 @@ separate authorized task when pinned, licence-approved documentation is availabl
 For each function, add **1-2 m per surface** for C, wasm, Go pure, Go cgo and ctypes: **5-10 m**
 above the core estimate, covering public signature, errors, generated declarations as applicable,
 exact fixture replay, edge tests and documentation. Thus C1/C2 cost **6-11 m** each across the
-present five done-bar surfaces; C3/C4 cost **6-12 m**. Do not hide this work in one core row.
+present five done-bar surfaces; A4/C4 cost **6-12 m**. Do not hide this work in one core row.
 Pyo3 is absent per D5: add **2-3 m** to establish its surface plus **1-2 m per function** if selected;
 it requires a separate owner dependency decision, and is not silently part of the current done bar.
 Perl, MATLAB, Excel and XLL exist outside D5's five surfaces: reserve another **1-2 m per function
@@ -81,8 +81,8 @@ Every future core row needs an explicit exception to the current row file set fo
 and fixture changes, and seed-module access for C2; no such edits are authorized by these drafts.
 Tests must use generated exact equality, start by failing before implementation, and finish under
 one minute each. No Petri change, whole-board read, runtime logfile read, new dependency or state
-file is part of this proposal. C1-C4 tests and Given/When/Then cases are named in their drafts.
-The fixed toolchain/lint gates suffice for C1-C4; no new tool or lint checker is proposed.
+file is part of this proposal. The four drafts name their tests and Given/When/Then cases.
+The fixed toolchain/lint gates suffice for the four drafted candidates; no new tool or lint checker is proposed.
 The release done bar D1-D7 applies to future delivery, not just presence of these draft files.
 
 Gate environment: the packet's temporary directory inside the checkout conflicts with the
@@ -95,7 +95,7 @@ cache for a full rerun; do not change the package test or the package-output gua
 
 1. **C1 truncate** — [draft](proposed/truncate.yaml); approve name and absolute-precision rejection policy.
 2. **C2 scale_p** — [draft](proposed/scale_p.yaml); approve seed-module scope and checked zero-bound shifts.
-3. **C3 polynomial_value** — [draft](proposed/polynomial_value.yaml); approve integral argument domain and common absolute output cap.
+3. **A4 polynomial_value** — [draft](proposed/polynomial_value.yaml); approve integral argument domain and common absolute output cap.
 4. **C4 mahler_evaluate** — [draft](proposed/mahler_evaluate.yaml); approve u64 argument and checked i128 binomial cap.
 5. **C5 batch_inverse** — choose zero, length, output-on-error and scalar-loop policy before drafting.
 6. **C6 nth_roots** — settle deterministic ordering, p=2 precision, capacity and branch-count cap.
