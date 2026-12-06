@@ -358,3 +358,41 @@ fn null_arrays() {
     null_array!("out",5; (vec![VALUE],99); |o,d| rm_padic_simple_roots(5,c.as_ptr(),c.len(),2,ptr::null_mut(),0,&raw mut o.1,d));
 }
 }
+
+#[cfg(test)]
+mod oracle_replay {
+    use ricemath_padic_capi::*;
+
+    // Given generated oracle rows, when each C export runs, then exact results agree.
+    macro_rules! oracle_tests {
+        ($file:literal; $($name:ident),+ $(,)?) => {$ (
+            #[test]
+            fn $name() {
+                let mut count = 0;
+                for line in include_str!(concat!("../../tests/data/", $file, ".tsv"))
+                    .lines().filter(|line| !line.starts_with('#'))
+                {
+                    let fields: Vec<_> = line.split('\t').collect();
+                    if fields[0] == stringify!($name) {
+                        run(&fields);
+                        count += 1;
+                    }
+                }
+                assert!(count > 0, "no oracle rows for {}", stringify!($name));
+            }
+        )+};
+    }
+    oracle_tests!("factorial"; factorial_unit, factorial_padic, binomial_padic);
+    oracle_tests!("unit_power"; principal_unit, unit_power, principal_root, nth_root_count);
+    oracle_tests!("nth_root"; nth_root, is_nth_power);
+    oracle_tests!("hilbert"; hilbert_symbol, square_class);
+    oracle_tests!("quadratic_form"; form_discriminant, hasse_invariant, is_isotropic);
+    oracle_tests!("mahler"; mahler_coefficients, mahler_values);
+    oracle_tests!("general_hensel"; hensel_lift_general);
+    oracle_tests!("newton"; newton_polygon, root_valuations);
+    oracle_tests!("roots_in_zp"; roots_in_zp);
+
+    fn run(fields: &[&str]) {
+        panic!("missing C oracle replay for {}", fields[0]);
+    }
+}
