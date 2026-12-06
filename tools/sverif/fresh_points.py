@@ -9,6 +9,9 @@ import argparse
 import datetime as dt
 import importlib.metadata
 import importlib.util
+import math
+import platform
+from itertools import combinations
 import sys
 from pathlib import Path
 
@@ -19,6 +22,20 @@ _SPEC = importlib.util.spec_from_file_location(
 formulas = importlib.util.module_from_spec(_SPEC)
 sys.modules["formulas"] = formulas
 _SPEC.loader.exec_module(formulas)
+
+
+def load_oracle(name: str) -> object:
+    """Load an existing independent oracle without running its writer."""
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools/oracle" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+MAHLER = load_oracle("gen_mahler")
+GENERAL = load_oracle("gen_general_hensel")
+NTH = load_oracle("gen_nth_root")
+FORMS = load_oracle("gen_quadratic_form")
 
 PRIMES = [2, 3, 5, 7, 13, 101, 65537]
 BIG = max(
@@ -82,6 +99,8 @@ def show(x: tuple) -> str:
 
 def fmt(value: object) -> str:
     """Format an oracle result as a field."""
+    if isinstance(value, list):
+        return ";".join(fmt(x) for x in value) or "-"
     if isinstance(value, bool):
         return str(int(value))
     if isinstance(value, tuple) and len(value) == 2:
@@ -104,13 +123,28 @@ def draw_padic(rng: Rng, p: int) -> tuple:
 
 
 def fixture_keys() -> set:
-    """Return the (function, p, args) keys of the fixtures."""
+    """Return fixture keys, including the additional data files."""
     keys = set()
     text = (ROOT / "tests" / "fixtures" / "exact.tsv").read_text(encoding="utf-8")
     for line in text.splitlines():
         if not line.startswith("#"):
             f = line.split("\t")
             keys.add((f[0], f[2], f[3]))
+    for path in (ROOT / "tests/data").glob("*.tsv"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("#") or line.startswith("function"):
+                continue
+            f = line.split("\t")
+            if path.stem == "nth_root":
+                args = f[4] if f[0] == "nth_root_count" else f"{f[3]};{f[4]}"
+                keys.add((f[0], f[2], args))
+            elif path.stem == "general_hensel":
+                keys.add((f[0], f[2], ";".join([f[3].replace(";", ","), *f[4:7]])))
+            elif path.stem == "quadratic_form":
+                args = ",".join(x.split("@")[0] for x in f[2].split(";"))
+                keys.add((f[0], f[1], args))
+            elif path.stem == "mahler":
+                keys.add((f[0], f[2], f"{f[3].replace(';', ',')};{f[4]}"))
     return keys
 
 
@@ -178,6 +212,92 @@ def padic_points(rng: Rng, p: int, add: object) -> None:
     add("teichmuller", p, [p, 2], (formulas.teichmuller, None))
 
 
+def encode_arg(value: object) -> str:
+    """Separate list items by commas and function arguments by semicolons."""
+    if isinstance(value, list):
+        return ",".join(encode_arg(x) for x in value) or "-"
+    return show(value) if isinstance(value, tuple) else str(value)
+
+
+def general(p: int, c: list, a: int, k: int, r: int) -> tuple:
+    """Use exact Newton checked against independent digit refinement."""
+    error, residue = GENERAL.reference(p, c, a, k, r)
+    if error != "-":
+        raise formulas.Fail(error)
+    return formulas.normalized(p, 0, int(residue), r)
+
+
+def nth(p: int, x: tuple, n: int) -> tuple:
+    """Use decomposition checked by exhaustive roots, without Rust calls."""
+    error, result = NTH.evaluate(p, *x, n)
+    if error != "-":
+        raise formulas.Fail(error)
+    return tuple(map(int, result.split(":")))
+
+
+def nth_test(p: int, x: tuple, n: int) -> bool:
+    """Turn only a missing root into false."""
+    try:
+        nth(p, x, n)
+    except formulas.Fail as error:
+        if error.kind != "NoValue":
+            raise
+        return False
+    return True
+
+
+def form(p: int, xs: list, name: str) -> object:
+    """Evaluate determinant, Hasse and dimension rules; certify small forms by lifting."""
+    diag = tuple(u * p**v for v, u, _r in xs)
+    d = FORMS.square_class(math.prod(diag), p)
+    eps = math.prod(FORMS.hilbert(a, b, p) for a, b in combinations(diag, 2))
+    n = len(diag)
+    iso = (False if n == 1 else d == FORMS.square_class(-1, p) if n == 2
+           else FORMS.hilbert(-1, -d, p) == eps if n == 3
+           else d != 1 or eps == FORMS.hilbert(-1, -1, p) if n == 4 else True)
+    if n <= 3:
+        independent = FORMS.brute(diag, p)
+        assert independent is not None and iso == independent
+    else:
+        assert diag[0] == -diag[1] and iso
+    return {"form_discriminant": d, "hasse_invariant": eps, "is_isotropic": iso}[name]
+
+
+def extended_points(rng: Rng, add: object) -> None:
+    """Draw all requested families, including variable dimensions and precisions."""
+    for p in (2, 3, 5, 7):
+        for _ in range(12):
+            a = rng.between(1, p - 1)
+            c = [-a - p * rng.between(10, 1000), 1]
+            r = rng.between(2, 6)
+            add("roots_mod_p", p, [c, 1], (formulas.roots_mod_p, None))
+            add("hensel_lift", p, [c, a, r], (formulas.hensel_lift, formulas.lift_s))
+            add("simple_roots", p, [c, r, 1], (formulas.simple_roots, None))
+            add("hensel_lift_general", p, [[p*x for x in c], a, 1, r], (general, None))
+            xs = [draw_padic(rng, p) for _ in range(rng.between(1, 12))]
+            for name, forward in (("mahler_coefficients", True), ("mahler_values", False)):
+                add(name, p, [xs, len(xs)], (
+                    lambda q, ys, _size, f=forward: MAHLER.route_o(q, ys, forward=f),
+                    lambda q, ys, _size, f=forward: MAHLER.route_s(q, ys, forward=f)))
+            n = rng.pick([t for t in range(1, 12) if t % p])
+            x = (n * rng.between(-2, 2), rng.between(1, p**r - 1), r)
+            if x[1] % p:
+                for name, route in (("nth_root", nth), ("is_nth_power", nth_test)):
+                    add(name, p, [x, n], (route, None))
+            for n in range(1, 12):
+                if n % p:
+                    add("nth_root_count", p, [n], (lambda q, e: math.gcd(e, q-1), None))
+    for p in (2, 3):
+        for n in range(1, 9):
+            for _ in range(3):
+                diag = [rng.between(1, 50) * rng.pick([-1, 1]) for _ in range(n)]
+                if n >= 4:
+                    diag[1] = -diag[0]
+                xs = [formulas.from_integer(p, x, 8) for x in diag]
+                for name in ("form_discriminant", "hasse_invariant", "is_isotropic"):
+                    add(name, p, [xs], (lambda q, ys, f=name: form(q, ys, f), None))
+
+
 def points(seed: int) -> list:
     """Return the rows (function, p, args, error, o)."""
     rng = Rng(seed)
@@ -188,7 +308,7 @@ def points(seed: int) -> list:
         key = (
             name,
             str(p),
-            ";".join(str(a) if not isinstance(a, tuple) else show(a) for a in args),
+            ";".join(encode_arg(a) for a in args),
         )
         if key in seen:
             return
@@ -204,6 +324,7 @@ def points(seed: int) -> list:
         if p != BIG:
             for _ in range(5):
                 padic_points(rng, p, add)
+    extended_points(rng, add)
     return rows
 
 
@@ -222,7 +343,7 @@ def main() -> None:
     date = dt.datetime.now(tz=dt.UTC).date().isoformat()
     rows = points(a.seed)
     lines = [
-        f"# generator: tools/sverif/fresh_points.py {date} mpmath {mp} upstream {up}",
+        f"# generator: tools/sverif/fresh_points.py v2 {date} Python {platform.python_version()} mpmath {mp} upstream {up} seed {a.seed}",
         "# columns as tests/fixtures/exact.tsv; x is '-' (no upstream route); values are exact",
         "function\tcase\tp\targs\terror\to\tx",
     ]
