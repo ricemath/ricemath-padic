@@ -68,84 +68,48 @@ static int decode_args(const char *layout, const uint64_t *bits, size_t n, XLOPE
     for (size_t i = 0; layout[i] != '\0'; ++i) { if (!decode_arg(&storage, layout[i], &args[i])) { return 0; } }
     check(storage.pos == n); return storage.pos == n;
 }
-static XLOPER12 *invoke_BINARY(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0], &args[1]); }
-static XLOPER12 *invoke_UNARY(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0]); }
-static XLOPER12 *invoke_S2(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0], args[1].val.num); }
-static XLOPER12 *invoke_S3(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
-static XLOPER12 *invoke_S4(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num, args[3].val.num); }
-static XLOPER12 *invoke_S5(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0]); }
-static XLOPER12 *invoke_S6(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, args[1].val.num, &args[2]); }
-static XLOPER12 *invoke_S7(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0]); }
-static XLOPER12 *invoke_S8(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0]); }
-static XLOPER12 *invoke_S9(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, &args[1]); }
-static XLOPER12 *invoke_S10(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *, double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, &args[1], args[2].val.num, args[3].val.num); }
-static XLOPER12 *invoke_S11(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *, double, double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, &args[1], args[2].val.num, args[3].val.num, args[4].val.num); }
-static XLOPER12 *invoke_S12(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, &args[1], args[2].val.num); }
-static XLOPER12 *invoke_S13(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, &args[1]); }
-static XLOPER12 *invoke_S14(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, &args[1]); }
-static XLOPER12 *invoke_S15(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0]); }
-static XLOPER12 *invoke_S16(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
-static XLOPER12 *invoke_S17(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0], &args[1]); }
-static XLOPER12 *invoke_S18(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0]); }
-static XLOPER12 *invoke_S19(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0]); }
-static XLOPER12 *invoke_S20(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0]); }
-static XLOPER12 *invoke_S21(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0], args[1].val.num); }
-static XLOPER12 *invoke_S22(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, args[1].val.num); }
-static XLOPER12 *invoke_S23(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double); Call call; memcpy(&call, &address, sizeof(call)); return call(&args[0], args[1].val.num); }
-static XLOPER12 *invoke_S24(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, args[1].val.num); }
-static XLOPER12 *invoke_S25(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
-static XLOPER12 *invoke_S26(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
-static XLOPER12 *invoke_S27(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
-static XLOPER12 *invoke_S28(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double, double); Call call; memcpy(&call, &address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num, args[3].val.num); }
+static XLOPER12 *invoke_BINARY(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0], &args[1]); }
+static XLOPER12 *invoke_UNARY(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0]); }
+static XLOPER12 *invoke_S2(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0], args[1].val.num); }
+static XLOPER12 *invoke_S3(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
+static XLOPER12 *invoke_S4(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num, args[3].val.num); }
+static XLOPER12 *invoke_S5(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0]); }
+static XLOPER12 *invoke_S6(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, &args[2]); }
+static XLOPER12 *invoke_S7(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0]); }
+static XLOPER12 *invoke_S8(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0]); }
+static XLOPER12 *invoke_S9(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, &args[1]); }
+static XLOPER12 *invoke_S10(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, &args[1], args[2].val.num, args[3].val.num); }
+static XLOPER12 *invoke_S11(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *, double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, &args[1], args[2].val.num, args[3].val.num, args[4].val.num); }
+static XLOPER12 *invoke_S12(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, &args[1], args[2].val.num); }
+static XLOPER12 *invoke_S13(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, &args[1]); }
+static XLOPER12 *invoke_S14(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, &args[1]); }
+static XLOPER12 *invoke_S15(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0]); }
+static XLOPER12 *invoke_S16(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
+static XLOPER12 *invoke_S17(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0], &args[1]); }
+static XLOPER12 *invoke_S18(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0]); }
+static XLOPER12 *invoke_S19(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0]); }
+static XLOPER12 *invoke_S20(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0]); }
+static XLOPER12 *invoke_S21(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0], args[1].val.num); }
+static XLOPER12 *invoke_S22(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num); }
+static XLOPER12 *invoke_S23(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(&args[0], args[1].val.num); }
+static XLOPER12 *invoke_S24(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num); }
+static XLOPER12 *invoke_S25(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
+static XLOPER12 *invoke_S26(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
+static XLOPER12 *invoke_S27(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num); }
+static XLOPER12 *invoke_S28(FARPROC address, XLOPER12 *args) { typedef XLOPER12 *(WINAPI *Call)(double, double, double, double); Call call; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call(args[0].val.num, args[1].val.num, args[2].val.num, args[3].val.num); }
 static const struct { const char *name; const char *layout; char output; } replay_functions[] = {
-    {"add", "vv", 'v'},
-    {"sub", "vv", 'v'},
-    {"mul", "vv", 'v'},
-    {"div", "vv", 'v'},
-    {"neg", "v", 'v'},
-    {"inverse", "v", 'v'},
-    {"log", "v", 'v'},
-    {"exp", "v", 'v'},
-    {"morita_gamma", "v", 'v'},
-    {"sqrt", "v", 'v'},
-    {"pow", "vi", 'v'},
-    {"is_square", "v", 'b'},
-    {"teichmuller", "uus", 'v'},
-    {"from_integer", "ujs", 'v'},
-    {"from_rational", "ujjs", 'v'},
-    {"new", "", 0},
-    {"zero", "", 0},
-    {"valuation", "uj", 's'},
-    {"rational_valuation", "ujj", 'b'},
-    {"factorial_valuation", "uu", 'u'},
-    {"binomial_valuation", "uuu", 'u'},
-    {"padic_abs", "ujj", 'J'},
-    {"digits", "v", 'D'},
-    {"from_digits", "uiD", 'v'},
-    {"to_rational", "v", 'J'},
-    {"roots_mod_p", "uC", 'D'},
-    {"hensel_lift", "uusC", 'v'},
-    {"simple_roots", "usC", 'V'},
-    {"mahler_coefficients", "V", 'V'},
-    {"mahler_values", "V", 'V'},
-    {"hensel_lift_general", "uussC", 'v'},
-    {"newton_polygon", "uC", 'N'},
-    {"root_valuations", "uC", 'R'},
-    {"roots_in_zp", "usC", 'V'},
-    {"factorial_unit", "uus", 'v'},
-    {"factorial_padic", "uus", 'v'},
-    {"binomial_padic", "uuus", 'v'},
-    {"principal_unit", "v", 'v'},
-    {"unit_power", "vv", 'v'},
-    {"principal_root", "vu", 'v'},
-    {"nth_root_count", "uu", 'u'},
-    {"is_nth_power", "vu", 'b'},
-    {"nth_root", "vu", 'v'},
-    {"hilbert_symbol", "vv", 'b'},
-    {"square_class", "v", 'j'},
-    {"form_discriminant", "V", 'j'},
-    {"hasse_invariant", "V", 'b'},
-    {"is_isotropic", "V", 'b'},
+{"add", "vv", 'v'}, {"sub", "vv", 'v'}, {"mul", "vv", 'v'}, {"div", "vv", 'v'},
+{"neg", "v", 'v'}, {"inverse", "v", 'v'}, {"log", "v", 'v'}, {"exp", "v", 'v'},
+{"morita_gamma", "v", 'v'}, {"sqrt", "v", 'v'}, {"pow", "vi", 'v'}, {"is_square", "v", 'b'},
+{"teichmuller", "uus", 'v'}, {"from_integer", "ujs", 'v'}, {"from_rational", "ujjs", 'v'}, {"new", "", 0},
+{"zero", "", 0}, {"valuation", "uj", 's'}, {"rational_valuation", "ujj", 'b'}, {"factorial_valuation", "uu", 'u'},
+{"binomial_valuation", "uuu", 'u'}, {"padic_abs", "ujj", 'J'}, {"digits", "v", 'D'}, {"from_digits", "uiD", 'v'},
+{"to_rational", "v", 'J'}, {"roots_mod_p", "uC", 'D'}, {"hensel_lift", "uusC", 'v'}, {"simple_roots", "usC", 'V'},
+{"mahler_coefficients", "V", 'V'}, {"mahler_values", "V", 'V'}, {"hensel_lift_general", "uussC", 'v'}, {"newton_polygon", "uC", 'N'},
+{"root_valuations", "uC", 'R'}, {"roots_in_zp", "usC", 'V'}, {"factorial_unit", "uus", 'v'}, {"factorial_padic", "uus", 'v'},
+{"binomial_padic", "uuus", 'v'}, {"principal_unit", "v", 'v'}, {"unit_power", "vv", 'v'}, {"principal_root", "vu", 'v'},
+{"nth_root_count", "uu", 'u'}, {"is_nth_power", "vu", 'b'}, {"nth_root", "vu", 'v'}, {"hilbert_symbol", "vv", 'b'},
+{"square_class", "v", 'j'}, {"form_discriminant", "V", 'j'}, {"hasse_invariant", "V", 'b'}, {"is_isotropic", "V", 'b'},
 };
 static const struct { const char *name; XLOPER12 *(*call)(FARPROC, XLOPER12 *); } invocations[] = {
 #define UDF(c, id, shape, help) {#c, invoke_##shape},
