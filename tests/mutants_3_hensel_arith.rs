@@ -2,15 +2,18 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_padic::{Error, Padic, add, from_integer, mul, pow, to_rational};
 use ricemath_padic::hensel::{hensel_lift, hensel_lift_general};
+use ricemath_padic::{Error, Padic, add, from_integer, mul, pow, to_rational};
 
 #[test]
 fn reconstruction_requires_a_nonzero_uniqueness_bound() {
     // Modulo 2 the specified bound is floor(sqrt((2 - 1)/2)) = 0.
     // No fraction with a positive denominator can lie within that bound.
     let one_digit = Padic::new(2, 0, 1, 1).unwrap();
-    assert!(matches!(to_rational(&one_digit), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        to_rational(&one_digit),
+        Err(Error::NoValue { .. })
+    ));
     assert_eq!(to_rational(&Padic::new(2, 0, 1, 2).unwrap()), Ok((1, 1)));
 }
 
