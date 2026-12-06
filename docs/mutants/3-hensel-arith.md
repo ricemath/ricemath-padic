@@ -74,9 +74,13 @@ The original algorithms terminate; no production defect was found.
 ## Validation
 
 The unrestricted command discovered 518 mutants and passed its unmutated baseline;
-it was interrupted to keep within the session budget. The repeat restricts the
-mutation names to the 20 specified survivors, runs the full package tests, and
-uses two workers to obey the repository CPU limit. Results are recorded below.
+it was interrupted to keep within the session budget. The final repeat restricts the
+mutation names to the 20 specified survivors and runs
+`--test mutants_3_hensel_arith`, while the gate checks the full workspace.
+It uses two workers, an explicit 120-second timeout, and a process-local
+`TMPDIR` under `target/tmp` because the system temporary volume filled up.
+Earlier interrupted, timed-out, or space-failed passes are not kill evidence.
+Results are recorded below.
 
 For modular helper replacements, the relevant caller is `src/roots.rs`'s
 `tonelli`: the nonresidue search and the inner repeated-squaring search have no
