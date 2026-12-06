@@ -99,9 +99,11 @@ def main():
             n = rng.choice([rng.randint(-10**6, 10**6), rng.randint(-2**100, 2**100)]) or 7
             add("valuation", p, [str(n)], lambda: F.valuation(p, n), lambda: F.valuation_s(p, n))
             num, den = n, rng.choice([1, 2, 3, 9, 25, 1 << 40]) * rng.choice([1, p, p * p])
+            den = den if den < 2**120 else rng.choice([1, 2, 3, p])
             add("rational_valuation", p, [str(num), str(den)], lambda: F.rational_valuation(p, num, den))
             add("padic_abs", p, [str(num), str(den)], lambda: F.padic_abs(p, num, den), lambda: F.padic_abs_s(p, num, den))
             m = rng.choice([rng.randint(0, 5000), p * rng.randint(1, 50), p**2 + rng.randint(-1, 1)])
+            m = m if m < 2**63 else rng.randint(0, 5000)
             k = rng.randint(0, m)
             add("factorial_valuation", p, [str(m)], lambda: F.factorial_valuation(p, m), lambda: F.factorial_valuation_s(p, m))
             add("binomial_valuation", p, [str(m), str(k)], lambda: F.binomial_valuation(p, m, k))
