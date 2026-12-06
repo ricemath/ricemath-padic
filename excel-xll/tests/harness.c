@@ -25,19 +25,18 @@ static int text_is(const XLOPER12 *value, const char *text) {
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;
 }
-static int register_row(XLOPER12 *out, XLOPER12 **args) {
-    {
-        unsigned index = 0;
-#define UDF(c, id, shape, help) \
-        if (text_is(args[1], "xll_" #c)) { \
-            check((registrations & (UINT64_C(1) << index)) == 0); registrations |= UINT64_C(1) << index; \
-            check(text_is(args[2], shape##_TYPE)); check(text_is(args[3], "PADIC." #id)); \
-            check(text_is(args[4], shape##_ARGS)); check(args[5]->xltype == xltypeNum && args[5]->val.num == 1); \
-            check(text_is(args[6], "ricemath padic")); check(text_is(args[9], help)); \
-            out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess; } ++index;
+static const char *const expected_rows[][5] = {
+#define UDF(c, id, shape, help) {"xll_" #c, shape##_TYPE, "PADIC." #id, shape##_ARGS, help},
 #include "udf_list.h"
 #undef UDF
-        (void)index;
+};
+static int register_row(XLOPER12 *out, XLOPER12 **args) {
+    for (size_t i = 0; i < sizeof(expected_rows) / sizeof(*expected_rows); ++i) {
+        if (!text_is(args[1], expected_rows[i][0])) { continue; }
+        uint64_t bit = UINT64_C(1) << i; check((registrations & bit) == 0); registrations |= bit;
+        for (size_t j = 1; j < 4; ++j) { check(text_is(args[j + 1], expected_rows[i][j])); }
+        check(args[5]->xltype == xltypeNum && args[5]->val.num == 1); check(text_is(args[6], "ricemath padic")); check(text_is(args[9], expected_rows[i][4]));
+        out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;
     }
     ++failures; return 1;
 }
