@@ -89,10 +89,7 @@ func PrincipalUnit(x *Padic) (Padic, error) {
 			value = m - u
 		}
 	} else {
-		w, err := Teichmuller(p, u%p, r)
-		if err != nil {
-			return Padic{}, err
-		}
+		w, _ := Teichmuller(p, u%p, r)
 		inv, _ := invMod(w.Unit(), m)
 		value = mulMod(u, inv, m)
 	}
@@ -183,10 +180,7 @@ func NthRoot(x *Padic, n uint64) (Padic, error) {
 	}
 	p, r := x.Prime(), x.Precision()
 	m, _ := primePower(p, r)
-	principal, err := PrincipalUnit(x)
-	if err != nil {
-		return Padic{}, err
-	}
+	principal, _ := PrincipalUnit(x)
 	torsion := uint64(1)
 	if p == 2 {
 		if r != 1 && x.Unit()%4 != 1 {
@@ -200,16 +194,10 @@ func NthRoot(x *Padic, n uint64) (Padic, error) {
 		if b == p {
 			return Padic{}, &NoValueError{Reason: "no root residue exists"}
 		}
-		w, err := Teichmuller(p, b, r)
-		if err != nil {
-			return Padic{}, err
-		}
+		w, _ := Teichmuller(p, b, r)
 		torsion = w.Unit()
 	}
-	root, err := PrincipalRoot(&principal, n)
-	if err != nil {
-		return Padic{}, err
-	}
+	root, _ := PrincipalRoot(&principal, n)
 	v := new(big.Int).Quo(big.NewInt(int64(x.val)), new(big.Int).SetUint64(n)).Int64()
 	return normalized(p, v, mulMod(torsion, root.Unit(), m), r)
 }

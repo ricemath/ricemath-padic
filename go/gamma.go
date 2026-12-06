@@ -90,14 +90,8 @@ func BinomialPadic(p, n, k uint64, prec uint32) (Padic, error) {
 		return Padic{}, &NoValueError{Reason: "binomial valuation exceeds 2^30"}
 	}
 	// The numerator already validated p and prec; every factorial unit is invertible.
-	a, err := FactorialUnit(p, k, prec)
-	if err != nil {
-		return Padic{}, err
-	}
-	b, err := FactorialUnit(p, n-k, prec)
-	if err != nil {
-		return Padic{}, err
-	}
+	a, _ := FactorialUnit(p, k, prec)
+	b, _ := FactorialUnit(p, n-k, prec)
 	inv, _ := invMod(mulMod(a.Unit(), b.Unit(), m), m)
 	return normalized(p, int64(val), mulMod(numerator.Unit(), inv, m), prec)
 }
