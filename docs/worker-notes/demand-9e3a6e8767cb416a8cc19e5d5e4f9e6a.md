@@ -24,3 +24,4 @@ The Excel Node suite completed with zero failures and the add-in build passed. X
 The gate passed through XLL static analysis, then Wine failed to create its runtime directory in read-only /run/user/1000. I will also set XDG_RUNTIME_DIR to target/tool-runtime and rerun the unchanged gate; this is an environment restriction, not a test assertion failure.
 The final gate rerun has writable cache and runtime directories. The code diff remains the six error checks in logexp.go/gamma.go, signatures and arithmetic unchanged, with no fixture or baseline edits.
 The final rerun passed fixture integrity, Clippy, lint-standard and format checks and is running Rust tests. No repository configuration changed for either environment workaround.
+Rust workspace and validation-report checks passed again. The final gate continues through no_std and the bindings; the completed source changes are unchanged.
