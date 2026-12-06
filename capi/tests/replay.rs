@@ -474,12 +474,8 @@ fn null_arrays() {
         fn error_kind_name() {
             for (kind, name) in error_kinds().into_iter().chain([(99, "unknown")]) {
                 // SAFETY: The API returns a static NUL-terminated string for every code.
-                assert_eq!(
-                    unsafe { CStr::from_ptr(rm_padic_error_kind_name(kind)) }
-                        .to_str()
-                        .unwrap(),
-                    name
-                );
+                let actual = unsafe { CStr::from_ptr(rm_padic_error_kind_name(kind)) };
+                assert_eq!(actual.to_str().unwrap(), name);
             }
         }
 
@@ -577,12 +573,8 @@ fn null_arrays() {
                         assert_eq!(d.code, code);
                         if let Some(field) = error.strip_prefix("InvalidInput:") {
                             // SAFETY: The C detail field is a live, NUL-terminated array.
-                            assert_eq!(
-                                unsafe { CStr::from_ptr(d.field.as_ptr()) }
-                                    .to_str()
-                                    .unwrap(),
-                                field
-                            );
+                            let actual = unsafe { CStr::from_ptr(d.field.as_ptr()) };
+                            assert_eq!(actual.to_str().unwrap(), field);
                         }
                     }
                 }
