@@ -50,7 +50,7 @@ func FromDigits(p uint64, val int32, digits []uint64) (Padic, error) {
 // digits. Zero returns 0/1. NoValueError reports no reduced fraction within
 // the bound, or a prime power, numerator or denominator outside signed i128.
 // The returned integers are independently owned.
-func ToRational(x *Padic) (*big.Int, *big.Int, error) {
+func ToRational(x *Padic) (num, den *big.Int, err error) {
 	if x.IsZero() {
 		return big.NewInt(0), big.NewInt(1), nil
 	}

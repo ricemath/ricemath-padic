@@ -31,8 +31,7 @@ func reducePolynomial(c []int64, m uint64) [33]uint64 {
 	return reduced
 }
 
-func evaluatePolynomial(c *[33]uint64, x, m uint64) (uint64, uint64) {
-	var value, derivative uint64
+func evaluatePolynomial(c *[33]uint64, x, m uint64) (value, derivative uint64) {
 	for i := len(c) - 1; i >= 0; i-- {
 		derivative = (mulMod(derivative, x, m) + value) % m
 		value = (mulMod(value, x, m) + c[i]) % m

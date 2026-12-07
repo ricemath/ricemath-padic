@@ -11,7 +11,7 @@ import (
 func TestFactorialUnitFactorialPadicBinomialPadicPrincipalUnitUnitPowerPrincipalRootNthRootIsNthPowerReplay(t *testing.T) {
 	for file, rows := range map[string]int{"nth_root": 63, "unit_power": 441, "factorial": 617} {
 		table := fixtureValue(fixture.Read("../tests/data/" + file + ".tsv"))
-		errors := 0
+		errorRows := 0
 		for _, a := range table.Rows {
 			p, args := parseUint(a[2]), a[3:5]
 			switch {
@@ -27,13 +27,13 @@ func TestFactorialUnitFactorialPadicBinomialPadicPrincipalUnitUnitPowerPrincipal
 			}
 			got, err := evaluate(a[0], p, args)
 			if a[5] != "-" {
-				errors++
+				errorRows++
 				convertCheck(t, errorOK(a[5], err), a)
 			} else {
 				convertCheck(t, err == nil && len(got) == 1 && got[0] == a[6], a)
 			}
 		}
-		t.Logf("%s.tsv: rows=%d errors=%d", file, len(table.Rows), errors)
+		t.Logf("%s.tsv: rows=%d errors=%d", file, len(table.Rows), errorRows)
 		convertCheck(t, len(table.Rows) == rows, file)
 	}
 }
