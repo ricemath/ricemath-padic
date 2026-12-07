@@ -328,6 +328,82 @@ test('a pinned uses line passes the workflow pin check', async () => {
   }
 });
 
+function packageList() {
+  return new Promise((resolve, reject) => {
+    execFile('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+      cwd: repoRoot, encoding: 'utf8', timeout: 30000,
+    }, (err, stdout) => (err ? reject(err) : resolve(stdout)));
+  });
+}
+
+async function checkCratePackage(list, exitCode = 0) {
+  const step = stepBodies(fs.readFileSync(gatePath, 'utf8'))
+    .find(({ name }) => name === 'crates.io package: file list and size');
+  assert.ok(step, 'crates.io package gate step exists');
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-crate-'));
+  try {
+    fs.writeFileSync(path.join(bin, 'list.txt'), list);
+    writeExe(bin, 'cargo', `#!/bin/sh\ncat '${path.join(bin, 'list.txt')}'\nexit ${exitCode}\n`);
+    return await new Promise((resolve) => {
+      execFile('/bin/bash', ['-euc', step.body], {
+        cwd: repoRoot, encoding: 'utf8', timeout: 30000,
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      }, (err, stdout, stderr) => {
+        resolve({ status: err ? 1 : 0, out: `${stdout}${stderr}` });
+      });
+    });
+  } finally {
+    fs.rmSync(bin, { recursive: true, force: true });
+  }
+}
+
+test('crates.io package: the list of this repository passes', async () => {
+  const result = await checkCratePackage(await packageList());
+  assert.equal(result.status, 0, result.out);
+  assert.match(result.out, /crates\.io package: \d+ files, archive \d+ bytes/);
+});
+
+test('crates.io package: an extra path fails and the message names it', async () => {
+  const result = await checkCratePackage(`${await packageList()}tools/gate.sh\n`);
+  assert.equal(result.status, 1, result.out);
+  assert.match(result.out, /path tools\/gate\.sh is not allowed/);
+});
+
+test('crates.io package: a list without LICENSE-MIT fails', async () => {
+  const list = (await packageList()).split('\n').filter((line) => line !== 'LICENSE-MIT').join('\n');
+  const result = await checkCratePackage(list);
+  assert.equal(result.status, 1, result.out);
+  assert.match(result.out, /required file LICENSE-MIT/);
+});
+
+test('crates.io package: a failing cargo fails', async () => {
+  const result = await checkCratePackage('', 1);
+  assert.equal(result.status, 1, result.out);
+  assert.match(result.out, /cargo package --list failed/);
+});
+
+test('release workflow: tag trigger, scoped id-token, crates-io environment, pins, no secrets', () => {
+  const text = fs.readFileSync(path.join(repoRoot, '.github/workflows/release.yml'), 'utf8');
+  assert.match(text, /^name: release$/m);
+  assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n(?! )/m);
+  assert.doesNotMatch(text, /pull_request|workflow_dispatch|branches:/);
+  assert.match(text, /^permissions:\n {2}contents: read\n/m);
+  assert.doesNotMatch(text, /secrets\./);
+  const jobs = text.split(/^ {2}(?=[a-z-]+:\n)/m);
+  const publish = jobs.find((job) => job.startsWith('publish-crate:'));
+  const check = jobs.find((job) => job.startsWith('check:'));
+  assert.ok(publish && check, 'jobs check and publish-crate exist');
+  assert.equal(text.match(/id-token: write/g).length, 1);
+  assert.match(publish, /id-token: write/);
+  assert.match(publish, /needs: check/);
+  assert.match(publish, /environment: crates-io/);
+  assert.match(check, /cargo publish --dry-run --locked/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  const uses = text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line));
+  assert.ok(uses.length > 0);
+  for (const line of uses) assert.match(line, PINNED_USES, line);
+});
+
 test('a workflows directory with no workflow passes the pin check', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-workflows-'));
   try {
