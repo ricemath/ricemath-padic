@@ -51,6 +51,8 @@ HILBERT = load_oracle("gen_hilbert")
 UNITPOW = load_oracle("gen_unit_power")
 FACTORIAL = load_oracle("gen_factorial")
 
+BAD_COEFFS = "InvalidInput:coeffs"
+BAD_OUT = "InvalidInput:out"
 PRIMES = [2, 3, 5, 7, 13, 101, 65537]
 BIG = max(
     n for n in range(formulas.MAX_MODULUS, formulas.MAX_MODULUS - 200, -1) if formulas.is_prime(n)
@@ -324,6 +326,21 @@ def extended_points(rng: Rng, add: AddPoint) -> None:
     remaining_points(rng, add)
 
 
+def digits_to_padic(q: int, v: int, *ds: int) -> tuple:
+    """Call the oracle from_digits with the digits as a list."""
+    return formulas.from_digits(q, v, list(ds))
+
+
+def hilbert_symbol(q: int, s: tuple, t: tuple) -> int:
+    """Return route O of the Hilbert symbol."""
+    return HILBERT.hilbert_o(q, s, t)
+
+
+def unit_power(q: int, s: tuple, t: tuple) -> tuple:
+    """Return the oracle power of a principal unit."""
+    return UNITPOW.evaluate("unit_power", q, s, t, q)
+
+
 def zp_roots(p: int, c: list, prec: int, cap: int) -> list:
     """Return the integral roots of route O, or raise the oracle error."""
     error, roots = ZROOTS.oracle(p, c, prec, cap)
@@ -335,9 +352,9 @@ def zp_roots(p: int, c: list, prec: int, cap: int) -> list:
 def newton_hull(p: int, c: list, size: int) -> str:
     """Return the lower hull points i:v of the nonzero coefficients (route O = route S)."""
     if not any(c):
-        raise formulas.Fail("InvalidInput:coeffs")
+        raise formulas.Fail(BAD_COEFFS)
     if size < len(c):
-        raise formulas.Fail("InvalidInput:out")
+        raise formulas.Fail(BAD_OUT)
     pts = [(i, formulas.val_int(p, a)) for i, a in enumerate(c) if a]
     hull = NEWTON.hull_o(pts)
     assert hull == NEWTON.hull_s(pts)
@@ -373,9 +390,9 @@ def remaining_points(rng: Rng, add: AddPoint) -> None:
                 "from_digits",
                 p,
                 [rng.between(-3, 5), *ds],
-                (lambda q, v, *d: formulas.from_digits(q, v, list(d)), None),
+                (digits_to_padic, None),
             )
-            add("from_digits", p, [0, p], (lambda q, v, *d: formulas.from_digits(q, v, list(d)), None))
+            add("from_digits", p, [0, p], (digits_to_padic, None))
             num, den = rng.between(-40, 40), rng.pick([1, 2, 3, 5, 7, 9, 11])
             if den % p and num:
                 xr = formulas.from_rational(p, num, den, rng.between(6, 14) if p < 7 else 8)
@@ -388,25 +405,23 @@ def remaining_points(rng: Rng, add: AddPoint) -> None:
             add("roots_in_zp", p, [c, prec, len(c) - 1], (zp_roots, None))
             c = [rng.between(-30, 30) for _ in range(rng.between(2, 5))]
             add("roots_in_zp", p, [c, prec, len(c) - 1], (zp_roots, None))
-            c = [rng.pick([0, rng.between(-1000, 1000), p * rng.between(1, 9)]) for _ in range(rng.between(1, 9))]
+            c = [
+                rng.pick([0, rng.between(-1000, 1000), p * rng.between(1, 9)])
+                for _ in range(rng.between(1, 9))
+            ]
             c = [*c[:-1], c[-1] or 1]
             add("newton_polygon", p, [c, len(c)], (newton_hull, None))
             add("newton_polygon", p, [c, len(c) - 1], (newton_hull, None))
             r = rng.between(3, 5) if p == 2 else rng.between(1, 4)
             a = (rng.between(-3, 3), unit_draw(rng, p, r), r)
             b = (rng.between(-3, 3), unit_draw(rng, p, r), r)
-            add("hilbert_symbol", p, [a, b], (lambda q, s, t: HILBERT.hilbert_o(q, s, t), None))
+            add("hilbert_symbol", p, [a, b], (hilbert_symbol, None))
             r = rng.between(2, 6)
             m = 4 if p == 2 else p
             xu = (0, 1 + m * rng.below(p**r // m), r)
             au = draw_padic(rng, p) if rng.below(4) else (0, 0, 0)
             au = (abs(au[0]) % 4, au[1], au[2]) if au[1] else au
-            add(
-                "unit_power",
-                p,
-                [xu, au],
-                (lambda q, s, t: UNITPOW.evaluate("unit_power", q, s, t, q), None),
-            )
+            add("unit_power", p, [xu, au], (unit_power, None))
             cap = 3 if p < 13 else 2
             for prec in range(1, cap + 1):
                 n = rng.pick([rng.between(0, 500), rng.between(0, 10**6), p**prec, p**prec - 1])
