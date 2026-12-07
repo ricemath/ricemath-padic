@@ -228,12 +228,13 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   python3 -m zipfile -l "$wheels" | grep -q 'pyrmpadic/_lib/libricemath_padic_capi' || fail "the wheel holds no pyrmpadic/_lib/ library"
   [ -x target/wheel-venv/bin/python ] || python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --force-reinstall --no-deps --no-index "$wheels"
+  wheel_python="$PWD/target/wheel-venv/bin/python"
   mkdir -p target/wheel-run
   (
     cd target/wheel-run
     unset RICEMATH_PADIC_LIB PYTHONPATH
-    ../wheel-venv/bin/python -c 'import pathlib, pyrmpadic; assert "wheel-venv" in pathlib.Path(pyrmpadic.__file__).parts, pyrmpadic.__file__'
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_RESULTS="$OLDPWD/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
+    "$wheel_python" -c 'import pathlib, pyrmpadic; assert "wheel-venv" in pathlib.Path(pyrmpadic.__file__).parts, pyrmpadic.__file__'
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
   )
 else
   echo "SKIPPED: setuptools or wheel is not installed"
