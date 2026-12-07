@@ -47,14 +47,16 @@ Adjustments to the plan row DISC-7 and to the model brief (2026-12-01):
 4. Morita's gamma is added (the plan row lists "log/exp"; gamma is the third classical p-adic
    function and has a cheap exact method). It is limited to `p^B <= 2^20` (a product of at most
    `2^20` terms); the precision is capped there.
-5. Polynomial roots: only simple roots modulo `p` are lifted (`f'(a0) != 0 mod p`); `roots_mod_p`
-   and `simple_roots` use trial over residues and need `p <= 2^20`.
-6. The Hilbert symbol (`hilbert_symbol`), Newton polygons (`newton_polygon`) and the Mahler expansion
-   (`mahler_coefficients`, `mahler_values`) are implemented. Square classes, p-adic factoring of
-   polynomials and extensions of `Q_p` are later.
+5. Polynomial roots: `hensel_lift` and `simple_roots` lift simple roots modulo `p`
+   (`f'(a0) != 0 mod p`); `roots_mod_p` and `simple_roots` use trial over residues and need
+   `p <= 2^20`. `hensel_lift_general` lifts a root that is not simple when `v(f(a)) > 2 v(f'(a))`,
+   and `roots_in_zp` finds the distinct roots in `Z_p`; repeated roots are `NoValue`.
+6. The Hilbert symbol (`hilbert_symbol`), square classes (`square_class`), Newton polygons
+   (`newton_polygon`) and the Mahler expansion (`mahler_coefficients`, `mahler_values`) are implemented.
+   p-adic factoring of polynomials and extensions of `Q_p` are later.
 
 Later, not in 0.1: arbitrary precision (after D1), general quadratic forms over `Q_p`,
-roots that are not simple, factoring over `Z_p`, unramified and ramified extensions,
+repeated roots in `Z_p`, factoring over `Z_p`, unramified and ramified extensions,
 p-adic L-functions, operator traits (`Add`, `Mul`) on `Padic`, calculator pages, the platform matrix of the owner decision of 2026-11-28.
 
 ## Design points
