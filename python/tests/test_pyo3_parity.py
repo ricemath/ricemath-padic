@@ -85,8 +85,20 @@ def arguments(module: ModuleType, name: str, *, bad: bool) -> dict[str, object]:
     x = padic(module, p, 3 if not bad else 1, 0, 5)
     unit = padic(module, p, 1, 0, 5)
     table: dict[str, object] = {
-        "p": p, "e": 3, "n": 2, "prec": 5, "num": 2, "den": 3, "val": 0, "k": 1, "a0": 3,
-        "digits": [1, 2, 3], "x": x, "b": unit, "diag": [x, unit], "values": [x, unit],
+        "p": p,
+        "e": 3,
+        "n": 2,
+        "prec": 5,
+        "num": 2,
+        "den": 3,
+        "val": 0,
+        "k": 1,
+        "a0": 3,
+        "digits": [1, 2, 3],
+        "x": x,
+        "b": unit,
+        "diag": [x, unit],
+        "values": [x, unit],
     }
     parameters = list(inspect.signature(getattr(pyrmpadic, name)).parameters)
     result = {}
