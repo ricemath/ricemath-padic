@@ -24,7 +24,7 @@ const PINNED_SHA = '0123456789abcdef0123456789abcdef01234567';
 // uses: OWNER/REPO[/PATH]@ + 40 hex digits + ' # TAG'
 const PINNED_USES = /^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)+@[0-9a-fA-F]{40} # \S+\s*$/;
 
-const FILE_GUARD = /SKIPPED: no C files|SKIPPED: no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs/;
+const FILE_GUARD = /SKIPPED: no C files|SKIPPED: no JavaScript files|SKIPPED: setuptools or wheel is not installed|excel\/manifest\.xml|excel\/tools\/addin\.mjs/;
 
 const ITEM3_STEPS = [
   'C lint v1',
