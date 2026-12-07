@@ -458,3 +458,378 @@ fn report_accounts_for_every_statement() {
     }
     assert_eq!(count, 116);
 }
+
+/// True when `r` is the `InvalidInput` error of the argument `name`.
+fn invalid_named<T>(r: &Result<T, Error>, name: &str) -> bool {
+    matches!(r, Err(Error::InvalidInput { name: n, .. }) if *n == name)
+}
+
+/// 1 when the call returned a value, 0 when it returned its error (it did not panic).
+fn returned<T>(r: &Result<T, Error>) -> usize {
+    usize::from(r.is_ok())
+}
+
+/// The largest `r` with `p^r <= limit`, computed by repeated products.
+fn max_prec(p: u64, limit: u64) -> u32 {
+    let (mut r, mut m) = (0_u32, 1_u64);
+    while let Some(next) = m.checked_mul(p).filter(|&n| n <= limit) {
+        m = next;
+        r += 1;
+    }
+    r
+}
+
+/// The precision limit of most APIs (`p^prec <= 2^62`) and of the gamma APIs (`2^20`).
+const WIDE: u64 = 1 << 62;
+const NARROW: u64 = 1 << 20;
+
+/// Every public API with a `prec` argument, called with precision `r` at prime `p`: the
+/// name, the relative precision of the result or the error, and the modulus limit.
+fn prec_apis(p: u64, r: u32) -> Vec<(&'static str, Result<u32, Error>, u64)> {
+    let lin = [-1_i64, 1];
+    let mut out = [Padic::zero(p, 0).expect("zero"); 2];
+    let simple = hensel::simple_roots(p, &lin, r, &mut out).map(|n| {
+        assert_eq!(n, 1);
+        out[0].precision()
+    });
+    let in_zp = hensel::roots_in_zp(p, &lin, r, &mut out).map(|n| {
+        assert_eq!(n, 1);
+        out[0].precision()
+    });
+    let pr = |x: Padic| x.precision();
+    vec![
+        ("Padic::new", Padic::new(p, 0, 1, r).map(pr), WIDE),
+        ("from_integer", from_integer(p, 1, r).map(pr), WIDE),
+        ("from_rational", from_rational(p, 1, 3, r).map(pr), WIDE),
+        ("teichmuller", teichmuller(p, 1, r).map(pr), WIDE),
+        (
+            "hensel_lift",
+            hensel::hensel_lift(p, &lin, 1, r).map(pr),
+            WIDE,
+        ),
+        (
+            "hensel_lift_general",
+            hensel::hensel_lift_general(p, &lin, 1, 1, r).map(pr),
+            WIDE,
+        ),
+        ("simple_roots", simple, WIDE),
+        ("roots_in_zp", in_zp, WIDE),
+        (
+            "factorial_unit",
+            gamma::factorial_unit(p, 5, r).map(pr),
+            NARROW,
+        ),
+        (
+            "factorial_padic",
+            gamma::factorial_padic(p, 5, r).map(pr),
+            NARROW,
+        ),
+        (
+            "binomial_padic",
+            gamma::binomial_padic(p, 5, 2, r).map(pr),
+            NARROW,
+        ),
+    ]
+}
+
+/// F6 (D3.1): each API with a `prec` argument refuses 0, one past its maximum and
+/// `u32::MAX` with the error named `prec`, and keeps precisions 1 and the maximum exactly.
+#[test]
+fn precision_matrix() {
+    for p in [2_u64, 7, 1021] {
+        for r in [0_u32, 1, u32::MAX] {
+            for (name, got, limit) in prec_apis(p, r) {
+                if r >= 1 && r <= max_prec(p, limit) {
+                    assert_eq!(got, Ok(r), "{name} p={p} prec={r}");
+                } else {
+                    assert!(
+                        invalid_named(&got, "prec"),
+                        "{name} p={p} prec={r}: {got:?}"
+                    );
+                }
+            }
+        }
+        for limit in [WIDE, NARROW] {
+            let top = max_prec(p, limit);
+            for (name, got, _) in prec_apis(p, top).into_iter().filter(|e| e.2 == limit) {
+                assert_eq!(got, Ok(top), "{name} p={p} maximum prec={top}");
+            }
+            for (name, got, _) in prec_apis(p, top + 1).into_iter().filter(|e| e.2 == limit) {
+                assert!(
+                    invalid_named(&got, "prec"),
+                    "{name} p={p} prec={}: {got:?}",
+                    top + 1
+                );
+            }
+        }
+    }
+}
+
+/// Every public API with a `p` argument, called at `p` with otherwise valid arguments
+/// (`bad` false) or with a second invalid argument as well (`bad` true).
+fn p_apis(p: u64, bad: bool) -> Vec<(&'static str, Result<(), Error>)> {
+    let prec = if bad { 0 } else { 2 };
+    let coeffs: &[i64] = if bad { &[] } else { &[-1, 1] };
+    let one_digit: &[u64] = if bad { &[] } else { &[1] };
+    let den = i128::from(!bad);
+    let k = if bad { 9 } else { 1 };
+    let mut u = [0_u64; 4];
+    let mut v = [Padic::zero(2, 0).expect("zero"); 4];
+    let mut w = [(0_u32, 0_u32); 4];
+    let mut t = [(0_i64, 0_u64, 0_u32); 4];
+    let d = |r: Result<(), Error>| r;
+    vec![
+        ("valuation", valuation(p, if bad { 0 } else { 5 }).map(drop)),
+        (
+            "rational_valuation",
+            rational_valuation(p, 1, den).map(drop),
+        ),
+        ("factorial_valuation", factorial_valuation(p, 5).map(drop)),
+        ("binomial_valuation", binomial_valuation(p, 5, k).map(drop)),
+        ("padic_abs", padic_abs(p, 1, den).map(drop)),
+        ("from_integer", from_integer(p, 1, prec).map(drop)),
+        ("from_rational", from_rational(p, 1, den, prec).map(drop)),
+        ("Padic::new", Padic::new(p, 0, 1, prec).map(drop)),
+        (
+            "Padic::zero",
+            Padic::zero(p, if bad { i32::MAX } else { 0 }).map(drop),
+        ),
+        (
+            "from_digits",
+            expansion::from_digits(p, 0, one_digit).map(drop),
+        ),
+        (
+            "factorial_unit",
+            gamma::factorial_unit(p, 5, prec).map(drop),
+        ),
+        (
+            "factorial_padic",
+            gamma::factorial_padic(p, 5, prec).map(drop),
+        ),
+        (
+            "binomial_padic",
+            gamma::binomial_padic(p, 5, k, prec).map(drop),
+        ),
+        (
+            "roots_mod_p",
+            hensel::roots_mod_p(p, coeffs, &mut u).map(drop),
+        ),
+        (
+            "hensel_lift",
+            hensel::hensel_lift(p, coeffs, 1, prec).map(drop),
+        ),
+        (
+            "hensel_lift_general",
+            d(hensel::hensel_lift_general(p, coeffs, 1, 1, prec).map(drop)),
+        ),
+        (
+            "simple_roots",
+            hensel::simple_roots(p, coeffs, prec, &mut v).map(drop),
+        ),
+        (
+            "newton_polygon",
+            hensel::newton_polygon(p, coeffs, &mut w).map(drop),
+        ),
+        (
+            "root_valuations",
+            hensel::root_valuations(p, coeffs, &mut t).map(drop),
+        ),
+        (
+            "roots_in_zp",
+            hensel::roots_in_zp(p, coeffs, prec, &mut v).map(drop),
+        ),
+        (
+            "nth_root_count",
+            logexp::nth_root_count(p, u64::from(!bad) * 3).map(drop),
+        ),
+        (
+            "teichmuller",
+            teichmuller(p, if bad { u64::MAX } else { 1 }, prec).map(drop),
+        ),
+    ]
+}
+
+/// F6 (D3.2, D3.3): every p-taking API refuses the non-primes 0, 1, 4, 6 and 9 with the
+/// error named `p`, also when a second argument is invalid too (`p` is checked first).
+#[test]
+fn composite_prime_matrix() {
+    for bad in [false, true] {
+        for p in [0_u64, 1, 4, 6, 9] {
+            for (name, got) in p_apis(p, bad) {
+                assert!(invalid_named(&got, "p"), "{name} p={p} bad={bad}: {got:?}");
+            }
+        }
+    }
+    // At a prime the same calls succeed, or fail for the second argument: not vacuous.
+    for (name, got) in p_apis(5, false) {
+        assert!(got.is_ok(), "{name} p=5: {got:?}");
+    }
+    // `factorial_valuation` has no second argument that can be invalid.
+    for (name, got) in p_apis(5, true)
+        .into_iter()
+        .filter(|e| e.0 != "factorial_valuation")
+    {
+        assert!(
+            got.is_err() && !invalid_named(&got, "p"),
+            "{name} p=5 bad: {got:?}"
+        );
+    }
+}
+
+/// F6 (D3.5, D3.6): integer-taking APIs at the minimum, zero and the maximum of each
+/// integer type (here i128): each returns a value or its spec error and does not panic.
+#[test]
+fn i128_extrema_matrix() {
+    let p = 5_u64;
+    let wide = [i128::MIN, -1, 0, 1, i128::MAX];
+    let mut ok = 0_usize;
+    for &a in &wide {
+        assert_eq!(valuation(p, a).is_err(), a == 0, "valuation {a}");
+        for &b in &wide {
+            let r = rational_valuation(p, a, b);
+            assert_eq!(r.is_err(), a == 0 || b == 0, "rational_valuation {a}/{b}");
+            assert_eq!(padic_abs(p, a, b).is_err(), b == 0, "padic_abs {a}/{b}");
+            let f = from_rational(p, a, b, 3);
+            assert_eq!(invalid_named(&f, "den"), b == 0, "from_rational {a}/{b}");
+            ok += returned(&f);
+        }
+        let f = from_integer(p, a, 3);
+        assert_eq!(f.map(|y| y.is_zero()), Ok(a == 0), "from_integer {a}");
+    }
+    assert_eq!(valuation(2, i128::MIN), Ok(127));
+    assert!(ok > 0);
+}
+
+/// F6 (D3.5, D3.6): the u64 APIs at 0, 1 and `u64::MAX`, with unit and zero values.
+#[test]
+fn unsigned_extrema_matrix() {
+    let p = 5_u64;
+    let x = padic(p, "0:1:3");
+    let z = Padic::zero(p, 3).expect("zero");
+    let mut ok = 0_usize;
+    assert_eq!(factorial_valuation(p, 0), Ok(0));
+    let unsigned = [0_u64, 1, u64::MAX];
+    for &n in &unsigned {
+        assert!(factorial_valuation(p, n).is_ok(), "factorial_valuation {n}");
+        assert_eq!(gamma::factorial_unit(p, n, 3).map(|y| y.precision()), Ok(3));
+        ok += returned(&gamma::factorial_padic(p, n, 3));
+        for &k in &unsigned {
+            let b = binomial_valuation(p, n, k);
+            let no_value = matches!(b, Err(Error::NoValue { .. }));
+            assert_eq!(no_value, k > n, "binomial_valuation {n} {k}");
+            let c = gamma::binomial_padic(p, n, k, 3);
+            assert_eq!(invalid_named(&c, "k"), k > n, "binomial_padic {n} {k}");
+        }
+        assert_eq!(teichmuller(p, n, 3).is_ok(), n < p, "teichmuller {n}");
+        ok += returned(&hensel::hensel_lift(p, &[-1, 1], n, 3));
+        ok += returned(&hensel::hensel_lift_general(p, &[-1, 1], n, 1, 3));
+        ok += returned(&logexp::nth_root_count(p, n));
+        for y in [x, z] {
+            ok += returned(&logexp::principal_root(&y, n));
+            ok += returned(&logexp::is_nth_power(&y, n));
+            ok += returned(&logexp::nth_root(&y, n));
+        }
+        ok += returned(&expansion::from_digits(p, 0, &[n, n, n]));
+    }
+    assert!(logexp::nth_root_count(p, 0).is_err());
+    assert!(ok > 0);
+}
+
+/// F6 (D3.5, D3.6): the i64 APIs (`pow`, the polynomial coefficients) at the extrema and 0.
+#[test]
+fn i64_extrema_matrix() {
+    let p = 5_u64;
+    let x = padic(p, "0:1:3");
+    let z = Padic::zero(p, 3).expect("zero");
+    let mut ok = 0_usize;
+    for e in [i64::MIN, 0, i64::MAX] {
+        for y in [x, z] {
+            let r = pow(&y, e);
+            // A unit to the power 0 is 1; a zero needs a positive exponent (and a large one
+            // moves the valuation past MAX_VALUATION, which is NoValue).
+            assert!(y.is_zero() || e != 0 || r.is_ok(), "pow {e}: {r:?}");
+            assert!(!y.is_zero() || e > 0 || r.is_err(), "pow zero {e}: {r:?}");
+            ok += returned(&r);
+        }
+        let c = [e, e, e];
+        let mut u = [0_u64; 4];
+        let mut v = [z; 4];
+        let mut w = [(0_u32, 0_u32); 4];
+        let mut t = [(0_i64, 0_u64, 0_u32); 4];
+        assert_eq!(
+            hensel::roots_mod_p(p, &c, &mut u).is_err(),
+            e == 0,
+            "roots_mod_p {e}"
+        );
+        assert_eq!(
+            hensel::newton_polygon(p, &c, &mut w).is_err(),
+            e == 0,
+            "newton {e}"
+        );
+        assert_eq!(
+            hensel::root_valuations(p, &c, &mut t).is_err(),
+            e == 0,
+            "root_val {e}"
+        );
+        ok += returned(&hensel::simple_roots(p, &c, 3, &mut v));
+        ok += returned(&hensel::roots_in_zp(p, &c, 3, &mut v));
+        ok += returned(&hensel::hensel_lift(p, &c, 1, 3));
+        ok += returned(&hensel::hensel_lift_general(p, &c, 1, 1, 3));
+    }
+    assert!(ok > 0);
+}
+
+/// F6 (D3.5): the i32 and u32 arguments of the constructors at the extrema and 0.
+#[test]
+fn i32_u32_extrema_matrix() {
+    let p = 5_u64;
+    let mut ok = 0_usize;
+    for v in [i32::MIN, -(1 << 30), 0, 1 << 30, i32::MAX] {
+        let in_range = v.unsigned_abs() <= 1 << 30;
+        assert_eq!(Padic::new(p, v, 1, 3).is_ok(), in_range, "new val {v}");
+        assert_eq!(Padic::zero(p, v).is_ok(), in_range, "zero {v}");
+        ok += returned(&expansion::from_digits(p, v, &[1]));
+    }
+    for unit in [0_u64, 1, u64::MAX] {
+        ok += returned(&Padic::new(p, 0, unit, 3));
+        assert!(
+            Padic::new(p, 0, unit, u32::MAX).is_err(),
+            "new prec max unit {unit}"
+        );
+    }
+    assert!(ok > 0);
+}
+
+/// F6 (D3.6): the zero value O(5^3) through every value-taking API.
+#[test]
+fn zero_value_matrix() {
+    let p = 5_u64;
+    let x = padic(p, "0:1:3");
+    let z = Padic::zero(p, 3).expect("zero");
+    let mut ok = 0_usize;
+    // The zero value through every value-taking API.
+    let mut digits = [0_u64; 4];
+    let mut out = [z; 4];
+    assert!(add(&z, &x).is_ok() && sub(&z, &x).is_ok() && mul(&z, &x).is_ok());
+    assert!(neg(&z).is_zero());
+    assert!(div(&x, &z).is_err() && inverse(&z).is_err());
+    assert_eq!(is_square(&z), Ok(true));
+    ok += returned(&div(&z, &x));
+    ok += returned(&expansion::digits(&z, &mut digits));
+    ok += returned(&expansion::to_rational(&z));
+    ok += returned(&expansion::mahler_coefficients(&[z, z], &mut out));
+    ok += returned(&expansion::mahler_values(&[z, z], &mut out));
+    ok += returned(&morita_gamma(&z));
+    ok += returned(&log(&z));
+    ok += returned(&exp(&z));
+    ok += returned(&logexp::principal_unit(&z));
+    ok += returned(&logexp::unit_power(&z, &x));
+    ok += returned(&logexp::unit_power(&x, &z));
+    ok += returned(&sqrt(&z));
+    ok += returned(&roots::hilbert_symbol(&z, &x));
+    ok += returned(&roots::square_class(&z));
+    ok += returned(&roots::form_discriminant(&[z]));
+    ok += returned(&roots::hasse_invariant(&[z, x]));
+    ok += returned(&roots::is_isotropic(&[z]));
+    assert!(ok > 0);
+}
