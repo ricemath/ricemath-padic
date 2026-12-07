@@ -150,6 +150,6 @@ Grades distinguish verification/documentation gaps (B) from incorrect mathematic
 
 The lowest observed grade remains B. No statement has result SKIPPED; no missing-tool check was represented as executed.
 
-Gate validation: initial run passed Rust/std/no_std/docs/C checks, then staticcheck failed to write its default cache in the sandbox. Final run uses writable TMPDIR and XDG_CACHE_HOME; result pending.
+Gate validation: initial run passed Rust/std/no_std/docs/C checks, then staticcheck failed to write its default cache in the sandbox. A second sandbox restriction prevented Wine runtime socket creation under /run/user. Final run uses writable TMPDIR, XDG_CACHE_HOME and XDG_RUNTIME_DIR; result pending.
 
 SVERIF: B 2026-12-06
