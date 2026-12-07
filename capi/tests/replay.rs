@@ -255,7 +255,7 @@ mod replay {
             rows.len()
         );
         assert!(failures.is_empty(), "{}", failures.join("\n"));
-        assert_eq!((rows.len(), errors, counts.len()), (4313, 967, 26));
+        assert_eq!((rows.len(), errors, counts.len()), (4315, 968, 26));
     }
 
     // Given a sequential baseline, when four threads repeat it, then all call bits agree.
