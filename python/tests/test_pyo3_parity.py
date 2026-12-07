@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """The pyo3 module pyrmpadic._native_pyo3 matches the ctypes layer function by function.
 
