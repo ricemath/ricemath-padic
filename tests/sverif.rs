@@ -416,9 +416,16 @@ fn go_cgo_data_replay_claim() {
     assert!(go.contains("\"../../tests/sverif/generated/fresh_points.tsv\""));
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data");
     for entry in std::fs::read_dir(dir).expect("tests/data") {
-        let name = entry.expect("entry").file_name().into_string().expect("name");
+        let name = entry
+            .expect("entry")
+            .file_name()
+            .into_string()
+            .expect("name");
         if name.ends_with(".tsv") {
-            assert!(go.contains(&format!("\"{name}\":")), "no Go cgo layout for {name}");
+            assert!(
+                go.contains(&format!("\"{name}\":")),
+                "no Go cgo layout for {name}"
+            );
         }
     }
 }
