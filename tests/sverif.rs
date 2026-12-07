@@ -362,3 +362,25 @@ fn literal_relative_precision_claim() {
 fn c_replay_function_coverage() {
     assert!(include_str!("../capi/tests/replay.rs").contains("rm_padic_mahler_coefficients"));
 }
+
+/// Given the completed audit, every D1-D7 statement has evidence and a decision.
+#[test]
+fn report_accounts_for_every_statement() {
+    let report = include_str!("../docs/sverif/report.md");
+    let mut count = 0;
+    for (section, length) in [(1, 18), (2, 22), (3, 24), (4, 20), (5, 13), (6, 9), (7, 10)] {
+        for statement in 1..=length {
+            let prefix = format!("| D{section}.{statement} | ");
+            let rows: Vec<_> = report
+                .lines()
+                .filter(|line| line.starts_with(&prefix))
+                .collect();
+            assert_eq!(rows.len(), 1, "missing or repeated {prefix}");
+            let fields: Vec<_> = rows[0].split('|').map(str::trim).collect();
+            assert!(["yes", "no"].contains(&fields[2]), "unfinished {prefix}");
+            assert!(!fields[3].is_empty(), "no evidence for {prefix}");
+            count += 1;
+        }
+    }
+    assert_eq!(count, 116);
+}
