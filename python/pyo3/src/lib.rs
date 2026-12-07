@@ -4,6 +4,7 @@
 //! `python/pyrmpadic/_errors.py` (the ctypes layer). [`error_status`] maps each Rust error to the C
 //! status, and [`status_error`] builds the exception of the class that the ctypes layer raises for
 //! that status.
+#![forbid(unsafe_code)]
 
 use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
