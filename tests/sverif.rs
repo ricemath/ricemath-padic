@@ -306,7 +306,6 @@ fn public_error_display() {
 
 /// Proof of the inaccurate root export claim; module paths remain available.
 #[test]
-#[ignore = "SVERIF F3: the root export documentation omits later function exports"]
 fn root_export_claim() {
     let source = include_str!("../src/lib.rs");
     let exports = source.split("// Root-level re-exports").nth(1).unwrap();
