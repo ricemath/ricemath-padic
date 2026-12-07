@@ -110,7 +110,7 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D6.5 | yes | All citation records contain source, locator and read; unread books use missing; package locators name local oracle routes, not unread book pages |
 | D6.6 | no | Mahler and Granville are cited in spec/mahler.yaml and factorial_padic.yaml but absent from PROVENANCE.md; F5 |
 | D6.7 | yes | Name scan of docs/c-api.md, wasm.md, go.md and python.md finds every function of its surface; error mapping sections exist |
-| D6.8 | yes | Repository-owned source/docs use portable relative paths in API documentation; no new machine or branch names introduced; absolute paths in generated build outputs excluded |
+| D6.8 | yes | Path scan of src, capi/src, wasm/src, go, python/ricemath_padic and docs: no concrete /home or /Users machine paths; only dod.md quotes the search patterns themselves; generated build outputs excluded |
 | D6.9 | yes | tests/doc_examples.rs::readme_quick_start and readme_errors compile and pass |
 | D7.1 | yes | tools/check_fixtures.py: 3 files match MANIFEST; additional tests/data headers name their generators; new draw written only by fresh_points.py |
 | D7.2 | yes | Oracle import paths are Python integer/fraction generators only; no crate call; Rust fixture readers compare with external expected fields |
@@ -150,6 +150,6 @@ Grades distinguish verification/documentation gaps (B) from incorrect mathematic
 
 The lowest observed grade remains B. No statement has result SKIPPED; no missing-tool check was represented as executed.
 
-Gate validation: pending final run.
+Gate validation: initial run passed Rust/std/no_std/docs/C checks, then staticcheck failed to write its default cache in the sandbox. Final run uses writable TMPDIR and XDG_CACHE_HOME; result pending.
 
 SVERIF: B 2026-12-06
