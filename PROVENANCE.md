@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | mpmath | 1.3.0 | BSD-3-Clause | documentation | imported by sympy; version recorded in the fixture header |
 | Gouvea, p-adic Numbers; Koblitz, p-adic Numbers, p-adic Analysis, and Zeta-Functions; Robert, A Course in p-adic Analysis; Cohen, A Course in Computational Algebraic Number Theory; Serre, A Course in Arithmetic | as published | books (cite) | text | the definitions, Hensel's lemma, the logarithm, exponential and gamma, square roots; not read for the seed (`read: none`) |
 | Morita (1975); Wang (1981) | as published | papers (cite) | text | the p-adic gamma function, rational reconstruction; not read for the seed (`read: none`) |
+| Mahler (1958); Granville, Binomial coefficients modulo prime powers | as published | papers (cite) | text | the Mahler interpolation series (`spec/mahler.yaml`); binomial and factorial residues modulo prime powers (`spec/factorial_padic.yaml`); not read (`read: none`) |
 | crates `padic`, `adic` | not checked | not checked | documentation only, after a licence check | named by the plan as prior work; not on the machine of the seed (no network action), not read |
 | PARI/GP, Sage, FLINT | not installed | GPL / LGPL | nothing | named as other p-adic software; GPL or LGPL: do not read or run (owner decision D9) |
 
