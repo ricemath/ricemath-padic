@@ -56,6 +56,12 @@ func text(v any) string {
 	if x, ok := v.(Padic); ok {
 		return fmt.Sprintf("%d:%d:%d", x.Valuation(), x.Unit(), x.Precision())
 	}
+	if x, ok := v.(Vertex); ok {
+		return fmt.Sprintf("%d:%d", x.Index, x.Valuation)
+	}
+	if x, ok := v.(RootValuation); ok {
+		return fmt.Sprintf("%d:%d:%d", x.Numerator, x.Denominator, x.Count)
+	}
 	if b, ok := map[string]string{"true": "1", "false": "0"}[fmt.Sprint(v)]; ok {
 		return b
 	}
