@@ -1,3 +1,4 @@
 # demand-75c17adb notes
 Prior run left parity test needing exec bit (ruff INP001). Plan: set exec bit via git update-index/chmod, run gate, fix failures until GATE GREEN.
 - 2026-12-07T23:56:31Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-75c17adba60d4904ab12fbfba5cbc3cf.md, python/tests/test_pyo3_parity.py.
+- 2026-12-07T23:57:31Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-75c17adba60d4904ab12fbfba5cbc3cf.md, python/tests/test_pyo3_parity.py.
