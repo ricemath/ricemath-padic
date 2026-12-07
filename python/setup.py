@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Build the C library with cargo and put it inside a platform wheel of pyrmpadic."""
 
@@ -34,7 +35,7 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmpadic wheel"
             raise RuntimeError(message)
-        subprocess.run(  # noqa: S603
+        subprocess.run(
             [cargo, "build", "--release", "--locked", "-p", CRATE],
             cwd=ROOT,
             check=True,
