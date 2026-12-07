@@ -10,7 +10,6 @@ import os
 import sys
 from types import ModuleType
 
-import pyrmpadic
 import pytest
 from pyrmpadic import _errors
 from pyrmpadic._native import Detail
