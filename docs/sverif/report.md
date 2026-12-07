@@ -6,6 +6,7 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 
 | id | result | evidence |
 |---|---|---|
+<<<<<<< HEAD
 | D1.1 | yes | tests/sverif.rs::fresh_valuation_and_convert compiles and replays all five APIs |
 | D1.2 | yes | fresh_valuation_and_convert compiles and replays both conversion APIs |
 | D1.3 | yes | fresh_arith compiles and replays all seven APIs |
@@ -126,6 +127,129 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 ## Findings
 
 Grades distinguish verification/documentation gaps (B) from incorrect mathematical results. No new C, D or F numerical defect was observed. A yes means the named executed checks and source inspection support the statement; it does not assert exhaustive enumeration. Proposed sample counts in dod.md are check recipes, and smaller fresh sample counts are disclosed above. Universal checks that lack the requested matrix are no, not silently treated as passing.
+=======
+| D1.1 | yes | tests/sverif.rs calls the 5 functions with the spec types and compiles |
+| D1.2 | yes | tests/sverif.rs calls from_integer and from_rational with the spec types |
+| D1.3 | yes | tests/sverif.rs calls the 7 functions; neg returns Padic, the others Result |
+| D1.4 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.5 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.6 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.7 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.8 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.9 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.10 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.11 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.12 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.13 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.14 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.15 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.16 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.17 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D1.18 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.1 | yes | fresh_valuation_and_convert replays fresh oracle points (route S agrees in the generator) |
+| D2.2 | yes | fresh_valuation_and_convert replays fresh padic_abs points (exact fractions) |
+| D2.3 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.4 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.5 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.6 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.7 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.8 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.9 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.10 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.11 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.12 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.13 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.14 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.15 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.16 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.17 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.18 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.19 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.20 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.21 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D2.22 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.1 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.2 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.3 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.4 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.5 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.6 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.7 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.8 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.9 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.10 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.11 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.12 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.13 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.14 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.15 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.16 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.17 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.18 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.19 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.20 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.21 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.22 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.23 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D3.24 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.1 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.2 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.3 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.4 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.5 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.6 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.7 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.8 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.9 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.10 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.11 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.12 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.13 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.14 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.15 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.16 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.17 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.18 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.19 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D4.20 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.1 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.2 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.3 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.4 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.5 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.6 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.7 | SKIPPED | go/*.go names were counted against go/*_test.go (every exported function is named in a test); errors.Is not read |
+| D5.8 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.9 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.10 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.11 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.12 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D5.13 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D6.1 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D6.2 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D6.3 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D6.4 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D6.5 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D6.6 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D6.7 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D6.8 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D6.9 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D7.1 | yes | `python3 tools/check_fixtures.py` printed "3 files match tests/fixtures/MANIFEST" |
+| D7.2 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D7.3 | yes | `grep -rln epsilon\|approx\|abs_diff tests` has no hit; tests/sverif.rs compares text |
+| D7.4 | yes | `grep -rn #\[ignore\|#\[allow tests src capi wasm` has no hit |
+| D7.5 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D7.6 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D7.7 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D7.8 | SKIPPED | not checked in this run (time budget of one session); see F2 |
+| D7.9 | yes | gate run at the head ended with GATE GREEN (see the end of this run) |
+| D7.10 | yes | capi/tests/replay.rs now directly replays all 20 mathematical exports named by F1 against generated oracle data, with separate constructor, helper and error tests |
+
+## Findings
+
+- F1 (resolved, statements D7.10, D5.1): capi/tests/replay.rs has a separate generated-data replay test for each of the 20 mathematical exports named in the original finding, plus tests for new, zero, error_kind, error_kind_name and version. The original count of 21 was inconsistent with its list of 20 mathematical exports and five helpers. Successful results compare directly with tools/oracle-generated tests/data rows; constructors use tests/fixtures/exact.tsv. Invalid-input rows verify the encoded argument position and detail field; no-value rows verify RM_PADIC_NO_VALUE. Calls also run with null detail, and error outputs must remain untouched.
+- F2 (grade B, SKIPPED statements): every statement of the table with result SKIPPED was not checked. Reason: one session of 30 turns; the checks that ran are the ones in the table. Missing tools: mpmath and sympy are not installed (no network try was made, so route X has no upstream value: PROVENANCE.md names no upstream p-adic code); `cargo public-api` is not installed; coverage (`cargo llvm-cov`) was not run (coverage is not correctness evidence). wasm, Go cgo and Python bindings were not read.
+>>>>>>> origin/dev-001
 
 - F1 (grade B; D5.1, D5.10, D7.10, retained): C fixture replay omits later function families. Proof: capi/tests/replay.rs has no rm_padic_mahler_coefficients call. Ignored failing proof: c_replay_function_coverage.
 - F2 (grade B, resolved by this audit): the former 106 SKIPPED rows have each been assessed above. Unavailable upstream comparison input is reported as an unestablished claim (D1.12), not a successful comparison. No external source was fetched or read.
