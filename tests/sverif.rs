@@ -291,12 +291,17 @@ fn collection_edges_and_error_display() {
     assert!(roots::form_discriminant(&[low]).is_err());
     assert!(roots::hasse_invariant(&[low]).is_err());
     assert!(roots::is_isotropic(&[low]).is_err());
+}
+
+/// Both documented public error variants have informative display strings.
+#[test]
+fn public_error_display() {
     let invalid = valuation(4, 1).unwrap_err();
     let missing = inverse(&Padic::zero(2, 0).unwrap()).unwrap_err();
     assert!(matches!(invalid, Error::InvalidInput { name: "p", .. }));
     assert!(matches!(missing, Error::NoValue { .. }));
     assert!(invalid.to_string().contains('p'));
-    assert!(!missing.to_string().is_empty());
+    assert_ne!(missing.to_string(), "");
 }
 
 /// Proof of the inaccurate root export claim; module paths remain available.
