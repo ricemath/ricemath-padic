@@ -94,15 +94,7 @@ def require(condition, message):
 
 # Paths outside src/, tests/ and examples/ that a test reads (Cargo.toml, key include).
 # A path that ends with "/" allows each path under it.
-EXTRA = (
-    "PLAN.md", "docs/guide/", "docs/validation-report.json", "docs/c-api.md", "docs/excel.md",
-    "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/perl.md", "docs/python.md",
-    "docs/wasm.md", "docs/sverif/report.md", "docs/mutants/2-hensel-modular.md",
-    "spec/arith.yaml", "spec/convert.yaml", "spec/expansion.yaml", "spec/gamma.yaml",
-    "spec/hensel.yaml", "spec/logexp.yaml", "spec/roots.yaml", "spec/valuation.yaml",
-    "tools/lint/check_fn_docs.py", "tools/lint/check_lints.py", "tools/oracle/gen_fixtures.py",
-    "go/cgo/padiccgo_test.go",
-)
+EXTRA = ()
 FILES = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
