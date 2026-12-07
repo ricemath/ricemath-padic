@@ -442,6 +442,30 @@ fn full_mutation_run_claim() {
     assert!(!include_str!("../docs/mutants/2-hensel-modular.md").contains("did not finish"));
 }
 
+/// F6 proof (D5.12): the C, WASM, Python and pure Go surfaces do not replay the fresh draw.
+#[test]
+#[ignore = "F6 open (D5.12): only Rust and Go cgo replay fresh_points.tsv"]
+fn fresh_draw_every_surface_claim() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    for file in [
+        "capi/tests/replay.rs",
+        "wasm/tests/replay.mjs",
+        "python/tests/test_replay.py",
+        "go/replay_test.go",
+    ] {
+        let text = std::fs::read_to_string(format!("{root}/{file}")).expect("surface test");
+        assert!(text.contains("fresh_points.tsv"), "{file} does not replay the fresh draw");
+    }
+}
+
+/// F6 proof (D1.12): no approved upstream API inventory exists to compare the API with.
+#[test]
+#[ignore = "F6 open (D1.12): no upstream API inventory in docs/sverif/upstream.md"]
+fn upstream_inventory_claim() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/docs/sverif/upstream.md");
+    assert!(std::fs::read_to_string(path).is_ok_and(|t| t.contains("Overlap")));
+}
+
 /// Given the completed audit, every D1-D7 statement has evidence and a decision.
 #[test]
 fn report_accounts_for_every_statement() {
