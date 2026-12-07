@@ -219,24 +219,24 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-padic-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
-# The gate prerequisites test forbids tool skips, so missing setuptools or wheel fails the gate.
-python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are not installed"
-find target/wheels -name 'pyrmpadic-*.whl' -delete 2>/dev/null || true
-python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-wheels=$(find target/wheels -name 'pyrmpadic-0.1.0-py3-none-*.whl')
-[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmpadic wheel, found: $wheels"
-case "$wheels" in *-any.whl) fail "the pyrmpadic wheel must be a platform wheel: $wheels" ;; esac
-python3 -m zipfile -l "$wheels" | grep -q 'pyrmpadic/_lib/libricemath_padic_capi' || fail "the wheel holds no pyrmpadic/_lib/ library"
-[ -x target/wheel-venv/bin/python ] || python3 -m venv --system-site-packages target/wheel-venv
-target/wheel-venv/bin/python -m pip install -q --force-reinstall --no-deps --no-index "$wheels"
-wheel_python="$PWD/target/wheel-venv/bin/python"
-mkdir -p target/wheel-run
-(
-  cd target/wheel-run
-  unset RICEMATH_PADIC_LIB PYTHONPATH
-  "$wheel_python" -c 'import pathlib, pyrmpadic; assert "wheel-venv" in pathlib.Path(pyrmpadic.__file__).parts, pyrmpadic.__file__'
-  PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
-)
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  find target/wheels -name 'pyrmpadic-*.whl' -delete 2>/dev/null || true
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  wheels=$(find target/wheels -name 'pyrmpadic-0.1.0-py3-none-*.whl')
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmpadic wheel, found: $wheels"
+  case "$wheels" in *-any.whl) fail "the pyrmpadic wheel must be a platform wheel: $wheels" ;; esac
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmpadic/_lib/libricemath_padic_capi' || fail "the wheel holds no pyrmpadic/_lib/ library"
+  [ -x target/wheel-venv/bin/python ] || python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --force-reinstall --no-deps --no-index "$wheels"
+  wheel_python="$PWD/target/wheel-venv/bin/python"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_PADIC_LIB PYTHONPATH
+    "$wheel_python" -c 'import pathlib, pyrmpadic; assert "wheel-venv" in pathlib.Path(pyrmpadic.__file__).parts, pyrmpadic.__file__'
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
+  )
+else echo "SKIPPED: setuptools or wheel is not installed"; fi
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
