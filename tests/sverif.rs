@@ -180,7 +180,7 @@ fn replay_fresh(keep: &dyn Fn(&str) -> bool) -> (usize, Vec<String>) {
     (n, bad)
 }
 
-/// Read a fixture file as written by tools/oracle/gen_fixtures.py.
+/// Read a fixture file as written by `tools/oracle/gen_fixtures.py`.
 fn read_fixture(rel: &str) -> String {
     std::fs::read_to_string(format!("{}/{rel}", env!("CARGO_MANIFEST_DIR"))).expect(rel)
 }
@@ -252,7 +252,10 @@ fn fresh_point_on_dense_fixture_row() {
         out.join("\n")
     };
     // Dense fixture with the same values: accepted.
-    assert!(repeated_fixture_rows(&text, &build("# density: 10", row)).is_empty());
+    assert_eq!(
+        repeated_fixture_rows(&text, &build("# density: 10", row)).len(),
+        0
+    );
     // Base density: any repeat fails.
     assert_eq!(repeated_fixture_rows(&text, &build("", row)).len(), 1);
     // Dense fixture with another value: fails.
