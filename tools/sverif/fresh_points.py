@@ -12,21 +12,30 @@ import importlib.util
 import math
 import platform
 import sys
+from collections.abc import Callable
 from itertools import combinations
 from pathlib import Path
+from types import ModuleType
+from typing import TypeVar
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 _SPEC = importlib.util.spec_from_file_location(
     "formulas", ROOT / "tools" / "oracle" / "formulas.py"
 )
+if _SPEC is None or _SPEC.loader is None:
+    msg = "cannot load formulas oracle"
+    raise ImportError(msg)
 formulas = importlib.util.module_from_spec(_SPEC)
 sys.modules["formulas"] = formulas
 _SPEC.loader.exec_module(formulas)
 
 
-def load_oracle(name: str) -> object:
+def load_oracle(name: str) -> ModuleType:
     """Load an existing independent oracle without running its writer."""
     spec = importlib.util.spec_from_file_location(name, ROOT / "tools/oracle" / f"{name}.py")
+    if spec is None or spec.loader is None:
+        msg = f"cannot load oracle {name}"
+        raise ImportError(msg)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -68,6 +77,9 @@ TWO_FNS = {
     "div": (formulas.div, None),
 }
 
+T = TypeVar("T")
+AddPoint = Callable[[str, int, list, tuple], None]
+
 
 class Rng:
     """A small deterministic generator (a 64-bit linear congruential step)."""
@@ -87,7 +99,7 @@ class Rng:
         """Return an integer in lo .. hi."""
         return lo + self.below(hi - lo + 1)
 
-    def pick(self, items: list) -> object:
+    def pick(self, items: list[T]) -> T:
         """Return one item."""
         return items[self.below(len(items))]
 
@@ -194,7 +206,7 @@ def int_args(rng: Rng, p: int, name: str) -> list:
     return table[name]
 
 
-def padic_points(rng: Rng, p: int, add: object) -> None:
+def padic_points(rng: Rng, p: int, add: AddPoint) -> None:
     """Draw the p-adic arguments of the prime p and call add for each function."""
     x, y = draw_padic(rng, p), draw_padic(rng, p)
     for name, routes in ONE_FNS.items():
@@ -273,7 +285,7 @@ def form(p: int, xs: list, name: str) -> object:
     return {"form_discriminant": d, "hasse_invariant": eps, "is_isotropic": iso}[name]
 
 
-def extended_points(rng: Rng, add: object) -> None:
+def extended_points(rng: Rng, add: AddPoint) -> None:
     """Draw all requested families, including variable dimensions and precisions."""
     for p in (2, 3, 5, 7):
         for _ in range(4):
@@ -306,7 +318,7 @@ def extended_points(rng: Rng, add: object) -> None:
     form_points(rng, add)
 
 
-def form_points(rng: Rng, add: object) -> None:
+def form_points(rng: Rng, add: AddPoint) -> None:
     """Draw dimensions one through eight, certifying isotropy independently."""
     for p in (2, 3):
         for n in range(1, 9):
