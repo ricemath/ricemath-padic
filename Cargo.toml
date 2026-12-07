@@ -20,8 +20,7 @@ include = [
     "/docs/mutants/2-hensel-modular.md", "/spec/arith.yaml", "/spec/convert.yaml",
     "/spec/expansion.yaml", "/spec/gamma.yaml", "/spec/hensel.yaml", "/spec/logexp.yaml",
     "/spec/roots.yaml", "/spec/valuation.yaml", "/tools/lint/check_fn_docs.py",
-    "/tools/lint/check_lints.py", "/tools/oracle/gen_fixtures.py", "/capi/tests/replay.rs",
-    "/go/cgo/padiccgo_test.go",
+    "/tools/lint/check_lints.py", "/tools/oracle/gen_fixtures.py", "/go/cgo/padiccgo_test.go",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
