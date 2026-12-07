@@ -80,6 +80,66 @@ for creator in creators:
     require(creator.get("orcid") == "", ".zenodo.json creator orcid must be an empty string")
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+import pathlib
+import subprocess
+import tarfile
+import tempfile
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: {message}")
+
+# Paths outside src/, tests/ and examples/ that a test reads (Cargo.toml, key include).
+# A path that ends with "/" allows each path under it.
+EXTRA = (
+    "PLAN.md", "docs/guide/", "docs/validation-report.json", "docs/c-api.md", "docs/excel.md",
+    "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/perl.md", "docs/python.md",
+    "docs/wasm.md", "docs/sverif/report.md", "docs/mutants/2-hensel-modular.md",
+    "spec/arith.yaml", "spec/convert.yaml", "spec/expansion.yaml", "spec/gamma.yaml",
+    "spec/hensel.yaml", "spec/logexp.yaml", "spec/roots.yaml", "spec/valuation.yaml",
+    "tools/lint/check_fn_docs.py", "tools/lint/check_lints.py", "tools/oracle/gen_fixtures.py",
+    "go/cgo/padiccgo_test.go",
+)
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+def allowed(name):
+    if name in FILES or name.startswith(FOLDERS):
+        return True
+    return any(name == extra or (extra.endswith("/") and name.startswith(extra)) for extra in EXTRA)
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+require(run.returncode == 0, f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+names = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for name in names:
+    require(allowed(name), f"crates.io package: path {name} is not allowed (Cargo.toml include)")
+for name in REQUIRED:
+    require(name in names, f"crates.io package: required file {name} is not in the list")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for name in names:
+            if pathlib.Path(name).is_file():
+                tar.add(name)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, f"crates.io package: archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(names)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
