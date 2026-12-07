@@ -421,7 +421,10 @@ fn go_cgo_data_replay_claim() {
             .file_name()
             .into_string()
             .expect("name");
-        if name.ends_with(".tsv") {
+        if std::path::Path::new(&name)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("tsv"))
+        {
             assert!(
                 go.contains(&format!("\"{name}\":")),
                 "no Go cgo layout for {name}"
