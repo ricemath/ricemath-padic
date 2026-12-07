@@ -4,7 +4,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -35,11 +34,9 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmpadic wheel"
             raise RuntimeError(message)
-        subprocess.run(
-            [cargo, "build", "--release", "--locked", "-p", CRATE],
-            cwd=ROOT,
-            check=True,
-        )
+        # The manifest path selects the repository root as the cargo workspace.
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE])
         target = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = target / triple / "release" if triple else target / "release"
