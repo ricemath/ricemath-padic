@@ -397,13 +397,15 @@ fn c_replay_function_coverage() {
     assert!(include_str!("../capi/tests/replay.rs").contains("rm_padic_mahler_coefficients"));
 }
 
-/// F8 proof: PLAN.md still defers square classes and non-simple roots, which are implemented.
+/// F8 proof: PLAN.md does not defer square classes or non-simple roots, which are implemented,
+/// and still defers factoring over `Z_p` and extensions of `Q_p`.
 #[test]
-#[ignore = "F8 open: PLAN.md defers roots::square_class and roots_in_zp/hensel_lift_general"]
 fn plan_later_list_claim() {
     let plan = include_str!("../PLAN.md");
     assert!(!plan.contains("Square classes, p-adic factoring"));
     assert!(!plan.contains("roots that are not simple"));
+    assert!(plan.contains("p-adic factoring of\n   polynomials and extensions of `Q_p` are later"));
+    assert!(plan.contains("factoring over `Z_p`, unramified and ramified extensions"));
 }
 
 /// F6 proof (D5.10): Go cgo replays tests/fixtures/exact.tsv only, not tests/data.
