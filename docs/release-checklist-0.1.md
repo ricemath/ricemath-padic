@@ -141,29 +141,27 @@ the example test; that file is outside the file set of the release row.
 Output line on this repository:
 
 ```text
-crates.io package: 96 files, archive 262472 bytes
+crates.io package: 59 files, archive 169048 bytes
 ```
 
-### Extra paths of the `include` list (`Cargo.toml`) and the test that reads each
+### Extra paths of the `include` list (`Cargo.toml`)
 
-| Path | Read by |
+None (`EXTRA = ()` in the gate step). The data files that the crate tests read are under `tests/`
+(`tests/data/`, `tests/fixtures/`), which the list of step 1 holds.
+
+### Test files left out of the package (owner answer 2026-12-07)
+
+The package holds the crate and the tests of its functions, not the tests of the repository. Each
+entry below is a `"!/tests/<file>.rs"` entry at the end of `include`; no test file changed.
+
+| File | Reason |
 | --- | --- |
-| `PLAN.md` | `tests/sverif.rs` (`include_str!`); links of `docs/guide/` pages (`tests/doc_examples.rs`) |
-| `docs/guide/**` | `tests/doc_examples.rs` (`include_str!`, `readme_and_guide_links_resolve`, `guide_index_covers_readme_task_groups`) |
-| `docs/validation-report.json` | links of `docs/guide/` pages, `tests/doc_examples.rs` `readme_and_guide_links_resolve` |
-| `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`, `docs/perl.md`, `docs/python.md`, `docs/wasm.md` | links of `README.md`, `tests/doc_examples.rs` `readme_and_guide_links_resolve` |
-| `docs/sverif/report.md` | `tests/sverif.rs` `report_accounts_for_every_statement` (`include_str!`) |
-| `docs/mutants/2-hensel-modular.md` | `tests/sverif.rs` `full_mutation_run_claim` (`include_str!`, compiled when ignored) |
-| `spec/arith.yaml`, `spec/convert.yaml`, `spec/expansion.yaml`, `spec/gamma.yaml`, `spec/hensel.yaml`, `spec/logexp.yaml`, `spec/roots.yaml`, `spec/valuation.yaml` | links of `docs/guide/` pages, `tests/doc_examples.rs` `readme_and_guide_links_resolve` |
-| `tools/lint/check_fn_docs.py` | `tests/check_fn_docs.rs` |
-| `tools/lint/check_lints.py` | `tests/lint_standard.rs` |
-| `tools/oracle/gen_fixtures.py` | `tests/oracle_density.rs`, `tests/oracle_refactory.rs` |
-| `go/cgo/padiccgo_test.go` | `tests/sverif.rs` (`include_str!`) |
-
-Open point: `tests/sverif.rs` `c_replay_function_coverage` reads `capi/tests/replay.rs` with
-`include_str!`. `cargo package` leaves out every file of a folder that holds its own `Cargo.toml`
-(`capi/` is a workspace crate), so the `include` list cannot add this file. The packed crate does
-not compile this test file until the owner decides (see `NEEDS_OWNER.json` of this row).
+| `tests/check_fn_docs.rs` | runs `tools/lint/check_fn_docs.py` (a repository tool) |
+| `tests/doc_examples.rs` | reads `docs/guide/` pages and checks the links of `README.md` to repository documents |
+| `tests/lint_standard.rs` | runs `tools/lint/check_lints.py` (a repository tool) |
+| `tests/oracle_density.rs` | runs `tools/oracle/gen_fixtures.py` (a repository tool) |
+| `tests/oracle_refactory.rs` | runs `tools/oracle/gen_fixtures.py` (a repository tool) |
+| `tests/sverif.rs` | reads `PLAN.md`, `docs/`, `go/` and `capi/tests/replay.rs` (`capi/` is a nested package that `cargo package` never includes) |
 
 ### Trusted publishing (owner steps, after the first publish by hand)
 
@@ -175,26 +173,24 @@ not compile this test file until the owner decides (see `NEEDS_OWNER.json` of th
 
 ### Proof: the packed crate builds and tests outside the work tree
 
-`cargo package --allow-dirty --offline`, exit 0, last line:
+Earlier run (`include` list with 25 extra repository paths), `cargo package --allow-dirty
+--offline`, exit 0, last line:
 
 ```text
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
 ```
 
-Then `cargo test --offline` in a copy of `target/package/ricemath-padic-0.1.0/`. This session could
-not write outside the work tree. Thus the copy was in the ignored folder `target/pkg-proof/`. One
-line `[workspace]` was added to the copy's `Cargo.toml` so that cargo does not use the workspace of
-the repository. Exit 101, last line:
-
-```text
-warning: build failed, waiting for other jobs to finish...
-```
-
-The one error: ``couldn't read `tests/../capi/tests/replay.rs` `` (see the open point). With that
-one file copied into the copy by hand, `cargo test --offline` exits 0, last line:
+In that run, `cargo test --offline` in a copy of `target/package/ricemath-padic-0.1.0/` (in the
+ignored folder `target/pkg-proof/`, with one `[workspace]` line added to the copy's `Cargo.toml`)
+failed on one error only: ``couldn't read `tests/../capi/tests/replay.rs` `` from `tests/sverif.rs`.
+With that file added by hand, it exited 0, last line:
 
 ```text
 all doctests ran in 0.67s; merged doctests compilation took 0.62s
 ```
 
-The temporary copy was removed.
+The current list leaves out `tests/sverif.rs` and the five other repository tests above, so the
+tests in the package are a subset of the tests that passed in that copy. NOT YET RUN with the current
+list: `cargo package --allow-dirty --offline` and `cargo test --offline` in a copy outside the
+repository. This session could not run `cargo` outside `tools/gate.sh`. The owner runs both and
+writes their last lines here. The temporary copy of the earlier run was removed.
