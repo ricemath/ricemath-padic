@@ -45,6 +45,11 @@ MAHLER = load_oracle("gen_mahler")
 GENERAL = load_oracle("gen_general_hensel")
 NTH = load_oracle("gen_nth_root")
 FORMS = load_oracle("gen_quadratic_form")
+ZROOTS = load_oracle("gen_roots_in_zp")
+NEWTON = load_oracle("gen_newton")
+HILBERT = load_oracle("gen_hilbert")
+UNITPOW = load_oracle("gen_unit_power")
+FACTORIAL = load_oracle("gen_factorial")
 
 PRIMES = [2, 3, 5, 7, 13, 101, 65537]
 BIG = max(
@@ -316,6 +321,96 @@ def extended_points(rng: Rng, add: AddPoint) -> None:
                 if n % p:
                     add("nth_root_count", p, [n], (lambda q, e: math.gcd(e, q - 1), None))
     form_points(rng, add)
+    remaining_points(rng, add)
+
+
+def zp_roots(p: int, c: list, prec: int, cap: int) -> list:
+    """Return the integral roots of route O, or raise the oracle error."""
+    error, roots = ZROOTS.oracle(p, c, prec, cap)
+    if error != "-":
+        raise formulas.Fail(error)
+    return roots
+
+
+def newton_hull(p: int, c: list, size: int) -> str:
+    """Return the lower hull points i:v of the nonzero coefficients (route O = route S)."""
+    if not any(c):
+        raise formulas.Fail("InvalidInput:coeffs")
+    if size < len(c):
+        raise formulas.Fail("InvalidInput:out")
+    pts = [(i, formulas.val_int(p, a)) for i, a in enumerate(c) if a]
+    hull = NEWTON.hull_o(pts)
+    assert hull == NEWTON.hull_s(pts)
+    return ";".join(f"{x}:{y}" for x, y in hull)
+
+
+def factorial_unit(p: int, n: int, prec: int) -> tuple:
+    """Return 0:u:prec by block recursion, checked against the direct factorial."""
+    u = FACTORIAL.unit(p, n, prec)
+    if n <= 3000:
+        direct = math.factorial(n)
+        assert direct // p ** formulas.val_int(p, direct) % p**prec == u
+    return (0, u, prec)
+
+
+def unit_draw(rng: Rng, p: int, r: int) -> int:
+    """Draw a unit below p^r."""
+    while True:
+        u = rng.below(p**r)
+        if u % p:
+            return u
+
+
+def remaining_points(rng: Rng, add: AddPoint) -> None:
+    """Draw digits, rationals, integral roots, polygons, Hilbert symbols, powers, factorials."""
+    for p in (2, 3, 5, 7, 13):
+        for _ in range(4):
+            x = draw_padic(rng, p)
+            add("digits", p, [x, x[2]], (formulas.digits, None))
+            add("digits", p, [x, max(x[2] - 1, 0)], (formulas.digits, None))
+            ds = [rng.below(p) for _ in range(rng.between(1, 8))]
+            add(
+                "from_digits",
+                p,
+                [rng.between(-3, 5), *ds],
+                (lambda q, v, *d: formulas.from_digits(q, v, list(d)), None),
+            )
+            add("from_digits", p, [0, p], (lambda q, v, *d: formulas.from_digits(q, v, list(d)), None))
+            num, den = rng.between(-40, 40), rng.pick([1, 2, 3, 5, 7, 9, 11])
+            if den % p and num:
+                xr = formulas.from_rational(p, num, den, rng.between(6, 14) if p < 7 else 8)
+                xr = (rng.between(-3, 3), xr[1], xr[2])
+                add("to_rational", p, [xr], (formulas.to_rational, formulas.to_rational_s))
+            add("to_rational", p, [draw_padic(rng, p)], (formulas.to_rational, None))
+            prec = rng.between(1, 4 if p < 7 else 2)
+            rts = [rng.between(-20, 20) for _ in range(rng.between(1, 3))]
+            c = ZROOTS.product(rts)
+            add("roots_in_zp", p, [c, prec, len(c) - 1], (zp_roots, None))
+            c = [rng.between(-30, 30) for _ in range(rng.between(2, 5))]
+            add("roots_in_zp", p, [c, prec, len(c) - 1], (zp_roots, None))
+            c = [rng.pick([0, rng.between(-1000, 1000), p * rng.between(1, 9)]) for _ in range(rng.between(1, 9))]
+            c = [*c[:-1], c[-1] or 1]
+            add("newton_polygon", p, [c, len(c)], (newton_hull, None))
+            add("newton_polygon", p, [c, len(c) - 1], (newton_hull, None))
+            r = rng.between(3, 5) if p == 2 else rng.between(1, 4)
+            a = (rng.between(-3, 3), unit_draw(rng, p, r), r)
+            b = (rng.between(-3, 3), unit_draw(rng, p, r), r)
+            add("hilbert_symbol", p, [a, b], (lambda q, s, t: HILBERT.hilbert_o(q, s, t), None))
+            r = rng.between(2, 6)
+            m = 4 if p == 2 else p
+            xu = (0, 1 + m * rng.below(p**r // m), r)
+            au = draw_padic(rng, p) if rng.below(4) else (0, 0, 0)
+            au = (abs(au[0]) % 4, au[1], au[2]) if au[1] else au
+            add(
+                "unit_power",
+                p,
+                [xu, au],
+                (lambda q, s, t: UNITPOW.evaluate("unit_power", q, s, t, q), None),
+            )
+            cap = 3 if p < 13 else 2
+            for prec in range(1, cap + 1):
+                n = rng.pick([rng.between(0, 500), rng.between(0, 10**6), p**prec, p**prec - 1])
+                add("factorial_unit", p, [n, prec], (factorial_unit, None))
 
 
 def form_points(rng: Rng, add: AddPoint) -> None:
