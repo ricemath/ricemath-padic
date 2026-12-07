@@ -582,7 +582,8 @@ fn composite_prime_matrix() {
     for (name, got) in p_apis(5, false) {
         assert!(got.is_ok(), "{name} p=5: {got:?}");
     }
-    for (name, got) in p_apis(5, true) {
+    // `factorial_valuation` has no second argument that can be invalid.
+    for (name, got) in p_apis(5, true).into_iter().filter(|e| e.0 != "factorial_valuation") {
         assert!(got.is_err() && !invalid_named(&got, "p"), "{name} p=5 bad: {got:?}");
     }
 }
@@ -619,7 +620,8 @@ fn integer_extrema_and_zero_matrix() {
         ok += returned(&gamma::factorial_padic(p, n, 3));
         for &k in &unsigned {
             let b = binomial_valuation(p, n, k);
-            assert_eq!(invalid_named(&b, "k"), k > n, "binomial_valuation {n} {k}");
+            let no_value = matches!(b, Err(Error::NoValue { .. }));
+            assert_eq!(no_value, k > n, "binomial_valuation {n} {k}");
             let c = gamma::binomial_padic(p, n, k, 3);
             assert_eq!(invalid_named(&c, "k"), k > n, "binomial_padic {n} {k}");
         }
