@@ -19,8 +19,8 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D1.11 | yes | src/padic.rs accessors and constants; src/error.rs variants; constructor tests and VERSION unit test |
 | D1.12 | no | No approved local upstream API inventory/comparison input is available; overlap cannot be established; F6 |
 | D1.13 | yes | All 46 spec functions compile through public module paths in integration tests; the checklist count 49 is stale |
-| D1.14 | no | src/lib.rs root list omits mahler_coefficients and other later additions; F3 |
-| D1.15 | no | PLAN.md still defers implemented Mahler, Newton, Hilbert and general roots; F4 |
+| D1.14 | yes | Closed F3: src/lib.rs root re-export list names mahler_coefficients; root_export_claim passes without `#[ignore]` |
+| D1.15 | no | Adjustment 6 now lists Hilbert, Newton and Mahler as implemented (plan_scope_claim passes), but PLAN.md still calls square classes and roots that are not simple later work although roots::square_class, roots_in_zp and hensel_lift_general exist; F8 |
 | D1.16 | yes | Source scan for todo!, unimplemented! and stub in src, capi/src, wasm/src, go and python/ricemath_padic: no hits |
 | D1.17 | yes | tools/check_specs.py: 17 specs, 46 functions, 46 implemented, all consistent |
 | D1.18 | yes | Every validation.test path in all 17 specs exists |
@@ -29,22 +29,22 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D2.3 | yes | 128 fresh conversion rows; exact modular rational route S agrees; sympy route X unavailable (package absent) |
 | D2.4 | yes | fresh_arith replays 140 binary rows; independent exact-fraction add route agrees |
 | D2.5 | yes | 175 fresh power rows plus 35 inverse rows; small exponents checked by route S |
-| D2.6 | no | Existing tests/expansion.rs replay and digit_roundtrip pass, but no fresh digit draw; F6 |
-| D2.7 | no | Existing rational_roundtrip and exact replay pass, but no fresh reconstruction draw; F6 |
+| D2.6 | yes | Closed part of F6: 39 fresh digits rows replay exactly; complete_fresh_function_coverage passes |
+| D2.7 | yes | Closed part of F6: 25 fresh from_digits and 38 fresh to_rational rows replay exactly |
 | D2.8 | yes | 16 fresh rows per Mahler API; difference loops agree with independent exact-fraction binomial sums |
 | D2.9 | yes | 16 fresh polynomials: exhaustive roots_mod_p modulo p; exact replay passes |
 | D2.10 | yes | 16 fresh lifts and 16 simple-root lists; Newton agrees with digit refinement for the lifted roots |
 | D2.11 | yes | 16 fresh general lifts; existing independent Newton/digit-search reference verifies the certified class |
-| D2.12 | no | Existing roots_in_zp replay and properties pass; no fresh root-class draw; F6 |
-| D2.13 | no | Existing newton replay and products_scaling_and_zero_roots pass; no fresh hull draw; F6 |
+| D2.12 | yes | Closed part of F6: 39 fresh roots_in_zp rows replay exactly |
+| D2.13 | yes | Closed part of F6: 40 fresh newton_polygon rows replay exactly |
 | D2.14 | yes | Fresh sqrt/is_square/teichmuller replay; sqrt route S and Teichmuller route S agree; sympy absent |
-| D2.15 | no | Existing tests/hilbert.rs replay and class properties pass, but no fresh Hilbert draw or sympy route X; F6 |
+| D2.15 | yes | Closed part of F6: 20 fresh hilbert_symbol rows replay exactly against the Python integer oracle; sympy route X is not installed and was not run |
 | D2.16 | yes | 32 fresh forms per API, dimensions 1..8; small-form isotropy independently certified by primitive lifting, larger forms contain a hyperbolic pair |
 | D2.17 | yes | Fresh log/exp replay; modular series agree with exact-fraction route S for successes |
 | D2.18 | yes | 14 fresh roots and predicates; decomposition agrees with exhaustive roots, plus 26 torsion counts |
-| D2.19 | no | Existing tests/unit_power.rs exact replay and powers_roots_and_series pass; no fresh principal-unit draw; F6 |
+| D2.19 | yes | Closed part of F6: 20 fresh unit_power rows replay exactly |
 | D2.20 | yes | 34 fresh gamma rows; product definition replays exactly, existing functional equation and reflection tests pass |
-| D2.21 | no | Existing tests/factorial.rs exact replay and identities pass; no fresh factorial draw; F6 |
+| D2.21 | yes | Closed part of F6: 48 fresh factorial_unit rows (plus 31 factorial_valuation) replay exactly |
 | D2.22 | yes | Generator excludes exact.tsv keys and canonical keys for the four added data families; remaining data families have no newly drawn matching function names; fresh_points_header_and_no_fixture_row checks exact.tsv again |
 | D3.1 | no | Constructor and conversion modulus boundaries pass, but no per-API matrix for every applicable prec argument; F6 |
 | D3.2 | no | Primality seed tests and invalid fixtures pass; the requested four composites are not looped over every p-taking API; F6 |
@@ -100,7 +100,7 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D5.8 | yes | go/cgo/padiccgo.go operations mirror pure Go API; TestAgreement and TestInvalidInputs check results and typed errors |
 | D5.9 | yes | python test_surface and test_error_detail cover exports/version/exception mapping |
 | D5.10 | no | C replay now covers the later families, but Go cgo TestAgreement reads only exact.tsv; not every surface replays all tests/data; F6 |
-| D5.11 | no | PLAN.md says other languages are later despite existing C/wasm/Go/Python surfaces; F4 |
+| D5.11 | yes | Closed with F4: PLAN.md rows PYTHON-1 to -4 and WASM-1 to -5 are done and no binding is called later; plan_scope_claim passes |
 | D5.12 | no | No shared fresh-point input is replayed by all six surfaces; existing tests compare fixtures, not the new draw; F6 |
 | D5.13 | yes | Existing surfaces and closed PLAN rows were used; no absent future surface was treated as missing |
 | D6.1 | yes | check_fn_docs: 54 public functions, all required sections present; rustdoc warning check in gate; specs and module docs state input bounds |
@@ -108,7 +108,7 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D6.3 | yes | Module precision rules and individual later-function docs state relative/absolute precision; integer-only results have no precision field |
 | D6.4 | yes | src/lib.rs explicitly says every result exact and no floating point; no float function |
 | D6.5 | yes | All citation records contain source, locator and read; unread books use missing; package locators name local oracle routes, not unread book pages |
-| D6.6 | no | Mahler and Granville are cited in spec/mahler.yaml and factorial_padic.yaml but absent from PROVENANCE.md; F5 |
+| D6.6 | yes | Closed F5: PROVENANCE.md lists Mahler and Granville; citation_inventory_claim passes without `#[ignore]` |
 | D6.7 | yes | Name scan of docs/c-api.md, wasm.md, go.md and python.md finds every function of its surface; error mapping sections exist |
 | D6.8 | yes | Path scan of src, capi/src, wasm/src, go, python/ricemath_padic and docs: no concrete /home or /Users machine paths; only dod.md quotes the search patterns themselves; generated build outputs excluded |
 | D6.9 | yes | tests/doc_examples.rs::readme_quick_start and readme_errors compile and pass |
@@ -120,7 +120,7 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D7.6 | yes | Counted exact.tsv: 4313 data rows, 26 function names, matching PLAN.md |
 | D7.7 | yes | Checklist now excepts infallible functions; earlier finding: the literal every-function error-row claim failed for infallible neg (112 success, zero error rows); no erroneous runtime behavior implied; F7 |
 | D7.8 | no | Mutation reports explain survivors, but docs/mutants/2-hensel-modular.md explicitly says the full 367-mutant run did not finish; full bar not established; F6 |
-| D7.9 | no | Gate passes through XLL build/analysis, then Wine cannot create its server directory under read-only /run/user/1000; explicit writable XDG_RUNTIME_DIR does not resolve it; F6 |
+| D7.9 | yes | Recheck 2: `tools/gate.sh` exits 0 with last line GATE GREEN on this run, Wine XLL harness included |
 | D7.10 | yes | capi/tests/replay.rs directly replays all 20 mathematical exports named by F1 against generated oracle data, with separate constructor, helper and error tests; Go cgo coverage remains tracked under D5.10/F6 |
 
 ## Findings
@@ -129,11 +129,12 @@ Grades distinguish verification/documentation gaps (B) from incorrect mathematic
 
 - F1 (closed by recheck 1: yes; evidence: test c_replay_function_coverage passes without `#[ignore]`; statements D7.10, D5.1): capi/tests/replay.rs has a separate generated-data replay test for each of the 20 mathematical exports named in the original finding, plus tests for new, zero, error_kind, error_kind_name and version. The original count of 21 was inconsistent with its list of 20 mathematical exports and five helpers. Successful results compare directly with tools/oracle-generated tests/data rows; constructors use tests/fixtures/exact.tsv. Invalid-input rows verify the encoded argument position and detail field; no-value rows verify RM_PADIC_NO_VALUE. Calls also run with null detail, and error outputs must remain untouched.
 - F2 (grade B, resolved by this audit): the former 106 SKIPPED rows have each been assessed above. Unavailable upstream comparison input is reported as an unestablished claim (D1.12), not a successful comparison. No external source was fetched or read.
-- F3 (grade B; D1.14): the root-export comment and crate overview promise every public function at the root, but mahler_coefficients is available only through expansion. Proof: src/lib.rs pub use expansion lists digits, from_digits, to_rational only. Ignored failing proof: root_export_claim. Module API works.
-- F4 (grade B; D1.15, D5.11): PLAN.md still calls Newton polygons, Mahler, Hilbert and bindings later work. Proof: its adjustment 6 and Later paragraphs conflict with the compiled public APIs. Ignored failing proof: plan_scope_claim.
-- F5 (grade B; D6.6): PROVENANCE.md omits Mahler and Granville, named in spec citations with read: none. Proof: those names occur in spec/mahler.yaml and spec/factorial_padic.yaml but not the provenance inventory. Ignored failing proof: citation_inventory_claim. No source text was consulted in this audit.
-- F6 (grade B; D1.12, D2.6/7/12/13/15/19/21, D3.1/2/3/5/6, D5.10/12, D7.8/9): coverage does not establish all proposed fresh, boundary and cross-binding claims. Proof: the generated draw has no digits rows, although existing fixture replay passes; Go cgo TestAgreement reads exact.tsv only; the mutation report explicitly disclaims completion. Ignored failing proof: complete_fresh_function_coverage. This is an observed coverage gap, not a numerical counterexample. Missing upstream API input cannot be obtained under this task's no-network/source rules. The final gate also cannot finish on this machine: Wine insists on a read-only runtime directory despite a writable XDG_RUNTIME_DIR override. This is an environment limitation, not a numerical counterexample.
+- F3 (closed by fix R2-1: yes; evidence: test root_export_claim passes without `#[ignore]`; statement D1.14; originally grade B): the root re-export list of src/lib.rs now names mahler_coefficients.
+- F4 (closed by fix R2-2: yes; evidence: test plan_scope_claim passes without `#[ignore]`; statement D5.11; originally grade B): PLAN.md adjustment 6 lists Hilbert, Newton and Mahler as implemented, and the binding rows are done. The remaining part of D1.15 is F8.
+- F5 (closed by fix R2-2: yes; evidence: test citation_inventory_claim passes without `#[ignore]`; statement D6.6; originally grade B): PROVENANCE.md lists Mahler and Granville.
+- F6 (grade B, open in part; D1.12, D3.1/2/3/5/6, D5.10/12, D7.8): fix R2-3 closed the fresh-draw part: complete_fresh_function_coverage passes without `#[ignore]` and D2.6/7/12/13/15/19/21 are yes. Still open: no approved upstream API inventory (D1.12); no per-API matrices for precision, composite p, invalid-argument pairs, integer extrema and zero (D3.1/2/3/5/6); Go cgo TestAgreement reads tests/fixtures/exact.tsv only and no shared fresh input is replayed by all six surfaces (D5.10/12); docs/mutants/2-hensel-modular.md says the full 367-mutant run did not finish (D7.8). The gate part (D7.9) is closed: GATE GREEN in recheck 2. Ignored failing proofs: go_cgo_data_replay_claim (D5.10) and full_mutation_run_claim (D7.8); D3.1/2/3/5/6 and D5.12 have no automatic proof yet. This is a coverage gap, not a numerical counterexample.
 - F7 (closed by fix R2-4: yes; evidence: test literal_relative_precision_claim passes without `#[ignore]`; statements D4.4, D7.7; originally grade B): two literal checklist claims overstate the API contract. Proof: exp at p=5, val=1, unit=1, prec=2 returns relative precision 3 because the output valuation is 0 and the input absolute precision is 3. Ignored failing proof: literal_relative_precision_claim. This obeys exp's documented absolute precision rule. Also neg is infallible, so an error fixture for it cannot exist (112 success rows, zero errors). Neither observation is an arithmetic defect.
+- F8 (grade B, new in recheck 2; D1.15): PLAN.md line 53 calls square classes later work and line 57 calls roots that are not simple later work, but roots::square_class, roots_in_zp and hensel_lift_general are public. Ignored failing proof: plan_later_list_claim. Documentation only, not a numerical defect.
 
 ## Reproduction and limits
 
@@ -141,19 +142,19 @@ Grades distinguish verification/documentation gaps (B) from incorrect mathematic
 - Run `nice -n 10 python3 -I tools/sverif/fresh_points.py`: v2 writes 1183 rows for 32 functions, with seed, date, Python, sympy and mpmath availability in the header. The draw excludes matching existing fixture/data inputs. It adds 16 rows each for the four Hensel APIs and each Mahler API, 14 each for nth_root/is_nth_power, 26 counts, and 32 each for the three form APIs. Lists use commas within a semicolon-separated argument field.
 - Generation calls only existing Python oracles. General Hensel uses Newton plus independent digit refinement; Mahler uses exact-fraction binomial sums; nth roots use exhaustive modular roots; quadratic isotropy uses primitive lifts for dimensions 1..3 and hyperbolic witnesses for larger forms. The quadratic determinant and Hasse values use the independent integer formulas. Successes are exact; no tolerance is used.
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: active replay/boundary checks pass. Each fresh call is repeated for determinism. Each added family must have at least eight fresh points.
-- `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored`: the F1 coverage proof now passes after the C replay additions. The remaining five proof tests document F3/F4/F5/F6/F7; normal gate runs leave them ignored. These are evidence tests, not production fixes.
-- sympy and mpmath are not installed. Existing exact route-X fixtures remain replayable; no fresh sympy route ran. The local integer/fraction routes need no external package. Upstream crates are not downloaded, executed or read.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored`: after recheck 2 the three ignored proofs are plan_later_list_claim (F8), go_cgo_data_replay_claim and full_mutation_run_claim (F6); all three fail, as expected. The F1, F3, F4, F5, F7 and fresh-coverage proofs pass without `#[ignore]`. These are evidence tests, not production fixes.
+- The generator header of the current draw records mpmath 1.3.0 and sympy none. sympy is not installed. Existing exact route-X fixtures remain replayable; no fresh sympy route ran. The local integer/fraction routes need no external package. Upstream crates are not downloaded, executed or read.
 - The checklist's 49 function count is stale: tools/check_specs.py reports 46 implemented spec functions in 17 specs; check_fn_docs counts 54 public functions including Padic methods.
 - Production code, specs, the canonical fixtures, their generators, and the task plan are unchanged. This audit records gaps instead of repairing out-of-scope library/documentation files.
 
 ## Grade
 
-Recheck 1 (2026-12-06, base 3015430): `cargo test --offline --test sverif -- --include-ignored` ran 17 tests. 12 pass, including c_replay_function_coverage, whose `#[ignore]` is removed: F1 is closed with that evidence. The five ignored proofs for F3, F4, F5, F6 and F7 still fail, so those findings stay open at grade B and keep their ignored tests. The statements that were SKIPPED were retried in the earlier fix row; none is SKIPPED now. Statements that name sympy (D2.3, D2.14, D2.15) stay as recorded: sympy is not installed, and mpmath alone does not give that route. No code was changed in this row.
+Recheck 1 (2026-12-06, base 3015430): F1 closed; F3, F4, F5, F6 and F7 stayed open at grade B. The gate then stopped at the Wine XLL harness, whose server directory was read-only.
 
-The lowest grade of the open findings is B. No statement has result SKIPPED; no missing-tool check was represented as executed.
+Recheck 2 (2026-12-07, base a932838, after fix rows R2-1 to R2-4): tests/sverif.rs had no `#[ignore]` left at the base. `cargo test --offline --locked -j 2 --test sverif` ran 17 tests: 17 passed, 0 failed, 0 ignored. So F3 (root_export_claim), F4 (plan_scope_claim), F5 (citation_inventory_claim), F7 (literal_relative_precision_claim) and the fresh-draw part of F6 (complete_fresh_function_coverage) are closed with that evidence. A new check of PLAN.md against src found F8 (D1.15). The rest of F6 stays open. This row adds three ignored failing proofs: plan_later_list_claim, go_cgo_data_replay_claim and full_mutation_run_claim. With `-- --include-ignored`, 17 pass and those 3 fail. No statement is SKIPPED. D1.12 stays no: no upstream API inventory may be fetched or read under the source rules, so the owner must supply that input. No code outside tests/sverif.rs was changed.
 
-Gate validation: not green on this machine. With writable TMPDIR and XDG_CACHE_HOME, all Rust/std/no_std/doctest/doc/C/Go/Perl/WebAssembly/Python/Octave/Excel checks and XLL cross-build/analysis pass. The final XLL UDF harness under Wine cannot run: `wineserver: mkdir /run/user/1000/wine/server-802-16c0253: Read-only file system`. A second full run and a direct harness retry with an owned mode-0700 writable XDG_RUNTIME_DIR produce the same error. The Wine harness and final GATE GREEN remain for an environment with a writable Wine server runtime. No gate check was removed or bypassed.
+The lowest grade of the open findings (F6, F8) is B.
 
-Merge validation: all 116 statement decisions are retained, and F1 is resolved by the added C oracle replay. The active SVERIF suite (11 tests), all 31 C replay tests, and the explicitly enabled c_replay_function_coverage proof pass. A full gate retry with writable TMPDIR and XDG_CACHE_HOME passes through XLL build/analysis, then stops at the Wine harness because its server directory under /run/user/1000/wine is read-only; GATE GREEN was not reached.
+Gate validation: `bash tools/gate.sh` exits 0 and its last line is GATE GREEN, so D7.9 is yes.
 
-SVERIF: B 2026-12-06 3015430
+SVERIF: B 2026-12-07 a932838

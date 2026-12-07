@@ -397,6 +397,29 @@ fn c_replay_function_coverage() {
     assert!(include_str!("../capi/tests/replay.rs").contains("rm_padic_mahler_coefficients"));
 }
 
+/// F8 proof: PLAN.md still defers square classes and non-simple roots, which are implemented.
+#[test]
+#[ignore = "F8 open: PLAN.md defers roots::square_class and roots_in_zp/hensel_lift_general"]
+fn plan_later_list_claim() {
+    let plan = include_str!("../PLAN.md");
+    assert!(!plan.contains("Square classes, p-adic factoring"));
+    assert!(!plan.contains("roots that are not simple"));
+}
+
+/// F6 proof (D5.10): Go cgo replays tests/fixtures/exact.tsv only, not tests/data.
+#[test]
+#[ignore = "F6 open: Go cgo TestAgreement does not replay tests/data"]
+fn go_cgo_data_replay_claim() {
+    assert!(include_str!("../go/cgo/padiccgo_test.go").contains("tests/data"));
+}
+
+/// F6 proof (D7.8): the mutation report says the full run did not finish.
+#[test]
+#[ignore = "F6 open: the full 367-mutant run of 2-hensel-modular did not finish"]
+fn full_mutation_run_claim() {
+    assert!(!include_str!("../docs/mutants/2-hensel-modular.md").contains("did not finish"));
+}
+
 /// Given the completed audit, every D1-D7 statement has evidence and a decision.
 #[test]
 fn report_accounts_for_every_statement() {
