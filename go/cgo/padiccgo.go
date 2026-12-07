@@ -51,7 +51,8 @@ func status(code C.int32_t, d *C.rm_padic_error_detail, names string) error {
 func call[T, G any](convert func(T) G, names string, f func(*T, *C.rm_padic_error_detail) C.int32_t) (G, error) {
 	var out T
 	var d C.rm_padic_error_detail
-	if err := status(f(&out, &d), &d, names); err != nil {
+	err := status(f(&out, &d), &d, names)
+	if err != nil {
 		var zero G
 		return zero, err
 	}
@@ -97,7 +98,8 @@ func cBig(n *big.Int) C.rm_padic_int128 {
 }
 
 func checkInts(p uint64, names []string, ns ...*big.Int) error {
-	if _, err := Zero(p, 0); err != nil {
+	_, err := Zero(p, 0)
+	if err != nil {
 		return err
 	}
 	for i, n := range ns {
@@ -110,7 +112,8 @@ func checkInts(p uint64, names []string, ns ...*big.Int) error {
 
 // checkFraction validates Go-only integer bounds in the pure Go argument order.
 func checkFraction(p uint64, num, den *big.Int) error {
-	if err := checkInts(p, []string{"den"}, den); err != nil {
+	err := checkInts(p, []string{"den"}, den)
+	if err != nil {
 		return err
 	}
 	if den.Sign() == 0 {
@@ -133,7 +136,8 @@ func array[T, G any](out []G, convert func(T) G, names string, f func(*T, *C.siz
 	buffer := make([]T, max(1, len(out)))
 	var n C.size_t
 	var d C.rm_padic_error_detail
-	if err := status(f(&buffer[0], &n, &d), &d, names); err != nil {
+	err := status(f(&buffer[0], &n, &d), &d, names)
+	if err != nil {
 		return 0, err
 	}
 	for i := range int(n) {
@@ -319,7 +323,8 @@ func BinomialPadic(p, n, k uint64, prec uint32) (Padic, error) {
 
 // FromInteger calls the C library; input and precision rules match padic.FromInteger.
 func FromInteger(p uint64, n *big.Int, prec uint32) (Padic, error) {
-	if err := checkInts(p, []string{"n"}, n); err != nil {
+	err := checkInts(p, []string{"n"}, n)
+	if err != nil {
 		return Padic{}, err
 	}
 	cn := cBig(n)
@@ -330,7 +335,8 @@ func FromInteger(p uint64, n *big.Int, prec uint32) (Padic, error) {
 
 // Valuation calls the C library; input and precision rules match padic.Valuation.
 func Valuation(p uint64, n *big.Int) (uint32, error) {
-	if err := checkInts(p, []string{"n"}, n); err != nil {
+	err := checkInts(p, []string{"n"}, n)
+	if err != nil {
 		return 0, err
 	}
 	cn := cBig(n)
@@ -352,7 +358,8 @@ func FromRational(p uint64, num, den *big.Int, prec uint32) (Padic, error) {
 
 // RationalValuation calls the C library; input and precision rules match padic.RationalValuation.
 func RationalValuation(p uint64, num, den *big.Int) (int32, error) {
-	if err := checkFraction(p, num, den); err != nil {
+	err := checkFraction(p, num, den)
+	if err != nil {
 		return 0, err
 	}
 	cn, cd := cBig(num), cBig(den)
@@ -373,24 +380,25 @@ func Neg(x *Padic) Padic {
 }
 
 // PadicAbs returns the exact C fraction; rules match padic.PadicAbs.
-func PadicAbs(p uint64, num, den *big.Int) (*big.Int, *big.Int, error) {
-	if err := checkFraction(p, num, den); err != nil {
+func PadicAbs(p uint64, num, den *big.Int) (absNum, absDen *big.Int, err error) {
+	err = checkFraction(p, num, den)
+	if err != nil {
 		return nil, nil, err
 	}
 	cn, cd := cBig(num), cBig(den)
 	var n, d C.rm_padic_int128
 	var detail C.rm_padic_error_detail
-	if err := status(C.rm_padic_padic_abs(C.uint64_t(p), &cn, &cd, &n, &d, &detail), &detail, "p num den"); err != nil {
+	if err = status(C.rm_padic_padic_abs(C.uint64_t(p), &cn, &cd, &n, &d, &detail), &detail, "p num den"); err != nil {
 		return nil, nil, err
 	}
 	return goBig(n), goBig(d), nil
 }
 
 // ToRational returns the exact C fraction; rules match padic.ToRational.
-func ToRational(x *Padic) (*big.Int, *big.Int, error) {
+func ToRational(x *Padic) (num, den *big.Int, err error) {
 	var n, d C.rm_padic_int128
 	var detail C.rm_padic_error_detail
-	if err := status(C.rm_padic_to_rational(cValue(x), &n, &d, &detail), &detail, "x"); err != nil {
+	if err = status(C.rm_padic_to_rational(cValue(x), &n, &d, &detail), &detail, "x"); err != nil {
 		return nil, nil, err
 	}
 	return goSigned(n), goSigned(d), nil
