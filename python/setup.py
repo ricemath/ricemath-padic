@@ -57,7 +57,9 @@ class PlatformWheel(bdist_wheel):
 
 # A distribution with a native part, so the wheel is never tagged -any. setuptools calls the
 # has_ext_modules() hook of the distribution class.
-BinaryDistribution = type("BinaryDistribution", (Distribution,), {"has_ext_modules": lambda _: True})
+BinaryDistribution = type(
+    "BinaryDistribution", (Distribution,), {"has_ext_modules": lambda _: True}
+)
 
 
 setup(
