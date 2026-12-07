@@ -94,6 +94,20 @@ fn call(name: &str, p: u64, a: &[String]) -> Out {
             };
             f(&value_list(p, &a[0]), &mut out).map(|n| show_values(&out[..n]))
         }
+        "nth_root" => logexp::nth_root(&x(0), uint(&a[1])).map(show),
+        "is_nth_power" => logexp::is_nth_power(&x(0), uint(&a[1])).map(one),
+        "nth_root_count" => logexp::nth_root_count(p, uint(&a[0])).map(one),
+        "form_discriminant" => roots::form_discriminant(&value_list(p, &a[0])).map(one),
+        "hasse_invariant" => roots::hasse_invariant(&value_list(p, &a[0])).map(one),
+        "is_isotropic" => roots::is_isotropic(&value_list(p, &a[0])).map(one),
+        other => call_more(other, p, a),
+    }
+}
+
+/// The later families of `call`.
+fn call_more(name: &str, p: u64, a: &[String]) -> Out {
+    let x = |i: usize| padic(p, &a[i]);
+    match name {
         "digits" => {
             let mut out = vec![0; usize::try_from(uint(&a[1])).unwrap()];
             expansion::digits(&x(0), &mut out)
@@ -122,12 +136,6 @@ fn call(name: &str, p: u64, a: &[String]) -> Out {
         "hilbert_symbol" => roots::hilbert_symbol(&x(0), &x(1)).map(one),
         "unit_power" => logexp::unit_power(&x(0), &x(1)).map(show),
         "factorial_unit" => gamma::factorial_unit(p, uint(&a[0]), small(&a[1])).map(show),
-        "nth_root" => logexp::nth_root(&x(0), uint(&a[1])).map(show),
-        "is_nth_power" => logexp::is_nth_power(&x(0), uint(&a[1])).map(one),
-        "nth_root_count" => logexp::nth_root_count(p, uint(&a[0])).map(one),
-        "form_discriminant" => roots::form_discriminant(&value_list(p, &a[0])).map(one),
-        "hasse_invariant" => roots::hasse_invariant(&value_list(p, &a[0])).map(one),
-        "is_isotropic" => roots::is_isotropic(&value_list(p, &a[0])).map(one),
         other => panic!("unknown function {other}"),
     }
 }
