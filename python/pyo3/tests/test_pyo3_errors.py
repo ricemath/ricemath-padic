@@ -39,7 +39,6 @@ def load() -> ModuleType:
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         sys.modules[name] = module
-        pyrmpadic._native_pyo3 = module  # noqa: SLF001
     return importlib.import_module(name)
 
 
