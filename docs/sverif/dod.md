@@ -113,7 +113,7 @@ by an independent route S; PROP = a property tested on drawn points; READ = a re
 | D4.1 | `a + (-a)` is a zero of the absolute precision of a; `add` is commutative; `mul` is commutative | spec/arith.yaml route P | PROP: 200 pairs |
 | D4.2 | `(a b) / b = a` to the smaller relative precision; `inverse(inverse(x)) = x` | spec/arith.yaml route P | PROP |
 | D4.3 | `x^m x^n = x^(m+n)` for m, n of both signs | spec/arith.yaml route P | PROP |
-| D4.4 | Precision never grows: the relative precision of a result is at most the minimum of the inputs (no function returns a digit that the inputs do not fix) | PLAN.md adjustment 3 | PROP: over add, mul, div, pow, log, exp |
+| D4.4 | Precision never grows: the absolute precision (valuation plus relative precision) of a result is at most the minimum absolute precision of the inputs, as the absolute precision rule of exp states (no function returns a digit that the inputs do not fix) | PLAN.md adjustment 3 | PROP: over add, mul, div, pow, log, exp |
 | D4.5 | Lower precision equals truncation: the result at prec = k is the result at prec = k + j reduced modulo p^k, for `hensel_lift`, `hensel_lift_general`, `from_integer`, `teichmuller` | spec/hensel.yaml, general_hensel.yaml route P | PROP |
 | D4.6 | `from_digits(digits(x)) = x` and `from_rational(to_rational(x)) = x`; `to_rational(from_rational(a/b)) = a/b` for small a, b | spec/expansion.yaml route P | PROP |
 | D4.7 | `log(ab) = log(a) + log(b)`; `log(exp(x)) = x`; `exp(a + b) = exp(a) exp(b)`; `log` of a Teichmuller value is 0; `log(p) = 0` as a value for all p | spec/logexp.yaml route P | PROP: p in {2, 3, 5, 7} |
@@ -173,7 +173,7 @@ by an independent route S; PROP = a property tested on drawn points; READ = a re
 | D7.4 | No test is `#[ignore]` without a reason string; no `#[allow]` hides a lint | AGENTS.md section 4.2 | CMD: `grep -rn '#\[ignore\|#\[allow' tests src capi wasm` |
 | D7.5 | Each spec has a test file with route O replay, route P properties and the error cases of its range_note | spec `validation` | READ: test names against spec routes (names only) |
 | D7.6 | The fixture row count (4313 in exact.tsv, 26 functions) matches PLAN.md and the header | PLAN.md fixture format | CMD: `wc -l`; count distinct function names |
-| D7.7 | Each fixture function has both success rows and error rows (`error` column), and each public error path of the range_notes has a row | spec range_notes | CMD: count `error` values per function |
+| D7.7 | Each fallible fixture function has both success rows and error rows (`error` column); infallible functions such as neg are excepted and need success rows only; each public error path of the range_notes has a row | spec range_notes | CMD: count `error` values per function |
 | D7.8 | Mutation testing is at the bar named by the done record (docs/mutants/) and the surviving mutants have a reason | docs/mutants/ | READ: the summary file |
 | D7.9 | The gate ends with `GATE GREEN` at the base | AGENTS.md section 6.4 | CMD: `tools/gate.sh` with run-local TMPDIR and XDG_CACHE_HOME |
 | D7.10 | Each binding test replays through the binding, not through a Rust shortcut | task rule D5 | READ: test entry points (names) |

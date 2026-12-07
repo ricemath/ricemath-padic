@@ -351,13 +351,13 @@ fn complete_fresh_function_coverage() {
     }
 }
 
-/// D4.4's literal relative-precision bound conflicts with exp's absolute rule.
+/// D4.4 states exp's absolute precision rule: the absolute precision does not grow.
 #[test]
-#[ignore = "SVERIF F7: D4.4 confuses relative precision with information preservation"]
 fn literal_relative_precision_claim() {
     let x = Padic::new(5, 1, 1, 2).unwrap();
     let y = exp(&x).unwrap();
-    assert!(y.precision() <= x.precision());
+    let absolute = |v: &Padic| i64::from(v.valuation()) + i64::from(v.precision());
+    assert!(absolute(&y) <= absolute(&x));
 }
 
 /// F1's original proof: the C fixture dispatcher does not cover the added Mahler API.
