@@ -68,7 +68,7 @@ def outcome(function: object, arguments: dict[str, object]) -> object:
     out = arguments.get("out")
     try:
         value = function(**arguments)
-    except Exception as error:  # noqa: BLE001 - the error class is the compared outcome
+    except (pyrmpadic.PadicError, NATIVE.PadicError, TypeError, ValueError, OverflowError) as error:
         fields = tuple(getattr(error, n, None) for n in ("status", "name", "reason", "position"))
         return "error", type(error).__name__, fields
     return "value", plain(value), plain(out)
@@ -186,5 +186,7 @@ def test_stub_names_equal_module_names() -> None:
             names.add(node.name)
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             names.add(node.target.id)
+    if "__getattr__" in names:  # the stub declares `pow` through __getattr__, as __init__.pyi
+        names.add("pow")
     public = {n for n in dir(NATIVE) if not n.startswith("_")}
     expect({n for n in names if not n.startswith("_")} == public, names ^ public)
