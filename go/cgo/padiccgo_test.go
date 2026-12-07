@@ -5,6 +5,7 @@ package padiccgo
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math/big"
 	"os"
 	"reflect"
@@ -325,16 +326,18 @@ func list(s string) []string {
 }
 
 func coefficients(s string) []int64 {
-	var c []int64
-	for _, x := range list(s) {
+	items := list(s)
+	c := make([]int64, 0, len(items))
+	for _, x := range items {
 		c = append(c, must(strconv.ParseInt(x, 10, 64)))
 	}
 	return c
 }
 
 func padics(p uint64, s string) []Padic {
-	var xs []Padic
-	for _, x := range list(s) {
+	items := list(s)
+	xs := make([]Padic, 0, len(items))
+	for _, x := range items {
 		xs = append(xs, value(p, x))
 	}
 	return xs
@@ -489,9 +492,9 @@ func replayRow(t *testing.T, where string, r dataRow) {
 	}
 }
 
-func dataLines(t *testing.T, path string) [][]string {
+func dataLines(t *testing.T, dir, name string) [][]string {
 	t.Helper()
-	body := must(os.ReadFile(path))
+	body := must(fs.ReadFile(os.DirFS(dir), name))
 	var rows [][]string
 	for _, line := range strings.Split(strings.TrimSuffix(string(body), "\n"), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
@@ -514,7 +517,7 @@ func TestDataReplay(t *testing.T) {
 		if !ok {
 			t.Fatalf("tests/data/%s has no replay layout", e.Name())
 		}
-		lines := dataLines(t, "../../tests/data/"+e.Name())
+		lines := dataLines(t, "../../tests/data", e.Name())
 		if len(lines) == 0 {
 			t.Fatalf("tests/data/%s has no rows", e.Name())
 		}
@@ -531,7 +534,7 @@ func TestDataReplay(t *testing.T) {
 
 // TestFreshPointsReplay replays tests/sverif/generated/fresh_points.tsv with exact equality.
 func TestFreshPointsReplay(t *testing.T) {
-	lines := dataLines(t, "../../tests/sverif/generated/fresh_points.tsv")
+	lines := dataLines(t, "../../tests/sverif/generated", "fresh_points.tsv")
 	if len(lines) == 0 {
 		t.Fatal("fresh_points.tsv has no rows")
 	}
