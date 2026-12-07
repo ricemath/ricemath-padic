@@ -133,3 +133,68 @@ GATE GREEN
 (The local checkout path is left out of the `Compiling` line.) The gate also printed one warning,
 `this lint expectation is unfulfilled` for `dead_code` in `examples/validation_report.rs` during
 the example test; that file is outside the file set of the release row.
+
+## crates.io package
+
+### Gate step `crates.io package: file list and size`
+
+Output line on this repository:
+
+```text
+crates.io package: 96 files, archive 262472 bytes
+```
+
+### Extra paths of the `include` list (`Cargo.toml`) and the test that reads each
+
+| Path | Read by |
+| --- | --- |
+| `PLAN.md` | `tests/sverif.rs` (`include_str!`); links of `docs/guide/` pages (`tests/doc_examples.rs`) |
+| `docs/guide/**` | `tests/doc_examples.rs` (`include_str!`, `readme_and_guide_links_resolve`, `guide_index_covers_readme_task_groups`) |
+| `docs/validation-report.json` | links of `docs/guide/` pages, `tests/doc_examples.rs` `readme_and_guide_links_resolve` |
+| `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`, `docs/perl.md`, `docs/python.md`, `docs/wasm.md` | links of `README.md`, `tests/doc_examples.rs` `readme_and_guide_links_resolve` |
+| `docs/sverif/report.md` | `tests/sverif.rs` `report_accounts_for_every_statement` (`include_str!`) |
+| `docs/mutants/2-hensel-modular.md` | `tests/sverif.rs` `full_mutation_run_claim` (`include_str!`, compiled when ignored) |
+| `spec/arith.yaml`, `spec/convert.yaml`, `spec/expansion.yaml`, `spec/gamma.yaml`, `spec/hensel.yaml`, `spec/logexp.yaml`, `spec/roots.yaml`, `spec/valuation.yaml` | links of `docs/guide/` pages, `tests/doc_examples.rs` `readme_and_guide_links_resolve` |
+| `tools/lint/check_fn_docs.py` | `tests/check_fn_docs.rs` |
+| `tools/lint/check_lints.py` | `tests/lint_standard.rs` |
+| `tools/oracle/gen_fixtures.py` | `tests/oracle_density.rs`, `tests/oracle_refactory.rs` |
+| `go/cgo/padiccgo_test.go` | `tests/sverif.rs` (`include_str!`) |
+
+Open point: `tests/sverif.rs` `c_replay_function_coverage` reads `capi/tests/replay.rs` with
+`include_str!`. `cargo package` leaves out every file of a folder that holds its own `Cargo.toml`
+(`capi/` is a workspace crate), so the `include` list cannot add this file. The packed crate does
+not compile this test file until the owner decides (see `NEEDS_OWNER.json` of this row).
+
+### Trusted publishing (owner steps, after the first publish by hand)
+
+1. crates.io, crate `ricemath-padic`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-padic-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository Settings, Environments: add environment `crates-io` with required reviewers.
+3. `.github/workflows/release.yml` runs on a pushed tag `v<version>`. It publishes nothing for a
+   version that is on crates.io. It uses no stored token.
+
+### Proof: the packed crate builds and tests outside the work tree
+
+`cargo package --allow-dirty --offline`, exit 0, last line:
+
+```text
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+```
+
+Then `cargo test --offline` in a copy of `target/package/ricemath-padic-0.1.0/`. This session could
+not write outside the work tree. Thus the copy was in the ignored folder `target/pkg-proof/`. One
+line `[workspace]` was added to the copy's `Cargo.toml` so that cargo does not use the workspace of
+the repository. Exit 101, last line:
+
+```text
+warning: build failed, waiting for other jobs to finish...
+```
+
+The one error: ``couldn't read `tests/../capi/tests/replay.rs` `` (see the open point). With that
+one file copied into the copy by hand, `cargo test --offline` exits 0, last line:
+
+```text
+all doctests ran in 0.67s; merged doctests compilation took 0.62s
+```
+
+The temporary copy was removed.
