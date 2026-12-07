@@ -1,4 +1,4 @@
-# generator: tools/sverif/fresh_points.py v2 2026-12-07 Python 3.14.4 mpmath none upstream none seed 20261206
+# generator: tools/sverif/fresh_points.py v2 2026-12-07 Python 3.14.4 sympy none mpmath none upstream none seed 20261206
 # columns as tests/fixtures/exact.tsv; x is '-' (no upstream route); values are exact
 function	case	p	args	error	o	x
 valuation	f0	2	93144	-	3	-
