@@ -26,7 +26,10 @@ use ricemath_padic::Error;
 const RESULTS: [(&str, &[&str]); 3] = [
     ("Padic", &["p", "unit", "val", "prec"]),
     ("Vertex", &["degree", "valuation"]),
-    ("RootValuation", &["numerator", "denominator", "multiplicity"]),
+    (
+        "RootValuation",
+        &["numerator", "denominator", "multiplicity"],
+    ),
 ];
 
 /// Add the result classes, `Kind`, `LibraryNotFoundError` and `__version__`.

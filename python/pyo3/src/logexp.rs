@@ -6,7 +6,9 @@ use crate::marshal::{fault, padic, raw, run, value};
 
 unary!("Return the Iwasawa logarithm.", log, |x| logexp::log(x));
 unary!("Return the exponential.", exp, |x| logexp::exp(x));
-unary!("Return the principal unit.", principal_unit, |x| logexp::principal_unit(x));
+unary!("Return the principal unit.", principal_unit, |x| {
+    logexp::principal_unit(x)
+});
 
 /// Return `x` to the p-adic power `a`.
 #[pyfunction]

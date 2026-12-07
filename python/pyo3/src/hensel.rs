@@ -17,7 +17,10 @@ fn roots_mod_p(
     let found = run(module, move || {
         let mut buffer = vec![0; size];
         let n = hensel::roots_mod_p(p, &coeffs, &mut buffer).map_err(|e| {
-            fault(&e, &["p", "coeffs", "coeffs_len", "out", "out_len", "count"])
+            fault(
+                &e,
+                &["p", "coeffs", "coeffs_len", "out", "out_len", "count"],
+            )
         })?;
         buffer.truncate(n);
         Ok(buffer)
@@ -56,9 +59,8 @@ fn hensel_lift_general<'py>(
 ) -> PyResult<Bound<'py, PyAny>> {
     let coeffs = signed(coeffs)?;
     let result = run(module, move || {
-        hensel::hensel_lift_general(p, &coeffs, a0, k, prec).map_err(|e| {
-            fault(&e, &["p", "coeffs", "coeffs_len", "a0", "k", "prec", "out"])
-        })
+        hensel::hensel_lift_general(p, &coeffs, a0, k, prec)
+            .map_err(|e| fault(&e, &["p", "coeffs", "coeffs_len", "a0", "k", "prec", "out"]))
     })?;
     padic(module, &result)
 }
@@ -76,7 +78,15 @@ fn roots(
 ) -> PyResult<usize> {
     let (coeffs, size) = (signed(coeffs)?, capacity(out)?.min(limit));
     let found = run(module, move || {
-        let inputs = &["p", "coeffs", "coeffs_len", "prec", "out", "out_len", "count"];
+        let inputs = &[
+            "p",
+            "coeffs",
+            "coeffs_len",
+            "prec",
+            "out",
+            "out_len",
+            "count",
+        ];
         let zero = Padic::zero(2, 0).map_err(|e| fault(&e, inputs))?;
         let mut buffer = vec![zero; size];
         let n = core(p, &coeffs, prec, &mut buffer).map_err(|e| fault(&e, inputs))?;
@@ -125,7 +135,10 @@ fn newton_polygon(
     let found = run(module, move || {
         let mut buffer = vec![(0, 0); size];
         let n = hensel::newton_polygon(p, &coeffs, &mut buffer).map_err(|e| {
-            fault(&e, &["p", "coeffs", "coeffs_len", "out", "out_len", "count"])
+            fault(
+                &e,
+                &["p", "coeffs", "coeffs_len", "out", "out_len", "count"],
+            )
         })?;
         buffer.truncate(n);
         Ok(buffer)
@@ -146,7 +159,10 @@ fn root_valuations(
     let found = run(module, move || {
         let mut buffer = vec![(0, 0, 0); size];
         let n = hensel::root_valuations(p, &coeffs, &mut buffer).map_err(|e| {
-            fault(&e, &["p", "coeffs", "coeffs_len", "out", "out_len", "count"])
+            fault(
+                &e,
+                &["p", "coeffs", "coeffs_len", "out", "out_len", "count"],
+            )
         })?;
         buffer.truncate(n);
         Ok(buffer)

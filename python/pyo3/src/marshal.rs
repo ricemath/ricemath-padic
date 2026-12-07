@@ -86,11 +86,12 @@ pub(crate) fn run<T: Send>(
     module: &Bound<'_, PyModule>,
     f: impl FnOnce() -> Result<T, Fault> + Send,
 ) -> PyResult<T> {
-    module.py().detach(f).map_err(|x| {
-        match status_error(module, x.code, x.name, x.reason) {
+    module
+        .py()
+        .detach(f)
+        .map_err(|x| match status_error(module, x.code, x.name, x.reason) {
             Ok(e) | Err(e) => e,
-        }
-    })
+        })
 }
 
 /// Read the fields of a `Padic` input (a dataclass instance with `p, unit, val, prec`).
@@ -159,10 +160,7 @@ pub(crate) fn records<'py, T: for<'a> IntoPyObject<'py> + Copy>(
 }
 
 /// Build the `Padic` result of the module from a core value.
-pub(crate) fn padic<'py>(
-    module: &Bound<'py, PyModule>,
-    x: &Padic,
-) -> PyResult<Bound<'py, PyAny>> {
+pub(crate) fn padic<'py>(module: &Bound<'py, PyModule>, x: &Padic) -> PyResult<Bound<'py, PyAny>> {
     module
         .getattr("Padic")?
         .call1((x.prime(), x.unit(), x.valuation(), x.precision()))

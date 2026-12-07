@@ -4,7 +4,9 @@ use ricemath_padic::gamma;
 
 use crate::marshal::{fault, padic, run};
 
-unary!("Return Morita's gamma.", morita_gamma, |x| gamma::morita_gamma(x));
+unary!("Return Morita's gamma.", morita_gamma, |x| {
+    gamma::morita_gamma(x)
+});
 
 /// Return the unit part of `n!`.
 #[pyfunction]
@@ -47,8 +49,7 @@ fn binomial_padic<'py>(
     prec: u32,
 ) -> PyResult<Bound<'py, PyAny>> {
     let result = run(module, move || {
-        gamma::binomial_padic(p, n, k, prec)
-            .map_err(|e| fault(&e, &["p", "n", "k", "prec", "out"]))
+        gamma::binomial_padic(p, n, k, prec).map_err(|e| fault(&e, &["p", "n", "k", "prec", "out"]))
     })?;
     padic(module, &result)
 }

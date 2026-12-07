@@ -8,7 +8,10 @@ binary!("Return the sum.", add, arith::add);
 binary!("Return the difference.", sub, arith::sub);
 binary!("Return the product.", mul, arith::mul);
 binary!("Return the quotient.", div, arith::div);
-unary!("Return the additive inverse.", neg, |x| Ok::<_, ricemath_padic::Error>(arith::neg(x)));
+unary!("Return the additive inverse.", neg, |x| Ok::<
+    _,
+    ricemath_padic::Error,
+>(arith::neg(x)));
 unary!("Return the inverse.", inverse, |x| arith::inverse(x));
 
 /// Raise a value to an integer power.

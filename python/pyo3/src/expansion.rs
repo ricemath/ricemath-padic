@@ -86,7 +86,13 @@ fn mahler_coefficients(
     values: &Bound<'_, PyAny>,
     out: &Bound<'_, PyAny>,
 ) -> PyResult<usize> {
-    mahler(module, "values", values, out, expansion::mahler_coefficients)
+    mahler(
+        module,
+        "values",
+        values,
+        out,
+        expansion::mahler_coefficients,
+    )
 }
 
 /// Write the Mahler values of at most 64 coefficients to `out`; return their count.

@@ -43,12 +43,7 @@ fn binomial_valuation(module: &Bound<'_, PyModule>, p: u64, n: u64, k: u64) -> P
 /// Return the exact absolute value as a numerator and denominator.
 #[pyfunction]
 #[pyo3(pass_module, signature = (p, num, den))]
-fn padic_abs(
-    module: &Bound<'_, PyModule>,
-    p: u64,
-    num: i128,
-    den: i128,
-) -> PyResult<(u128, u128)> {
+fn padic_abs(module: &Bound<'_, PyModule>, p: u64, num: i128, den: i128) -> PyResult<(u128, u128)> {
     run(module, move || {
         core::padic_abs(p, num, den)
             .map_err(|e| fault(&e, &["p", "num", "den", "out_num", "out_den"]))
