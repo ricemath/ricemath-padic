@@ -347,7 +347,8 @@ func Valuation(p uint64, n *big.Int) (uint32, error) {
 
 // FromRational calls the C library; input and precision rules match padic.FromRational.
 func FromRational(p uint64, num, den *big.Int, prec uint32) (Padic, error) {
-	if err := checkInts(p, []string{"num", "den"}, num, den); err != nil {
+	err := checkInts(p, []string{"num", "den"}, num, den)
+	if err != nil {
 		return Padic{}, err
 	}
 	cn, cd := cBig(num), cBig(den)
@@ -388,7 +389,8 @@ func PadicAbs(p uint64, num, den *big.Int) (absNum, absDen *big.Int, err error) 
 	cn, cd := cBig(num), cBig(den)
 	var n, d C.rm_padic_int128
 	var detail C.rm_padic_error_detail
-	if err = status(C.rm_padic_padic_abs(C.uint64_t(p), &cn, &cd, &n, &d, &detail), &detail, "p num den"); err != nil {
+	err = status(C.rm_padic_padic_abs(C.uint64_t(p), &cn, &cd, &n, &d, &detail), &detail, "p num den")
+	if err != nil {
 		return nil, nil, err
 	}
 	return goBig(n), goBig(d), nil
@@ -398,7 +400,8 @@ func PadicAbs(p uint64, num, den *big.Int) (absNum, absDen *big.Int, err error) 
 func ToRational(x *Padic) (num, den *big.Int, err error) {
 	var n, d C.rm_padic_int128
 	var detail C.rm_padic_error_detail
-	if err = status(C.rm_padic_to_rational(cValue(x), &n, &d, &detail), &detail, "x"); err != nil {
+	err = status(C.rm_padic_to_rational(cValue(x), &n, &d, &detail), &detail, "x")
+	if err != nil {
 		return nil, nil, err
 	}
 	return goSigned(n), goSigned(d), nil
