@@ -660,15 +660,11 @@ fn composite_prime_matrix() {
 }
 
 /// F6 (D3.5, D3.6): integer-taking APIs at the minimum, zero and the maximum of each
-/// integer type, and every value-taking API at a zero value: each returns a value or its
-/// error and does not panic, and the error rules of the specs hold.
+/// integer type (here i128): each returns a value or its spec error and does not panic.
 #[test]
-fn integer_extrema_and_zero_matrix() {
+fn i128_extrema_matrix() {
     let p = 5_u64;
-    let x = padic(p, "0:1:3");
-    let z = Padic::zero(p, 3).expect("zero");
     let wide = [i128::MIN, -1, 0, 1, i128::MAX];
-    let unsigned = [0_u64, 1, u64::MAX];
     let mut ok = 0_usize;
     for &a in &wide {
         assert_eq!(valuation(p, a).is_err(), a == 0, "valuation {a}");
@@ -684,7 +680,18 @@ fn integer_extrema_and_zero_matrix() {
         assert_eq!(f.map(|y| y.is_zero()), Ok(a == 0), "from_integer {a}");
     }
     assert_eq!(valuation(2, i128::MIN), Ok(127));
+    assert!(ok > 0);
+}
+
+/// F6 (D3.5, D3.6): the u64 APIs at 0, 1 and `u64::MAX`, with unit and zero values.
+#[test]
+fn unsigned_extrema_matrix() {
+    let p = 5_u64;
+    let x = padic(p, "0:1:3");
+    let z = Padic::zero(p, 3).expect("zero");
+    let mut ok = 0_usize;
     assert_eq!(factorial_valuation(p, 0), Ok(0));
+    let unsigned = [0_u64, 1, u64::MAX];
     for &n in &unsigned {
         assert!(factorial_valuation(p, n).is_ok(), "factorial_valuation {n}");
         assert_eq!(gamma::factorial_unit(p, n, 3).map(|y| y.precision()), Ok(3));
@@ -708,6 +715,16 @@ fn integer_extrema_and_zero_matrix() {
         ok += returned(&expansion::from_digits(p, 0, &[n, n, n]));
     }
     assert!(logexp::nth_root_count(p, 0).is_err());
+    assert!(ok > 0);
+}
+
+/// F6 (D3.5, D3.6): the i64 APIs (`pow`, the polynomial coefficients) at the extrema and 0.
+#[test]
+fn i64_extrema_matrix() {
+    let p = 5_u64;
+    let x = padic(p, "0:1:3");
+    let z = Padic::zero(p, 3).expect("zero");
+    let mut ok = 0_usize;
     for e in [i64::MIN, 0, i64::MAX] {
         for y in [x, z] {
             let r = pow(&y, e);
@@ -742,6 +759,14 @@ fn integer_extrema_and_zero_matrix() {
         ok += returned(&hensel::hensel_lift(p, &c, 1, 3));
         ok += returned(&hensel::hensel_lift_general(p, &c, 1, 1, 3));
     }
+    assert!(ok > 0);
+}
+
+/// F6 (D3.5): the i32 and u32 arguments of the constructors at the extrema and 0.
+#[test]
+fn i32_u32_extrema_matrix() {
+    let p = 5_u64;
+    let mut ok = 0_usize;
     for v in [i32::MIN, -(1 << 30), 0, 1 << 30, i32::MAX] {
         let in_range = v.unsigned_abs() <= 1 << 30;
         assert_eq!(Padic::new(p, v, 1, 3).is_ok(), in_range, "new val {v}");
@@ -755,6 +780,16 @@ fn integer_extrema_and_zero_matrix() {
             "new prec max unit {unit}"
         );
     }
+    assert!(ok > 0);
+}
+
+/// F6 (D3.6): the zero value O(5^3) through every value-taking API.
+#[test]
+fn zero_value_matrix() {
+    let p = 5_u64;
+    let x = padic(p, "0:1:3");
+    let z = Padic::zero(p, 3).expect("zero");
+    let mut ok = 0_usize;
     // The zero value through every value-taking API.
     let mut digits = [0_u64; 4];
     let mut out = [z; 4];
