@@ -503,7 +503,7 @@ fn prec_apis(p: u64, r: u32) -> Vec<(&'static str, Result<u32, Error>, u64)> {
 /// `u32::MAX` with the error named `prec`, and keeps precisions 1 and the maximum exactly.
 #[test]
 fn precision_matrix() {
-    for p in [2_u64, 7, 1_000_003] {
+    for p in [2_u64, 7, 1021] {
         for r in [0_u32, 1, u32::MAX] {
             for (name, got, limit) in prec_apis(p, r) {
                 if r >= 1 && r <= max_prec(p, limit) {
