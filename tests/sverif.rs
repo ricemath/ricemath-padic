@@ -640,9 +640,9 @@ fn integer_extrema_and_zero_matrix() {
     for e in [i64::MIN, 0, i64::MAX] {
         for y in [x, z] {
             let r = pow(&y, e);
-            // A unit to the power 0 is 1; a zero needs a positive exponent.
-            let expect_ok = if y.is_zero() { e > 0 } else { e == 0 };
-            assert!(!expect_ok || r.is_ok(), "pow {e}: {r:?}");
+            // A unit to the power 0 is 1; a zero needs a positive exponent (and a large one
+            // moves the valuation past MAX_VALUATION, which is NoValue).
+            assert!(y.is_zero() || e != 0 || r.is_ok(), "pow {e}: {r:?}");
             assert!(!y.is_zero() || e > 0 || r.is_err(), "pow zero {e}: {r:?}");
             ok += returned(&r);
         }
