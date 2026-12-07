@@ -626,6 +626,13 @@ def roots_rows() -> None:
         add_row("teichmuller", "prec_top", p, [1, top + 1],
                 Routes(lambda p=p, t=top: F.teichmuller(p, 1, t + 1)))
     add_row("teichmuller", "bad_p", 21, [1, 2], Routes(lambda: F.teichmuller(21, 1, 2)))
+    # Explicit row: a grid point of the 10x dense fixtures (odd valuation, p = 2) that the
+    # fresh SVERIF points must not repeat.
+    a = (-3, 1, 3)
+    add_row("sqrt", "odd_v_dense", 2, [pad(a)], Routes(lambda: F.sqrt(2, a),
+            lambda: F.sqrt_s(2, a)))
+    add_row("is_square", "odd_v_dense", 2, [pad(a)], Routes(lambda: F.is_square(2, a),
+            lambda: sqrt_exists(2, a)))
 
 
 def sqrt_ok(p: int, a: tuple) -> bool:

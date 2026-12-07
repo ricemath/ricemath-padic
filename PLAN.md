@@ -12,7 +12,7 @@ Plan source: the owner's
 1. The plan names the crates `padic` and `adic` as prior work. They were NOT checked in the seed session: there is no network action in a seed, and neither crate is in the local cargo cache. The owner checks them before the rows run (open decision 1 below).
 2. This crate gives what a general p-adic crate seldom gives together: `no_std`, no allocation, no dependency, exact `u64`/`u128` arithmetic, and a stated precision rule for every function.
 3. It has the esoteric functions that calculators and teaching pages need: Hensel lifting, Teichmuller lifts, the Iwasawa logarithm, the exponential, Morita's gamma, rational reconstruction, valuations of factorials and binomials.
-4. Every value is checked against a second independent route (exact fractions, brute force, digit recursions) and, where it has the function, sympy; the fixtures hold 4313 exact rows.
+4. Every value is checked against a second independent route (exact fractions, brute force, digit recursions) and, where it has the function, sympy; the fixtures hold 4315 exact rows.
 5. It is small (6 parallel rows of size m) and has clean provenance (no PARI, Sage or other code read); if the owner finds a full overlap in `padic` or `adic`, the rows can be dropped at no further cost.
 
 ## Scope of release 0.1
@@ -73,7 +73,7 @@ p-adic L-functions, operator traits (`Add`, `Mul`) on `Padic`, calculator pages,
 
 ## Fixture format: exact values
 
-One file, `tests/fixtures/exact.tsv` (4313 rows, 26 functions), written by
+One file, `tests/fixtures/exact.tsv` (4315 rows, 26 functions), written by
 `tools/oracle/gen_fixtures.py` with a MANIFEST of sha256 values. Columns `function case p args error o
 x`: `p` the prime, `args` the other arguments in signature order (`;` between them), `o` the result
 fields. A p-adic value is written `v:u:r` (the zero `O(p^a)` is `a:0:0`; `v:u:r@q` is a value of
@@ -93,7 +93,7 @@ are written from the definitions (`PROVENANCE.md`). Each spec cites its books an
 | Route | What | Where |
 |---|---|---|
 | O | The method of each stub doc in Python integers (the precision rules exactly as stated) | `tools/oracle/formulas.py`, the `o` column |
-| S | A second method that shares no code with O: exact fractions of the representatives reduced at the end, digit-by-digit recursions, brute force over residues, Kummer's carries, the gamma recursion to another representative, Newton on `t^(p-1) = 1`; for large moduli a check of the O value by its definition. 3165 rows; the generator stops on any difference | the generator only |
+| S | A second method that shares no code with O: exact fractions of the representatives reduced at the end, digit-by-digit recursions, brute force over residues, Kummer's carries, the gamma recursion to another representative, Newton on `t^(p-1) = 1`; for large moduli a check of the O value by its definition. 3166 rows; the generator stops on any difference | the generator only |
 | X | sympy 1.14.0: `multiplicity`, `factorial`, `binomial`, `mod_inverse`, `sqrt_mod`, `nthroot_mod`, `polynomial_congruence`; 732 rows. None for arithmetic, digits, rational reconstruction, log, exp and gamma (no library on the machine has p-adic values; PARI is GPL and not installed): route S and P take its place | the `x` column |
 | P | Identities in the test files: `v(ab) = v(a) + v(b)`, the product formula, `a + (-a) = O(p^A)`, `log(ab) = log a + log b`, `exp(log(1 + x)) = 1 + x`, `Gamma_p(x + 1) = -x Gamma_p(x)`, `omega(a)^(p-1) = 1`, `from_rational(to_rational(x)) = x` | the test files |
 

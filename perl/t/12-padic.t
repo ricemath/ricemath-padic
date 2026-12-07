@@ -13,7 +13,7 @@ my $MAXV = Math::RiceMath::Padic::Padic::MAX_VALUATION();
 
 # The fixture file has no row of src/padic.rs: the reader gives every other row.
 my $rows = Fixture::read_rows("$FindBin::Bin/../../tests/fixtures/exact.tsv");
-is( scalar @{$rows}, 4313, 'the reader gives 4313 rows of exact.tsv' );
+is( scalar @{$rows}, 4315, 'the reader gives 4315 rows of exact.tsv' );
 my @own = grep { $_->{function} =~ m{\A(?:new|zero|normalized)\z}msx } @{$rows};
 is( scalar @own, 0, 'padic.rs has 0 fixture rows to replay' );
 

@@ -9,11 +9,11 @@ fn replay_roots() {
     let r = common::replay("sqrt", |p, a| {
         sqrt(&common::padic(p, &a[0])).map(common::show)
     });
-    assert_eq!((r.rows, r.error_rows), (205, 66));
+    assert_eq!((r.rows, r.error_rows), (206, 67));
     let r = common::replay("is_square", |p, a| {
         is_square(&common::padic(p, &a[0])).map(common::one)
     });
-    assert_eq!((r.rows, r.error_rows), (205, 8));
+    assert_eq!((r.rows, r.error_rows), (206, 8));
     let r = common::replay("teichmuller", |p, a| {
         teichmuller(
             p,
