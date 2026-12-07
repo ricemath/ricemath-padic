@@ -12,8 +12,8 @@ use ricemath_padic::roots::{is_square, sqrt, teichmuller};
 use ricemath_padic::valuation::{
     binomial_valuation, factorial_valuation, padic_abs, rational_valuation, valuation,
 };
-use ricemath_padic::{Error, Padic};
 use ricemath_padic::{expansion, gamma, hensel, logexp, roots};
+use ricemath_padic::{Error, Padic};
 
 fn small(field: &str) -> u32 {
     u32::try_from(uint(field)).expect("precision")
@@ -454,7 +454,10 @@ fn fresh_draw_every_surface_claim() {
         "go/replay_test.go",
     ] {
         let text = std::fs::read_to_string(format!("{root}/{file}")).expect("surface test");
-        assert!(text.contains("fresh_points.tsv"), "{file} does not replay the fresh draw");
+        assert!(
+            text.contains("fresh_points.tsv"),
+            "{file} does not replay the fresh draw"
+        );
     }
 }
 
