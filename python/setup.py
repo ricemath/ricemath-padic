@@ -45,6 +45,9 @@ class BuildPyWithLibrary(build_py):
         destination = Path(self.build_lib) / "pyrmpadic" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(release / library_name(), destination / library_name())
+        # The licence files of the repository root go into the package of the wheel.
+        for licence in ("LICENSE-MIT", "LICENSE-APACHE"):
+            shutil.copy2(ROOT / licence, destination.parent / licence)
 
 
 class PlatformWheel(bdist_wheel):

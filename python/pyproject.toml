@@ -7,7 +7,6 @@ name = "pyrmpadic"
 version = "0.1.0"
 description = "Exact p-adic arithmetic, roots, log, exp, valuations and Morita gamma over the ricemath-padic C library."
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10"
 readme = {text = "Exact p-adic arithmetic for Python over the C library of the Rust crate ricemath-padic, through ctypes. Install with `pip install pyrmpadic`, then `import pyrmpadic`. See docs/python.md of the repository for the API.", content-type = "text/markdown"}
 dependencies = []
