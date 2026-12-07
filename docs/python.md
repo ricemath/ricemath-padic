@@ -1,4 +1,4 @@
-# Python package (`python/ricemath_padic`)
+# Python package (`python/pyrmpadic`)
 
 ## Status
 
@@ -34,7 +34,7 @@ An explicit path takes precedence over the default. A load failure raises
 
 ## API
 
-Import with `import ricemath_padic as padic`. Functions accept positional or keyword arguments
+Import with `import pyrmpadic as padic`. Functions accept positional or keyword arguments
 with the names below. All numbers are dimensionless. `p` is prime, `prec` counts base-p digits,
 and `p**prec <= 2**62`. The core bounds valuations by `2**30` in absolute value.
 See [the C API](c-api.md) for core input limits, error codes and precision details.

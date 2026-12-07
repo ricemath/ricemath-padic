@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import NamedTuple, cast
 
 import pytest
-import ricemath_padic as padic
+import pyrmpadic as padic
 
 # Stable numbers from wasm/src/lib.rs; constructors 15 and 16 have no fixture rows.
 FUNCTION_NAMES = [

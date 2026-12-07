@@ -8,8 +8,8 @@ import struct
 from collections import Counter
 
 import pytest
-import ricemath_padic as padic
-from ricemath_padic._native import LIB, Detail, Int128, Value
+import pyrmpadic as padic
+from pyrmpadic._native import LIB, Detail, Int128, Value
 from test_part1 import MINIMUM_CASES, NAMES, ROWS, bits, decode, equal
 
 SIGNATURES = (

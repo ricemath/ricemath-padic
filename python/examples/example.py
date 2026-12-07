@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_padic as padic
+import pyrmpadic as padic
 
 x = padic.from_rational(7, -2, 3, 5)
 sys.stdout.write(f"from_rational code=0 val={x.val} unit={x.unit} prec={x.prec}\n")
