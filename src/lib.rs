@@ -73,11 +73,19 @@ pub use padic::{MAX_MODULUS, MAX_VALUATION, Padic};
 // Root-level re-exports of every public function of the function modules.
 pub use arith::{add, div, inverse, mul, neg, pow, sub};
 pub use convert::{from_integer, from_rational};
-pub use expansion::{digits, from_digits, to_rational};
-pub use gamma::morita_gamma;
-pub use hensel::{hensel_lift, roots_mod_p, simple_roots};
-pub use logexp::{exp, log};
-pub use roots::{is_square, sqrt, teichmuller};
+pub use expansion::{digits, from_digits, mahler_coefficients, mahler_values, to_rational};
+pub use gamma::{binomial_padic, factorial_padic, factorial_unit, morita_gamma};
+pub use hensel::{
+    hensel_lift, hensel_lift_general, newton_polygon, root_valuations, roots_in_zp, roots_mod_p,
+    simple_roots,
+};
+pub use logexp::{
+    exp, is_nth_power, log, nth_root, nth_root_count, principal_root, principal_unit, unit_power,
+};
+pub use roots::{
+    form_discriminant, hasse_invariant, hilbert_symbol, is_isotropic, is_square, sqrt,
+    square_class, teichmuller,
+};
 pub use valuation::{
     binomial_valuation, factorial_valuation, padic_abs, rational_valuation, valuation,
 };
