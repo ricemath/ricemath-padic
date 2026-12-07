@@ -20,7 +20,7 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D1.12 | no | No approved local upstream API inventory/comparison input is available; overlap cannot be established; F6 |
 | D1.13 | yes | All 46 spec functions compile through public module paths in integration tests; the checklist count 49 is stale |
 | D1.14 | yes | Closed F3: src/lib.rs root re-export list names mahler_coefficients; root_export_claim passes without `#[ignore]` |
-| D1.15 | no | Adjustment 6 now lists Hilbert, Newton and Mahler as implemented (plan_scope_claim passes), but PLAN.md still calls square classes and roots that are not simple later work although roots::square_class, roots_in_zp and hensel_lift_general exist; F8 |
+| D1.15 | yes | Adjustment 6 lists Hilbert, square classes, Newton and Mahler as implemented, adjustment 5 names hensel_lift_general and roots_in_zp, and the Later paragraph keeps only factoring over Z_p, extensions and repeated roots in Z_p (plan_scope_claim and plan_later_list_claim pass); F8 closed by fix R3-1 |
 | D1.16 | yes | Source scan for todo!, unimplemented! and stub in src, capi/src, wasm/src, go and python/ricemath_padic: no hits |
 | D1.17 | yes | tools/check_specs.py: 17 specs, 46 functions, 46 implemented, all consistent |
 | D1.18 | yes | Every validation.test path in all 17 specs exists |
@@ -134,7 +134,7 @@ Grades distinguish verification/documentation gaps (B) from incorrect mathematic
 - F5 (closed by fix R2-2: yes; evidence: test citation_inventory_claim passes without `#[ignore]`; statement D6.6; originally grade B): PROVENANCE.md lists Mahler and Granville.
 - F6 (grade B, open in part; D1.12, D3.1/2/3/5/6, D5.10/12, D7.8): fix R2-3 closed the fresh-draw part: complete_fresh_function_coverage passes without `#[ignore]` and D2.6/7/12/13/15/19/21 are yes. Still open: no approved upstream API inventory (D1.12); Go cgo TestAgreement reads tests/fixtures/exact.tsv only and no shared fresh input is replayed by all six surfaces (D5.10/12); docs/mutants/2-hensel-modular.md says the full 367-mutant run did not finish (D7.8). The gate part (D7.9) is closed: GATE GREEN in recheck 2. Ignored failing proofs: go_cgo_data_replay_claim (D5.10) and full_mutation_run_claim (D7.8); D5.12 has no automatic proof yet. Fix R3-2 closed D3.1/2/3/5/6 with precision_matrix, composite_prime_matrix and the i128, unsigned, i64 and i32_u32 extrema matrices and zero_value_matrix in tests/sverif.rs. This is a coverage gap, not a numerical counterexample.
 - F7 (closed by fix R2-4: yes; evidence: test literal_relative_precision_claim passes without `#[ignore]`; statements D4.4, D7.7; originally grade B): two literal checklist claims overstate the API contract. Proof: exp at p=5, val=1, unit=1, prec=2 returns relative precision 3 because the output valuation is 0 and the input absolute precision is 3. Ignored failing proof: literal_relative_precision_claim. This obeys exp's documented absolute precision rule. Also neg is infallible, so an error fixture for it cannot exist (112 success rows, zero errors). Neither observation is an arithmetic defect.
-- F8 (grade B, new in recheck 2; D1.15): PLAN.md line 53 calls square classes later work and line 57 calls roots that are not simple later work, but roots::square_class, roots_in_zp and hensel_lift_general are public. Ignored failing proof: plan_later_list_claim. Documentation only, not a numerical defect.
+- F8 (closed by fix R3-1: yes; evidence: test plan_later_list_claim passes without `#[ignore]`; statement D1.15; originally grade B, new in recheck 2): PLAN.md line 53 calls square classes later work and line 57 calls roots that are not simple later work, but roots::square_class, roots_in_zp and hensel_lift_general are public. Ignored failing proof: plan_later_list_claim. Documentation only, not a numerical defect.
 
 ## Reproduction and limits
 
@@ -153,7 +153,9 @@ Recheck 1 (2026-12-06, base 3015430): F1 closed; F3, F4, F5, F6 and F7 stayed op
 
 Recheck 2 (2026-12-07, base a932838, after fix rows R2-1 to R2-4): tests/sverif.rs had no `#[ignore]` left at the base. `cargo test --offline --locked -j 2 --test sverif` ran 17 tests: 17 passed, 0 failed, 0 ignored. So F3 (root_export_claim), F4 (plan_scope_claim), F5 (citation_inventory_claim), F7 (literal_relative_precision_claim) and the fresh-draw part of F6 (complete_fresh_function_coverage) are closed with that evidence. A new check of PLAN.md against src found F8 (D1.15). The rest of F6 stays open. This row adds three ignored failing proofs: plan_later_list_claim, go_cgo_data_replay_claim and full_mutation_run_claim. With `-- --include-ignored`, 17 pass and those 3 fail. No statement is SKIPPED. D1.12 stays no: no upstream API inventory may be fetched or read under the source rules, so the owner must supply that input. No code outside tests/sverif.rs was changed.
 
-The lowest grade of the open findings (F6, F8) is B.
+Fix R3-1 (2026-12-07): PLAN.md adjustments 5 and 6 and the Later paragraph now name roots::square_class, hensel_lift_general and roots_in_zp as implemented; factoring over Z_p and extensions of Q_p stay later. plan_later_list_claim has no `#[ignore]` and passes, so F8 is closed and D1.15 is yes. Only PLAN.md, tests/sverif.rs and this report changed.
+
+The lowest grade of the open findings (F6) is B.
 
 Gate validation: `bash tools/gate.sh` exits 0 and its last line is GATE GREEN, so D7.9 is yes.
 
