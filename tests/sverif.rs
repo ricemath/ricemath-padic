@@ -12,8 +12,8 @@ use ricemath_padic::roots::{is_square, sqrt, teichmuller};
 use ricemath_padic::valuation::{
     binomial_valuation, factorial_valuation, padic_abs, rational_valuation, valuation,
 };
-use ricemath_padic::{expansion, gamma, hensel, logexp, roots};
 use ricemath_padic::{Error, Padic};
+use ricemath_padic::{expansion, gamma, hensel, logexp, roots};
 
 fn small(field: &str) -> u32 {
     u32::try_from(uint(field)).expect("precision")
