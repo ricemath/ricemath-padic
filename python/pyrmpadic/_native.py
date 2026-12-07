@@ -95,8 +95,10 @@ def load() -> c.CDLL:
         raise LibraryNotFoundError(message)
     for name, args, result in PROTOTYPES:
         function = getattr(library, "rm_padic_" + name)
-        function.argtypes = [TYPES[t] for t in args]
-        function.restype = TYPES[result]
+        # ctypes reads these two attributes at each call; set them from one table.
+        signature = {"argtypes": [TYPES[t] for t in args], "restype": TYPES[result]}
+        for attribute, value in signature.items():
+            setattr(function, attribute, value)
     return library
 
 

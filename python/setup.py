@@ -55,15 +55,17 @@ class PlatformWheel(bdist_wheel):
         return "py3", "none", super().get_tag()[2]
 
 
-class BinaryDistribution(Distribution):
-    """A distribution with a native part, so the wheel is never tagged -any."""
-
-    def has_ext_modules(self) -> bool:
-        """Report a native part."""
-        return True
+# A distribution with a native part, so the wheel is never tagged -any. setuptools calls the
+# has_ext_modules() hook of the distribution class.
+BinaryDistribution = type("BinaryDistribution", (Distribution,), {"has_ext_modules": lambda _: True})
 
 
 setup(
     distclass=BinaryDistribution,
     cmdclass={"build_py": BuildPyWithLibrary, "bdist_wheel": PlatformWheel},
+    # Build output goes to the ignored repository target/, not into python/.
+    options={
+        "build": {"build_base": str(ROOT / "target" / "python-build")},
+        "egg_info": {"egg_base": str(ROOT / "target")},
+    },
 )
