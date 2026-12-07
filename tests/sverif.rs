@@ -237,12 +237,12 @@ fn fresh_points_header_and_no_fixture_row() {
 /// the fresh points skip it.
 #[test]
 fn fresh_point_on_dense_fixture_row() {
-    let text = read_fixture("tests/sverif/generated/fresh_points.tsv");
-    let fx = read_fixture("tests/fixtures/exact.tsv");
     fn key(l: &str) -> (&str, Option<&str>, Option<&str>) {
         let f: Vec<&str> = l.split('\t').collect();
         (f[0], f.get(2).copied(), f.get(3).copied())
     }
+    let text = read_fixture("tests/sverif/generated/fresh_points.tsv");
+    let fx = read_fixture("tests/fixtures/exact.tsv");
     let explicit = fx
         .lines()
         .find(|l| key(l) == ("sqrt", Some("2"), Some("-3:1:3")))
