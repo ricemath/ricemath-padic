@@ -244,5 +244,5 @@ successful fixture row, with argument parsing outside the timed loop.
 A single iteration includes cold-call overhead and is not a stable performance
 ranking. Choose pure Go by default for portability and a Go-only build. Choose
 `padiccgo` when using the Rust implementation through the C ABI is required.
-The agreement test checks all 4313 exact fixture rows, including 3346 successful
+The agreement test checks all 4315 exact fixture rows, including 3347 successful
 rows with identical result fields; the remaining rows check error kinds and names.

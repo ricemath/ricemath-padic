@@ -172,7 +172,7 @@ by an independent route S; PROP = a property tested on drawn points; READ = a re
 | D7.3 | Every comparison in the test files is exact equality (the specs state no tolerance); no `abs_diff`, `epsilon` or "close" helper appears | PLAN.md fixture format | CMD: `grep -rn 'epsilon\|approx\|tol' tests` |
 | D7.4 | No test is `#[ignore]` without a reason string; no `#[allow]` hides a lint | AGENTS.md section 4.2 | CMD: `grep -rn '#\[ignore\|#\[allow' tests src capi wasm` |
 | D7.5 | Each spec has a test file with route O replay, route P properties and the error cases of its range_note | spec `validation` | READ: test names against spec routes (names only) |
-| D7.6 | The fixture row count (4313 in exact.tsv, 26 functions) matches PLAN.md and the header | PLAN.md fixture format | CMD: `wc -l`; count distinct function names |
+| D7.6 | The fixture row count (4315 in exact.tsv, 26 functions) matches PLAN.md and the header | PLAN.md fixture format | CMD: `wc -l`; count distinct function names |
 | D7.7 | Each fallible fixture function has both success rows and error rows (`error` column); infallible functions such as neg are excepted and need success rows only; each public error path of the range_notes has a row | spec range_notes | CMD: count `error` values per function |
 | D7.8 | Mutation testing is at the bar named by the done record (docs/mutants/) and the surviving mutants have a reason | docs/mutants/ | READ: the summary file |
 | D7.9 | The gate ends with `GATE GREEN` at the base | AGENTS.md section 6.4 | CMD: `tools/gate.sh` with run-local TMPDIR and XDG_CACHE_HOME |
