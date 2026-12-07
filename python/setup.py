@@ -36,7 +36,9 @@ class BuildPyWithLibrary(build_py):
             raise RuntimeError(message)
         # The manifest path selects the repository root as the cargo workspace.
         manifest = str(ROOT / "Cargo.toml")
-        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE])
+        self.spawn(
+            [cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE],
+        )
         target = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = target / triple / "release" if triple else target / "release"
