@@ -485,7 +485,11 @@ fn prec_apis(p: u64, r: u32) -> Vec<(&'static str, Result<u32, Error>, u64)> {
         ("from_integer", from_integer(p, 1, r).map(pr), WIDE),
         ("from_rational", from_rational(p, 1, 3, r).map(pr), WIDE),
         ("teichmuller", teichmuller(p, 1, r).map(pr), WIDE),
-        ("hensel_lift", hensel::hensel_lift(p, &lin, 1, r).map(pr), WIDE),
+        (
+            "hensel_lift",
+            hensel::hensel_lift(p, &lin, 1, r).map(pr),
+            WIDE,
+        ),
         (
             "hensel_lift_general",
             hensel::hensel_lift_general(p, &lin, 1, 1, r).map(pr),
@@ -493,9 +497,21 @@ fn prec_apis(p: u64, r: u32) -> Vec<(&'static str, Result<u32, Error>, u64)> {
         ),
         ("simple_roots", simple, WIDE),
         ("roots_in_zp", in_zp, WIDE),
-        ("factorial_unit", gamma::factorial_unit(p, 5, r).map(pr), NARROW),
-        ("factorial_padic", gamma::factorial_padic(p, 5, r).map(pr), NARROW),
-        ("binomial_padic", gamma::binomial_padic(p, 5, 2, r).map(pr), NARROW),
+        (
+            "factorial_unit",
+            gamma::factorial_unit(p, 5, r).map(pr),
+            NARROW,
+        ),
+        (
+            "factorial_padic",
+            gamma::factorial_padic(p, 5, r).map(pr),
+            NARROW,
+        ),
+        (
+            "binomial_padic",
+            gamma::binomial_padic(p, 5, 2, r).map(pr),
+            NARROW,
+        ),
     ]
 }
 
@@ -509,7 +525,10 @@ fn precision_matrix() {
                 if r >= 1 && r <= max_prec(p, limit) {
                     assert_eq!(got, Ok(r), "{name} p={p} prec={r}");
                 } else {
-                    assert!(invalid_named(&got, "prec"), "{name} p={p} prec={r}: {got:?}");
+                    assert!(
+                        invalid_named(&got, "prec"),
+                        "{name} p={p} prec={r}: {got:?}"
+                    );
                 }
             }
         }
@@ -519,7 +538,11 @@ fn precision_matrix() {
                 assert_eq!(got, Ok(top), "{name} p={p} maximum prec={top}");
             }
             for (name, got, _) in prec_apis(p, top + 1).into_iter().filter(|e| e.2 == limit) {
-                assert!(invalid_named(&got, "prec"), "{name} p={p} prec={}: {got:?}", top + 1);
+                assert!(
+                    invalid_named(&got, "prec"),
+                    "{name} p={p} prec={}: {got:?}",
+                    top + 1
+                );
             }
         }
     }
@@ -540,30 +563,72 @@ fn p_apis(p: u64, bad: bool) -> Vec<(&'static str, Result<(), Error>)> {
     let d = |r: Result<(), Error>| r;
     vec![
         ("valuation", valuation(p, if bad { 0 } else { 5 }).map(drop)),
-        ("rational_valuation", rational_valuation(p, 1, den).map(drop)),
+        (
+            "rational_valuation",
+            rational_valuation(p, 1, den).map(drop),
+        ),
         ("factorial_valuation", factorial_valuation(p, 5).map(drop)),
         ("binomial_valuation", binomial_valuation(p, 5, k).map(drop)),
         ("padic_abs", padic_abs(p, 1, den).map(drop)),
         ("from_integer", from_integer(p, 1, prec).map(drop)),
         ("from_rational", from_rational(p, 1, den, prec).map(drop)),
         ("Padic::new", Padic::new(p, 0, 1, prec).map(drop)),
-        ("Padic::zero", Padic::zero(p, if bad { i32::MAX } else { 0 }).map(drop)),
-        ("from_digits", expansion::from_digits(p, 0, one_digit).map(drop)),
-        ("factorial_unit", gamma::factorial_unit(p, 5, prec).map(drop)),
-        ("factorial_padic", gamma::factorial_padic(p, 5, prec).map(drop)),
-        ("binomial_padic", gamma::binomial_padic(p, 5, k, prec).map(drop)),
-        ("roots_mod_p", hensel::roots_mod_p(p, coeffs, &mut u).map(drop)),
-        ("hensel_lift", hensel::hensel_lift(p, coeffs, 1, prec).map(drop)),
+        (
+            "Padic::zero",
+            Padic::zero(p, if bad { i32::MAX } else { 0 }).map(drop),
+        ),
+        (
+            "from_digits",
+            expansion::from_digits(p, 0, one_digit).map(drop),
+        ),
+        (
+            "factorial_unit",
+            gamma::factorial_unit(p, 5, prec).map(drop),
+        ),
+        (
+            "factorial_padic",
+            gamma::factorial_padic(p, 5, prec).map(drop),
+        ),
+        (
+            "binomial_padic",
+            gamma::binomial_padic(p, 5, k, prec).map(drop),
+        ),
+        (
+            "roots_mod_p",
+            hensel::roots_mod_p(p, coeffs, &mut u).map(drop),
+        ),
+        (
+            "hensel_lift",
+            hensel::hensel_lift(p, coeffs, 1, prec).map(drop),
+        ),
         (
             "hensel_lift_general",
             d(hensel::hensel_lift_general(p, coeffs, 1, 1, prec).map(drop)),
         ),
-        ("simple_roots", hensel::simple_roots(p, coeffs, prec, &mut v).map(drop)),
-        ("newton_polygon", hensel::newton_polygon(p, coeffs, &mut w).map(drop)),
-        ("root_valuations", hensel::root_valuations(p, coeffs, &mut t).map(drop)),
-        ("roots_in_zp", hensel::roots_in_zp(p, coeffs, prec, &mut v).map(drop)),
-        ("nth_root_count", logexp::nth_root_count(p, u64::from(!bad) * 3).map(drop)),
-        ("teichmuller", teichmuller(p, if bad { u64::MAX } else { 1 }, prec).map(drop)),
+        (
+            "simple_roots",
+            hensel::simple_roots(p, coeffs, prec, &mut v).map(drop),
+        ),
+        (
+            "newton_polygon",
+            hensel::newton_polygon(p, coeffs, &mut w).map(drop),
+        ),
+        (
+            "root_valuations",
+            hensel::root_valuations(p, coeffs, &mut t).map(drop),
+        ),
+        (
+            "roots_in_zp",
+            hensel::roots_in_zp(p, coeffs, prec, &mut v).map(drop),
+        ),
+        (
+            "nth_root_count",
+            logexp::nth_root_count(p, u64::from(!bad) * 3).map(drop),
+        ),
+        (
+            "teichmuller",
+            teichmuller(p, if bad { u64::MAX } else { 1 }, prec).map(drop),
+        ),
     ]
 }
 
@@ -583,8 +648,14 @@ fn composite_prime_matrix() {
         assert!(got.is_ok(), "{name} p=5: {got:?}");
     }
     // `factorial_valuation` has no second argument that can be invalid.
-    for (name, got) in p_apis(5, true).into_iter().filter(|e| e.0 != "factorial_valuation") {
-        assert!(got.is_err() && !invalid_named(&got, "p"), "{name} p=5 bad: {got:?}");
+    for (name, got) in p_apis(5, true)
+        .into_iter()
+        .filter(|e| e.0 != "factorial_valuation")
+    {
+        assert!(
+            got.is_err() && !invalid_named(&got, "p"),
+            "{name} p=5 bad: {got:?}"
+        );
     }
 }
 
@@ -651,9 +722,21 @@ fn integer_extrema_and_zero_matrix() {
         let mut v = [z; 4];
         let mut w = [(0_u32, 0_u32); 4];
         let mut t = [(0_i64, 0_u64, 0_u32); 4];
-        assert_eq!(hensel::roots_mod_p(p, &c, &mut u).is_err(), e == 0, "roots_mod_p {e}");
-        assert_eq!(hensel::newton_polygon(p, &c, &mut w).is_err(), e == 0, "newton {e}");
-        assert_eq!(hensel::root_valuations(p, &c, &mut t).is_err(), e == 0, "root_val {e}");
+        assert_eq!(
+            hensel::roots_mod_p(p, &c, &mut u).is_err(),
+            e == 0,
+            "roots_mod_p {e}"
+        );
+        assert_eq!(
+            hensel::newton_polygon(p, &c, &mut w).is_err(),
+            e == 0,
+            "newton {e}"
+        );
+        assert_eq!(
+            hensel::root_valuations(p, &c, &mut t).is_err(),
+            e == 0,
+            "root_val {e}"
+        );
         ok += returned(&hensel::simple_roots(p, &c, 3, &mut v));
         ok += returned(&hensel::roots_in_zp(p, &c, 3, &mut v));
         ok += returned(&hensel::hensel_lift(p, &c, 1, 3));
@@ -667,7 +750,10 @@ fn integer_extrema_and_zero_matrix() {
     }
     for unit in [0_u64, 1, u64::MAX] {
         ok += returned(&Padic::new(p, 0, unit, 3));
-        assert!(Padic::new(p, 0, unit, u32::MAX).is_err(), "new prec max unit {unit}");
+        assert!(
+            Padic::new(p, 0, unit, u32::MAX).is_err(),
+            "new prec max unit {unit}"
+        );
     }
     // The zero value through every value-taking API.
     let mut digits = [0_u64; 4];
