@@ -1,0 +1,3 @@
+PADIC-SVERIF-FIX-R3-3: fix clippy case-sensitive extension check in go_cgo_data_replay_claim
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

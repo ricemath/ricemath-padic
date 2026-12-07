@@ -408,11 +408,31 @@ fn plan_later_list_claim() {
     assert!(plan.contains("factoring over `Z_p`, unramified and ramified extensions"));
 }
 
-/// F6 proof (D5.10): Go cgo replays tests/fixtures/exact.tsv only, not tests/data.
+/// F6 fix (D5.10, D5.12): Go cgo replays every file of tests/data and the fresh draw.
 #[test]
-#[ignore = "F6 open: Go cgo TestAgreement does not replay tests/data"]
 fn go_cgo_data_replay_claim() {
-    assert!(include_str!("../go/cgo/padiccgo_test.go").contains("tests/data"));
+    let go = include_str!("../go/cgo/padiccgo_test.go");
+    assert!(go.contains("func TestDataReplay(t *testing.T)"));
+    assert!(go.contains("os.ReadDir(\"../../tests/data\")"));
+    assert!(go.contains("func TestFreshPointsReplay(t *testing.T)"));
+    assert!(go.contains("\"../../tests/sverif/generated\", \"fresh_points.tsv\""));
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data");
+    for entry in std::fs::read_dir(dir).expect("tests/data") {
+        let name = entry
+            .expect("entry")
+            .file_name()
+            .into_string()
+            .expect("name");
+        if std::path::Path::new(&name)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("tsv"))
+        {
+            assert!(
+                go.contains(&format!("\"{name}\":")),
+                "no Go cgo layout for {name}"
+            );
+        }
+    }
 }
 
 /// F6 proof (D7.8): the mutation report says the full run did not finish.
