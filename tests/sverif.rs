@@ -363,7 +363,6 @@ fn literal_relative_precision_claim() {
 
 /// F1's original proof: the C fixture dispatcher does not cover the added Mahler API.
 #[test]
-#[ignore = "SVERIF F1: the C fixture replay omits later function families"]
 fn c_replay_function_coverage() {
     assert!(include_str!("../capi/tests/replay.rs").contains("rm_padic_mahler_coefficients"));
 }
