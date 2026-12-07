@@ -180,32 +180,89 @@ fn replay_fresh(keep: &dyn Fn(&str) -> bool) -> (usize, Vec<String>) {
     (n, bad)
 }
 
-#[test]
-fn fresh_points_header_and_no_fixture_row() {
-    let text = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/sverif/generated/fresh_points.tsv"
-    ))
-    .expect("fresh_points.tsv");
-    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
-    assert!(text.lines().next().unwrap().contains(" mpmath "));
-    let fx = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/exact.tsv"
-    ))
-    .expect("exact.tsv");
+/// Read a fixture file as written by tools/oracle/gen_fixtures.py.
+fn read_fixture(rel: &str) -> String {
+    std::fs::read_to_string(format!("{}/{rel}", env!("CARGO_MANIFEST_DIR"))).expect(rel)
+}
+
+/// The fresh rows that repeat a fixture row. A fixture file with the header
+/// `# density: K` (K > 1) adds grid points between the base rows, so a fresh
+/// point drawn against the base fixtures can be on it; there a repeat is
+/// accepted only when both files give the same error and oracle value.
+fn repeated_fixture_rows(fresh: &str, fixtures: &str) -> Vec<String> {
+    let dense = fixtures.lines().take_while(|l| l.starts_with('#')).any(|l| {
+        l.strip_prefix("# density: ")
+            .and_then(|k| k.trim().parse::<u32>().ok())
+            .is_some_and(|k| k > 1)
+    });
     let key = |l: &str| {
         let f: Vec<&str> = l.split('\t').collect();
         (f[0].to_string(), f[2].to_string(), f[3].to_string())
     };
-    let old: std::collections::HashSet<_> = fx
+    let value = |l: &str| {
+        let f: Vec<&str> = l.split('\t').collect();
+        (f[4].to_string(), f[5].to_string())
+    };
+    let old: std::collections::HashMap<_, _> = fixtures
         .lines()
         .filter(|l| !l.starts_with('#'))
-        .map(key)
+        .skip(1)
+        .map(|l| (key(l), value(l)))
         .collect();
-    for l in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
-        assert!(!old.contains(&key(l)), "fixture row repeated: {l}");
-    }
+    fresh
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .filter(|l| {
+            old.get(&key(l))
+                .is_some_and(|v| !dense || *v != value(l))
+        })
+        .map(|l| format!("fixture row repeated: {l}"))
+        .collect()
+}
+
+#[test]
+fn fresh_points_header_and_no_fixture_row() {
+    let text = read_fixture("tests/sverif/generated/fresh_points.tsv");
+    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
+    assert!(text.lines().next().unwrap().contains(" mpmath "));
+    let fx = read_fixture("tests/fixtures/exact.tsv");
+    let bad = repeated_fixture_rows(&text, &fx);
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Regression: the dense fixtures (every grid of tools/oracle/ times 10) hold
+/// the input of fresh row f38 (sqrt, p = 2), which failed the check above.
+#[test]
+fn fresh_point_on_dense_fixture_row() {
+    let text = read_fixture("tests/sverif/generated/fresh_points.tsv");
+    let fx = read_fixture("tests/fixtures/exact.tsv");
+    let row = text
+        .lines()
+        .find(|l| l.split('\t').nth(1) == Some("f38"))
+        .expect("fresh row f38");
+    let (head, body): (Vec<&str>, Vec<&str>) = fx.lines().partition(|l| l.starts_with('#'));
+    let build = |density: &str, extra: &str| {
+        let mut out: Vec<String> = head.iter().map(|l| (*l).to_string()).collect();
+        if !density.is_empty() {
+            out.insert(2, density.to_string());
+        }
+        out.extend(body.iter().map(|l| (*l).to_string()));
+        out.push(extra.to_string());
+        out.join("\n")
+    };
+    // Dense fixture with the same values: accepted.
+    assert!(repeated_fixture_rows(&text, &build("# density: 10", row)).is_empty());
+    // Base density: any repeat fails.
+    assert_eq!(repeated_fixture_rows(&text, &build("", row)).len(), 1);
+    // Dense fixture with another value: fails.
+    let mut f: Vec<&str> = row.split('\t').collect();
+    f[4] = "-";
+    let other = f.join("\t");
+    assert_eq!(
+        repeated_fixture_rows(&text, &build("# density: 10", &other)).len(),
+        1
+    );
 }
 
 #[test]
