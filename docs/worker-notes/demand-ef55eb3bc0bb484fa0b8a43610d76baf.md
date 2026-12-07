@@ -4,3 +4,4 @@ Extended root re-exports in src/lib.rs to all pub fns; removed #[ignore] on root
 - 2026-12-07T03:55:40Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: docs/worker-notes/demand-ef55eb3bc0bb484fa0b8a43610d76baf.md, src/lib.rs, tests/sverif.rs.
 - 2026-12-07T03:56:42Z launcher: no commit for 61 s; 397 s elapsed. Files changed so far: docs/worker-notes/demand-ef55eb3bc0bb484fa0b8a43610d76baf.md, src/lib.rs, tests/sverif.rs.
 - 2026-12-07T03:57:44Z launcher: no commit for 60 s; 459 s elapsed. Files changed so far: docs/worker-notes/demand-ef55eb3bc0bb484fa0b8a43610d76baf.md, src/lib.rs, tests/sverif.rs.
+- 2026-12-07T03:58:46Z launcher: no commit for 61 s; 521 s elapsed. Files changed so far: docs/worker-notes/demand-ef55eb3bc0bb484fa0b8a43610d76baf.md, src/lib.rs, tests/sverif.rs.
