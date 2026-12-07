@@ -349,6 +349,14 @@ def points(seed: int) -> list:
     return rows
 
 
+def package_version(name: str) -> str:
+    """Record an optional oracle package without importing its code."""
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return "none"
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     ap = argparse.ArgumentParser()
@@ -356,17 +364,15 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=20261206)
     ap.add_argument("--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv"))
     a = ap.parse_args()
-    try:
-        mp = importlib.metadata.version("mpmath")
-    except importlib.metadata.PackageNotFoundError:
-        mp = "none"
+    mp, sp = package_version("mpmath"), package_version("sympy")
     up = "none" if not a.upstream_src else "path given, no route X"
     date = dt.datetime.now(tz=dt.UTC).date().isoformat()
     rows = points(a.seed)
     lines = [
         (
             f"# generator: tools/sverif/fresh_points.py v2 {date} "
-            f"Python {platform.python_version()} mpmath {mp} upstream {up} seed {a.seed}"
+            f"Python {platform.python_version()} sympy {sp} mpmath {mp} "
+            f"upstream {up} seed {a.seed}"
         ),
         "# columns as tests/fixtures/exact.tsv; x is '-' (no upstream route); values are exact",
         "function\tcase\tp\targs\terror\to\tx",
