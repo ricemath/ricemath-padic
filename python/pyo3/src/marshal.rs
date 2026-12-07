@@ -32,7 +32,7 @@ pub(crate) fn fault(e: &Error, inputs: &[&str]) -> Fault {
             code: 1 + inputs
                 .iter()
                 .zip(1_i32..)
-                .find(|(s, _)| **s == **name)
+                .find(|(s, _)| **s == *name)
                 .map_or(0, |(_, k)| 256 * k),
             name,
             reason,
@@ -150,7 +150,7 @@ pub(crate) fn ints<'py>(py: Python<'py>, xs: &[u64]) -> PyResult<Vec<Bound<'py, 
 }
 
 /// Build results of a result class of the module (`Vertex` or `RootValuation`).
-pub(crate) fn records<'py, T: for<'a> IntoPyObject<'py> + Copy>(
+pub(crate) fn records<'py, T: pyo3::call::PyCallArgs<'py> + Copy>(
     module: &Bound<'py, PyModule>,
     class: &str,
     xs: &[T],
