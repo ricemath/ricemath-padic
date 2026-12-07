@@ -6,3 +6,4 @@ remove `#[ignore]` from go_cgo_data_replay_claim in tests/sverif.rs and make it 
 Why: report D5.10 / D5.12 say Go cgo reads only tests/fixtures/exact.tsv.
 
 - start: reading padiccgo_test.go and tests/sverif.rs claim.
+- 2026-12-07T07:44:36Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-0e5b2b2bef544abd8e7ee3e0aa788d66.md.
