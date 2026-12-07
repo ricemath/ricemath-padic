@@ -120,7 +120,7 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D7.6 | yes | Counted exact.tsv: 4313 data rows, 26 function names, matching PLAN.md |
 | D7.7 | yes | Checklist now excepts infallible functions; earlier finding: the literal every-function error-row claim failed for infallible neg (112 success, zero error rows); no erroneous runtime behavior implied; F7 |
 | D7.8 | no | Mutation reports explain survivors, but docs/mutants/2-hensel-modular.md explicitly says the full 367-mutant run did not finish; full bar not established; F6 |
-| D7.9 | no | Gate passes through XLL build/analysis, then Wine cannot create its server directory under read-only /run/user/1000; explicit writable XDG_RUNTIME_DIR does not resolve it; F6 |
+| D7.9 | yes | Recheck 2: `tools/gate.sh` exits 0 with last line GATE GREEN on this run, Wine XLL harness included |
 | D7.10 | yes | capi/tests/replay.rs directly replays all 20 mathematical exports named by F1 against generated oracle data, with separate constructor, helper and error tests; Go cgo coverage remains tracked under D5.10/F6 |
 
 ## Findings
@@ -132,7 +132,7 @@ Grades distinguish verification/documentation gaps (B) from incorrect mathematic
 - F3 (closed by fix R2-1: yes; evidence: test root_export_claim passes without `#[ignore]`; statement D1.14; originally grade B): the root re-export list of src/lib.rs now names mahler_coefficients.
 - F4 (closed by fix R2-2: yes; evidence: test plan_scope_claim passes without `#[ignore]`; statement D5.11; originally grade B): PLAN.md adjustment 6 lists Hilbert, Newton and Mahler as implemented, and the binding rows are done. The remaining part of D1.15 is F8.
 - F5 (closed by fix R2-2: yes; evidence: test citation_inventory_claim passes without `#[ignore]`; statement D6.6; originally grade B): PROVENANCE.md lists Mahler and Granville.
-- F6 (grade B, open in part; D1.12, D3.1/2/3/5/6, D5.10/12, D7.8/9): fix R2-3 closed the fresh-draw part: complete_fresh_function_coverage passes without `#[ignore]` and D2.6/7/12/13/15/19/21 are yes. Still open: no approved upstream API inventory (D1.12); no per-API matrices for precision, composite p, invalid-argument pairs, integer extrema and zero (D3.1/2/3/5/6); Go cgo TestAgreement reads tests/fixtures/exact.tsv only and no shared fresh input is replayed by all six surfaces (D5.10/12); docs/mutants/2-hensel-modular.md says the full 367-mutant run did not finish (D7.8); the gate result D7.9 is recorded under Grade. Ignored failing proofs: go_cgo_data_replay_claim (D5.10) and full_mutation_run_claim (D7.8); D3.1/2/3/5/6 and D5.12 have no automatic proof yet. This is a coverage gap, not a numerical counterexample.
+- F6 (grade B, open in part; D1.12, D3.1/2/3/5/6, D5.10/12, D7.8): fix R2-3 closed the fresh-draw part: complete_fresh_function_coverage passes without `#[ignore]` and D2.6/7/12/13/15/19/21 are yes. Still open: no approved upstream API inventory (D1.12); no per-API matrices for precision, composite p, invalid-argument pairs, integer extrema and zero (D3.1/2/3/5/6); Go cgo TestAgreement reads tests/fixtures/exact.tsv only and no shared fresh input is replayed by all six surfaces (D5.10/12); docs/mutants/2-hensel-modular.md says the full 367-mutant run did not finish (D7.8). The gate part (D7.9) is closed: GATE GREEN in recheck 2. Ignored failing proofs: go_cgo_data_replay_claim (D5.10) and full_mutation_run_claim (D7.8); D3.1/2/3/5/6 and D5.12 have no automatic proof yet. This is a coverage gap, not a numerical counterexample.
 - F7 (closed by fix R2-4: yes; evidence: test literal_relative_precision_claim passes without `#[ignore]`; statements D4.4, D7.7; originally grade B): two literal checklist claims overstate the API contract. Proof: exp at p=5, val=1, unit=1, prec=2 returns relative precision 3 because the output valuation is 0 and the input absolute precision is 3. Ignored failing proof: literal_relative_precision_claim. This obeys exp's documented absolute precision rule. Also neg is infallible, so an error fixture for it cannot exist (112 success rows, zero errors). Neither observation is an arithmetic defect.
 - F8 (grade B, new in recheck 2; D1.15): PLAN.md line 53 calls square classes later work and line 57 calls roots that are not simple later work, but roots::square_class, roots_in_zp and hensel_lift_general are public. Ignored failing proof: plan_later_list_claim. Documentation only, not a numerical defect.
 
@@ -155,4 +155,6 @@ Recheck 2 (2026-12-07, base a932838, after fix rows R2-1 to R2-4): tests/sverif.
 
 The lowest grade of the open findings (F6, F8) is B.
 
-GATE_LINE
+Gate validation: `bash tools/gate.sh` exits 0 and its last line is GATE GREEN, so D7.9 is yes.
+
+SVERIF: B 2026-12-07 a932838
