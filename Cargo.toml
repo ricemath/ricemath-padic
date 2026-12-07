@@ -13,6 +13,15 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
+    # Read by tests (docs/release-checklist-0.1.md, section "crates.io package").
+    "/PLAN.md", "/docs/guide/**", "/docs/validation-report.json", "/docs/c-api.md",
+    "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md", "/docs/perl.md",
+    "/docs/python.md", "/docs/wasm.md", "/docs/sverif/report.md",
+    "/docs/mutants/2-hensel-modular.md", "/spec/arith.yaml", "/spec/convert.yaml",
+    "/spec/expansion.yaml", "/spec/gamma.yaml", "/spec/hensel.yaml", "/spec/logexp.yaml",
+    "/spec/roots.yaml", "/spec/valuation.yaml", "/tools/lint/check_fn_docs.py",
+    "/tools/lint/check_lints.py", "/tools/oracle/gen_fixtures.py", "/capi/tests/replay.rs",
+    "/go/cgo/padiccgo_test.go",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
