@@ -2,7 +2,7 @@ package padic
 
 import "math/big"
 
-func seriesSplit(p, k uint64) (uint32, uint64) {
+func seriesSplit(p, k uint64) (power uint32, unit uint64) {
 	v, u := splitValuation(p, new(big.Int).SetUint64(k))
 	return v, u.Uint64()
 }
@@ -200,9 +200,9 @@ func NthRoot(x *Padic, n uint64) (Padic, error) {
 		if b == p {
 			return Padic{}, &NoValueError{Reason: "no root residue exists"}
 		}
-		w, err := Teichmuller(p, b, r)
-		if err != nil {
-			return Padic{}, err
+		w, werr := Teichmuller(p, b, r)
+		if werr != nil {
+			return Padic{}, werr
 		}
 		torsion = w.Unit()
 	}

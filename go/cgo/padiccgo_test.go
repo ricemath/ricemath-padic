@@ -137,7 +137,11 @@ func evaluate(f any, in []reflect.Value) ([]string, error) {
 	if last.Type().Implements(reflect.TypeFor[error]()) {
 		out = out[:len(out)-1]
 		if !last.IsNil() {
-			return nil, last.Interface().(error)
+			err, ok := last.Interface().(error)
+			if !ok {
+				panic("last result does not hold an error")
+			}
+			return nil, err
 		}
 	}
 	result := make([]string, 0, len(out))
@@ -265,29 +269,36 @@ func benchmark(b *testing.B, name string, which int) {
 	table := must(fixture.Read("../../tests/fixtures/exact.tsv"))
 	f := operations[name][which]
 	for _, r := range table.Rows {
-		if r[table.Col("function")] == name && r[table.Col("error")] == "-" {
-			in := inputs(f, unsigned(r[table.Col("p")]), fields(r[table.Col("args")]))
-			x := in[0].Interface().(*Padic)
-			switch op := f.(type) {
-			case func(*Padic) (Padic, error):
-				b.ResetTimer()
-				for range b.N {
-					benchmarkValue, benchmarkError = op(x)
-				}
-			case func(*Padic, *Padic) (Padic, error):
-				y := in[1].Interface().(*Padic)
-				b.ResetTimer()
-				for range b.N {
-					benchmarkValue, benchmarkError = op(x, y)
-				}
-			default:
-				b.Fatal("unsupported benchmark")
-			}
-			if benchmarkError != nil {
-				b.Fatal(benchmarkError)
-			}
-			return
+		if r[table.Col("function")] != name || r[table.Col("error")] != "-" {
+			continue
 		}
+		in := inputs(f, unsigned(r[table.Col("p")]), fields(r[table.Col("args")]))
+		x, ok := in[0].Interface().(*Padic)
+		if !ok {
+			b.Fatal("first argument is not a *Padic")
+		}
+		switch op := f.(type) {
+		case func(*Padic) (Padic, error):
+			b.ResetTimer()
+			for range b.N {
+				benchmarkValue, benchmarkError = op(x)
+			}
+		case func(*Padic, *Padic) (Padic, error):
+			y, okY := in[1].Interface().(*Padic)
+			if !okY {
+				b.Fatal("second argument is not a *Padic")
+			}
+			b.ResetTimer()
+			for range b.N {
+				benchmarkValue, benchmarkError = op(x, y)
+			}
+		default:
+			b.Fatal("unsupported benchmark")
+		}
+		if benchmarkError != nil {
+			b.Fatal(benchmarkError)
+		}
+		return
 	}
 	b.Fatal("missing benchmark row")
 }
@@ -460,7 +471,7 @@ func errorMatches(want string, err error) bool {
 }
 
 // replayRow runs both surfaces and compares them with each other and with the expected text.
-func replayRow(t *testing.T, where string, r dataRow) {
+func replayRow(t *testing.T, where string, r *dataRow) {
 	t.Helper()
 	cg, ce := dispatch(0, r.name, r.p, r.args)
 	pure, pe := dispatch(1, r.name, r.p, r.args)
@@ -522,7 +533,8 @@ func TestDataReplay(t *testing.T) {
 			t.Fatalf("tests/data/%s has no rows", e.Name())
 		}
 		for _, a := range lines {
-			replayRow(t, e.Name()+" "+strings.Join(a, " "), row(a))
+			rr := row(a)
+			replayRow(t, e.Name()+" "+strings.Join(a, " "), &rr)
 		}
 		t.Logf("tests/data/%s: %d rows equal", e.Name(), len(lines))
 		files++
@@ -546,7 +558,7 @@ func TestFreshPointsReplay(t *testing.T) {
 		if a[3] == "-" {
 			args = nil
 		}
-		replayRow(t, "fresh_points.tsv "+strings.Join(a, " "), dataRow{a[0], unsigned(a[2]), args, a[4], a[5:], false})
+		replayRow(t, "fresh_points.tsv "+strings.Join(a, " "), &dataRow{a[0], unsigned(a[2]), args, a[4], a[5:], false})
 	}
 	t.Logf("fresh_points.tsv: %d rows equal", len(lines))
 }
