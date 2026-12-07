@@ -5,7 +5,9 @@ package padiccgo
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math/big"
+	"os"
 	"reflect"
 	"slices"
 	"strconv"
@@ -55,6 +57,12 @@ func value(p uint64, s string) Padic {
 func text(v any) string {
 	if x, ok := v.(Padic); ok {
 		return fmt.Sprintf("%d:%d:%d", x.Valuation(), x.Unit(), x.Precision())
+	}
+	if x, ok := v.(Vertex); ok {
+		return fmt.Sprintf("%d:%d", x.Index, x.Valuation)
+	}
+	if x, ok := v.(RootValuation); ok {
+		return fmt.Sprintf("%d:%d:%d", x.Numerator, x.Denominator, x.Count)
 	}
 	if b, ok := map[string]string{"true": "1", "false": "0"}[fmt.Sprint(v)]; ok {
 		return b
@@ -296,4 +304,249 @@ var operations = map[string][2]any{
 	"to_rational": {ToRational, padic.ToRational}, "roots_mod_p": {RootsModP, padic.RootsModP}, "hensel_lift": {HenselLift, padic.HenselLift}, "simple_roots": {SimpleRoots, padic.SimpleRoots},
 	"sqrt": {Sqrt, padic.Sqrt}, "is_square": {IsSquare, padic.IsSquare}, "teichmuller": {Teichmuller, padic.Teichmuller}, "log": {Log, padic.Log},
 	"exp": {Exp, padic.Exp}, "morita_gamma": {MoritaGamma, padic.MoritaGamma},
+	// The families below are replayed from tests/data and the fresh draw only.
+	"hensel_lift_general": {HenselLiftGeneral, padic.HenselLiftGeneral}, "roots_in_zp": {RootsInZp, padic.RootsInZp},
+	"newton_polygon": {NewtonPolygon, padic.NewtonPolygon}, "root_valuations": {RootValuations, padic.RootValuations},
+	"mahler_coefficients": {MahlerCoefficients, padic.MahlerCoefficients}, "mahler_values": {MahlerValues, padic.MahlerValues},
+	"hilbert_symbol": {HilbertSymbol, padic.HilbertSymbol}, "square_class": {SquareClass, padic.SquareClass},
+	"form_discriminant": {FormDiscriminant, padic.FormDiscriminant}, "hasse_invariant": {HasseInvariant, padic.HasseInvariant},
+	"is_isotropic": {IsIsotropic, padic.IsIsotropic}, "unit_power": {UnitPower, padic.UnitPower},
+	"principal_unit": {PrincipalUnit, padic.PrincipalUnit}, "principal_root": {PrincipalRoot, padic.PrincipalRoot},
+	"nth_root": {NthRoot, padic.NthRoot}, "is_nth_power": {IsNthPower, padic.IsNthPower}, "nth_root_count": {NthRootCount, padic.NthRootCount},
+	"factorial_unit": {FactorialUnit, padic.FactorialUnit}, "factorial_padic": {FactorialPadic, padic.FactorialPadic},
+	"binomial_padic": {BinomialPadic, padic.BinomialPadic},
+}
+
+// list splits a ';' or ',' list; "-" and "" are the empty list.
+func list(s string) []string {
+	if s == "-" || s == "" {
+		return nil
+	}
+	return strings.FieldsFunc(s, func(r rune) bool { return r == ';' || r == ',' })
+}
+
+func coefficients(s string) []int64 {
+	items := list(s)
+	c := make([]int64, 0, len(items))
+	for _, x := range items {
+		c = append(c, must(strconv.ParseInt(x, 10, 64)))
+	}
+	return c
+}
+
+func padics(p uint64, s string) []Padic {
+	items := list(s)
+	xs := make([]Padic, 0, len(items))
+	for _, x := range items {
+		xs = append(xs, value(p, x))
+	}
+	return xs
+}
+
+// representatives turns each "v:u:k" result into the integer u*p^v.
+func representatives(p uint64, out []string) []string {
+	for i, s := range out {
+		a := strings.Split(s, ":")
+		pow := new(big.Int).Exp(new(big.Int).SetUint64(p), big.NewInt(must(strconv.ParseInt(a[0], 10, 64))), nil)
+		out[i] = pow.Mul(pow, integer(a[1])).String()
+	}
+	return out
+}
+
+// dispatch calls the cgo (which 0) or pure Go (which 1) function with the argument order of
+// tests/sverif/generated/fresh_points.tsv: lists are one argument split by ','.
+func dispatch(which int, name string, p uint64, a []string) ([]string, error) {
+	op, ok := operations[name]
+	if !ok {
+		panic("unknown function " + name)
+	}
+	f := op[which]
+	call := func(args ...any) ([]string, error) {
+		in := make([]reflect.Value, len(args))
+		for i, x := range args {
+			in[i] = reflect.ValueOf(x)
+		}
+		return evaluate(f, in)
+	}
+	small := func(s string) uint32 { return uint32(unsigned(s) & 0xffffffff) }
+	switch name {
+	case "roots_mod_p":
+		return call(p, coefficients(a[0]), make([]uint64, unsigned(a[1])))
+	case "hensel_lift":
+		return call(p, coefficients(a[0]), unsigned(a[1]), small(a[2]))
+	case "hensel_lift_general":
+		return call(p, coefficients(a[0]), unsigned(a[1]), small(a[2]), small(a[3]))
+	case "simple_roots":
+		return call(p, coefficients(a[0]), small(a[1]), make([]Padic, unsigned(a[2])))
+	case "roots_in_zp":
+		out, err := call(p, coefficients(a[0]), small(a[1]), make([]Padic, unsigned(a[2])))
+		return representatives(p, out), err
+	case "newton_polygon":
+		return call(p, coefficients(a[0]), make([]Vertex, unsigned(a[1])))
+	case "root_valuations":
+		return call(p, coefficients(a[0]), make([]RootValuation, unsigned(a[1])))
+	case "mahler_coefficients", "mahler_values":
+		return call(padics(p, a[0]), make([]Padic, unsigned(a[1])))
+	case "form_discriminant", "hasse_invariant", "is_isotropic":
+		return call(padics(p, a[0]))
+	}
+	return evaluate(f, inputs(f, p, a))
+}
+
+// dataRow is one replay case: arguments in the dispatch order, the error, and the expected
+// columns (the first is always compared, a later "-" is not compared).
+type dataRow struct {
+	name   string
+	p      uint64
+	args   []string
+	err    string
+	wants  []string
+	reprOK bool
+}
+
+var forms = map[string]bool{"form_discriminant": true, "hasse_invariant": true, "is_isotropic": true}
+
+// dataRows converts one line of a tests/data file to a dataRow; the layout is per file.
+var dataRows = map[string]func(a []string) dataRow{
+	"factorial.tsv": func(a []string) dataRow {
+		args := []string{a[2], a[4]}
+		if a[0] == "binomial_padic" {
+			args = []string{a[2], a[3], a[4]}
+		}
+		return dataRow{a[0], unsigned(a[1]), args, a[5], a[6:], false}
+	},
+	"general_hensel.tsv": henselRow, "newton.tsv": henselRow, "roots_in_zp.tsv": henselRow,
+	"hilbert.tsv":        func(a []string) dataRow { return quadraticRow(a[0], a[2], a[3], a[4], a[5:]) },
+	"quadratic_form.tsv": func(a []string) dataRow { return quadraticRow(a[0], a[1], a[2], a[3], a[4:]) },
+	"mahler.tsv": func(a []string) dataRow {
+		return dataRow{a[0], unsigned(a[2]), []string{a[4], a[3]}, a[5], a[6:], false}
+	},
+	"nth_root.tsv": powerRow, "unit_power.tsv": powerRow,
+}
+
+// henselRow: function case p coefficients <arguments> error o.
+func henselRow(a []string) dataRow {
+	e := len(a) - 2
+	return dataRow{a[0], unsigned(a[2]), append([]string{a[3]}, a[4:e]...), a[e], a[e+1:], a[0] == "hensel_lift_general"}
+}
+
+// quadraticRow: function [case] p values error o [s x].
+func quadraticRow(name, p, values, err string, wants []string) dataRow {
+	args := list(values)
+	if forms[name] {
+		args = []string{strings.Join(args, ",")}
+		if len(list(values)) == 0 {
+			args = []string{"-"}
+		}
+	}
+	return dataRow{name, unsigned(p), args, err, wants, false}
+}
+
+// powerRow: function case p x n error o.
+func powerRow(a []string) dataRow {
+	args := []string{a[3], a[4]}
+	switch a[0] {
+	case "principal_unit":
+		args = args[:1]
+	case "nth_root_count":
+		args = args[1:]
+	}
+	return dataRow{a[0], unsigned(a[2]), args, a[5], a[6:], false}
+}
+
+func errorMatches(want string, err error) bool {
+	got := errorText(err)
+	return got == want || want != "-" && strings.HasPrefix(got, want+":")
+}
+
+// replayRow runs both surfaces and compares them with each other and with the expected text.
+func replayRow(t *testing.T, where string, r dataRow) {
+	t.Helper()
+	cg, ce := dispatch(0, r.name, r.p, r.args)
+	pure, pe := dispatch(1, r.name, r.p, r.args)
+	if !errorMatches(r.err, ce) || !errorMatches(r.err, pe) {
+		t.Fatalf("%s: cgo %v; Go %v; want %s", where, ce, pe, r.err)
+	}
+	if r.err != "-" {
+		return
+	}
+	if r.reprOK {
+		cg, pure = representatives(r.p, cg), representatives(r.p, pure)
+	}
+	if !slices.Equal(cg, pure) {
+		t.Fatalf("%s: cgo %v differs from Go %v", where, cg, pure)
+	}
+	for i, w := range r.wants {
+		if i > 0 && w == "-" {
+			continue
+		}
+		want := list(w)
+		for j, s := range want {
+			if b, ok := map[string]string{"true": "1", "false": "0"}[s]; ok {
+				want[j] = b
+			}
+		}
+		if !slices.Equal(cg, want) {
+			t.Fatalf("%s: cgo %v; want %s", where, cg, w)
+		}
+	}
+}
+
+func dataLines(t *testing.T, dir, name string) [][]string {
+	t.Helper()
+	body := must(fs.ReadFile(os.DirFS(dir), name))
+	var rows [][]string
+	for _, line := range strings.Split(strings.TrimSuffix(string(body), "\n"), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
+			continue
+		}
+		rows = append(rows, strings.Split(line, "\t"))
+	}
+	return rows
+}
+
+// TestDataReplay replays every file of tests/data through cgo and pure Go with exact equality.
+func TestDataReplay(t *testing.T) {
+	entries := must(os.ReadDir("../../tests/data"))
+	files := 0
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".tsv") {
+			continue
+		}
+		row, ok := dataRows[e.Name()]
+		if !ok {
+			t.Fatalf("tests/data/%s has no replay layout", e.Name())
+		}
+		lines := dataLines(t, "../../tests/data", e.Name())
+		if len(lines) == 0 {
+			t.Fatalf("tests/data/%s has no rows", e.Name())
+		}
+		for _, a := range lines {
+			replayRow(t, e.Name()+" "+strings.Join(a, " "), row(a))
+		}
+		t.Logf("tests/data/%s: %d rows equal", e.Name(), len(lines))
+		files++
+	}
+	if files != len(dataRows) {
+		t.Fatalf("replayed %d tests/data files; layouts %d", files, len(dataRows))
+	}
+}
+
+// TestFreshPointsReplay replays tests/sverif/generated/fresh_points.tsv with exact equality.
+func TestFreshPointsReplay(t *testing.T) {
+	lines := dataLines(t, "../../tests/sverif/generated", "fresh_points.tsv")
+	if len(lines) == 0 {
+		t.Fatal("fresh_points.tsv has no rows")
+	}
+	for _, a := range lines {
+		if len(a) != 7 {
+			t.Fatalf("bad fresh row %v", a)
+		}
+		args := strings.Split(a[3], ";")
+		if a[3] == "-" {
+			args = nil
+		}
+		replayRow(t, "fresh_points.tsv "+strings.Join(a, " "), dataRow{a[0], unsigned(a[2]), args, a[4], a[5:], false})
+	}
+	t.Logf("fresh_points.tsv: %d rows equal", len(lines))
 }
