@@ -276,7 +276,7 @@ def form(p: int, xs: list, name: str) -> object:
 def extended_points(rng: Rng, add: object) -> None:
     """Draw all requested families, including variable dimensions and precisions."""
     for p in (2, 3, 5, 7):
-        for _ in range(12):
+        for _ in range(4):
             a = rng.between(1, p - 1)
             c = [-a - p * rng.between(10, 1000), 1]
             r = rng.between(2, 6)

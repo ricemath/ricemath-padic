@@ -31,17 +31,17 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D2.5 | yes | 175 fresh power rows plus 35 inverse rows; small exponents checked by route S |
 | D2.6 | no | Existing tests/expansion.rs replay and digit_roundtrip pass, but no fresh digit draw; F6 |
 | D2.7 | no | Existing rational_roundtrip and exact replay pass, but no fresh reconstruction draw; F6 |
-| D2.8 | yes | 48 fresh rows per Mahler API; difference loops agree with independent exact-fraction binomial sums |
-| D2.9 | yes | 48 fresh polynomials: exhaustive roots_mod_p modulo p; exact replay passes |
-| D2.10 | yes | 48 fresh lifts and 48 simple-root lists; Newton agrees with digit refinement for the lifted roots |
-| D2.11 | yes | 48 fresh general lifts; existing independent Newton/digit-search reference verifies the certified class |
+| D2.8 | yes | 16 fresh rows per Mahler API; difference loops agree with independent exact-fraction binomial sums |
+| D2.9 | yes | 16 fresh polynomials: exhaustive roots_mod_p modulo p; exact replay passes |
+| D2.10 | yes | 16 fresh lifts and 16 simple-root lists; Newton agrees with digit refinement for the lifted roots |
+| D2.11 | yes | 16 fresh general lifts; existing independent Newton/digit-search reference verifies the certified class |
 | D2.12 | no | Existing roots_in_zp replay and properties pass; no fresh root-class draw; F6 |
 | D2.13 | no | Existing newton replay and products_scaling_and_zero_roots pass; no fresh hull draw; F6 |
 | D2.14 | yes | Fresh sqrt/is_square/teichmuller replay; sqrt route S and Teichmuller route S agree; sympy absent |
 | D2.15 | no | Existing tests/hilbert.rs replay and class properties pass, but no fresh Hilbert draw or sympy route X; F6 |
 | D2.16 | yes | 48 fresh forms per API, dimensions 1..8; small-form isotropy independently certified by primitive lifting, larger forms contain a hyperbolic pair |
 | D2.17 | yes | Fresh log/exp replay; modular series agree with exact-fraction route S for successes |
-| D2.18 | yes | 38 fresh roots and predicates; decomposition agrees with exhaustive roots, plus 26 torsion counts |
+| D2.18 | yes | 14 fresh roots and predicates; decomposition agrees with exhaustive roots, plus 26 torsion counts |
 | D2.19 | no | Existing tests/unit_power.rs exact replay and powers_roots_and_series pass; no fresh principal-unit draw; F6 |
 | D2.20 | yes | 34 fresh gamma rows; product definition replays exactly, existing functional equation and reflection tests pass |
 | D2.21 | no | Existing tests/factorial.rs exact replay and identities pass; no fresh factorial draw; F6 |
@@ -138,7 +138,7 @@ Grades distinguish verification/documentation gaps (B) from incorrect mathematic
 ## Reproduction and limits
 
 - Given the old generated draw, fresh_extended_families failed with zero roots_mod_p rows before the generator/replay additions.
-- Run `nice -n 10 python3 -I tools/sverif/fresh_points.py`: v2 writes 1471 rows for 32 functions, with seed, date, Python and mpmath availability in the header. The draw excludes matching existing fixture/data inputs. It adds 48 rows each for the four Hensel APIs and each Mahler API, 38 each for nth_root/is_nth_power, 26 counts, and 48 each for the three form APIs. Lists use commas within a semicolon-separated argument field.
+- Run `nice -n 10 python3 -I tools/sverif/fresh_points.py`: v2 writes 1231 rows for 32 functions, with seed, date, Python and mpmath availability in the header. The draw excludes matching existing fixture/data inputs. It adds 16 rows each for the four Hensel APIs and each Mahler API, 14 each for nth_root/is_nth_power, 26 counts, and 48 each for the three form APIs. Lists use commas within a semicolon-separated argument field.
 - Generation calls only existing Python oracles. General Hensel uses Newton plus independent digit refinement; Mahler uses exact-fraction binomial sums; nth roots use exhaustive modular roots; quadratic isotropy uses primitive lifts for dimensions 1..3 and hyperbolic witnesses for larger forms. The quadratic determinant and Hasse values use the independent integer formulas. Successes are exact; no tolerance is used.
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: active replay/boundary checks pass. Each fresh call is repeated for determinism. Each added family must have at least eight fresh points.
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored`: all six proof tests fail today, as intended, with the corresponding SVERIF F1/F3/F4/F5/F6/F7 reason. Normal gate runs leave them ignored. These are evidence tests, not production fixes.
