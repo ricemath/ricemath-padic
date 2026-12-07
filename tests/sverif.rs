@@ -190,11 +190,14 @@ fn read_fixture(rel: &str) -> String {
 /// point drawn against the base fixtures can be on it; there a repeat is
 /// accepted only when both files give the same error and oracle value.
 fn repeated_fixture_rows(fresh: &str, fixtures: &str) -> Vec<String> {
-    let dense = fixtures.lines().take_while(|l| l.starts_with('#')).any(|l| {
-        l.strip_prefix("# density: ")
-            .and_then(|k| k.trim().parse::<u32>().ok())
-            .is_some_and(|k| k > 1)
-    });
+    let dense = fixtures
+        .lines()
+        .take_while(|l| l.starts_with('#'))
+        .any(|l| {
+            l.strip_prefix("# density: ")
+                .and_then(|k| k.trim().parse::<u32>().ok())
+                .is_some_and(|k| k > 1)
+        });
     let key = |l: &str| {
         let f: Vec<&str> = l.split('\t').collect();
         (f[0].to_string(), f[2].to_string(), f[3].to_string())
@@ -213,10 +216,7 @@ fn repeated_fixture_rows(fresh: &str, fixtures: &str) -> Vec<String> {
         .lines()
         .filter(|l| !l.starts_with('#'))
         .skip(1)
-        .filter(|l| {
-            old.get(&key(l))
-                .is_some_and(|v| !dense || *v != value(l))
-        })
+        .filter(|l| old.get(&key(l)).is_some_and(|v| !dense || *v != value(l)))
         .map(|l| format!("fixture row repeated: {l}"))
         .collect()
 }
