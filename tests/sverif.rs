@@ -232,15 +232,27 @@ fn fresh_points_header_and_no_fixture_row() {
 }
 
 /// Regression: the dense fixtures (every grid of tools/oracle/ times 10) hold
-/// the input of fresh row f38 (sqrt, p = 2), which failed the check above.
+/// the input sqrt p = 2 at -3:1:3, which a fresh row repeated and so failed the
+/// check above. That input is now the explicit fixture row `odd_v_dense`, and
+/// the fresh points skip it.
 #[test]
 fn fresh_point_on_dense_fixture_row() {
     let text = read_fixture("tests/sverif/generated/fresh_points.tsv");
     let fx = read_fixture("tests/fixtures/exact.tsv");
+    fn key(l: &str) -> (&str, Option<&str>, Option<&str>) {
+        let f: Vec<&str> = l.split('\t').collect();
+        (f[0], f.get(2).copied(), f.get(3).copied())
+    }
+    let explicit = fx
+        .lines()
+        .find(|l| key(l) == ("sqrt", Some("2"), Some("-3:1:3")))
+        .expect("explicit fixture row sqrt p=2 -3:1:3");
+    assert_eq!(explicit.split('\t').nth(1), Some("odd_v_dense"));
+    assert!(text.lines().all(|l| key(l) != key(explicit)));
     let row = text
         .lines()
-        .find(|l| l.split('\t').nth(1) == Some("f38"))
-        .expect("fresh row f38");
+        .find(|l| l.starts_with("sqrt\t"))
+        .expect("a fresh sqrt row");
     let (head, body): (Vec<&str>, Vec<&str>) = fx.lines().partition(|l| l.starts_with('#'));
     let build = |density: &str, extra: &str| {
         let mut out: Vec<String> = head.iter().map(|l| (*l).to_string()).collect();
