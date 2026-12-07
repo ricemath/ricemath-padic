@@ -13,8 +13,8 @@ from collections import Counter
 from dataclasses import astuple, is_dataclass
 from pathlib import Path
 
-import pytest
 import pyrmpadic as padic
+import pytest
 from pyrmpadic._errors import check
 from pyrmpadic._functions import FUNCTIONS
 from pyrmpadic._native import LIB, PROTOTYPES, Detail, Int128, Value
