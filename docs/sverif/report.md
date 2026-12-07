@@ -152,4 +152,6 @@ The lowest observed grade remains B. No statement has result SKIPPED; no missing
 
 Gate validation: not green on this machine. With writable TMPDIR and XDG_CACHE_HOME, all Rust/std/no_std/doctest/doc/C/Go/Perl/WebAssembly/Python/Octave/Excel checks and XLL cross-build/analysis pass. The final XLL UDF harness under Wine cannot run: `wineserver: mkdir /run/user/1000/wine/server-802-16c0253: Read-only file system`. A second full run and a direct harness retry with an owned mode-0700 writable XDG_RUNTIME_DIR produce the same error. The Wine harness and final GATE GREEN remain for an environment with a writable Wine server runtime. No gate check was removed or bypassed.
 
+Merge validation: all 116 statement decisions are retained, and F1 is resolved by the added C oracle replay. The active SVERIF suite (11 tests), all 31 C replay tests, and the explicitly enabled c_replay_function_coverage proof pass. A full gate retry with writable TMPDIR and XDG_CACHE_HOME passes through XLL build/analysis, then stops at the Wine harness because its server directory under /run/user/1000/wine is read-only; GATE GREEN was not reached.
+
 SVERIF: B 2026-12-06
