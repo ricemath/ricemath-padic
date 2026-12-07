@@ -125,7 +125,12 @@ fn class_for_status<'py>(
 /// Raise the exception for a C status with the field name and reason.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn raise_status(module: &Bound<'_, PyModule>, status: i32, name: &str, reason: &str) -> PyResult<()> {
+fn raise_status(
+    module: &Bound<'_, PyModule>,
+    status: i32,
+    name: &str,
+    reason: &str,
+) -> PyResult<()> {
     Err(status_error(module, status, name, reason)?)
 }
 
@@ -139,9 +144,7 @@ fn raise_rust_error(module: &Bound<'_, PyModule>, status: i32) -> PyResult<()> {
             name: "p",
             reason: "must be a prime",
         },
-        2 => Error::NoValue {
-            reason: "no value",
-        },
+        2 => Error::NoValue { reason: "no value" },
         _ => {
             return Err(PyValueError::new_err(format!(
                 "status {status} has no Rust error variant"
@@ -153,7 +156,8 @@ fn raise_rust_error(module: &Bound<'_, PyModule>, status: i32) -> PyResult<()> {
 
 /// The module `pyrmpadic._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let root = make_class(py, ROOT, &PyTuple::new(py, [py.get_type::<PyException>()])?)?;
     module.add(ROOT, &root)?;
