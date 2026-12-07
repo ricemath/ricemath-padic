@@ -13,7 +13,7 @@ use ricemath_padic::valuation::{
     binomial_valuation, factorial_valuation, padic_abs, rational_valuation, valuation,
 };
 use ricemath_padic::{Error, Padic};
-use ricemath_padic::{expansion, hensel, logexp, roots};
+use ricemath_padic::{expansion, gamma, hensel, logexp, roots};
 
 fn small(field: &str) -> u32 {
     u32::try_from(uint(field)).expect("precision")
@@ -100,6 +100,42 @@ fn call(name: &str, p: u64, a: &[String]) -> Out {
         "form_discriminant" => roots::form_discriminant(&value_list(p, &a[0])).map(one),
         "hasse_invariant" => roots::hasse_invariant(&value_list(p, &a[0])).map(one),
         "is_isotropic" => roots::is_isotropic(&value_list(p, &a[0])).map(one),
+        other => call_more(other, p, a),
+    }
+}
+
+/// The later families of `call`.
+fn call_more(name: &str, p: u64, a: &[String]) -> Out {
+    let x = |i: usize| padic(p, &a[i]);
+    match name {
+        "digits" => {
+            let mut out = vec![0; usize::try_from(uint(&a[1])).unwrap()];
+            expansion::digits(&x(0), &mut out)
+                .map(|n| out[..n].iter().map(ToString::to_string).collect())
+        }
+        "from_digits" => {
+            let ds: Vec<u64> = a[1..].iter().map(|d| uint(d)).collect();
+            let v = i32::try_from(int(&a[0])).expect("valuation");
+            expansion::from_digits(p, v, &ds).map(show)
+        }
+        "to_rational" => expansion::to_rational(&x(0)).map(pair),
+        "roots_in_zp" => {
+            let mut out = vec![Padic::zero(p, 0)?; usize::try_from(uint(&a[2])).unwrap()];
+            hensel::roots_in_zp(p, &integer_list(&a[0]), small(&a[1]), &mut out).map(|n| {
+                out[..n]
+                    .iter()
+                    .map(|r| (r.unit() * p.pow(u32::try_from(r.valuation()).unwrap())).to_string())
+                    .collect()
+            })
+        }
+        "newton_polygon" => {
+            let mut out = vec![(0, 0); usize::try_from(uint(&a[1])).unwrap()];
+            hensel::newton_polygon(p, &integer_list(&a[0]), &mut out)
+                .map(|n| out[..n].iter().map(|(i, v)| format!("{i}:{v}")).collect())
+        }
+        "hilbert_symbol" => roots::hilbert_symbol(&x(0), &x(1)).map(one),
+        "unit_power" => logexp::unit_power(&x(0), &x(1)).map(show),
+        "factorial_unit" => gamma::factorial_unit(p, uint(&a[0]), small(&a[1])).map(show),
         other => panic!("unknown function {other}"),
     }
 }
@@ -329,23 +365,20 @@ fn citation_inventory_claim() {
 
 /// Coverage proof: these APIs still have fixture replay but no fresh SVERIF draw.
 #[test]
-#[ignore = "SVERIF F6: remaining fresh oracle and cross-surface coverage is incomplete"]
 fn complete_fresh_function_coverage() {
-    let points = include_str!("sverif/generated/fresh_points.tsv");
     for name in [
         "digits",
+        "from_digits",
         "to_rational",
         "roots_in_zp",
         "newton_polygon",
+        "hilbert_symbol",
         "unit_power",
         "factorial_unit",
     ] {
-        assert!(
-            points
-                .lines()
-                .any(|line| line.starts_with(&format!("{name}\t"))),
-            "no fresh rows for {name}"
-        );
+        let (n, bad) = replay_fresh(&|f| f == name);
+        assert!(n >= 8, "missing fresh coverage for {name}: {n}");
+        assert!(bad.is_empty(), "{name}: {}", bad.join("\n"));
     }
 }
 
