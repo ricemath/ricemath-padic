@@ -141,6 +141,23 @@ pub(crate) fn fill<'py>(out: &Bound<'py, PyAny>, items: Vec<Bound<'py, PyAny>>) 
     Ok(count)
 }
 
+/// Build Python integers from unsigned results.
+pub(crate) fn ints<'py>(py: Python<'py>, xs: &[u64]) -> PyResult<Vec<Bound<'py, PyAny>>> {
+    xs.iter()
+        .map(|x| Ok(x.into_pyobject(py)?.into_any()))
+        .collect()
+}
+
+/// Build results of a result class of the module (`Vertex` or `RootValuation`).
+pub(crate) fn records<'py, T: for<'a> IntoPyObject<'py> + Copy>(
+    module: &Bound<'py, PyModule>,
+    class: &str,
+    xs: &[T],
+) -> PyResult<Vec<Bound<'py, PyAny>>> {
+    let class = module.getattr(class)?;
+    xs.iter().map(|x| class.call1(*x)).collect()
+}
+
 /// Build the `Padic` result of the module from a core value.
 pub(crate) fn padic<'py>(
     module: &Bound<'py, PyModule>,
