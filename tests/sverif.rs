@@ -404,7 +404,7 @@ fn plan_later_list_claim() {
     let plan = include_str!("../PLAN.md");
     assert!(!plan.contains("Square classes, p-adic factoring"));
     assert!(!plan.contains("roots that are not simple"));
-    assert!(plan.contains("p-adic factoring of\n   polynomials and extensions of `Q_p` are later"));
+    assert!(plan.contains("p-adic factoring of polynomials and extensions of `Q_p` are later"));
     assert!(plan.contains("factoring over `Z_p`, unramified and ramified extensions"));
 }
 
