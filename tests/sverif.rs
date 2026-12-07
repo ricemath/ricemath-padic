@@ -406,11 +406,17 @@ fn plan_later_list_claim() {
     assert!(!plan.contains("roots that are not simple"));
 }
 
-/// F6 proof: Go cgo replays exact.tsv only, and the mutation run did not finish.
+/// F6 proof (D5.10): Go cgo replays tests/fixtures/exact.tsv only, not tests/data.
 #[test]
-#[ignore = "F6 open: Go cgo replay and the full mutation run do not cover the claims"]
-fn binding_and_mutation_coverage_claim() {
+#[ignore = "F6 open: Go cgo TestAgreement does not replay tests/data"]
+fn go_cgo_data_replay_claim() {
     assert!(include_str!("../go/cgo/padiccgo_test.go").contains("tests/data"));
+}
+
+/// F6 proof (D7.8): the mutation report says the full run did not finish.
+#[test]
+#[ignore = "F6 open: the full 367-mutant run of 2-hensel-modular did not finish"]
+fn full_mutation_run_claim() {
     assert!(!include_str!("../docs/mutants/2-hensel-modular.md").contains("did not finish"));
 }
 
