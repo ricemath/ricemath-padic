@@ -314,14 +314,12 @@ fn root_export_claim() {
 
 /// Proof that the release plan still calls implemented functions later work.
 #[test]
-#[ignore = "SVERIF F4: PLAN.md still defers implemented Mahler and Newton functions"]
 fn plan_scope_claim() {
     assert!(!include_str!("../PLAN.md").contains("Newton polygons, the Mahler"));
 }
 
 /// Proof that two spec citations have no provenance inventory entries.
 #[test]
-#[ignore = "SVERIF F5: Mahler and Granville are absent from PROVENANCE.md"]
 fn citation_inventory_claim() {
     let inventory = include_str!("../PROVENANCE.md");
     for name in ["Mahler", "Granville"] {
