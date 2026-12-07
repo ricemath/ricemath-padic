@@ -1,39 +1,40 @@
-KEY_TAIL: SVERIF-FIX-R2-1-ROOT-EXPORT-LIST
-TITLE: Padic SVERIF fix R2-1: list every public function at the crate root
+KEY_TAIL: SVERIF-FIX-R3-1-PLAN-LATER-LIST
+TITLE: Padic SVERIF fix R3-1: remove implemented functions from the PLAN.md later list
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F3 of docs/sverif/report.md (D1.14): the root re-export list in src/lib.rs omits mahler_coefficients and other later functions. It turns on the ignored test root_export_claim in tests/sverif.rs. Files it may change: src/lib.rs, tests/sverif.rs. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F8 of docs/sverif/report.md (D1.15): PLAN.md still calls square classes and roots that are not simple later work, but roots::square_class, roots_in_zp and hensel_lift_general are public. It turns on the ignored test plan_later_list_claim in tests/sverif.rs. Files it may change: PLAN.md, tests/sverif.rs. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given src/lib.rs, when the root re-export list is read, then it names mahler_coefficients and every other public function of the spec files.
-2. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then root_export_claim has no `#[ignore]` and passes.
-3. Given the crate, when the existing tests run, then each module path still compiles.
+1. Given PLAN.md, when adjustment 6 and the Later paragraph are read, then they do not call square classes or roots that are not simple later work.
+2. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then plan_later_list_claim has no `#[ignore]` and passes.
+3. Given PLAN.md, when it is read, then the functions that are not implemented (factoring over Z_p, extensions of Q_p) are still later work.
 
-KEY_TAIL: SVERIF-FIX-R2-2-PLAN-AND-PROVENANCE
-TITLE: Padic SVERIF fix R2-2: bring PLAN.md and PROVENANCE.md in line with the code
+KEY_TAIL: SVERIF-FIX-R3-2-BOUNDARY-MATRICES
+TITLE: Padic SVERIF fix R3-2: boundary matrices for precision, prime, integer and zero inputs
 SIZE: m
 DEPENDS_ON: none
-TEXT: Findings F4 (D1.15, D5.11) and F5 (D6.6) of docs/sverif/report.md: PLAN.md still defers Newton polygons, Mahler, Hilbert and the bindings that exist, and PROVENANCE.md omits Mahler and Granville, which spec/mahler.yaml and spec/factorial_padic.yaml cite. It turns on the ignored tests plan_scope_claim and citation_inventory_claim. Files it may change: PLAN.md, PROVENANCE.md, tests/sverif.rs. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F6 of docs/sverif/report.md (D3.1, D3.2, D3.3, D3.5, D3.6): there is no per-API matrix for every applicable prec argument, the four composite moduli over every p-taking API, two invalid arguments, integer extrema and zero. Add tests that loop the public APIs over these values and compare with the error and value rules of the specs. Files it may change: tests/sverif.rs. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given PLAN.md, when it is read, then it does not defer functions or bindings that are implemented.
-2. Given PROVENANCE.md, when it is read, then it lists Mahler and Granville with the same read state as the specs.
-3. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then plan_scope_claim and citation_inventory_claim have no `#[ignore]` and pass.
+1. Given each public API with a prec argument, when it is called with prec 0, 1 and the maximum, then the result obeys the precision rule of its spec, in a test of tests/sverif.rs.
+2. Given each public API with a p argument, when it is called with p = 1, 4, 6 and 9, then it returns the invalid-input error.
+3. Given each public API with an integer argument, when it is called with the minimum and maximum of the integer type and with zero, then it returns a value or the error of its spec and does not panic.
+4. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then each new test passes in under 5 seconds.
 
-KEY_TAIL: SVERIF-FIX-R2-3-FRESH-COVERAGE
-TITLE: Padic SVERIF fix R2-3: fresh oracle rows for the families with none
+KEY_TAIL: SVERIF-FIX-R3-3-GO-CGO-DATA-REPLAY
+TITLE: Padic SVERIF fix R3-3: Go cgo replay of tests/data and of the fresh draw
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F6 of docs/sverif/report.md (D2.6/7/12/13/15/19/21, D3.1/2/3/5/6, D5.10/12): the generated draw has no digits rows and other families are not drawn fresh. It turns on the ignored test complete_fresh_function_coverage. Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F6 of docs/sverif/report.md (D5.10, D5.12): go/cgo TestAgreement reads tests/fixtures/exact.tsv only, and no shared fresh input is replayed by all six surfaces. It turns on the ignored test go_cgo_data_replay_claim in tests/sverif.rs. Files it may change: go/cgo/padiccgo_test.go, tests/sverif.rs. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given tools/sverif/fresh_points.py, when it runs, then tests/sverif/generated/fresh_points.tsv holds at least eight rows for digits, from_digits, to_rational, roots_in_zp, newton, hilbert, unit_power and factorial.
-2. Given the new rows, when `cargo test --offline --test sverif` runs, then each row replays with exact equality.
-3. Given tests/sverif.rs, when the tests run, then complete_fresh_function_coverage has no `#[ignore]` and passes.
+1. Given go/cgo/padiccgo_test.go, when `go test` runs in go/cgo, then it replays every file of tests/data with exact equality.
+2. Given tests/sverif/generated/fresh_points.tsv, when the Go cgo tests run, then they replay its rows with exact equality.
+3. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then go_cgo_data_replay_claim has no `#[ignore]` and passes.
 
-KEY_TAIL: SVERIF-FIX-R2-4-CHECKLIST-WORDING
-TITLE: Padic SVERIF fix R2-4: correct the two literal claims of the checklist
+KEY_TAIL: SVERIF-FIX-R3-4-FULL-MUTATION-RUN
+TITLE: Padic SVERIF fix R3-4: finish the full mutation run of the hensel and modular modules
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F7 of docs/sverif/report.md (D4.4, D7.7): the checklist asks for a relative precision bound that exp does not give and for an error row of the infallible neg. It turns on the ignored test literal_relative_precision_claim. Files it may change: docs/sverif/dod.md, docs/sverif/report.md, tests/sverif.rs. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F6 of docs/sverif/report.md (D7.8): docs/mutants/2-hensel-modular.md says the full 367-mutant run did not finish. Run the mutation tool to the end, kill or explain each survivor, and record the result. It turns on the ignored test full_mutation_run_claim in tests/sverif.rs. Files it may change: docs/mutants/2-hensel-modular.md, tests/sverif.rs, tests/mutants_2_hensel_modular.rs. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given docs/sverif/dod.md, when D4.4 is read, then it states the absolute precision rule of exp.
-2. Given docs/sverif/dod.md, when D7.7 is read, then it excepts infallible functions.
-3. Given the report, when it is read, then D4.4 and D7.7 are yes and F7 is closed with the test as evidence.
+1. Given docs/mutants/2-hensel-modular.md, when it is read, then it records a finished run with the counts of caught, missed and timed-out mutants.
+2. Given each missed mutant, when the report is read, then it names a new killing test or an equivalence reason.
+3. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then full_mutation_run_claim has no `#[ignore]` and passes.
