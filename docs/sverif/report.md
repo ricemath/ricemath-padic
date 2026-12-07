@@ -73,7 +73,7 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D4.1 | yes | tests/arith.rs::field_identities plus cancellation regressions verify cancellation and add commutativity; mul uses symmetric modular multiplication |
 | D4.2 | yes | field_identities verifies division/product and inverse involution at capped precision |
 | D4.3 | yes | field_identities loops m,k in -3..4 and compares exact powers |
-| D4.4 | no | Literal relative-precision bound is false: exp(5 + O(5^3)) has relative precision 3 from input relative precision 2; no extra information is invented; F7 |
+| D4.4 | yes | Checklist now states the absolute precision rule of exp; test literal_relative_precision_claim passes. Earlier finding: a literal relative bound was false: exp(5 + O(5^3)) has relative precision 3 from input relative precision 2; no extra information is invented; F7 |
 | D4.5 | yes | tests/general_hensel.rs::simple_lifts_agree_and_precision_truncates, tests/hensel.rs::polynomial_roots_and_precision, conversion and Teichmuller properties |
 | D4.6 | yes | tests/expansion.rs::digit_roundtrip and rational_roundtrip |
 | D4.7 | yes | tests/logexp.rs::logarithm_product, logarithm_exponential, exponential_sum, teichmuller_logarithm |
@@ -118,7 +118,7 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D7.4 | yes | All ignored SVERIF proof tests have explicit finding/reason strings; lint standard checks prohibit allow attributes |
 | D7.5 | yes | All 17 specs name existing replay/property test files; gate executes them with error rows |
 | D7.6 | yes | Counted exact.tsv: 4313 data rows, 26 function names, matching PLAN.md |
-| D7.7 | no | Literal every-function-error-row claim fails for infallible neg (112 success, zero error rows); no erroneous runtime behavior implied; F7 |
+| D7.7 | yes | Checklist now excepts infallible functions; earlier finding: the literal every-function error-row claim failed for infallible neg (112 success, zero error rows); no erroneous runtime behavior implied; F7 |
 | D7.8 | no | Mutation reports explain survivors, but docs/mutants/2-hensel-modular.md explicitly says the full 367-mutant run did not finish; full bar not established; F6 |
 | D7.9 | no | Gate passes through XLL build/analysis, then Wine cannot create its server directory under read-only /run/user/1000; explicit writable XDG_RUNTIME_DIR does not resolve it; F6 |
 | D7.10 | yes | capi/tests/replay.rs directly replays all 20 mathematical exports named by F1 against generated oracle data, with separate constructor, helper and error tests; Go cgo coverage remains tracked under D5.10/F6 |
@@ -133,7 +133,7 @@ Grades distinguish verification/documentation gaps (B) from incorrect mathematic
 - F4 (grade B; D1.15, D5.11): PLAN.md still calls Newton polygons, Mahler, Hilbert and bindings later work. Proof: its adjustment 6 and Later paragraphs conflict with the compiled public APIs. Ignored failing proof: plan_scope_claim.
 - F5 (grade B; D6.6): PROVENANCE.md omits Mahler and Granville, named in spec citations with read: none. Proof: those names occur in spec/mahler.yaml and spec/factorial_padic.yaml but not the provenance inventory. Ignored failing proof: citation_inventory_claim. No source text was consulted in this audit.
 - F6 (grade B; D1.12, D2.6/7/12/13/15/19/21, D3.1/2/3/5/6, D5.10/12, D7.8/9): coverage does not establish all proposed fresh, boundary and cross-binding claims. Proof: the generated draw has no digits rows, although existing fixture replay passes; Go cgo TestAgreement reads exact.tsv only; the mutation report explicitly disclaims completion. Ignored failing proof: complete_fresh_function_coverage. This is an observed coverage gap, not a numerical counterexample. Missing upstream API input cannot be obtained under this task's no-network/source rules. The final gate also cannot finish on this machine: Wine insists on a read-only runtime directory despite a writable XDG_RUNTIME_DIR override. This is an environment limitation, not a numerical counterexample.
-- F7 (grade B; D4.4, D7.7): two literal checklist claims overstate the API contract. Proof: exp at p=5, val=1, unit=1, prec=2 returns relative precision 3 because the output valuation is 0 and the input absolute precision is 3. Ignored failing proof: literal_relative_precision_claim. This obeys exp's documented absolute precision rule. Also neg is infallible, so an error fixture for it cannot exist (112 success rows, zero errors). Neither observation is an arithmetic defect.
+- F7 (closed by fix R2-4: yes; evidence: test literal_relative_precision_claim passes without `#[ignore]`; statements D4.4, D7.7; originally grade B): two literal checklist claims overstate the API contract. Proof: exp at p=5, val=1, unit=1, prec=2 returns relative precision 3 because the output valuation is 0 and the input absolute precision is 3. Ignored failing proof: literal_relative_precision_claim. This obeys exp's documented absolute precision rule. Also neg is infallible, so an error fixture for it cannot exist (112 success rows, zero errors). Neither observation is an arithmetic defect.
 
 ## Reproduction and limits
 
