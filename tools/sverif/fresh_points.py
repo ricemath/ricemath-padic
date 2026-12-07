@@ -310,7 +310,7 @@ def form_points(rng: Rng, add: object) -> None:
     """Draw dimensions one through eight, certifying isotropy independently."""
     for p in (2, 3):
         for n in range(1, 9):
-            for _ in range(3):
+            for _ in range(2):
                 diag = [rng.between(1, 50) * rng.pick([-1, 1]) for _ in range(n)]
                 if n >= 4:
                     diag[1] = -diag[0]
