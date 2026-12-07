@@ -2,8 +2,23 @@
 
 ## Status
 
-The package is not published. There is no wheel. Python 3.10 or later loads the locally built
-C shared library; the package has no runtime dependency outside the Python standard library.
+The PyPI package is `pyrmpadic`. It is built as platform wheels (`py3-none-<platform>`) that hold
+the C library of `capi/` in `pyrmpadic/_lib/`. Python 3.10 or later is required; the package has
+no runtime dependency outside the Python standard library.
+
+## Install
+
+```sh
+pip install pyrmpadic
+```
+
+```python
+import pyrmpadic
+```
+
+`tools/gate.sh` builds the wheel with `python3 -m pip wheel --no-deps --no-build-isolation
+--no-index -w target/wheels python`, installs it in a fresh virtual environment and replays the
+fixtures through it. `.github/workflows/wheels.yml` builds the release wheels.
 
 ## Why ctypes
 
@@ -29,8 +44,10 @@ shared-library path to select another build:
 PYTHONPATH=python RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" python3 python/examples/example.py
 ```
 
-An explicit path takes precedence over the default. A load failure raises
-`LibraryNotFoundError` and reports the selected path and the repository fallback path.
+An explicit path takes precedence. Without it, the package loads the library in `_lib/` next to
+`_native.py` (an installed wheel), then the repository `target/release/` build. A load failure
+raises `LibraryNotFoundError` and reports `RICEMATH_PADIC_LIB`, the installed path and the
+repository path.
 
 ## API
 
