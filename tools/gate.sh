@@ -269,12 +269,12 @@ ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-padic-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/test_pyo3_parity.py python/tests
 step "Python: pyo3 module pyrmpadic._native_pyo3 (python/pyo3): fmt, clippy, build, tests under pytest"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests python/tests/test_pyo3_parity.py
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   find target/wheels -name 'pyrmpadic-*.whl' -delete 2>/dev/null || true

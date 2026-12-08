@@ -6,10 +6,60 @@
 //! that status.
 #![forbid(unsafe_code)]
 
-use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
+#[macro_use]
+mod marshal;
+mod arith;
+mod convert;
+mod expansion;
+mod gamma;
+mod hensel;
+mod logexp;
+mod roots;
+mod valuation;
+
+use pyo3::exceptions::{PyArithmeticError, PyException, PyOSError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_padic::Error;
+
+/// The frozen result classes and their integer fields, as the ctypes layer defines them.
+const RESULTS: [(&str, &[&str]); 3] = [
+    ("Padic", &["p", "unit", "val", "prec"]),
+    ("Vertex", &["degree", "valuation"]),
+    (
+        "RootValuation",
+        &["numerator", "denominator", "multiplicity"],
+    ),
+];
+
+/// Add the result classes, `Kind`, `LibraryNotFoundError` and `__version__`.
+fn add_types(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    let py = module.py();
+    let classes = py.import("dataclasses")?;
+    let int = py.get_type::<pyo3::types::PyInt>();
+    for (name, fields) in RESULTS {
+        let fields: Vec<(&str, Bound<'_, PyType>)> =
+            fields.iter().map(|f| (*f, int.clone())).collect();
+        let options = PyDict::new(py);
+        options.set_item("frozen", true)?;
+        options.set_item("module", MODULE)?;
+        let class = classes.call_method("make_dataclass", (name, fields), Some(&options))?;
+        module.add(name, class)?;
+    }
+    let kind = py.import("enum")?.getattr("IntEnum")?.call1((
+        "Kind",
+        "INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR",
+    ))?;
+    kind.setattr("__module__", MODULE)?;
+    module.add("Kind", kind)?;
+    let bases = PyTuple::new(py, [py.get_type::<PyOSError>()])?;
+    module.add(
+        "LibraryNotFoundError",
+        make_class(py, "LibraryNotFoundError", &bases)?,
+    )?;
+    module.add("__version__", ricemath_padic::VERSION)?;
+    Ok(())
+}
 
 /// The module path that the classes report in `__module__`.
 const MODULE: &str = "pyrmpadic._native_pyo3";
@@ -176,5 +226,14 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(class_for_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_rust_error, module)?)?;
+    add_types(module)?;
+    arith::register(module)?;
+    convert::register(module)?;
+    expansion::register(module)?;
+    gamma::register(module)?;
+    hensel::register(module)?;
+    logexp::register(module)?;
+    roots::register(module)?;
+    valuation::register(module)?;
     Ok(())
 }
