@@ -59,7 +59,7 @@ while ( my $line = <$fh> ) {
     check_row( $f, $p, $args, $err eq q{-} ? undef : $err, $want );
 }
 close $fh or croak "$!";
-my @counts = ( 205, 205, 138, 238, 122, 23, 23, 23 );
+my @counts = ( 206, 206, 138, 238, 122, 23, 23, 23 );
 for my $i ( 0 .. $#functions ) {
     is( $count{ $functions[$i] }, $counts[$i], "$functions[$i]: all rows replayed" );
 }

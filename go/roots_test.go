@@ -33,7 +33,7 @@ func TestSqrtIsSquareTeichmullerReplay(t *testing.T) {
 	for _, c := range []struct {
 		name         string
 		rows, errors int
-	}{{"sqrt", 205, 66}, {"is_square", 205, 8}, {"teichmuller", 138, 31}} {
+	}{{"sqrt", 206, 67}, {"is_square", 206, 8}, {"teichmuller", 138, 31}} {
 		r := replay(t, c.name, func(p uint64, a []string) ([]string, error) {
 			value, err := rootsResult(c.name, p, a)
 			if x, ok := value.(Padic); ok {

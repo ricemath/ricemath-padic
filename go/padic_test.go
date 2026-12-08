@@ -65,7 +65,7 @@ func TestFixtureReader(t *testing.T) {
 		t.Fatal(err)
 	}
 	columns := []string{"function", "case", "p", "args", "error", "o", "x"}
-	if len(table.Rows) != 4313 || !reflect.DeepEqual(table.Columns, columns) {
+	if len(table.Rows) != 4315 || !reflect.DeepEqual(table.Columns, columns) {
 		t.Fatal("fixture rows or columns differ")
 	}
 	for i, column := range columns {
