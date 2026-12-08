@@ -1,7 +1,0 @@
-PADIC-MUTANTS-7: tests and mutant report for arith, gamma, convert, expansion, modular
-
-Kill is_prime `>>` to `/` (modular.rs:63) with primes whose p - 1 has three or more
-factors 2. List 11 equivalent mutants and the iteration limits of the 25 timeout mutants
-in docs/mutants/7-arith-gamma.md. No line of src/ changed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
