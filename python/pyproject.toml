@@ -5,10 +5,10 @@ build-backend = "maturin"
 [project]
 name = "pyrmathpadic"
 version = "0.1.0"
-description = "Exact p-adic arithmetic, roots, log, exp, valuations and Morita gamma over the Rust crate ricemath-padic."
+description = "Exact p-adic numbers for Python: valuations, digits, Hensel lifting, roots, log, exp and Morita gamma."
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
-readme = {text = "Exact p-adic arithmetic for Python over the Rust crate ricemath-padic, through the compiled pyo3 module pyrmathpadic._native_pyo3 (abi3). Install with `pip install pyrmathpadic`, then `import pyrmathpadic`. See docs/python.md of the repository for the API.", content-type = "text/markdown"}
+readme = "README.md"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -24,7 +24,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-padic-rust"
+Homepage = "https://github.com/ricemath/ricemath-padic"
+Documentation = "https://github.com/ricemath/ricemath-padic/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-padic"
+Issues = "https://github.com/ricemath/ricemath-padic/issues"
 
 [tool.maturin]
 # The wheel holds the compiled pyo3 module and the ctypes layer (the Python files of pyrmathpadic/).
