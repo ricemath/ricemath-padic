@@ -45,6 +45,57 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows
 
+step "wheels.yml: py-v* trigger, publish job with trusted publishing, id-token only in publish"
+python3 -I - <<'PY'
+import pathlib
+import re
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: {message}")
+
+text = pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+head, _, rest = text.partition("\njobs:\n")
+require(rest, "wheels.yml has no jobs")
+require(re.search(r"^  push:\n    tags: \['py-v\*'\]\n", head, re.MULTILINE) is not None,
+        "wheels.yml must trigger on tags py-v*")
+require(re.search(r"^  workflow_dispatch:\n", head, re.MULTILINE) is not None,
+        "wheels.yml must keep workflow_dispatch")
+require(re.search(r"tags:.*'v\*'|tags:.*\"v\*\"|tags:\s*\n\s*-\s*'?v\*", head) is None,
+        "wheels.yml must not trigger on a v* tag")
+jobs = {}
+for match in re.finditer(r"^  ([A-Za-z0-9_-]+):\n", rest, re.MULTILINE):
+    jobs[match.group(1)] = match.start()
+names = list(jobs)
+bodies = {}
+for i, name in enumerate(names):
+    end = jobs[names[i + 1]] if i + 1 < len(names) else len(rest)
+    bodies[name] = rest[jobs[name]:end]
+require("publish" in bodies, "wheels.yml has no publish job")
+publish = bodies["publish"]
+build_jobs = [name for name in bodies if name != "publish"]
+require(build_jobs, "wheels.yml has no build job")
+for name in build_jobs:
+    require("id-token" not in bodies[name], f"job {name} must not have id-token")
+require(publish.count("id-token: write") == 1, "publish must have id-token: write")
+require("contents: read" in publish, "publish must have contents: read")
+require(re.search(r"needs: \[([^\]]*)\]", publish) and all(
+    job in re.search(r"needs: \[([^\]]*)\]", publish).group(1) for job in build_jobs),
+    "publish must need every build job")
+require("runs-on: ubuntu-24.04" in publish, "publish must run on ubuntu-24.04")
+require("startsWith(github.ref, 'refs/tags/py-v')" in publish, "publish must run only on a py-v tag")
+require("name: pypi" in publish, "publish must use environment pypi")
+require("url: https://pypi.org/p/pyrmathpadic" in publish, "publish environment url must name pyrmathpadic")
+require("pattern: wheels-*" in publish and "merge-multiple: true" in publish,
+        "publish must download the wheels-* artifacts")
+require("python/pyproject.toml" in publish and "GITHUB_REF_NAME" in publish,
+        "publish must check the version against the tag")
+require("pyrmathpadic-" in publish, "publish must check the wheel names")
+require("uses: pypa/gh-action-pypi-publish@" in publish and "packages-dir: dist" in publish,
+        "publish must publish with pypa/gh-action-pypi-publish from dist")
+print("wheels.yml: publish job and py-v* trigger present")
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
