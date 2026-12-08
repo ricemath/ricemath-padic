@@ -34,6 +34,13 @@ const x = m.f64.fromInteger(7n, 10n, 4);
 console.log(m.f64.toRational(m.f64.add(x, x)));
 ```
 
+`load()` with no argument loads `padic.wasm` next to `padic.js` (Node: `node:fs`; browser:
+`fetch`). `wasm/build-npm.sh` builds the module and copies it there, with the licence files; these
+copies are git-ignored. The npm package `@ricemath/padic` (`npm install @ricemath/padic`) ships them,
+so `await load()` is enough there; see `wasm/js/README.md`. The workflow `.github/workflows/npm.yml`
+publishes the package on a tag `npm-v*` with npm trusted publishing (no token secret).
+`node --test wasm/tests/package.mjs` packs the package, installs the tarball and checks `load()`.
+
 Use `bigint` for integer arguments and `number` for precision and valuation fields.
 Catch `PadicError` to read `status`, `code`, `input` and `reason`; the example below prints each.
 
