@@ -1,9 +1,14 @@
 {
   "name": "@ricemath/padic",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Exact p-adic arithmetic for JavaScript: the ricemath-padic WebAssembly module and its wrapper.",
   "type": "module",
   "main": "./padic.js",
   "types": "./padic.d.ts",
   "exports": { ".": { "types": "./padic.d.ts", "import": "./padic.js" } },
+  "files": ["padic.js", "padic.d.ts", "padic.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-padic-rust.git", "directory": "wasm/js" },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }
