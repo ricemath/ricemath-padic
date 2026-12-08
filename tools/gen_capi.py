@@ -3,6 +3,7 @@
 import pathlib
 import re
 import sys
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_padic.h"
@@ -31,7 +32,7 @@ ITEMS = (r"pub const RM_PADIC_\w+:[^;]+;|#\[repr\(C\)\].*?\n\}|"
          r'^padic_\w+!\([^\n]+|pub (?:unsafe )?extern "C" fn [^{]+\{')
 
 
-def fail(line: str):
+def fail(line: str) -> NoReturn:
     print(f"gen_capi: cannot map: {line}", file=sys.stderr)
     sys.exit(2)
 
