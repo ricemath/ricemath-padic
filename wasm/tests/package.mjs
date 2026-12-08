@@ -4,7 +4,7 @@
 // with the fixture_results example (the native build), as tools/gate.sh does.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -40,7 +40,13 @@ function firstRow() {
   if (!tsv) {
     tsv = path.join(root, 'target', 'wasm', 'fixture_results.package.tsv');
     mkdirSync(path.dirname(tsv), { recursive: true });
-    writeFileSync(tsv, run('cargo', ['run', '--locked', '--quiet', '-p', 'ricemath-padic-wasm', '--example', 'fixture_results']));
+    const fd = openSync(tsv, 'w');
+    try {
+      execFileSync('cargo', ['run', '--locked', '--quiet', '-p', 'ricemath-padic-wasm', '--example', 'fixture_results'],
+        { cwd: root, stdio: ['ignore', fd, 'inherit'] });
+    } finally {
+      closeSync(fd);
+    }
   }
   const line = readFileSync(tsv, 'utf8').split('\n').find(l => l.startsWith('R\t'));
   assert.ok(line, 'the fixture results have an R line');
