@@ -1,33 +1,37 @@
-# ricemath-padic: p-adic numbers, valuations and Hensel lifting in Rust
+# ricemath-padic
 
-`ricemath-padic` computes p-adic valuations, p-adic expansions of integers and rationals, Hensel
-lifts of polynomial roots, p-adic square roots, Teichmuller representatives, the Iwasawa p-adic
-logarithm, the p-adic exponential and Morita's p-adic gamma function, exactly and at a stated
-precision, for people who work in number theory, computer algebra or teaching.
+`ricemath-padic` calculates with p-adic numbers in Rust. It gives p-adic valuations, p-adic
+expansions of integers and rationals, and Hensel lifts of polynomial roots. It also gives p-adic
+square roots, Teichmuller representatives, the Iwasawa p-adic logarithm, the p-adic exponential and
+Morita's p-adic gamma function. All results are exact, at a stated precision. The crate is for
+work in number theory, computer algebra and teaching.
 
-[Guide index and function chooser](docs/guide/index.md)
+- `no_std`: the crate works without the standard library.
+- No allocation and no unsafe code.
+- No floating point: every result is exact integer arithmetic, so `f32` and `f64` are not used.
+- The same result on every platform.
+- No dependency. The minimum Rust version is 1.85.
 
-## What you can compute
+To find the function that you need, see the
+[guide index and function chooser](docs/guide/index.md).
 
-- [p-adic valuation of an integer, rational, factorial (Legendre) or binomial coefficient](docs/guide/compute-p-adic-valuation-of-integer-factorial-binomial.md)
-- [p-adic expansion and digits of a rational number, and rational reconstruction](docs/guide/convert-rational-to-p-adic-digits-and-back.md)
-- [p-adic arithmetic with precision tracking: add, subtract, multiply, divide, invert, power](docs/guide/p-adic-arithmetic-with-precision-tracking.md)
-- [Polynomial roots modulo p and Hensel lifting to higher p-adic precision](docs/guide/hensel-lifting-polynomial-roots.md)
-- [p-adic square roots, the square test in Q_p and Teichmuller representatives](docs/guide/p-adic-square-roots-and-teichmuller.md)
-- [p-adic logarithm, p-adic exponential and Morita's p-adic gamma function](docs/guide/p-adic-logarithm-exponential-and-morita-gamma.md)
+## Install
 
-## Install the crate
-
-Version 0.1.0 is not on crates.io yet (`publish = false`). Use a local copy of the repository:
-
-```toml
-[dependencies]
-ricemath-padic = { version = "0.1.0", path = "../ricemath-padic-rust" }
+```sh
+cargo add ricemath-padic
 ```
 
-The minimum Rust version is 1.85 (declared in `Cargo.toml`). The crate has no dependency.
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
 
-### Quick start: find a p-adic valuation and expand a rational number
+```toml
+ricemath-padic = "0.1"
+```
+
+The default feature is `std`. For `no_std`, set `default-features = false` on the dependency.
+
+## Example
+
+This example finds a p-adic valuation and expands a rational number.
 
 ```rust
 use ricemath_padic::{digits, from_rational, to_rational, valuation};
@@ -41,10 +45,19 @@ assert_eq!(out[..n], [2, 3, 1, 3]);
 assert_eq!(to_rational(&x), Ok((1, 3))); // rational reconstruction
 ```
 
+## What you can calculate
+
+- [p-adic valuation of an integer, rational, factorial (Legendre) or binomial coefficient](docs/guide/compute-p-adic-valuation-of-integer-factorial-binomial.md)
+- [p-adic expansion and digits of a rational number, and rational reconstruction](docs/guide/convert-rational-to-p-adic-digits-and-back.md)
+- [p-adic arithmetic with precision tracking: add, subtract, multiply, divide, invert, power](docs/guide/p-adic-arithmetic-with-precision-tracking.md)
+- [Polynomial roots modulo p and Hensel lifting to higher p-adic precision](docs/guide/hensel-lifting-polynomial-roots.md)
+- [p-adic square roots, the square test in Q_p and Teichmuller representatives](docs/guide/p-adic-square-roots-and-teichmuller.md)
+- [p-adic logarithm, p-adic exponential and Morita's p-adic gamma function](docs/guide/p-adic-logarithm-exponential-and-morita-gamma.md)
+
 ## Function index
 
-All numbers are dimensionless. `p` is a prime, `prec` is a number of base-p digits. A `Padic` is
-`p^v * u + O(p^(v + r))`: valuation `v`, unit `u`, relative precision `r` in digits, with
+All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digits. A `Padic` is
+`p^v * u + O(p^(v + r))`: valuation `v`, unit `u` and relative precision `r` in digits, with
 `p^r <= 2^62`. A zero is `O(p^a)`.
 
 | Function | Returns (units) | Main inputs (units) | Note |
@@ -76,14 +89,17 @@ All numbers are dimensionless. `p` is a prime, `prec` is a number of base-p digi
 | `exp` | p-adic exponential (`Padic`) | `Padic` with `v >= 1` (`v >= 2` for `p = 2`) | precision capped at `p^n <= 2^62` |
 | `morita_gamma` | Morita's p-adic gamma value (`Padic`) | `Padic` in `Z_p`, `p <= 2^20` | precision capped at `p^n <= 2^20` |
 
-The crate root also has the type `Padic` (`new`, `zero`, `prime`, `valuation`, `unit`, `precision`,
-`absolute_precision`, `is_zero`), the type `Error` and the constants `MAX_MODULUS` (`2^62`),
-`MAX_VALUATION` (`2^30`) and `VERSION`.
+The crate root also has these items:
+
+- the type `Padic`, with `new`, `zero`, `prime`, `valuation`, `unit`, `precision`,
+  `absolute_precision` and `is_zero`;
+- the type `Error`;
+- the constants `MAX_MODULUS` (`2^62`), `MAX_VALUATION` (`2^30`) and `VERSION`.
 
 ## Errors, input rules and precision
 
-`Error` has two variants. It is `#[non_exhaustive]` and implements `Display` and
-`core::error::Error`. Inputs are checked before any computation.
+`Error` has two variants. It is `#[non_exhaustive]`. It implements `Display` and
+`core::error::Error`. Each function checks its inputs before it calculates.
 
 - `Error::InvalidInput { name, reason }`: `p` is not a prime (every function that takes `p`);
   `prec` is 0 or `p^prec > 2^62`; `den = 0`; a digit or residue is out of range; the two values of
@@ -105,24 +121,65 @@ let bad = from_rational(5, 1, 0, 4);
 assert!(matches!(bad, Err(Error::InvalidInput { name: "den", .. })));
 ```
 
-Precision is capped relative precision: a sum is known to the smaller absolute precision of its
-terms, a product to the smaller relative precision. A function never returns a digit that its inputs
-do not fix. An overflow is an error, never a wrong value.
-
-**f32 and f64:** the crate uses no floating point. Every result is exact integer arithmetic.
-
-**no_std:** the default feature is `std`. For `no_std`, set `default-features = false` on the
-dependency. The crate allocates nothing and has no unsafe code.
+The crate uses capped relative precision. A sum is known to the smaller absolute precision of its
+terms. A product is known to the smaller relative precision. A function never returns a digit that
+its inputs do not fix. An overflow is an error, never a wrong value.
 
 ## Accuracy and validation
 
-Results are checked for equality, with no tolerance. `docs/validation-report.json` counts 4315
-reference rows over 26 functions: 3347 equal the exact Python oracle (route O) and 968 expect an
-error. 655 rows also equal sympy (route X), for the 9 functions where the report counts such rows.
-`PLAN.md` describes the other routes: a second independent method (route S) and identities in the
-tests (route P). No comparison with PARI/GP or Sage was made. Speed is not measured.
+The tests compare results for equality, with no tolerance. `docs/validation-report.json` counts
+4315 reference rows over 26 functions. 3347 rows equal the exact Python oracle (route O), and 968
+rows expect an error. 655 rows also equal sympy (route X), for the 9 functions where the report
+counts such rows. `PLAN.md` describes two more routes: a second independent method (route S) and
+identities in the tests (route P). There is no comparison with PARI/GP or Sage. Speed is not
+measured.
 
-## Citations
+## Other languages
+
+### Python
+
+The repository of this crate also contains a binding over the C library for Python (package
+`pyrmathpadic`, exact Python integers). Status: complete, not yet published. See
+[docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a C library for C, with every function of the crate.
+It uses `unsafe` only at the C boundary. Status: complete, not yet published. See
+[docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a WebAssembly module and a JavaScript wrapper with exact
+`bigint` values. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `padic`, standard
+library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a complete port for Perl. It is pure Perl and needs no
+compiler. Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly
+module. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in,
+64-bit Excel for Windows). Status: complete, not yet published. See
+[docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
+## Citations and licence
 
 The specs in `spec/` cite these works. Each is recorded as `read: none` with the locator `missing`:
 no source text was read.
@@ -138,28 +195,4 @@ no source text was read.
 sympy 1.14.0 and mpmath 1.3.0 (BSD-3-Clause) are value sources of the fixture generator. See
 `PROVENANCE.md` and `NOTICE`.
 
-## C library
-
-The C library `capi/` gives every function to C, also without `std`, with the results of the Rust crate.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published.
-See [docs/c-api.md](docs/c-api.md).
-The pure-Perl port needs no compiler; see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions call the C library; see [docs/matlab.md](docs/matlab.md).
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-
-## JavaScript and WebAssembly
-
-The private JavaScript package wraps the WebAssembly module with exact `bigint` values and named calls.
-It is not published; see [docs/wasm.md](docs/wasm.md) for the build, Node usage and checked example.
-
-## Python
-
-The PyPI package `pyrmathpadic` uses ctypes to call the C library with exact Python integers.
-See [docs/python.md](docs/python.md) for setup, the API and a checked example.
-
-A pure Go port of every function is in `go/` (package `padic`, standard library only); see [docs/go.md](docs/go.md).
-
-## Licence
-
-MIT OR Apache-2.0.
+The licence is MIT OR Apache-2.0.
