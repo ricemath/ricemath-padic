@@ -404,6 +404,60 @@ test('release workflow: tag trigger, scoped id-token, crates-io environment, pin
   for (const line of uses) assert.match(line, PINNED_USES, line);
 });
 
+async function checkWheelsPublish(change = () => {}) {
+  const step = stepBodies(fs.readFileSync(gatePath, 'utf8'))
+    .find(({ name }) => name.startsWith('wheels.yml: py-v* trigger'));
+  assert.ok(step, 'wheels.yml gate step exists');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-wheels-'));
+  try {
+    fs.mkdirSync(path.join(dir, '.github', 'workflows'), { recursive: true });
+    const target = path.join(dir, '.github', 'workflows', 'wheels.yml');
+    fs.copyFileSync(path.join(repoRoot, '.github', 'workflows', 'wheels.yml'), target);
+    change(target);
+    return await new Promise((resolve) => {
+      execFile('/bin/bash', ['-euc', step.body], {
+        cwd: dir, encoding: 'utf8', timeout: 5000,
+      }, (err, stdout, stderr) => {
+        resolve({ status: err ? 1 : 0, out: `${stdout}${stderr}` });
+      });
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('wheels.yml: the real workflow passes the publish check', async () => {
+  const result = await checkWheelsPublish();
+  assert.equal(result.status, 0, result.out);
+});
+
+test('wheels.yml: a workflow without the publish job fails the check', async () => {
+  const result = await checkWheelsPublish((target) => {
+    const text = fs.readFileSync(target, 'utf8');
+    fs.writeFileSync(target, text.slice(0, text.indexOf('\n  publish:\n')) + '\n');
+  });
+  assert.equal(result.status, 1, result.out);
+  assert.match(result.out, /no publish job/);
+});
+
+test('wheels.yml: a v* tag trigger fails the check', async () => {
+  const result = await checkWheelsPublish((target) => {
+    const text = fs.readFileSync(target, 'utf8');
+    fs.writeFileSync(target, text.replace("tags: ['py-v*']", "tags: ['v*']"));
+  });
+  assert.equal(result.status, 1, result.out);
+  assert.match(result.out, /py-v\*/);
+});
+
+test('wheels.yml: id-token in a build job fails the check', async () => {
+  const result = await checkWheelsPublish((target) => {
+    const text = fs.readFileSync(target, 'utf8');
+    fs.writeFileSync(target, text.replace('  wheels:\n    name:', '  wheels:\n    permissions:\n      id-token: write\n    name:'));
+  });
+  assert.equal(result.status, 1, result.out);
+  assert.match(result.out, /id-token/);
+});
+
 test('a workflows directory with no workflow passes the pin check', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-workflows-'));
   try {
