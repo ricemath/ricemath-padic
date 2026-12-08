@@ -1,4 +1,4 @@
-Mutants not caught before this row: 38; killed by this row: KILLED; listed as equivalent: EQUIV.
+Mutants not caught before this row: 38; killed by this row: 2; listed as equivalent: 36 (and 1 more from the time-out list, src/hensel.rs:47 `>` to `>=`).
 
 # Surviving mutants of `src/roots.rs`, `src/logexp.rs` and `src/hensel.rs`
 
@@ -55,7 +55,7 @@ not changed in this row.
 |---|---|---|
 | src/hensel.rs:46 (`check_trial`) | body to `Ok(())` | No practical limit: the trial loops run over all `p` residues, and without the check `p` can be near `2^62`. |
 | src/hensel.rs:47 (`check_trial`) | `>` to `==` | No practical limit: primes above `2^20` pass, as for line 46. |
-| src/hensel.rs:47 (`check_trial`) | `>` to `>=` | Bounded: `2^20` is not prime, so the change accepts the same primes; the time-out comes from load on the test machine, not from a loop. |
+| src/hensel.rs:47 (`check_trial`) | `>` to `>=` | Bounded and equivalent: `check_prime` runs first and `2^20` is not prime, so the same primes pass; the run after this row reports it as MISSED, not TIMEOUT. |
 | src/hensel.rs:117 (`lift`) | `digits *= 2` to `/=` | No limit: `digits` becomes 0 and `while digits < prec` never ends. |
 | src/hensel.rs:288 (`hensel_lift_general`) | `d + 1` to `d * 1` | No limit when `d = 0`: `digits = 2 * 0 - 0` stays 0. |
 | src/hensel.rs:295 (`hensel_lift_general`) | `2 * digits` to `2 / digits` | No limit: `digits` does not grow past 2. |
