@@ -387,3 +387,4 @@ All checks passed!
 == cargo test
    Compiling ricemath-padic v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109717-0bfb3a4a3900423083c1ae84f7383073/demand-8bf8bf2c5a1e492a9a1400f466685b49-20261208-142306/work)
    Compiling ricemath-padic-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109717-0bfb3a4a3900423083c1ae84f7383073/demand-8bf8bf2c5a1e492a9a1400f466685b49-20261208-142306/work/capi)
+   Compiling ricemath-padic-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109717-0bfb3a4a3900423083c1ae84f7383073/demand-8bf8bf2c5a1e492a9a1400f466685b49-20261208-142306/work/wasm)
