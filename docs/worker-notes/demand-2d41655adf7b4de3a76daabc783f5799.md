@@ -10,6 +10,7 @@ Tests only: no change to src/ outside #[cfg(test)].
 - tests/mutants_6_roots_logexp.rs written; hand mutant 537 (&& to ||) fails 2 tests, reverted; src clean.
 - cargo mutants run needed approval and was refused; did the hand-mutant fallback instead. Wrote docs/mutants/6-roots-logexp.md. Next: gate.
 - gate started (over 10 min, running in background); waiting for its last line.
+- last: gate exit 0, last line GATE GREEN. Done; the cargo mutants rerun was not possible (approval refused).
 - 2026-12-08T22:26:59Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-2d41655adf7b4de3a76daabc783f5799.md.
 - 2026-12-08T22:30:00Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/mutants/6-roots-logexp.md, docs/worker-notes/demand-2d41655adf7b4de3a76daabc783f5799.md, tests/mutants_6_roots_logexp.rs.
 - 2026-12-08T22:31:01Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/mutants/6-roots-logexp.md, docs/worker-notes/demand-2d41655adf7b4de3a76daabc783f5799.md, tests/mutants_6_roots_logexp.rs.
