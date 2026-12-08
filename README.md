@@ -12,6 +12,9 @@ work in number theory, computer algebra and teaching.
 - The same result on every platform.
 - No dependency. The minimum Rust version is 1.85.
 
+To find the function that you need, see the
+[guide index and function chooser](docs/guide/index.md).
+
 ## Install
 
 ```sh
@@ -43,8 +46,6 @@ assert_eq!(to_rational(&x), Ok((1, 3))); // rational reconstruction
 ```
 
 ## What you can calculate
-
-[Guide index and function chooser](docs/guide/index.md)
 
 - [p-adic valuation of an integer, rational, factorial (Legendre) or binomial coefficient](docs/guide/compute-p-adic-valuation-of-integer-factorial-binomial.md)
 - [p-adic expansion and digits of a rational number, and rational reconstruction](docs/guide/convert-rational-to-p-adic-digits-and-back.md)
