@@ -12,3 +12,4 @@ Prior run left parity test needing exec bit (ruff INP001). Plan: set exec bit vi
 00:05 set exec bit via git update-index, committed; full gate running in background
 00:06 ruff now passes; pyo3 module builds; direct pytest needs approval, waiting on gate
 - 2026-12-08T00:07:07Z launcher: no commit for 60 s; 725 s elapsed. Files changed so far: docs/worker-notes/demand-75c17adba60d4904ab12fbfba5cbc3cf.md, python/tests/test_pyo3_parity.py.
+- 2026-12-08T00:08:07Z launcher: no commit for 60 s; 786 s elapsed. Files changed so far: docs/worker-notes/demand-75c17adba60d4904ab12fbfba5cbc3cf.md, python/tests/test_pyo3_parity.py.
