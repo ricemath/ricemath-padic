@@ -1496,3 +1496,14 @@ Result: PASS
    Compiling ricemath-padic-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109717-0bfb3a4a3900423083c1ae84f7383073/demand-8bf8bf2c5a1e492a9a1400f466685b49-20261208-142306/work/wasm)
     Finished `release` profile [optimized] target(s) in 4.65s
 types check: 4 value exports and 49 functions agree with padic.d.ts
+wasm replay: 6823 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+17 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
