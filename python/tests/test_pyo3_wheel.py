@@ -13,6 +13,7 @@ import inspect
 import os
 import sys
 import tomllib
+from contextlib import suppress
 from pathlib import Path
 
 import pyrmpadic
@@ -29,10 +30,8 @@ def _shape(value: object) -> list:
     if isinstance(value, type):
         return ["class", [c.__name__ for c in value.__mro__]]
     if callable(value):
-        try:
+        with suppress(TypeError, ValueError):
             return ["function", str(inspect.signature(value))]
-        except (TypeError, ValueError):
-            pass
     return ["value", type(value).__name__]
 
 
