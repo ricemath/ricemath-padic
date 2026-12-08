@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
-"""The pyo3 module pyrmpadic._native_pyo3 matches the ctypes layer function by function.
+"""The pyo3 module pyrmathpadic._native_pyo3 matches the ctypes layer function by function.
 
 The gate builds python/pyo3, names the built library in RICEMATH_PADIC_PYO3 and runs this file
 in its pyo3 step. The package has integer functions only: there are no f64 or f32 forms.
@@ -18,12 +18,12 @@ from array import array
 from pathlib import Path
 from types import ModuleType
 
-import pyrmpadic
+import pyrmathpadic
 import pytest
-from pyrmpadic import _functions
+from pyrmathpadic import _functions
 
 ROOT = Path(__file__).resolve().parents[1]
-STUB = ROOT / "pyrmpadic" / "_native_pyo3.pyi"
+STUB = ROOT / "pyrmathpadic" / "_native_pyo3.pyi"
 PADIC_LISTS = {"values", "diag"}
 INT_COEFFS = {"roots_mod_p", "hensel_lift", "hensel_lift_general", "simple_roots"}
 INT_COEFFS |= {"newton_polygon", "root_valuations", "roots_in_zp"}
@@ -41,8 +41,8 @@ def expect(condition: object, detail: object = None) -> None:
 
 
 def load() -> ModuleType:
-    """Load the built pyo3 library as pyrmpadic._native_pyo3, then import it by name."""
-    name = "pyrmpadic._native_pyo3"
+    """Load the built pyo3 library as pyrmathpadic._native_pyo3, then import it by name."""
+    name = "pyrmathpadic._native_pyo3"
     if name not in sys.modules:
         spec = importlib.util.spec_from_file_location(name, os.environ["RICEMATH_PADIC_PYO3"])
         expect(spec is not None and spec.loader is not None, name)
@@ -69,7 +69,7 @@ def outcome(function: object, arguments: dict[str, object]) -> object:
     out = arguments.get("out")
     try:
         value = function(**arguments)
-    except (pyrmpadic.PadicError, NATIVE.PadicError, TypeError, ValueError, OverflowError) as error:
+    except (pyrmathpadic.PadicError, NATIVE.PadicError, TypeError, ValueError, OverflowError) as error:
         fields = tuple(getattr(error, n, None) for n in ("status", "name", "reason", "position"))
         return "error", type(error).__name__, fields
     return "value", plain(value), plain(out)
@@ -101,7 +101,7 @@ def arguments(module: ModuleType, name: str, *, bad: bool) -> dict[str, object]:
         "diag": [x, unit],
         "values": [x, unit],
     }
-    parameters = list(inspect.signature(getattr(pyrmpadic, name)).parameters)
+    parameters = list(inspect.signature(getattr(pyrmathpadic, name)).parameters)
     result = {}
     for parameter in parameters:
         if parameter == "out":
@@ -120,14 +120,14 @@ NAMES = sorted(_functions.PUBLIC)
 
 def test_every_public_ctypes_name_exists_in_pyo3() -> None:
     """Each public name of the ctypes package exists in the pyo3 module."""
-    missing = [n for n in pyrmpadic.__all__ if not hasattr(NATIVE, n)]
+    missing = [n for n in pyrmathpadic.__all__ if not hasattr(NATIVE, n)]
     expect(not missing, missing)
 
 
 @pytest.mark.parametrize("name", NAMES)
 def test_signature_is_equal(name: str) -> None:
     """Parameter names, kinds, order and defaults are equal (integer forms only)."""
-    left = inspect.signature(getattr(pyrmpadic, name)).parameters.values()
+    left = inspect.signature(getattr(pyrmathpadic, name)).parameters.values()
     right = inspect.signature(getattr(NATIVE, name)).parameters.values()
     shape = [(q.name, q.kind, q.default) for q in left]
     expect(shape == [(q.name, q.kind, q.default) for q in right], name)
@@ -137,7 +137,7 @@ def test_signature_is_equal(name: str) -> None:
 @pytest.mark.parametrize("bad", [True, False])
 def test_same_result_or_same_error(name: str, *, bad: bool) -> None:
     """Valid and invalid input give the same result, or the same error class and status."""
-    left = outcome(getattr(pyrmpadic, name), arguments(pyrmpadic, name, bad=bad))
+    left = outcome(getattr(pyrmathpadic, name), arguments(pyrmathpadic, name, bad=bad))
     right = outcome(getattr(NATIVE, name), arguments(NATIVE, name, bad=bad))
     expect(left == right, (name, left, right))
     if bad:
@@ -167,7 +167,7 @@ def slices() -> list[object]:
 def test_slice_inputs_match(name: str, index: int) -> None:
     """A buffer, array or memoryview input gives the ctypes result or error class."""
     results = []
-    for module in (pyrmpadic, NATIVE):
+    for module in (pyrmathpadic, NATIVE):
         given = arguments(module, name, bad=False)
         given["coeffs"] = slices()[index]
         results.append(outcome(getattr(module, name), given))
@@ -177,7 +177,7 @@ def test_slice_inputs_match(name: str, index: int) -> None:
 @pytest.mark.parametrize("digits", [array("Q", [1, 2, 3]), memoryview(array("Q")), b"\x01"])
 def test_digit_buffers_match(digits: object) -> None:
     """The unsigned slice input of from_digits matches for buffers."""
-    left = outcome(pyrmpadic.from_digits, {"p": 7, "val": 0, "digits": digits})
+    left = outcome(pyrmathpadic.from_digits, {"p": 7, "val": 0, "digits": digits})
     right = outcome(NATIVE.from_digits, {"p": 7, "val": 0, "digits": digits})
     expect(left == right, (left, right))
 

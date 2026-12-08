@@ -1,7 +1,7 @@
-//! pyo3 extension module `pyrmpadic._native_pyo3` over the crate `ricemath-padic`.
+//! pyo3 extension module `pyrmathpadic._native_pyo3` over the crate `ricemath-padic`.
 //!
 //! The exception classes have the names, the bases, the field names and the C status numbers of
-//! `python/pyrmpadic/_errors.py` (the ctypes layer). [`error_status`] maps each Rust error to the C
+//! `python/pyrmathpadic/_errors.py` (the ctypes layer). [`error_status`] maps each Rust error to the C
 //! status, and [`status_error`] builds the exception of the class that the ctypes layer raises for
 //! that status.
 #![forbid(unsafe_code)]
@@ -62,7 +62,7 @@ fn add_types(module: &Bound<'_, PyModule>) -> PyResult<()> {
 }
 
 /// The module path that the classes report in `__module__`.
-const MODULE: &str = "pyrmpadic._native_pyo3";
+const MODULE: &str = "pyrmathpadic._native_pyo3";
 /// The root class, as `PadicError` of the ctypes layer.
 const ROOT: &str = "PadicError";
 /// Status numbers at or above this value carry an input position (`(status >> 8) - 1`).
@@ -205,7 +205,7 @@ fn raise_rust_error(module: &Bound<'_, PyModule>, status: i32) -> PyResult<()> {
     Err(rust_error(module, &e)?)
 }
 
-/// The module `pyrmpadic._native_pyo3`.
+/// The module `pyrmathpadic._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {

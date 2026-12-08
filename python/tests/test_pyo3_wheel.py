@@ -2,7 +2,7 @@
 # Copyright 2026 Kevin J. Rice
 """The wheel uses the compiled pyo3 module; without it, the ctypes layer gives the same names.
 
-The ctypes check imports pyrmpadic again in this interpreter with a None entry in
+The ctypes check imports pyrmathpadic again in this interpreter with a None entry in
 sys.modules that hides the pyo3 module. The gate wheel step installs the maturin wheel in a
 fresh virtual environment and runs this file there with RICEMATH_PADIC_EXPECT_PYO3=1. In the
 source tree the pyo3 module is not present.
@@ -16,11 +16,11 @@ import tomllib
 from contextlib import suppress
 from pathlib import Path
 
-import pyrmpadic
+import pyrmathpadic
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPILED = "pyrmpadic._native_pyo3"
+COMPILED = "pyrmathpadic._native_pyo3"
 WHEEL = os.environ.get("RICEMATH_PADIC_EXPECT_PYO3") == "1"
 PLATFORMS = ["linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-amd64"]
 
@@ -47,43 +47,43 @@ def expect(condition: object, detail: object = None) -> None:
 
 
 def describe(mode: str) -> dict:
-    """Import pyrmpadic again in this interpreter; `block` hides the pyo3 module."""
-    saved = {n: m for n, m in sys.modules.items() if n == "pyrmpadic" or n.startswith("pyrmpadic.")}
+    """Import pyrmathpadic again in this interpreter; `block` hides the pyo3 module."""
+    saved = {n: m for n, m in sys.modules.items() if n == "pyrmathpadic" or n.startswith("pyrmathpadic.")}
     for name in saved:
         del sys.modules[name]
     if mode == "block":
         # A None entry makes the import of the pyo3 module raise ImportError.
         vars(sys)["modules"][COMPILED] = None
     try:
-        package = importlib.import_module("pyrmpadic")
+        package = importlib.import_module("pyrmathpadic")
         compiled = vars(package)["_COMPILED"]
         return {
             "module": None if compiled is None else compiled.__name__,
             "names": {n: _shape(getattr(package, n)) for n in package.__all__},
         }
     finally:
-        for name in [n for n in sys.modules if n == "pyrmpadic" or n.startswith("pyrmpadic.")]:
+        for name in [n for n in sys.modules if n == "pyrmathpadic" or n.startswith("pyrmathpadic.")]:
             del sys.modules[name]
         sys.modules.update(saved)
 
 
 @pytest.mark.skipif(not WHEEL, reason="runs in the gate wheel step (installed wheel)")
 def test_installed_wheel_uses_the_compiled_module() -> None:
-    """Given the installed wheel, when pyrmpadic is imported, then pyo3 is the module in use."""
-    compiled = vars(pyrmpadic)["_COMPILED"]
+    """Given the installed wheel, when pyrmathpadic is imported, then pyo3 is the module in use."""
+    compiled = vars(pyrmathpadic)["_COMPILED"]
     expect(compiled is not None, "the pyo3 module is not in use")
     expect(compiled.__name__ == COMPILED, compiled)
-    expect(pyrmpadic.add is compiled.add, pyrmpadic.add)
-    expect(pyrmpadic.PadicError is compiled.PadicError, pyrmpadic.PadicError)
-    expect(Path(compiled.__file__).parent == Path(pyrmpadic.__file__).parent, compiled.__file__)
+    expect(pyrmathpadic.add is compiled.add, pyrmathpadic.add)
+    expect(pyrmathpadic.PadicError is compiled.PadicError, pyrmathpadic.PadicError)
+    expect(Path(compiled.__file__).parent == Path(pyrmathpadic.__file__).parent, compiled.__file__)
     expect(describe("open")["module"] == COMPILED)
 
 
 def test_ctypes_layer_without_the_compiled_module() -> None:
-    """Given no pyo3 module, when pyrmpadic is imported, then ctypes gives every public name."""
+    """Given no pyo3 module, when pyrmathpadic is imported, then ctypes gives every public name."""
     blocked = describe("block")
     expect(blocked["module"] is None, blocked["module"])
-    expect(set(blocked["names"]) == set(vars(pyrmpadic)["__all__"]), set(blocked["names"]))
+    expect(set(blocked["names"]) == set(vars(pyrmathpadic)["__all__"]), set(blocked["names"]))
     sample = {"add", "pow", "is_isotropic", "Padic", "Kind", "PadicError", "LibraryNotFoundError"}
     expect(sample <= set(blocked["names"]), sample - set(blocked["names"]))
 
@@ -110,7 +110,7 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
     maturin = data["tool"]["maturin"]
     expect(maturin["bindings"] == "pyo3", maturin)
     expect(maturin["module-name"] == COMPILED, maturin)
-    expect(maturin["python-packages"] == ["pyrmpadic"], maturin)
+    expect(maturin["python-packages"] == ["pyrmathpadic"], maturin)
     cargo = (ROOT / "python" / maturin["manifest-path"]).read_text()
     expect("abi3-py311" in cargo, "pyo3 must use the abi3 feature")
     expect(any(f.endswith("abi3-py311") for f in maturin["features"]), maturin)
@@ -131,4 +131,4 @@ def test_wheels_workflow_uses_maturin_action_and_publishes_nothing() -> None:
 def test_docs_say_the_wheel_uses_the_compiled_module() -> None:
     """Given docs/python.md, when read, then it says the wheel uses the compiled pyo3 module."""
     text = (ROOT / "docs" / "python.md").read_text()
-    expect("The wheel uses the compiled pyo3 module `pyrmpadic._native_pyo3`" in text)
+    expect("The wheel uses the compiled pyo3 module `pyrmathpadic._native_pyo3`" in text)

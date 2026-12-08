@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import cast
 
-import pyrmpadic as padic
+import pyrmathpadic as padic
 from test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]

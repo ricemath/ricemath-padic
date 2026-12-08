@@ -155,7 +155,7 @@ It is not published; see [docs/wasm.md](docs/wasm.md) for the build, Node usage 
 
 ## Python
 
-The PyPI package `pyrmpadic` uses ctypes to call the C library with exact Python integers.
+The PyPI package `pyrmathpadic` uses ctypes to call the C library with exact Python integers.
 See [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 A pure Go port of every function is in `go/` (package `padic`, standard library only); see [docs/go.md](docs/go.md).
