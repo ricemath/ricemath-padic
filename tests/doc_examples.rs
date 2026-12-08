@@ -195,8 +195,8 @@ fn guide_index_covers_readme_task_groups() {
     let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     assert!(index.contains("Which function do I need?"));
-    let groups = readme.split("## What you can compute").nth(1).unwrap();
-    for line in groups.split("## Install").next().unwrap().lines() {
+    let groups = readme.split("## What you can calculate").nth(1).unwrap();
+    for line in groups.split("\n## ").next().unwrap().lines() {
         if let Some((_, target)) = line.split_once("](docs/guide/") {
             assert!(index.contains(target), "missing task group: {line}");
         }

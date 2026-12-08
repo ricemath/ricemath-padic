@@ -10,7 +10,7 @@ from dataclasses import astuple
 from pathlib import Path
 from typing import NamedTuple, cast
 
-import pyrmpadic as padic
+import pyrmathpadic as padic
 import pytest
 
 # Stable numbers from wasm/src/lib.rs; constructors 15 and 16 have no fixture rows.

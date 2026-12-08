@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-padic"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "p-adic numbers in Rust: p-adic valuation, rational to p-adic expansion, rational reconstruction, Hensel lifting, square roots, Teichmuller, p-adic log, exp, Morita gamma. Exact, no_std."
@@ -17,9 +17,6 @@ include = [
     "!/tests/check_fn_docs.rs", "!/tests/doc_examples.rs", "!/tests/lint_standard.rs",
     "!/tests/oracle_density.rs", "!/tests/oracle_refactory.rs", "!/tests/sverif.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_padic"
 

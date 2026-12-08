@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
-"""Build the C library with cargo and put it inside a platform wheel of pyrmpadic."""
+"""Build the C library with cargo and put it inside a platform wheel of pyrmathpadic."""
 
 import os
 import shutil
@@ -25,14 +25,14 @@ def library_name() -> str:
 
 
 class BuildPyWithLibrary(build_py):
-    """Run cargo, then copy the shared library into the build copy of pyrmpadic/_lib/."""
+    """Run cargo, then copy the shared library into the build copy of pyrmathpadic/_lib/."""
 
     def run(self) -> None:
         """Build the Python files and the C library."""
         super().run()
         cargo = shutil.which("cargo")
         if cargo is None:
-            message = "cargo is required to build the pyrmpadic wheel"
+            message = "cargo is required to build the pyrmathpadic wheel"
             raise RuntimeError(message)
         # The manifest path selects the repository root as the cargo workspace.
         manifest = str(ROOT / "Cargo.toml")
@@ -42,7 +42,7 @@ class BuildPyWithLibrary(build_py):
         target = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = target / triple / "release" if triple else target / "release"
-        destination = Path(self.build_lib) / "pyrmpadic" / "_lib"
+        destination = Path(self.build_lib) / "pyrmathpadic" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(release / library_name(), destination / library_name())
         # The licence files of the repository root go into the package of the wheel.
