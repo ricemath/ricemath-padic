@@ -10,7 +10,10 @@ fn primes_with_three_or_more_factors_two_in_p_minus_one_are_accepted() {
     // exactly (p - 1) / 2^s for the prime check to accept them.
     for p in [41_u64, 73, 97, 113, 193] {
         let x = from_integer(p, 1, 2).unwrap();
-        assert_eq!((x.prime(), x.valuation(), x.unit(), x.precision()), (p, 0, 1, 2));
+        assert_eq!(
+            (x.prime(), x.valuation(), x.unit(), x.precision()),
+            (p, 0, 1, 2)
+        );
     }
 }
 
