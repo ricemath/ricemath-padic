@@ -1,7 +1,7 @@
 // The npm package @ricemath/padic: wasm/build-npm.sh, npm pack, install of the tarball, load().
 // Usage: node --test wasm/tests/package.mjs
-// RICEMATH_PADIC_RESULTS may name a fixture_results.tsv made before; otherwise the test makes it
-// with the fixture_results example (the native build), as tools/gate.sh does.
+// The recorded results: RICEMATH_PADIC_RESULTS, else target/wasm/fixture_results.tsv (tools/gate.sh
+// makes it), else the test runs the fixture_results example (the native build) once, which is slow.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -36,7 +36,8 @@ test('the copied files are git-ignored', () => {
 
 /** First R line of the recorded fixture results: function, argument slots, result slots, status. */
 function firstRow() {
-  let tsv = process.env.RICEMATH_PADIC_RESULTS;
+  const made = path.join(root, 'target', 'wasm', 'fixture_results.tsv'); // made by tools/gate.sh
+  let tsv = process.env.RICEMATH_PADIC_RESULTS || (existsSync(made) ? made : '');
   if (!tsv) {
     tsv = path.join(root, 'target', 'wasm', 'fixture_results.package.tsv');
     mkdirSync(path.dirname(tsv), { recursive: true });
