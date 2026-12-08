@@ -70,7 +70,11 @@ def outcome(function: object, arguments: dict[str, object]) -> object:
     try:
         value = function(**arguments)
     except (
-        pyrmathpadic.PadicError, NATIVE.PadicError, TypeError, ValueError, OverflowError
+        pyrmathpadic.PadicError,
+        NATIVE.PadicError,
+        TypeError,
+        ValueError,
+        OverflowError,
     ) as error:
         fields = tuple(getattr(error, n, None) for n in ("status", "name", "reason", "position"))
         return "error", type(error).__name__, fields
