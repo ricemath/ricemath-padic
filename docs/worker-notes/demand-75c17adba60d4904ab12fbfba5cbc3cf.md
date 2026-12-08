@@ -8,3 +8,4 @@ Prior run left parity test needing exec bit (ruff INP001). Plan: set exec bit vi
 - 2026-12-08T00:01:34Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-75c17adba60d4904ab12fbfba5cbc3cf.md, python/tests/test_pyo3_parity.py.
 - 2026-12-08T00:02:35Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/worker-notes/demand-75c17adba60d4904ab12fbfba5cbc3cf.md, python/tests/test_pyo3_parity.py.
 - 2026-12-08T00:03:35Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/worker-notes/demand-75c17adba60d4904ab12fbfba5cbc3cf.md, python/tests/test_pyo3_parity.py.
+- 2026-12-08T00:04:35Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/worker-notes/demand-75c17adba60d4904ab12fbfba5cbc3cf.md, python/tests/test_pyo3_parity.py.
