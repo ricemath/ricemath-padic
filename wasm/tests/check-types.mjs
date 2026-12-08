@@ -29,7 +29,8 @@ if (wasm) {
 }
 
 const pkg = JSON.parse(readFileSync(new URL('package.json', dir), 'utf8'));
-check(pkg.private === true, 'package.json is not private');
+// The npm package @ricemath/padic is published by .github/workflows/npm.yml; it is not private.
+check(!('private' in pkg), 'package.json is private');
 for (const k of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   check(!(k in pkg) || Object.keys(pkg[k]).length === 0, `package.json has ${k}`);
 }
