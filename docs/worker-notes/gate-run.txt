@@ -1483,3 +1483,16 @@ perl/t/14-convert.t .. ok
 # replayed 1446 rows
 perl/t/15-hensel.t ... ok
 perl/t/16-roots.t .... ok
+perl/t/17-logexp.t ... ok
+perl/t/20-docs.t ..... ok
+perl/t/21-dist.t ..... ok
+All tests successful.
+Files=9, Tests=6294, 153 wallclock secs ( 1.14 usr  0.09 sys + 151.45 cusr  0.60 csys = 153.28 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling ricemath-padic v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109717-0bfb3a4a3900423083c1ae84f7383073/demand-8bf8bf2c5a1e492a9a1400f466685b49-20261208-142306/work)
+   Compiling ricemath-padic-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109717-0bfb3a4a3900423083c1ae84f7383073/demand-8bf8bf2c5a1e492a9a1400f466685b49-20261208-142306/work/capi)
+   Compiling ricemath-padic-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109717-0bfb3a4a3900423083c1ae84f7383073/demand-8bf8bf2c5a1e492a9a1400f466685b49-20261208-142306/work/wasm)
+    Finished `release` profile [optimized] target(s) in 4.65s
+types check: 4 value exports and 49 functions agree with padic.d.ts
