@@ -22,6 +22,25 @@ pip install pyrmathpadic
 import pyrmathpadic
 ```
 
+The package supports CPython 3.11 and later. The wheels are for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux and musllinux 1.2)
+- macOS x86_64 and arm64
+- Windows x64
+
+### Build from source
+
+You need a Rust toolchain, Python 3.11 or later and maturin. Start in the repository root.
+Run these commands:
+
+```sh
+cd python
+maturin build --release --locked --out ../wheelhouse
+pip install --no-index --find-links ../wheelhouse pyrmathpadic
+```
+
+### Wheel checks
+
 `tools/gate.sh` builds the wheel with `maturin build --release --locked --offline` in `python/`,
 installs it in a fresh virtual environment, checks that `pyrmathpadic._native_pyo3` is the module in
 use and replays the fixtures through it (`python/tests/test_replay.py` and
