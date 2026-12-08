@@ -28,7 +28,7 @@ use and replays the fixtures through it (`python/tests/test_replay.py` and
 `python/tests/test_pyo3_wheel.py`). `.github/workflows/wheels.yml` builds the release wheels with
 maturin-action.
 
-## The ctypes layer
+## Why ctypes (the layer without the pyo3 module)
 
 `ctypes` calls the C library directly, so Python uses the Rust core's exact arithmetic and
 precision rules without another implementation of the formulas. No Python extension build is
