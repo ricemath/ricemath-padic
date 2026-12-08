@@ -62,7 +62,7 @@ def describe(mode: str) -> dict:
             "names": {n: _shape(getattr(package, n)) for n in package.__all__},
         }
     finally:
-        for name in [n for n in sys.modules if n == "pyrmathpadic" or n.startswith("pyrmathpadic.")]:
+        for name in [n for n in sys.modules if n.split(".")[0] == "pyrmathpadic"]:
             del sys.modules[name]
         sys.modules.update(saved)
 
