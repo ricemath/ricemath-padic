@@ -1433,3 +1433,36 @@ perl/lib/Math/RiceMath/Padic/Logexp.pm syntax OK
 perl/lib/Math/RiceMath/Padic/Padic.pm syntax OK
 perl/lib/Math/RiceMath/Padic.pm syntax OK
 perl/lib/Math/RiceMath/Padic/Roots.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Valuation.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/12-padic.t syntax OK
+perl/t/13-arith.t syntax OK
+perl/t/14-convert.t syntax OK
+perl/t/15-hensel.t syntax OK
+perl/t/16-roots.t syntax OK
+perl/t/17-logexp.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Padic/Arith.pm source OK
+perl/lib/Math/RiceMath/Padic/Convert.pm source OK
+perl/lib/Math/RiceMath/Padic/Error.pm source OK
+perl/lib/Math/RiceMath/Padic/Expansion.pm source OK
+perl/lib/Math/RiceMath/Padic/Gamma.pm source OK
+perl/lib/Math/RiceMath/Padic/Hensel.pm source OK
+perl/lib/Math/RiceMath/Padic/Logexp.pm source OK
+perl/lib/Math/RiceMath/Padic/Padic.pm source OK
+perl/lib/Math/RiceMath/Padic.pm source OK
+perl/lib/Math/RiceMath/Padic/Roots.pm source OK
+perl/lib/Math/RiceMath/Padic/Valuation.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/12-padic.t source OK
+perl/t/13-arith.t source OK
+perl/t/14-convert.t source OK
+perl/t/15-hensel.t source OK
+perl/t/16-roots.t source OK
