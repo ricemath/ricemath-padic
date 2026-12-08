@@ -1,13 +1,17 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """The wheel uses the compiled pyo3 module; without it, the ctypes layer gives the same names.
 
-The gate wheel step installs the maturin wheel in a fresh virtual environment and runs this file
-there with RICEMATH_PADIC_EXPECT_PYO3=1. In the source tree the pyo3 module is not present.
+The ctypes check imports pyrmpadic again in this interpreter with a finder that hides the
+pyo3 module. The gate wheel step installs the maturin wheel in a fresh virtual environment and
+runs this file there with RICEMATH_PADIC_EXPECT_PYO3=1. In the source tree the pyo3 module is
+not present.
 """
 
-import json
+import importlib
+import importlib.abc
+import inspect
 import os
-import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -20,29 +24,30 @@ COMPILED = "pyrmpadic._native_pyo3"
 WHEEL = os.environ.get("RICEMATH_PADIC_EXPECT_PYO3") == "1"
 PLATFORMS = ["linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-amd64"]
 
-# Run in a child interpreter: report the module in use and each public name's shape.
-DESCRIBE = """
-import inspect, json, sys
-class Block:
-    def find_spec(self, name, path=None, target=None):
-        if name == "pyrmpadic._native_pyo3":
+
+class _Block(importlib.abc.MetaPathFinder):
+    """Hide the pyo3 module, as in an environment where it is not present."""
+
+    def find_spec(self, name: str, path: object = None, target: object = None) -> None:
+        """Raise ImportError for the pyo3 module; leave every other name to the next finder.
+
+        Raises:
+            ImportError: The name is the pyo3 module.
+
+        """
+        del path, target
+        if name == COMPILED:
             raise ImportError(name)
-if sys.argv[1] == "block":
-    sys.meta_path.insert(0, Block())
-import pyrmpadic
-def shape(value):
+
+
+def _shape(value: object) -> list:
+    """Give the kind of a public name and its signature or class order."""
     if isinstance(value, type):
         return ["class", [c.__name__ for c in value.__mro__]]
     try:
         return ["function", str(inspect.signature(value))]
     except (TypeError, ValueError):
         return ["value", type(value).__name__]
-compiled = pyrmpadic._COMPILED
-print(json.dumps({
-    "module": None if compiled is None else compiled.__name__,
-    "names": {n: shape(getattr(pyrmpadic, n)) for n in pyrmpadic.__all__},
-}))
-"""
 
 
 def expect(condition: object, detail: object = None) -> None:
@@ -57,21 +62,32 @@ def expect(condition: object, detail: object = None) -> None:
 
 
 def describe(mode: str) -> dict:
-    """Import pyrmpadic in a child interpreter; `block` hides the pyo3 module."""
-    run = subprocess.run(  # noqa: S603 (fixed arguments: this interpreter and a constant script)
-        [sys.executable, "-c", DESCRIBE, mode],
-        capture_output=True,
-        check=True,
-        text=True,
-        timeout=50,
-    )
-    return json.loads(run.stdout)
+    """Import pyrmpadic again in this interpreter; `block` hides the pyo3 module."""
+    saved = {n: m for n, m in sys.modules.items() if n == "pyrmpadic" or n.startswith("pyrmpadic.")}
+    for name in saved:
+        del sys.modules[name]
+    block = _Block()
+    if mode == "block":
+        sys.meta_path.insert(0, block)
+    try:
+        package = importlib.import_module("pyrmpadic")
+        compiled = vars(package)["_COMPILED"]
+        return {
+            "module": None if compiled is None else compiled.__name__,
+            "names": {n: _shape(getattr(package, n)) for n in package.__all__},
+        }
+    finally:
+        if block in sys.meta_path:
+            sys.meta_path.remove(block)
+        for name in [n for n in sys.modules if n == "pyrmpadic" or n.startswith("pyrmpadic.")]:
+            del sys.modules[name]
+        sys.modules.update(saved)
 
 
 @pytest.mark.skipif(not WHEEL, reason="runs in the gate wheel step (installed wheel)")
 def test_installed_wheel_uses_the_compiled_module() -> None:
     """Given the installed wheel, when pyrmpadic is imported, then pyo3 is the module in use."""
-    compiled = pyrmpadic._COMPILED  # noqa: SLF001 (the test reads the selected module)
+    compiled = vars(pyrmpadic)["_COMPILED"]
     expect(compiled is not None, "the pyo3 module is not in use")
     expect(compiled.__name__ == COMPILED, compiled)
     expect(pyrmpadic.add is compiled.add, pyrmpadic.add)
