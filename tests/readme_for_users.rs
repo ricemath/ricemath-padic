@@ -22,7 +22,10 @@ fn readme_install_example_and_citations_are_in_order() {
     let example = heading_position("## Example");
     let citations = heading_position("## Citations and licence");
     assert!(install < example, "## Install must come before ## Example");
-    assert!(example < citations, "## Example must come before ## Citations and licence");
+    assert!(
+        example < citations,
+        "## Example must come before ## Citations and licence"
+    );
     assert!(README.contains("cargo add ricemath-padic"));
 }
 
