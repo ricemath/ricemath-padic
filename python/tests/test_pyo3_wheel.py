@@ -48,7 +48,7 @@ def expect(condition: object, detail: object = None) -> None:
 
 def describe(mode: str) -> dict:
     """Import pyrmathpadic again in this interpreter; `block` hides the pyo3 module."""
-    saved = {n: m for n, m in sys.modules.items() if n == "pyrmathpadic" or n.startswith("pyrmathpadic.")}
+    saved = {n: sys.modules[n] for n in sys.modules if n.split(".")[0] == "pyrmathpadic"}
     for name in saved:
         del sys.modules[name]
     if mode == "block":
