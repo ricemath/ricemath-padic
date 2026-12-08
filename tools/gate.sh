@@ -277,7 +277,7 @@ cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests python/tests/test_pyo3_parity.py
 step "Python: wheel build, install and replay"
 # The wheel is built by maturin (python/pyproject.toml): the pyo3 module and the ctypes layer.
-# The SKIPPED line text is the one that .github/workflows/gate-prerequisites.mjs accepts.
+# The skip line text below is the one file guard that .github/workflows/gate-prerequisites.mjs accepts.
 if command -v maturin >/dev/null 2>&1; then
   find target/wheels -name 'pyrmpadic-*.whl' -delete 2>/dev/null || true
   (cd python && maturin build --quiet --release --locked --offline -o ../target/wheels)
