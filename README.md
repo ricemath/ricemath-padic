@@ -116,8 +116,8 @@ dependency. The crate allocates nothing and has no unsafe code.
 
 ## Accuracy and validation
 
-Results are checked for equality, with no tolerance. `docs/validation-report.json` counts 4313
-reference rows over 26 functions: 3346 equal the exact Python oracle (route O) and 967 expect an
+Results are checked for equality, with no tolerance. `docs/validation-report.json` counts 4315
+reference rows over 26 functions: 3347 equal the exact Python oracle (route O) and 968 expect an
 error. 655 rows also equal sympy (route X), for the 9 functions where the report counts such rows.
 `PLAN.md` describes the other routes: a second independent method (route S) and identities in the
 tests (route P). No comparison with PARI/GP or Sage was made. Speed is not measured.
@@ -155,8 +155,8 @@ It is not published; see [docs/wasm.md](docs/wasm.md) for the build, Node usage 
 
 ## Python
 
-The local `ricemath_padic` package uses ctypes to call the C library with exact Python integers.
-It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+The PyPI package `pyrmpadic` uses ctypes to call the C library with exact Python integers.
+See [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 A pure Go port of every function is in `go/` (package `padic`, standard library only); see [docs/go.md](docs/go.md).
 

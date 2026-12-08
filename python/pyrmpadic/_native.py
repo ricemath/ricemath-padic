@@ -61,32 +61,44 @@ PROTOTYPES = tuple(tuple(item.split(":")) for item in PROTOTYPE_TABLE.split())
 
 
 def load() -> c.CDLL:
-    """Load an explicit path or the repository release library and set all signatures.
+    """Load an explicit path, the installed wheel library or the repository build.
+
+    `RICEMATH_PADIC_LIB` takes precedence when set. Otherwise the library in `_lib/` next to
+    this file (an installed wheel) is tried, then the repository `target/release/` build.
 
     Raises:
-        LibraryNotFoundError: The chosen path cannot be loaded.
+        LibraryNotFoundError: No candidate path can be loaded.
 
     """
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-    fallback = (
-        Path(__file__).resolve().parents[2]
-        / "target/release"
-        / (
-            "ricemath_padic_capi.dll"
-            if sys.platform == "win32"
-            else "libricemath_padic_capi" + suffix
-        )
+    filename = (
+        "ricemath_padic_capi.dll" if sys.platform == "win32" else "libricemath_padic_capi" + suffix
     )
+    here = Path(__file__).resolve()
+    bundled = here.parent / "_lib" / filename
+    fallback = here.parents[2] / "target/release" / filename
     selected = os.environ.get("RICEMATH_PADIC_LIB")
-    try:
-        library = c.CDLL(selected if selected is not None else str(fallback))
-    except OSError as error:
-        message = f"RICEMATH_PADIC_LIB={selected!r}; repository library: {fallback}: {error}"
-        raise LibraryNotFoundError(message) from error
+    candidates = [selected] if selected is not None else [str(bundled), str(fallback)]
+    errors = []
+    library = None
+    for candidate in candidates:
+        try:
+            library = c.CDLL(candidate)
+            break
+        except OSError as error:
+            errors.append(f"{candidate}: {error}")
+    if library is None:
+        message = (
+            f"RICEMATH_PADIC_LIB={selected!r}; installed library: {bundled}; "
+            f"repository library: {fallback}; " + "; ".join(errors)
+        )
+        raise LibraryNotFoundError(message)
     for name, args, result in PROTOTYPES:
         function = getattr(library, "rm_padic_" + name)
-        function.argtypes = [TYPES[t] for t in args]
-        function.restype = TYPES[result]
+        # ctypes reads these two attributes at each call; set them from one table.
+        signature = {"argtypes": [TYPES[t] for t in args], "restype": TYPES[result]}
+        for attribute, value in signature.items():
+            setattr(function, attribute, value)
     return library
 
 

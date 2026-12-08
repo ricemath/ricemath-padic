@@ -55,7 +55,7 @@ func FromRational(p uint64, num, den *big.Int, prec uint32) (Padic, error) {
 	return normalized(p, int64(a)-int64(b), mulMod(un, inverse, m), prec)
 }
 
-func splitConversion(p uint64, n *big.Int, m uint64) (uint32, uint64) {
+func splitConversion(p uint64, n *big.Int, m uint64) (power uint32, rem uint64) {
 	v, unit := splitValuation(p, new(big.Int).Abs(n))
 	r := residue(unit, m)
 	if n.Sign() < 0 {

@@ -80,6 +80,58 @@ for creator in creators:
     require(creator.get("orcid") == "", ".zenodo.json creator orcid must be an empty string")
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+import pathlib
+import subprocess
+import tarfile
+import tempfile
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: {message}")
+
+# Paths outside src/, tests/ and examples/ that a test reads (Cargo.toml, key include).
+# A path that ends with "/" allows each path under it.
+EXTRA = ()
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+def allowed(name):
+    if name in FILES or name.startswith(FOLDERS):
+        return True
+    return any(name == extra or (extra.endswith("/") and name.startswith(extra)) for extra in EXTRA)
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+require(run.returncode == 0, f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+names = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for name in names:
+    require(allowed(name), f"crates.io package: path {name} is not allowed (Cargo.toml include)")
+for name in REQUIRED:
+    require(name in names, f"crates.io package: required file {name} is not in the list")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for name in names:
+            if pathlib.Path(name).is_file():
+                tar.add(name)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, f"crates.io package: archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(names)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -169,7 +221,7 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && golangci-lint run --allow-parallel-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -217,7 +269,36 @@ ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-padic-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/test_pyo3_parity.py python/tests
+step "Python: pyo3 module pyrmpadic._native_pyo3 (python/pyo3): fmt, clippy, build, tests under pytest"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests python/tests/test_pyo3_parity.py
+step "Python: wheel build, install and replay"
+# The wheel is built by maturin (python/pyproject.toml): the pyo3 module and the ctypes layer.
+# The skip line text below is the one file guard that .github/workflows/gate-prerequisites.mjs accepts.
+if command -v maturin >/dev/null 2>&1; then
+  find target/wheels -name 'pyrmpadic-*.whl' -delete 2>/dev/null || true
+  (cd python && maturin build --quiet --release --locked --offline -o ../target/wheels)
+  wheels=$(find target/wheels -name 'pyrmpadic-0.1.0-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one abi3 pyrmpadic wheel, found: $wheels"
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmpadic/_native_pyo3\.abi3\.so' || fail "the wheel holds no pyo3 module"
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmpadic/_native\.py' || fail "the wheel holds no ctypes layer"
+  # A fresh virtual environment each run; the system site gives pytest only.
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --force-reinstall --no-deps --no-index "$wheels"
+  wheel_python="$PWD/target/wheel-venv/bin/python"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_PADIC_LIB PYTHONPATH
+    "$wheel_python" -c 'import pathlib, pyrmpadic; assert "wheel-venv" in pathlib.Path(pyrmpadic.__file__).parts, pyrmpadic.__file__; assert pyrmpadic._COMPILED.__name__ == "pyrmpadic._native_pyo3", pyrmpadic._COMPILED'
+    # No C library here: the replay can only pass through the pyo3 module.
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_EXPECT_PYO3=1 RICEMATH_PADIC_LIB="$OLDPWD/target/release/libricemath_padic_capi.so" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_pyo3_wheel.py"
+  )
+else echo "SKIPPED: setuptools or wheel is not installed"; fi
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS

@@ -1,9 +1,9 @@
-# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4; sympy 1.14.0; mpmath 1.3.0; date 2026-12-01
-# file: exact results of every function of the plan; 4313 rows
+# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4; sympy 1.14.0; mpmath 1.4.1; date 2026-12-07
+# file: exact results of every function of the plan; 4315 rows
 # p: the prime argument; args: the other arguments in the order of the signature, ';' between them ('-': none); a p-adic value is v:u:r (the value p^v * u known modulo p^(v + r), 0 < u < p^r, p does not divide u; the zero known modulo p^a is a:0:0); v:u:r@q is a value of the prime q
 # hensel rows: args are the integer arguments first (out length, a0, prec as the signature orders them) and then the coefficients from x^0 up; digits and from_digits: the digit list comes last
 # error: '-' (a value), NoValue or InvalidInput:<name>; o: the route O result, ';' between values ('-': an empty list); a bool is 0 or 1; a pair is num;den
-# route O check: the result equals o exactly. Route S (a second method in Python integers and fractions, or a check of the route O value by its definition) equals o in every row where it ran (3165 checks)
+# route O check: the result equals o exactly. Route S (a second method in Python integers and fractions, or a check of the route O value by its definition) equals o in every row where it ran (3166 checks)
 # x (route X): sympy multiplicity, factorial, binomial, mod_inverse, sqrt_mod, nthroot_mod, polynomial_congruence ('-': none); it equals o
 function	case	p	args	error	o	x
 valuation	n0	2	1	-	0	0
@@ -3989,6 +3989,8 @@ teichmuller	a4611686018427387846r2	4611686018427387847	4611686018427387846;2	Inv
 teichmuller	a_big	4611686018427387847	4611686018427387847;2	InvalidInput:a	-	-
 teichmuller	prec_top	4611686018427387847	1;2	InvalidInput:prec	-	-
 teichmuller	bad_p	21	1;2	InvalidInput:p	-	-
+sqrt	odd_v_dense	2	-3:1:3	NoValue	-	-
+is_square	odd_v_dense	2	-3:1:3	-	0	-
 log	x0	2	0:1:5	-	5:0:0	-
 log	x1	2	0:4611686018427387903:62	-	62:0:0	-
 log	x2	2	0:3:62	-	2:770641896478652989:60	-

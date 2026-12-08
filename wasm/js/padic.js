@@ -89,11 +89,30 @@ function encode(type, value) {
   return type === 'j' ? [BigInt.asUintN(64, n), BigInt.asUintN(64, n >> 64n)] : [BigInt.asUintN(64, n)];
 }
 
-/** Instantiate local bytes or a compiled module; performs no I/O.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** File name of the module packaged next to this file (wasm/build-npm.sh copies it here). */
+export const WASM_FILE = 'padic.wasm';
+/** Read the packaged module: node:fs for a file: URL (Node), fetch for any other URL (browser).
+ * The node: specifiers are variables, so a browser bundler does not resolve them.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packaged() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === 'file:') {
+    const fsName = 'node:fs/promises', urlName = 'node:url';
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {ArrayBufferView} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+/** Instantiate local bytes or a compiled module. With no argument, load the packaged padic.wasm.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<import('./padic.js').Module>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packaged();
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
     source instanceof ArrayBuffer ? source : new Uint8Array(new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
   const instance = await WebAssembly.instantiate(module, {});

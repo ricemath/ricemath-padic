@@ -13,11 +13,11 @@ from collections import Counter
 from dataclasses import astuple, is_dataclass
 from pathlib import Path
 
+import pyrmpadic as padic
 import pytest
-import ricemath_padic as padic
-from ricemath_padic._errors import check
-from ricemath_padic._functions import FUNCTIONS
-from ricemath_padic._native import LIB, PROTOTYPES, Detail, Int128, Value
+from pyrmpadic._errors import check
+from pyrmpadic._functions import FUNCTIONS
+from pyrmpadic._native import LIB, PROTOTYPES, Detail, Int128, Value
 
 POSITION_BASE, MINIMUM_CASES = 1 << 8, 2
 ROOT = Path(__file__).resolve().parents[2]
@@ -148,7 +148,7 @@ def test_native_bits(row: list[str]) -> None:
 
 def test_surface() -> None:
     """Given the stub, when inspected, then all exports and signatures agree."""
-    stub = ast.parse((ROOT / "python/ricemath_padic/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmpadic/__init__.pyi").read_text())
     declared: dict[str, ast.FunctionDef | ast.ClassDef | ast.ImportFrom] = {
         n.name: n for n in stub.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
     }
@@ -182,7 +182,7 @@ def test_surface() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing explicit path, when imported, then both lookup places are named."""
     process = subprocess.run(
-        [sys.executable, "-c", "import ricemath_padic"],
+        [sys.executable, "-c", "import pyrmpadic"],
         check=False,
         env=os.environ | {"RICEMATH_PADIC_LIB": str(tmp_path / "missing.so")},
         capture_output=True,

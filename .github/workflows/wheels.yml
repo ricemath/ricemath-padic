@@ -1,0 +1,78 @@
+name: wheels
+# Builds the pyrmpadic platform wheels with maturin (the pyo3 module pyrmpadic._native_pyo3, abi3,
+# and the ctypes layer) and keeps them as artifacts.
+# No publish step and no secret: an upload to PyPI is a separate, manual owner action.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            target: x86_64
+            manylinux: auto
+            musllinux: musllinux_1_2
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            target: aarch64
+            manylinux: auto
+            musllinux: musllinux_1_2
+          - name: macos-x86_64
+            os: macos-15-intel
+            target: x86_64
+          - name: macos-arm64
+            os: macos-15
+            target: aarch64
+          - name: windows-amd64
+            os: windows-2025
+            target: x64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: build
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux || 'off' }}
+          args: --release --locked --out ../wheelhouse
+      - if: matrix.musllinux
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: build
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.musllinux }}
+          args: --release --locked --out ../wheelhouse
+      # The replay compares the wheel (through the pyo3 module) against the native results.
+      - name: Replay the fixtures through the installed wheel
+        shell: bash
+        run: |
+          mkdir -p target/python wheel-run
+          cargo run --release --locked --quiet -p ricemath-padic-wasm --example fixture_results > target/python/fixture_results.tsv
+          python -m venv wheel-venv
+          venv_python=wheel-venv/bin/python
+          [ -x "$venv_python" ] || venv_python=wheel-venv/Scripts/python.exe
+          "$venv_python" -m pip install -q pytest
+          "$venv_python" -m pip install -q --no-deps --no-index --find-links wheelhouse pyrmpadic
+          cd wheel-run
+          "../$venv_python" -c 'import pyrmpadic; assert pyrmpadic._COMPILED.__name__ == "pyrmpadic._native_pyo3"'
+          RICEMATH_PADIC_RESULTS="$PWD/../target/python/fixture_results.tsv" "../$venv_python" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

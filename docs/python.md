@@ -1,13 +1,37 @@
-# Python package (`python/ricemath_padic`)
+# Python package (`python/pyrmpadic`)
 
 ## Status
 
-The package is not published. There is no wheel. Python 3.10 or later loads the locally built
-C shared library; the package has no runtime dependency outside the Python standard library.
+The PyPI package is `pyrmpadic`. The wheel uses the compiled pyo3 module `pyrmpadic._native_pyo3`:
+maturin builds one abi3 wheel per platform (`cp311-abi3-<platform>`, CPython 3.11 or later) that
+holds this module and the ctypes layer (the Python files of `pyrmpadic/`). The package has no
+runtime dependency outside the Python standard library.
+
+`import pyrmpadic` uses `pyrmpadic._native_pyo3` when it is present. Otherwise (for example
+`PYTHONPATH=python` in the repository, Python 3.10 or later) it uses the ctypes layer over the C
+library of `capi/`. Both give the same public names, signatures, results and error classes; the
+private name `pyrmpadic._COMPILED` is the pyo3 module in use, or `None` for the ctypes layer.
+
+## Install
+
+```sh
+pip install pyrmpadic
+```
+
+```python
+import pyrmpadic
+```
+
+`tools/gate.sh` builds the wheel with `maturin build --release --locked --offline` in `python/`,
+installs it in a fresh virtual environment, checks that `pyrmpadic._native_pyo3` is the module in
+use and replays the fixtures through it (`python/tests/test_replay.py` and
+`python/tests/test_pyo3_wheel.py`). `.github/workflows/wheels.yml` builds the release wheels with
+maturin-action.
 
 ## Why ctypes
 
-`ctypes` calls the C library directly, so Python uses the Rust core's exact arithmetic and
+This section is about the ctypes layer, which `import pyrmpadic` uses when the pyo3 module is not
+present. `ctypes` calls the C library directly, so Python uses the Rust core's exact arithmetic and
 precision rules without another implementation of the formulas. No Python extension build is
 needed. Python integers preserve the full signed 128-bit inputs and exact integer results.
 
@@ -29,12 +53,14 @@ shared-library path to select another build:
 PYTHONPATH=python RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" python3 python/examples/example.py
 ```
 
-An explicit path takes precedence over the default. A load failure raises
-`LibraryNotFoundError` and reports the selected path and the repository fallback path.
+An explicit path takes precedence. Without it, the package loads the library in `_lib/` next to
+`_native.py` (an installed wheel), then the repository `target/release/` build. A load failure
+raises `LibraryNotFoundError` and reports `RICEMATH_PADIC_LIB`, the installed path and the
+repository path.
 
 ## API
 
-Import with `import ricemath_padic as padic`. Functions accept positional or keyword arguments
+Import with `import pyrmpadic as padic`. Functions accept positional or keyword arguments
 with the names below. All numbers are dimensionless. `p` is prime, `prec` counts base-p digits,
 and `p**prec <= 2**62`. The core bounds valuations by `2**30` in absolute value.
 See [the C API](c-api.md) for core input limits, error codes and precision details.
