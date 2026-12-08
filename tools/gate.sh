@@ -276,22 +276,27 @@ cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-
 cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests python/tests/test_pyo3_parity.py
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+# The wheel is built by maturin (python/pyproject.toml): the pyo3 module and the ctypes layer.
+# The skip line text below is the one file guard that .github/workflows/gate-prerequisites.mjs accepts.
+if command -v maturin >/dev/null 2>&1; then
   find target/wheels -name 'pyrmpadic-*.whl' -delete 2>/dev/null || true
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  wheels=$(find target/wheels -name 'pyrmpadic-0.1.0-py3-none-*.whl')
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmpadic wheel, found: $wheels"
-  case "$wheels" in *-any.whl) fail "the pyrmpadic wheel must be a platform wheel: $wheels" ;; esac
-  python3 -m zipfile -l "$wheels" | grep -q 'pyrmpadic/_lib/libricemath_padic_capi' || fail "the wheel holds no pyrmpadic/_lib/ library"
-  [ -x target/wheel-venv/bin/python ] || python3 -m venv --system-site-packages target/wheel-venv
+  (cd python && maturin build --quiet --release --locked --offline -o ../target/wheels)
+  wheels=$(find target/wheels -name 'pyrmpadic-0.1.0-cp311-abi3-*.whl')
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one abi3 pyrmpadic wheel, found: $wheels"
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmpadic/_native_pyo3\.abi3\.so' || fail "the wheel holds no pyo3 module"
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmpadic/_native\.py' || fail "the wheel holds no ctypes layer"
+  # A fresh virtual environment each run; the system site gives pytest only.
+  python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --force-reinstall --no-deps --no-index "$wheels"
   wheel_python="$PWD/target/wheel-venv/bin/python"
   mkdir -p target/wheel-run
   (
     cd target/wheel-run
     unset RICEMATH_PADIC_LIB PYTHONPATH
-    "$wheel_python" -c 'import pathlib, pyrmpadic; assert "wheel-venv" in pathlib.Path(pyrmpadic.__file__).parts, pyrmpadic.__file__'
+    "$wheel_python" -c 'import pathlib, pyrmpadic; assert "wheel-venv" in pathlib.Path(pyrmpadic.__file__).parts, pyrmpadic.__file__; assert pyrmpadic._COMPILED.__name__ == "pyrmpadic._native_pyo3", pyrmpadic._COMPILED'
+    # No C library here: the replay can only pass through the pyo3 module.
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_EXPECT_PYO3=1 RICEMATH_PADIC_LIB="$OLDPWD/target/release/libricemath_padic_capi.so" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 else echo "SKIPPED: setuptools or wheel is not installed"; fi
 

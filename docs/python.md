@@ -2,9 +2,15 @@
 
 ## Status
 
-The PyPI package is `pyrmpadic`. It is built as platform wheels (`py3-none-<platform>`) that hold
-the C library of `capi/` in `pyrmpadic/_lib/`. Python 3.10 or later is required; the package has
-no runtime dependency outside the Python standard library.
+The PyPI package is `pyrmpadic`. The wheel uses the compiled pyo3 module `pyrmpadic._native_pyo3`:
+maturin builds one abi3 wheel per platform (`cp311-abi3-<platform>`, CPython 3.11 or later) that
+holds this module and the ctypes layer (the Python files of `pyrmpadic/`). The package has no
+runtime dependency outside the Python standard library.
+
+`import pyrmpadic` uses `pyrmpadic._native_pyo3` when it is present. Otherwise (for example
+`PYTHONPATH=python` in the repository, Python 3.10 or later) it uses the ctypes layer over the C
+library of `capi/`. Both give the same public names, signatures, results and error classes; the
+private name `pyrmpadic._COMPILED` is the pyo3 module in use, or `None` for the ctypes layer.
 
 ## Install
 
@@ -16,13 +22,16 @@ pip install pyrmpadic
 import pyrmpadic
 ```
 
-`tools/gate.sh` builds the wheel with `python3 -m pip wheel --no-deps --no-build-isolation
---no-index -w target/wheels python`, installs it in a fresh virtual environment and replays the
-fixtures through it. `.github/workflows/wheels.yml` builds the release wheels.
+`tools/gate.sh` builds the wheel with `maturin build --release --locked --offline` in `python/`,
+installs it in a fresh virtual environment, checks that `pyrmpadic._native_pyo3` is the module in
+use and replays the fixtures through it (`python/tests/test_replay.py` and
+`python/tests/test_pyo3_wheel.py`). `.github/workflows/wheels.yml` builds the release wheels with
+maturin-action.
 
 ## Why ctypes
 
-`ctypes` calls the C library directly, so Python uses the Rust core's exact arithmetic and
+This section is about the ctypes layer, which `import pyrmpadic` uses when the pyo3 module is not
+present. `ctypes` calls the C library directly, so Python uses the Rust core's exact arithmetic and
 precision rules without another implementation of the formulas. No Python extension build is
 needed. Python integers preserve the full signed 128-bit inputs and exact integer results.
 
