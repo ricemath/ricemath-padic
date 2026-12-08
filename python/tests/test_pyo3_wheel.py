@@ -117,7 +117,7 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
 
 
 def test_wheels_workflow_uses_maturin_action_and_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, when read, then maturin-action builds every platform and only a py-v tag publishes."""
+    """Given wheels.yml, when read, then maturin builds every platform and only py-v publishes."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text()
     expect("PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b" in text)
     for platform in PLATFORMS:
