@@ -1,5 +1,8 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pytest"]
+# ///
 """Check the PyPI readme: its example, its links, its text and the package metadata."""
 
 import re
