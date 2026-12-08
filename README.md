@@ -139,7 +139,7 @@ measured.
 ### Python
 
 The repository of this crate also contains a binding over the C library for Python (package
-`pyrmpadic`, exact Python integers). Status: complete, not yet published. See
+`pyrmathpadic`, exact Python integers). Status: complete, not yet published. See
 [docs/python.md](docs/python.md).
 
 ### C

@@ -1,5 +1,5 @@
 # Copyright 2026 Kevin J. Rice
-"""The pyo3 exception classes match the ctypes layer (python/pyrmpadic/_errors.py).
+"""The pyo3 exception classes match the ctypes layer (python/pyrmathpadic/_errors.py).
 
 The gate builds python/pyo3 and names the built library in RICEMATH_PADIC_PYO3.
 """
@@ -11,8 +11,8 @@ import sys
 from types import ModuleType
 
 import pytest
-from pyrmpadic import _errors
-from pyrmpadic._native import Detail
+from pyrmathpadic import _errors
+from pyrmathpadic._native import Detail
 
 NAMES = ("InvalidInputError", "NoValueError", "NullPointerError", "PanicError", "UnknownError")
 FIELDS = {"status", "kind", "kind_name", "name", "reason", "position"}
@@ -30,8 +30,8 @@ def expect(condition: object, detail: object = None) -> None:
 
 
 def load() -> ModuleType:
-    """Load the built pyo3 library as pyrmpadic._native_pyo3, then import it by name."""
-    name = "pyrmpadic._native_pyo3"
+    """Load the built pyo3 library as pyrmathpadic._native_pyo3, then import it by name."""
+    name = "pyrmathpadic._native_pyo3"
     if name not in sys.modules:
         spec = importlib.util.spec_from_file_location(name, os.environ["RICEMATH_PADIC_PYO3"])
         expect(spec is not None and spec.loader is not None, name)
@@ -68,8 +68,8 @@ def mro_names(cls: type) -> list[str]:
 
 def test_import() -> None:
     """The module imports under its package name."""
-    expect(NATIVE.__name__ == "pyrmpadic._native_pyo3", NATIVE.__name__)
-    expect(importlib.import_module("pyrmpadic._native_pyo3") is NATIVE)
+    expect(NATIVE.__name__ == "pyrmathpadic._native_pyo3", NATIVE.__name__)
+    expect(importlib.import_module("pyrmathpadic._native_pyo3") is NATIVE)
 
 
 @pytest.mark.parametrize("name", ["PadicError", *NAMES])
