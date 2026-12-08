@@ -1,0 +1,4 @@
+# Worker notes demand-c8ab1951560d475eadfce60eca9e8bbd
+
+- Plan: add tag trigger py-v* only, pin uses lines, add publish job, add version/prefix checks, write docs/python-release.md, add gate check for wheels.yml.
+- Review finding: gate fails on ruff D103/E501 in tools/gen_capi.py (not in baseline). Fix the source file, do not weaken the baseline.

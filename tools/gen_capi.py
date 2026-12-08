@@ -14,7 +14,8 @@ TYPES = {"u64": "uint64_t", "i64": "int64_t", "u32": "uint32_t", "i32": "int32_t
          "RmPadicErrorDetail": "rm_padic_error_detail"}
 INFALLIBLE = {"rm_padic_error_kind", "rm_padic_error_kind_name", "rm_padic_version"}
 GROUPS = {"constructors": "new zero",
-          "valuation": "valuation rational_valuation factorial_valuation binomial_valuation padic_abs",
+          "valuation": ("valuation rational_valuation factorial_valuation binomial_valuation "
+                        "padic_abs"),
           "convert": "from_integer from_rational", "arith": "add sub mul div neg inverse pow",
           "logexp": "log exp", "gamma": "morita_gamma", "roots": "sqrt is_square teichmuller",
           "expansion": "digits from_digits to_rational",
@@ -33,18 +34,21 @@ ITEMS = (r"pub const RM_PADIC_\w+:[^;]+;|#\[repr\(C\)\].*?\n\}|"
 
 
 def fail(line: str) -> NoReturn:
+    """Stop with exit status 2 and report the line that cannot be mapped."""
     print(f"gen_capi: cannot map: {line}", file=sys.stderr)
     sys.exit(2)
 
 
 def required(pattern: str, line: str) -> re.Match[str]:
-    match = re.fullmatch(pattern, line, re.DOTALL)
+    """Return the full match of the pattern, or stop through fail."""
+    match =re.fullmatch(pattern, line, re.DOTALL)
     if match is None:
         fail(line)
     return match
 
 
 def c_type(rust: str, source: str = "") -> str:
+    """Map a Rust type to its C99 spelling, or stop through fail if unknown."""
     if rust.startswith("*const "):
         return "const " + c_type(rust[7:], source) + " *"
     if rust.startswith("*mut "):
@@ -55,6 +59,7 @@ def c_type(rust: str, source: str = "") -> str:
 
 
 def declaration(name: str, args: str, result: str) -> str:
+    """Return the C99 prototype of one exported Rust function."""
     fields = [s.strip() for s in args.split(",") if s.strip()]
     if name not in INFALLIBLE and (not fields or fields[-1] != "detail: *mut RmPadicErrorDetail"):
         fail(f"{name}({args}) -> {result}")
@@ -67,11 +72,13 @@ def declaration(name: str, args: str, result: str) -> str:
 
 
 def group(name: str) -> str:
+    """Return the header section key of an exported function name."""
     short = name.removeprefix("rm_padic_")
     return next((key for key, names in GROUPS.items() if short in names.split()), "exports")
 
 
 def data_item(line: str) -> str:
+    """Return the C99 define or typedef of one constant or repr(C) struct."""
     if line.startswith("pub const"):
         name, kind, value = required(r"pub const (\w+): (\w+) = (.+);", line).groups()
         value = CONSTANTS.get(value, value)
@@ -96,6 +103,7 @@ def data_item(line: str) -> str:
 
 
 def generate(source: str) -> str:
+    """Return the whole C99 header generated from the Rust source text."""
     output = [PREAMBLE]
     macros = {}
     for macro in re.finditer(r"macro_rules! (padic_\w+) \{(.*?)\n\}", source, re.DOTALL):
@@ -131,6 +139,7 @@ def generate(source: str) -> str:
 
 
 def main() -> int:
+    """Write nothing; print the header, or check it with --check, and return the status."""
     content = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
     if sys.argv[1:] == ["--check"]:
         if not HEADER.exists() or HEADER.read_text(encoding="utf-8") != content:
