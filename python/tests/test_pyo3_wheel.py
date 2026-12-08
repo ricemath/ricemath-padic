@@ -3,9 +3,9 @@
 """The wheel uses the compiled pyo3 module; without it, the ctypes layer gives the same names.
 
 The ctypes check imports pyrmpadic again in this interpreter with a None entry in
-sys.modules that hides the pyo3 module. The gate wheel step installs the maturin wheel in a fresh virtual environment and
-runs this file there with RICEMATH_PADIC_EXPECT_PYO3=1. In the source tree the pyo3 module is
-not present.
+sys.modules that hides the pyo3 module. The gate wheel step installs the maturin wheel in a
+fresh virtual environment and runs this file there with RICEMATH_PADIC_EXPECT_PYO3=1. In the
+source tree the pyo3 module is not present.
 """
 
 import importlib
