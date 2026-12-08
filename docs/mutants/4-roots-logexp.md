@@ -1,4 +1,4 @@
-Mutants not caught before this row: 38; killed by this row: 2; listed as equivalent: 36 (and 1 more from the time-out list, src/hensel.rs:47 `>` to `>=`).
+Mutants not caught before this row: 38; killed by this row: 1; listed as equivalent: 37 (and 1 more from the time-out list, src/hensel.rs:47 `>` to `>=`).
 
 # Surviving mutants of `src/roots.rs`, `src/logexp.rs` and `src/hensel.rs`
 
@@ -10,7 +10,6 @@ Run: `cargo mutants -p ricemath-padic -f src/roots.rs -f src/logexp.rs -f src/he
 | Location | Mutation | Test |
 |---|---|---|
 | src/logexp.rs:371 (`is_nth_power`) | `%` to `+` | `nth_power_test_accepts_valuation_zero` (4 is a square with valuation 0) |
-| src/hensel.rs:537 (`roots_in_zp`) | `&&` to `\|\|` | `irrational_simple_roots_are_found` (x^2 - 2 over Z_7 has no integer root, so the value is never 0) |
 
 ## Equivalent mutants
 
@@ -44,6 +43,7 @@ Run: `cargo mutants -p ricemath-padic -f src/roots.rs -f src/logexp.rs -f src/he
 | src/hensel.rs:287 (`hensel_lift_general`) | `a0 % quotient_modulus` to `+` | Both starts agree modulo `p^(prec + d)`; the first Newton step reduces `root`, and if there is no step, `root % output_modulus` removes the multiple of `p^(prec + d)`. |
 | src/hensel.rs:289 (`hensel_lift_general`) | `<` to `<=` | One more Newton step on a converged root has `value / divisor = 0` modulo `p^(prec + d)`, so the correction is 0. |
 | src/hensel.rs:297 (`hensel_lift_general`) | `root % output_modulus` to `+` | `Padic::normalized` reduces the residue modulo `p^prec` (`src/padic.rs`). |
+| src/hensel.rs:537 (`roots_in_zp`) | `&&` to `\|\|` | With `d = 64` the class is split further until `next` reaches the largest modulus `p^k <= 2^62`, where the value of a simple root is 0 modulo that modulus, so `general_derivative` runs and the same root is lifted (depth stays below 63, under the limit of line 554). |
 | src/hensel.rs:554 (`roots_in_zp`) | `2 * prec + 64` to `2 + prec + 64`, `2 / prec + 64`, `2 * prec * 64` | `next = step * p <= modulus <= 2^62` stops the descent with an error before depth 63, so a bound of 64 or more is never reached. |
 
 ## Mutants with a test run over 120 seconds
