@@ -812,3 +812,7 @@ test replay::oracle_replay::zero ... ok
 test replay::oracle_replay::mahler_coefficients ... ok
 test replay::oracle_replay::unit_power ... ok
 test replay::oracle_replay::mahler_values ... ok
+test replay::stateless_threads ... ok
+test replay::oracle_replay::factorial_padic ... ok
+test replay::oracle_replay::factorial_unit ... ok
+test replay::oracle_replay::binomial_padic ... ok
