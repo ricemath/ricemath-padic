@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """The wheel uses the compiled pyo3 module; without it, the ctypes layer gives the same names.
 
@@ -86,7 +85,8 @@ def test_ctypes_layer_without_the_compiled_module() -> None:
     blocked = describe("block")
     expect(blocked["module"] is None, blocked["module"])
     expect(set(blocked["names"]) == set(pyrmpadic.__all__), set(blocked["names"]))
-    expect(len(pyrmpadic.__all__) > 50, len(pyrmpadic.__all__))
+    sample = {"add", "pow", "is_isotropic", "Padic", "Kind", "PadicError", "LibraryNotFoundError"}
+    expect(sample <= set(blocked["names"]), sample - set(blocked["names"]))
 
 
 def test_public_names_signatures_and_error_classes_are_equal() -> None:
