@@ -1,5 +1,5 @@
 name: wheels
-# Builds the pyrmpadic platform wheels with maturin (the pyo3 module pyrmpadic._native_pyo3, abi3,
+# Builds the pyrmathpadic platform wheels with maturin (the pyo3 module pyrmathpadic._native_pyo3, abi3,
 # and the ctypes layer) and keeps them as artifacts.
 # No publish step and no secret: an upload to PyPI is a separate, manual owner action.
 on:
@@ -67,9 +67,9 @@ jobs:
           venv_python=wheel-venv/bin/python
           [ -x "$venv_python" ] || venv_python=wheel-venv/Scripts/python.exe
           "$venv_python" -m pip install -q pytest
-          "$venv_python" -m pip install -q --no-deps --no-index --find-links wheelhouse pyrmpadic
+          "$venv_python" -m pip install -q --no-deps --no-index --find-links wheelhouse pyrmathpadic
           cd wheel-run
-          "../$venv_python" -c 'import pyrmpadic; assert pyrmpadic._COMPILED.__name__ == "pyrmpadic._native_pyo3"'
+          "../$venv_python" -c 'import pyrmathpadic; assert pyrmathpadic._COMPILED.__name__ == "pyrmathpadic._native_pyo3"'
           RICEMATH_PADIC_RESULTS="$PWD/../target/python/fixture_results.tsv" "../$venv_python" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

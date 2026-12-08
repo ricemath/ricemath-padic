@@ -5,7 +5,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import pyrmpadic as padic
+import pyrmathpadic as padic
 from test_replay import (
     FUNCTION_NAMES,
     FUNCTIONS,

@@ -3,12 +3,12 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmpadic"
+name = "pyrmathpadic"
 version = "0.1.0"
 description = "Exact p-adic arithmetic, roots, log, exp, valuations and Morita gamma over the Rust crate ricemath-padic."
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
-readme = {text = "Exact p-adic arithmetic for Python over the Rust crate ricemath-padic, through the compiled pyo3 module pyrmpadic._native_pyo3 (abi3). Install with `pip install pyrmpadic`, then `import pyrmpadic`. See docs/python.md of the repository for the API.", content-type = "text/markdown"}
+readme = {text = "Exact p-adic arithmetic for Python over the Rust crate ricemath-padic, through the compiled pyo3 module pyrmathpadic._native_pyo3 (abi3). Install with `pip install pyrmathpadic`, then `import pyrmathpadic`. See docs/python.md of the repository for the API.", content-type = "text/markdown"}
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -27,11 +27,11 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-padic-rust"
 
 [tool.maturin]
-# The wheel holds the compiled pyo3 module and the ctypes layer (the Python files of pyrmpadic/).
+# The wheel holds the compiled pyo3 module and the ctypes layer (the Python files of pyrmathpadic/).
 bindings = "pyo3"
-module-name = "pyrmpadic._native_pyo3"
+module-name = "pyrmathpadic._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmpadic"]
+python-packages = ["pyrmathpadic"]
 # abi3: one wheel per platform for CPython 3.11 and later (pyo3 feature abi3-py311).
 features = ["pyo3/abi3-py311"]

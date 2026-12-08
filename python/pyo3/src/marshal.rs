@@ -1,6 +1,6 @@
 //! Conversions between Python values and core values, and the C status of each failure.
 //!
-//! The rules are those of the ctypes layer (`python/pyrmpadic/_functions.py`) over the C library
+//! The rules are those of the ctypes layer (`python/pyrmathpadic/_functions.py`) over the C library
 //! (`capi/src/lib.rs`): the same status numbers, the same input positions and the same output
 //! capacities, so both layers raise the same error class with the same status.
 use pyo3::buffer::PyBuffer;

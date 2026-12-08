@@ -1,7 +1,7 @@
 # Copyright 2026 Kevin J. Rice
 """Exact p-adic arithmetic, roots, logexp, valuations and gamma (Python 3.10+).
 
-The compiled pyo3 module `pyrmpadic._native_pyo3` is used when it is present (an installed
+The compiled pyo3 module `pyrmathpadic._native_pyo3` is used when it is present (an installed
 wheel). Otherwise the ctypes layer over the C library of `capi/` is used. Both give the same
 public names, signatures, results and error classes.
 """
