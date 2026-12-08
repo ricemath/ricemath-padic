@@ -69,4 +69,7 @@ export interface Module {
   functionNames: readonly string[];
   f64: Functions;
 }
-export declare function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
+/** File name of the packaged module, next to padic.js. */
+export declare const WASM_FILE: 'padic.wasm';
+/** With no argument, loads the packaged padic.wasm (Node: node:fs, browser: fetch). */
+export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
