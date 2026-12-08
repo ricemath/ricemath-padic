@@ -52,6 +52,9 @@ fn general_lift_from_an_unreduced_start() {
         assert_eq!(root.unit() % m.min(8), 1 % m.min(8));
         // The square of the root equals 17 modulo 2^(prec + 1).
         let wide = u128::from(root.unit());
-        assert_eq!((wide * wide) % (u128::from(m) * 2), 17 % (u128::from(m) * 2));
+        assert_eq!(
+            (wide * wide) % (u128::from(m) * 2),
+            17 % (u128::from(m) * 2)
+        );
     }
 }
