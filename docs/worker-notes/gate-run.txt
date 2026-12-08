@@ -1420,3 +1420,16 @@ ok  	github.com/ricemath/ricemath-padic-rust/go/cgo	0.025s
 ?   	github.com/ricemath/ricemath-padic-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Padic/Arith.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Convert.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Error.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Expansion.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Gamma.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Hensel.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Logexp.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Padic.pm syntax OK
+perl/lib/Math/RiceMath/Padic.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Roots.pm syntax OK
