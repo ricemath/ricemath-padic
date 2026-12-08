@@ -6,4 +6,7 @@ document equivalent and TIMEOUT mutants in docs/mutants/6-roots-logexp.md; run t
 Tests only: no change to src/ outside #[cfg(test)].
 
 - start: reading AGENTS.md and the three source files.
+- analysis: 38 of 39 MISSED are equivalent (pow_mod/mul_mod reduce, odd p, loop bounds); hensel.rs:537 killable via error reason.
+- tests/mutants_6_roots_logexp.rs written; hand mutant 537 (&& to ||) fails 2 tests, reverted; src clean.
+- cargo mutants run needed approval and was refused; did the hand-mutant fallback instead. Wrote docs/mutants/6-roots-logexp.md. Next: gate.
 - 2026-12-08T22:26:59Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-2d41655adf7b4de3a76daabc783f5799.md.
