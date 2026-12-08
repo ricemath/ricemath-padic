@@ -22,6 +22,16 @@ pip install pyrmathpadic
 import pyrmathpadic
 ```
 
+The package needs Python 3.11 or later (`requires-python = ">=3.11"` in `python/pyproject.toml`).
+`.github/workflows/wheels.yml` builds one wheel for each platform: Linux (x86_64 and aarch64),
+macOS (x86_64 and arm64) and Windows (x64). The wheel has no runtime dependency.
+
+To build from source, install Rust and maturin, then build a wheel in the `python/` folder:
+
+```sh
+cd python && maturin build --release --locked -o ../target/wheels
+```
+
 `tools/gate.sh` builds the wheel with `maturin build --release --locked --offline` in `python/`,
 installs it in a fresh virtual environment, checks that `pyrmathpadic._native_pyo3` is the module in
 use and replays the fixtures through it (`python/tests/test_replay.py` and
