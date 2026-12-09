@@ -8,7 +8,7 @@ use Math::RiceMath::Padic::Padic;
 use Math::RiceMath::Padic::Error;
 use Math::RiceMath::Padic::Arith   ();
 use Math::RiceMath::Padic::Convert ();
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(sqrt is_square teichmuller hilbert_symbol square_class
     form_discriminant hasse_invariant is_isotropic);
 my $P = 'Math::RiceMath::Padic::Padic';

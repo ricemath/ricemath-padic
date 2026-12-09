@@ -139,6 +139,21 @@ for creator in creators:
     require(creator.get("orcid") == "", ".zenodo.json creator orcid must be an empty string")
 PY
 
+step "Python package version equals the crate version"
+python3 -I - <<'PY'
+import pathlib
+import tomllib
+
+def version(path, table):
+    return tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8"))[table]["version"]
+
+crate = version("Cargo.toml", "package")
+python = version("python/pyproject.toml", "project")
+if python != crate:
+    raise SystemExit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
+print(f"version: crate and Python package are {crate}")
+PY
+
 step "crates.io package: file list and size"
 python3 -I - <<'PY'
 import os
@@ -346,7 +361,7 @@ step "Python: wheel build, install and replay"
 if command -v maturin >/dev/null 2>&1; then
   find target/wheels -name 'pyrmathpadic-*.whl' -delete 2>/dev/null || true
   (cd python && maturin build --quiet --release --locked --offline -o ../target/wheels)
-  wheels=$(find target/wheels -name 'pyrmathpadic-0.1.0-cp311-abi3-*.whl')
+  wheels=$(find target/wheels -name 'pyrmathpadic-0.1.1-cp311-abi3-*.whl')
   [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one abi3 pyrmathpadic wheel, found: $wheels"
   python3 -m zipfile -l "$wheels" | grep -q 'pyrmathpadic/_native_pyo3\.abi3\.so' || fail "the wheel holds no pyo3 module"
   python3 -m zipfile -l "$wheels" | grep -q 'pyrmathpadic/_native\.py' || fail "the wheel holds no ctypes layer"
