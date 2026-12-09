@@ -18,3 +18,4 @@ Fix old-repo lines in wasm/js/README.md and pyo3 guard only if it fails.
 - 2026-12-09T12:08:56Z launcher: no commit for 60 s; 874 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-47fd69aee08a4fc4a8a776dd1b6ad6b3.md, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
 - 2026-12-09T12:09:56Z launcher: no commit for 60 s; 935 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-47fd69aee08a4fc4a8a776dd1b6ad6b3.md, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
 - 2026-12-09T12:10:56Z launcher: no commit for 60 s; 995 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-47fd69aee08a4fc4a8a776dd1b6ad6b3.md, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
+- gate GREEN (exit 0). Done; only README line changed; manifests and package test were already correct.
