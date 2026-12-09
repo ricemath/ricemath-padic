@@ -1685,3 +1685,27 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 51 file(s) 
 
 == MATLAB: mkoctfile --mex build and Octave tests
     Finished `release` profile [optimized] target(s) in 0.01s
+warning: doc_cache_create: unusable help text found in file 'ricemath_padic_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 43 column 5
+
+MATLAB replay: 1000 rows in 5 seconds
+MATLAB replay: 2000 rows in 6.74 seconds
+MATLAB replay: 3000 rows in 8.29 seconds
+MATLAB replay: 4000 rows in 20.1 seconds
+MATLAB replay: 5000 rows in 23.7 seconds
+MATLAB replay: 6000 rows in 25.8 seconds
+MATLAB replay: 6823 rows, 46 functions, 0 differences, 27 seconds
+MATLAB steps: 76 seconds
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
