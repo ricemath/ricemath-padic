@@ -788,3 +788,64 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 4 tests
 test valuation_identities ... ok
 test factorial_and_binomial ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-padic-capi/085c257a7158ddf3/out/ricemath_padic_capi-085c257a7158ddf3)
+
+running 17 tests
+test tests::arithmetic_export_details ... ok
+test tests::core_fault_fields_and_utf8 ... ok
+test tests::constructors_and_errors ... ok
+test tests::convert_arith_logexp_roots_exports ... ok
+test tests::error_details_and_success_reset ... ok
+test tests::error_detail_layout ... ok
+test tests::expansion_examples ... ok
+test tests::invalid_and_null_inputs ... ok
+test tests::hensel_examples ... ok
+test tests::integer_bits_and_status_text ... ok
+test tests::expansion_and_hensel_details ... ok
+test tests::valuation_exports ... ok
+test tests::reason_capacity_and_multibyte_text ... ok
+test tests::panic_detail_and_independent_threads ... ok
+test tests::expansion_and_hensel_errors ... ok
+test tests::new_exports_errors_and_nulls ... ok
+test tests::layouts ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay.rs (target/debug/build/ricemath-padic-capi/42e0fd703040a78c/out/replay-42e0fd703040a78c)
+
+running 31 tests
+test replay::invalid_values ... ok
+test replay::null_arrays ... ok
+test replay::oracle_replay::error_kind ... ok
+test replay::oracle_replay::error_kind_name ... ok
+test replay::oracle_replay::form_discriminant ... ok
+test replay::oracle_replay::hasse_invariant ... ok
+test replay::oracle_replay::is_nth_power ... ok
+test replay::oracle_replay::invalid_argument_detail ... ok
+test replay::oracle_replay::is_isotropic ... ok
+test replay::oracle_replay::hilbert_symbol ... ok
+test replay::oracle_replay::newton_polygon ... ok
+test replay::oracle_replay::new ... ok
+test replay::oracle_replay::nth_root ... ok
+test replay::oracle_replay::nth_root_count ... ok
+test replay::oracle_replay::no_value ... ok
+test replay::oracle_replay::mahler_coefficients ... ok
+test replay::oracle_replay::principal_unit ... ok
+test replay::oracle_replay::principal_root ... ok
+test replay::oracle_replay::root_valuations ... ok
+test replay::oracle_replay::square_class ... ok
+test replay::oracle_replay::version ... ok
+test replay::oracle_replay::roots_in_zp ... ok
+test replay::oracle_replay::unit_power ... ok
+test replay::oracle_replay::zero ... ok
+test replay::oracle_replay::hensel_lift_general ... ok
+test replay::oracle_replay::mahler_values ... ok
+test replay::stateless_threads ... ok
+test replay::oracle_replay::factorial_padic ... ok
+test replay::oracle_replay::factorial_unit ... ok
+test replay::oracle_replay::binomial_padic ... ok
