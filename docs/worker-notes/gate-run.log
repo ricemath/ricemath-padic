@@ -1526,3 +1526,7 @@ perl/t/lib/Fixture.pm source OK
 == Perl: tests under prove
 perl/t/00-dist.t ..... ok
 perl/t/12-padic.t .... ok
+# replayed 1456 rows
+perl/t/13-arith.t .... ok
+# replayed 1193 rows
+perl/t/14-convert.t .. ok
