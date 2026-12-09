@@ -1532,3 +1532,4 @@ perl/t/13-arith.t .... ok
 perl/t/14-convert.t .. ok
 # replayed 1446 rows
 perl/t/15-hensel.t ... ok
+perl/t/16-roots.t .... ok
