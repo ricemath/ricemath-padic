@@ -32,65 +32,32 @@ DRY_RUN = re.compile(r"\bnpm publish\b.*--dry-run")
 TAG_CONDITION = "github.ref_type == 'tag'"
 
 
-def job_layout(lines: list[str]) -> tuple[dict[int, str], dict[str, str], dict[str, bool]]:
-    """Map each line number to its job, and each job to its if: text and environment flag."""
-    job_of: dict[int, str] = {}
-    job_if: dict[str, str] = {}
-    job_env: dict[str, bool] = {}
-    current = ""
-    in_jobs = False
-    for number, line in enumerate(lines, 1):
-        if line == "jobs:":
-            in_jobs = True
-            continue
-        if not in_jobs:
-            continue
-        match = JOB.match(line)
-        if match:
-            current = match.group(1)
-            job_if[current] = ""
-            job_env[current] = False
-            continue
-        job_of[number] = current
-        if_match = IF_LINE.match(line)
-        if if_match and current:
-            job_if[current] = if_match.group(1)
-        if ENV_NPM.match(line) and current:
-            job_env[current] = True
-    return job_of, job_if, job_env
-
-
-def tag_and_pin_problems(path: str, lines: list[str]) -> tuple[list[str], bool]:
-    """Check the tag pattern and the action pins. Return the problems and tag-line presence."""
-    found: list[str] = []
-    tag_seen = False
-    for number, line in enumerate(lines, 1):
-        tags = TAG_PUSH.match(line)
-        if tags:
-            tag_seen = True
-            if tags.group(1).strip() != "'npm-v*'":
-                found.append(f"{path}:{number}: tag pattern must be npm-v*, not {tags.group(1)}")
-        uses = USES.match(line)
-        if uses and not FULL_SHA.search(uses.group(1)) and not uses.group(1).startswith("./"):
-            action = uses.group(1)
-            found.append(f"{path}:{number}: action {action} is not pinned by a 40-character sha")
-    return found, tag_seen
-
-
 def publish_problems(path: str, lines: list[str]) -> tuple[list[str], bool]:
-    """Check every npm publish line. Return the problems and whether a dry run exists."""
-    job_of, job_if, job_env = job_layout(lines)
+    """Check each npm publish line against its job. Return the problems and dry-run presence.
+
+    A job header, its `if:` line and its `environment:` line come before its steps.
+    """
     found: list[str] = []
     dry_run_seen = False
+    job = ""
+    job_if: dict[str, str] = {}
+    job_env: dict[str, bool] = {}
     for number, line in enumerate(lines, 1):
+        head = JOB.match(line)
+        if head:
+            job = head.group(1)
+            job_if[job] = ""
+            job_env[job] = False
+        elif IF_LINE.match(line):
+            job_if[job] = IF_LINE.match(line).group(1)
+        elif ENV_NPM.match(line):
+            job_env[job] = True
         if not PUBLISH.search(line) or line.lstrip().startswith("#"):
             continue
         if DRY_RUN.search(line):
             dry_run_seen = True
             continue
-        job = job_of.get(number, "")
-        condition = job_if.get(job, "")
-        if TAG_CONDITION not in condition or "workflow_dispatch" in condition:
+        if TAG_CONDITION not in job_if.get(job, "") or "workflow_dispatch" in job_if.get(job, ""):
             found.append(
                 f"{path}:{number}: npm publish without --dry-run can run on workflow_dispatch "
                 f"(job {job} needs if: {TAG_CONDITION})"
@@ -103,7 +70,19 @@ def publish_problems(path: str, lines: list[str]) -> tuple[list[str], bool]:
 def problems_in(path: str, text: str) -> list[str]:
     """Return one message per broken rule, each naming the file and line."""
     lines = text.splitlines()
-    found, tag_seen = tag_and_pin_problems(path, lines)
+    found: list[str] = []
+    tag_seen = False
+    for number, line in enumerate(lines, 1):
+        tags = TAG_PUSH.match(line)
+        if tags:
+            tag_seen = True
+            if tags.group(1).strip() != "'npm-v*'":
+                found.append(f"{path}:{number}: tag pattern must be npm-v*, not {tags.group(1)}")
+        uses = USES.match(line)
+        if uses and not FULL_SHA.search(uses.group(1)) and not uses.group(1).startswith("./"):
+            found.append(
+                f"{path}:{number}: action {uses.group(1)} is not pinned by a 40-character sha"
+            )
     if not tag_seen:
         found.append(f"{path}: no push tags line: the tag pattern must be npm-v*")
     publish, dry_run_seen = publish_problems(path, lines)
@@ -174,29 +153,24 @@ CASES = {
 }
 
 
-def self_test() -> int:
-    """Check the good text passes and each broken variant fails with its rule."""
-    path = "self-test.yml"
-    good_found = problems_in(path, GOOD)
-    if good_found:
-        print(f"self-test: good file reported {good_found}", file=sys.stderr)
-        return 1
-    for name, (old, new, rule) in CASES.items():
-        if old not in GOOD:
-            print(f"self-test: case {name} does not apply to the good file", file=sys.stderr)
-            return 1
-        found = problems_in(path, GOOD.replace(old, new))
-        if not any(rule in message for message in found):
-            print(f"self-test: case {name} did not fail with '{rule}': {found}", file=sys.stderr)
-            return 1
-    print("self-test: ok")
-    return 0
-
-
 def main(argv: list[str]) -> int:
     """Run the self-test, or check one workflow file."""
     if argv[:1] == ["--self-test"]:
-        return self_test()
+        path = "self-test.yml"
+        good_found = problems_in(path, GOOD)
+        if good_found:
+            print(f"self-test: good file reported {good_found}", file=sys.stderr)
+            return 1
+        for name, (old, new, rule) in CASES.items():
+            if old not in GOOD:
+                print(f"self-test: case {name} does not apply to the good file", file=sys.stderr)
+                return 1
+            found = problems_in(path, GOOD.replace(old, new))
+            if not any(rule in message for message in found):
+                print(f"self-test: case {name} did not fail with '{rule}': {found}", file=sys.stderr)
+                return 1
+        print("self-test: ok")
+        return 0
     target = argv[0] if argv else DEFAULT_PATH
     found = problems_in(target, pathlib.Path(target).read_text(encoding="utf-8"))
     for message in found:
