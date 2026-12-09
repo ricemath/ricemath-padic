@@ -1533,3 +1533,13 @@ perl/t/14-convert.t .. ok
 # replayed 1446 rows
 perl/t/15-hensel.t ... ok
 perl/t/16-roots.t .... ok
+perl/t/17-logexp.t ... ok
+perl/t/20-docs.t ..... ok
+perl/t/21-dist.t ..... ok
+All tests successful.
+Files=9, Tests=6294, 131 wallclock secs ( 1.04 usr  0.09 sys + 131.24 cusr  0.53 csys = 132.90 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 4 value exports and 49 functions agree with padic.d.ts
