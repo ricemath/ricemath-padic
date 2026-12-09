@@ -1709,3 +1709,133 @@ MATLAB steps: 76 seconds
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given metadata, when checked, then every documented function is present
+ok 1 - Given metadata, when checked, then every documented function is present
+  ---
+  duration_ms: 92.358158
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then the function and differing line are reported
+ok 2 - Given changed param text, when checked, then the function and differing line are reported
+  ---
+  duration_ms: 79.585498
+  type: 'test'
+  ...
+# Subtest: Given missing documentation, when generated, then the function is named
+ok 3 - Given missing documentation, when generated, then the function is named
+  ---
+  duration_ms: 127.931354
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then wrong namespace and missing resources fail
+ok 4 - Given a manifest, when checked, then wrong namespace and missing resources fail
+  ---
+  duration_ms: 306.557557
+  type: 'test'
+  ...
+# Subtest: Given registration, when inspected, then its map has exactly the metadata ids
+ok 5 - Given registration, when inspected, then its map has exactly the metadata ids
+  ---
+  duration_ms: 1.97629
+  type: 'test'
+  ...
+# Subtest: Given build inputs, when built, then emitted resources and runtime initialize
+ok 6 - Given build inputs, when built, then emitted resources and runtime initialize
+  ---
+  duration_ms: 1955.164414
+  type: 'test'
+  ...
+# Subtest: Given no engine, when read, then initialization fails
+ok 7 - Given no engine, when read, then initialization fails
+  ---
+  duration_ms: 1.575257
+  type: 'test'
+  ...
+# Subtest: Given p-adic rows, when dispatched, then wrapper bits match
+    # Subtest: prime 5, unit 7
+    ok 1 - prime 5, unit 7
+      ---
+      duration_ms: 2.796061
+      type: 'test'
+      ...
+    # Subtest: prime 5, unit 0
+    ok 2 - prime 5, unit 0
+      ---
+      duration_ms: 0.542887
+      type: 'test'
+      ...
+    # Subtest: prime 2, unit 4611686018427387903
+    ok 3 - prime 2, unit 4611686018427387903
+      ---
+      duration_ms: 0.802899
+      type: 'test'
+      ...
+    1..3
+ok 8 - Given p-adic rows, when dispatched, then wrapper bits match
+  ---
+  duration_ms: 7.305981
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when dispatched, then NUM names the input
+ok 9 - Given invalid input, when dispatched, then NUM names the input
+  ---
+  duration_ms: 1.093773
+  type: 'test'
+  ...
+# Subtest: Given error kinds, when called, then mapping and factory preserve details
+ok 10 - Given error kinds, when called, then mapping and factory preserve details
+  ---
+  duration_ms: 1.050786
+  type: 'test'
+  ...
+# Subtest: Given a large integer, when returned, then decimal text keeps every bit
+ok 11 - Given a large integer, when returned, then decimal text keeps every bit
+  ---
+  duration_ms: 0.328306
+  type: 'test'
+  ...
+# Subtest: Given the document, when the example runs, then its output and source match
+ok 12 - Given the document, when the example runs, then its output and source match
+  ---
+  duration_ms: 174.638769
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the document line is named
+ok 13 - Given a changed output line, when compared, then the document line is named
+  ---
+  duration_ms: 9.013799
+  type: 'test'
+  ...
+# Subtest: Given the metadata, when the document is checked, then all IDs and user sections exist
+ok 14 - Given the metadata, when the document is checked, then all IDs and user sections exist
+  ---
+  duration_ms: 5.335231
+  type: 'test'
+  ...
+# Subtest: Given part 3 inputs, when dispatched, then wrapper values match exactly
+ok 15 - Given part 3 inputs, when dispatched, then wrapper values match exactly
+  ---
+  duration_ms: 13.684885
+  type: 'test'
+  ...
+# Subtest: Given invalid module inputs, when dispatched, then Excel reports NUM
+ok 16 - Given invalid module inputs, when dispatched, then Excel reports NUM
+  ---
+  duration_ms: 1.23687
+  type: 'test'
+  ...
+# Subtest: Given integer boundaries, when dispatched, then exact text and rejection are preserved
+ok 17 - Given integer boundaries, when dispatched, then exact text and rejection are preserved
+  ---
+  duration_ms: 0.623654
+  type: 'test'
+  ...
