@@ -12,3 +12,4 @@ Fix old-repo lines in wasm/js/README.md and pyo3 guard only if it fails.
 - 2026-12-09T12:02:54Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-47fd69aee08a4fc4a8a776dd1b6ad6b3.md, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
 - 2026-12-09T12:03:54Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-47fd69aee08a4fc4a8a776dd1b6ad6b3.md, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
 - 2026-12-09T12:04:54Z launcher: no commit for 60 s; 633 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-47fd69aee08a4fc4a8a776dd1b6ad6b3.md, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
+- gate: prior lines green through Python ruff; pytest step running in background; committing
