@@ -1053,3 +1053,52 @@ running 4 tests
 test gamma_blocks ... ok
 test common::common_helpers_are_used ... ok
 test binomial_identities ... ok
+test replay_factorial ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.47s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-padic/56bd053d31424d43/out/fixtures-56bd053d31424d43)
+
+running 3 tests
+test hard_cases_have_rows ... ok
+test common::common_helpers_are_used ... ok
+test every_function_has_rows_and_valid_fields ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/gamma.rs (target/debug/build/ricemath-padic/ee53fd8d5e2560d8/out/gamma-ee53fd8d5e2560d8)
+
+running 5 tests
+test precision_and_input_boundaries ... ok
+test functional_equation ... ok
+test endpoints_and_reflection ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/gate_versions.rs (target/debug/build/ricemath-padic/348ff20c1b46c8d1/out/gate_versions-348ff20c1b46c8d1)
+
+running 2 tests
+test different_python_version_fails ... ok
+test equal_versions_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/general_hensel.rs (target/debug/build/ricemath-padic/b48690b602a88bdb/out/general_hensel-b48690b602a88bdb)
+
+running 3 tests
+test replay_general_hensel ... ok
+test simple_lifts_agree_and_precision_truncates ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/hensel.rs (target/debug/build/ricemath-padic/3c7b464295b1f3f9/out/hensel-3c7b464295b1f3f9)
+
+running 6 tests
+test polynomial_roots_and_precision ... ok
+test unity_and_rejections ... ok
+test replay_lifts ... ok
+test common::common_helpers_are_used ... ok
+test replay_roots ... ok
