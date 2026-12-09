@@ -1452,3 +1452,4 @@ all doctests ran in 0.73s; merged doctests compilation took 0.71s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-padic-rust/go	26.465s
