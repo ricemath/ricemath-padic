@@ -8,14 +8,14 @@ version = "0.1.1"
 
 [[package]]
 name = "ricemath-padic-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-padic",
 ]
 
 [[package]]
 name = "ricemath-padic-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-padic",
  "ricemath-padic-capi",

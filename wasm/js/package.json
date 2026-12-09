@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/padic",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Exact p-adic arithmetic for JavaScript: the ricemath-padic WebAssembly module and its wrapper.",
   "type": "module",
   "main": "./padic.js",

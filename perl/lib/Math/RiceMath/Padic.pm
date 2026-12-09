@@ -16,7 +16,7 @@ use Math::RiceMath::Padic::Logexp;
 use Math::RiceMath::Padic::Valuation;
 use Math::RiceMath::Padic::Gamma;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(
     Math::RiceMath::Padic::Error
     Math::RiceMath::Padic::Padic
