@@ -61,7 +61,7 @@ def job_layout(lines: list[str]) -> tuple[dict[int, str], dict[str, str], dict[s
 
 
 def tag_and_pin_problems(path: str, lines: list[str]) -> tuple[list[str], bool]:
-    """Check the tag pattern and the action pins. Return the problems and whether a tag line exists."""
+    """Check the tag pattern and the action pins. Return the problems and tag-line presence."""
     found: list[str] = []
     tag_seen = False
     for number, line in enumerate(lines, 1):
@@ -72,7 +72,8 @@ def tag_and_pin_problems(path: str, lines: list[str]) -> tuple[list[str], bool]:
                 found.append(f"{path}:{number}: tag pattern must be npm-v*, not {tags.group(1)}")
         uses = USES.match(line)
         if uses and not FULL_SHA.search(uses.group(1)) and not uses.group(1).startswith("./"):
-            found.append(f"{path}:{number}: action {uses.group(1)} is not pinned by a 40-character sha")
+            action = uses.group(1)
+            found.append(f"{path}:{number}: action {action} is not pinned by a 40-character sha")
     return found, tag_seen
 
 
