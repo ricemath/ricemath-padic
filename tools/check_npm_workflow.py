@@ -167,7 +167,10 @@ def main(argv: list[str]) -> int:
                 return 1
             found = problems_in(path, GOOD.replace(old, new))
             if not any(rule in message for message in found):
-                print(f"self-test: case {name} did not fail with '{rule}': {found}", file=sys.stderr)
+                print(
+                    f"self-test: case {name} did not fail with '{rule}': {found}",
+                    file=sys.stderr,
+                )
                 return 1
         print("self-test: ok")
         return 0
