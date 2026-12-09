@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the documents that the PyPI sidebar links: files, links, text and examples."""
 
