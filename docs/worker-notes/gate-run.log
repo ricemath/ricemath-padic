@@ -1668,3 +1668,20 @@ All checks passed!
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathpadic-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+...                                                                      [100%]
+3 passed in 13.26s
+......                                                                   [100%]
+6 passed in 0.08s
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4453 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
