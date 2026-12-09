@@ -1,4 +1,8 @@
 # Copyright 2026 Kevin J. Rice
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pytest"]
+# ///
 """Check the documents that the PyPI sidebar links: files, links, text and examples."""
 
 import re
