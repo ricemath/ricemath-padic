@@ -57,12 +57,14 @@ def self_test() -> None:
     """Check the bad pin, a short sha and a correct file, then a tree of the three."""
     bad_pin = (
         "jobs:\n  publish:\n    steps:\n"
-        "      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish"
+        "@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3\n"
     )
     short_sha = "jobs:\n  a:\n    steps:\n      - uses: actions/checkout@3d3c42e # v7\n"
     correct = (
         "jobs:\n  publish:\n    steps:\n"
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish"
+        "@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
     )
     cases = (
         ("bad-pin.yml", bad_pin, True),
