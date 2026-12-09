@@ -45,6 +45,10 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows
 
+step "workflow action pins: no known bad pin, every uses ref is a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "wheels.yml: py-v* trigger, publish job with trusted publishing, id-token only in publish"
 python3 -I - <<'PY'
 import pathlib
