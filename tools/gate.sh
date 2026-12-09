@@ -343,6 +343,9 @@ awk 'f==1 && $0=="```text" {f=2; next} f==2 && $0=="```" {exit} f==2 {print} ind
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "WebAssembly: README of the npm package (example, sections, links)"
+node --test wasm/tests/readme.mjs
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
