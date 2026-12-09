@@ -1508,3 +1508,17 @@ perl/lib/Math/RiceMath/Padic/Logexp.pm source OK
 perl/lib/Math/RiceMath/Padic/Padic.pm source OK
 perl/lib/Math/RiceMath/Padic.pm source OK
 perl/lib/Math/RiceMath/Padic/Roots.pm source OK
+perl/lib/Math/RiceMath/Padic/Valuation.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/12-padic.t source OK
+perl/t/13-arith.t source OK
+perl/t/14-convert.t source OK
+perl/t/15-hensel.t source OK
+perl/t/16-roots.t source OK
+perl/t/17-logexp.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
