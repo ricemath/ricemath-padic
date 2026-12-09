@@ -131,6 +131,21 @@ for creator in creators:
     require(creator.get("orcid") == "", ".zenodo.json creator orcid must be an empty string")
 PY
 
+step "Python package version equals the crate version"
+python3 -I - <<'PY'
+import pathlib
+import tomllib
+
+def version(path, table):
+    return tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8"))[table]["version"]
+
+crate = version("Cargo.toml", "package")
+python = version("python/pyproject.toml", "project")
+if python != crate:
+    raise SystemExit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
+print(f"version: crate and Python package are {crate}")
+PY
+
 step "crates.io package: file list and size"
 python3 -I - <<'PY'
 import os
