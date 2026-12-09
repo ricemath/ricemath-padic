@@ -31,7 +31,7 @@ def problems_in(path: str, text: str) -> list[str]:
             found.append(f"{path}:{number}: tag pattern must be npm-v*, not {tags.group(1)}")
         uses = USES.match(line)
         if uses and not FULL_SHA.search(uses.group(1)) and not uses.group(1).startswith("./"):
-            found.append(f"{path}:{number}: action {uses.group(1)} is not pinned by a 40-character sha")
+            found.append(f"{path}:{number}: action {uses.group(1)} is not pinned by a full sha")
         head = JOB.match(line)
         if head:
             jobs.append((head.group(1), number, []))
