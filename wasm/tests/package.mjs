@@ -28,6 +28,17 @@ test('package.json is publishable and its version is the crate version', () => {
   assert.equal(pkg.repository.directory, 'wasm/js');
 });
 
+test('package.json names the repository, homepage, bugs and keywords of the crate', () => {
+  const cargo = readFileSync(path.join(root, 'Cargo.toml'), 'utf8');
+  const repo = /^repository = "([^"]+)"$/m.exec(cargo);
+  assert.ok(repo, 'root Cargo.toml has a repository line');
+  const base = repo[1];
+  assert.equal(pkg.repository.url, `git+${base}.git`, 'field repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.ok(pkg.homepage.startsWith(base), `field homepage must start with ${base}`);
+  assert.ok(pkg.bugs.url.startsWith(base), `field bugs.url must start with ${base}`);
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.includes('webassembly') && pkg.keywords.includes('wasm'), 'field keywords must include webassembly and wasm');
+});
+
 test('the copied files are git-ignored', () => {
   for (const f of ['padic.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     run('git', ['check-ignore', '-q', `wasm/js/${f}`]);
@@ -80,6 +91,13 @@ test('npm pack tarball installs, and load() with and without bytes matches the f
     const allowed = new Set([...pkg.files, 'package.json']);
     assert.deepEqual(listed.filter(f => !allowed.has(f)), [], 'no file outside the "files" list');
     assert.deepEqual(listed, [...allowed].sort(), 'every file of the "files" list is packed');
+    const unpacked = path.join(tmp, 'unpacked');
+    mkdirSync(unpacked);
+    run('tar', ['-xzf', path.join(tmp, packed.filename), '-C', unpacked]);
+    for (const f of listed) {
+      const text = readFileSync(path.join(unpacked, 'package', f), 'latin1');
+      assert.ok(!text.includes('ricemath-padic-rust'), `tarball file ${f} must not contain the text "ricemath-padic-rust"`);
+    }
 
     const app = path.join(tmp, 'app');
     mkdirSync(app);

@@ -24,7 +24,7 @@ try {
 
 `load(bytes)` still takes module bytes or a compiled `WebAssembly.Module` that you supply.
 
-Full reference: [docs/wasm.md](https://github.com/ricemath/ricemath-padic-rust/blob/main/docs/wasm.md).
+Full reference: [docs/wasm.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/wasm.md).
 
 ## Licence
 
