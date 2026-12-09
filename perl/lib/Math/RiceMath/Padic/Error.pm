@@ -11,7 +11,7 @@ use overload
 use Scalar::Util ();
 use Carp         ();
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 sub new {
     my ( $class, %field ) = @_;
