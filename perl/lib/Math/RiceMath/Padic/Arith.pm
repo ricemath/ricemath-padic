@@ -8,7 +8,7 @@ use Math::BigInt ();
 use Math::RiceMath::Padic::Error;
 use Math::RiceMath::Padic::Padic;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(add sub_ neg mul div inverse pow);
 
 my $PADIC = 'Math::RiceMath::Padic::Padic';

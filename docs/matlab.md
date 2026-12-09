@@ -26,7 +26,7 @@ pkg('load', 'ricemath-padic');
 ricemath.padic.valuation(5, 125)
 ```
 
-`build_pkg(out_dir, mex_file)` requires output outside the checkout. It stages the source helper, generated namespace, MEX, DESCRIPTION, both licences and INDEX under `out_dir`, cleans staging with `onCleanup`, and returns `ricemath-padic-0.1.0.tar.gz`. INDEX comes from `python3 -I tools/matlab/gen_mex.py --list`; only building needs Python. Uninstall with `pkg('uninstall', '-local', 'ricemath-padic')`.
+`build_pkg(out_dir, mex_file)` requires output outside the checkout. It stages the source helper, generated namespace, MEX, DESCRIPTION, both licences and INDEX under `out_dir`, cleans staging with `onCleanup`, and returns `ricemath-padic-0.1.1.tar.gz`. INDEX comes from `python3 -I tools/matlab/gen_mex.py --list`; only building needs Python. Uninstall with `pkg('uninstall', '-local', 'ricemath-padic')`.
 
 ## Build with MATLAB
 

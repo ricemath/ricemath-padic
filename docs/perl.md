@@ -2,7 +2,7 @@
 
 ## Status
 
-Version 0.1.0 is not on CPAN. The distribution is in `perl/`; nothing in the
+Version 0.1.1 is not on CPAN. The distribution is in `perl/`; nothing in the
 build or gate uploads it. It is licensed MIT OR Apache-2.0.
 
 ## Why this route
