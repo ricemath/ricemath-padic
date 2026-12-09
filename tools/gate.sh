@@ -49,6 +49,10 @@ step "workflow action pins: no known bad pin, every uses ref is a full commit ha
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "npm.yml: tag publish only from environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml: py-v* trigger, publish job with trusted publishing, id-token only in publish"
 python3 -I - <<'PY'
 import pathlib
