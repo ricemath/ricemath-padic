@@ -1547,3 +1547,6 @@ Result: PASS
    Compiling ricemath-padic-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117554-b05f45052cbb4ab2adfab62d9c31f21d/demand-08e72e7393164ad49a3d82bd68dfe2a3-20261208-230827/work/wasm)
     Finished `release` profile [optimized] target(s) in 6.19s
 types check: 4 value exports and 49 functions agree with padic.d.ts
+wasm replay: 6823 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
