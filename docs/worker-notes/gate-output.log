@@ -1905,3 +1905,10 @@ Excel steps: 49 seconds
 
 == XLL: clang-tidy and cppcheck
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117554-b05f45052cbb4ab2adfab62d9c31f21d/demand-08e72e7393164ad49a3d82bd68dfe2a3-20261208-230827/work/excel-xll/src/xll.c.
+81401 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117554-b05f45052cbb4ab2adfab62d9c31f21d/demand-08e72e7393164ad49a3d82bd68dfe2a3-20261208-230827/work/excel-xll/tests/harness.c.
+162808 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117554-b05f45052cbb4ab2adfab62d9c31f21d/demand-08e72e7393164ad49a3d82bd68dfe2a3-20261208-230827/work/excel-xll/tests/docs.c.
+243738 warnings generated.
+Suppressed 243739 warnings (243738 in non-user code, 1 NOLINT).
+Use -header-filter=.* to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.
