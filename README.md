@@ -151,7 +151,8 @@ It uses `unsafe` only at the C boundary. Status: complete, not yet published. Se
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly module and a JavaScript wrapper with exact
-`bigint` values. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+`bigint` values. Install it with `npm install @ricemath/padic` (Node 22 or later). See
+[docs/wasm.md](docs/wasm.md).
 
 ### Go
 
