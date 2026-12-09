@@ -20,11 +20,21 @@ PUBLISH = re.compile(r"\bnpm publish\b(?!.*--dry-run)")
 TAG_IF = "github.ref_type == 'tag'"
 
 
-def problems_in(path: str, text: str) -> list[str]:
-    """Return one message per broken rule, each naming the file and line."""
-    lines = text.splitlines()
-    found: list[str] = []
+def _jobs(lines: list[str]) -> list[tuple[str, int, list[str]]]:
+    """Split the workflow into (job name, header line number, body lines)."""
     jobs: list[tuple[str, int, list[str]]] = []
+    for number, line in enumerate(lines, 1):
+        head = JOB.match(line)
+        if head:
+            jobs.append((head.group(1), number, []))
+        elif jobs:
+            jobs[-1][2].append(line)
+    return jobs
+
+
+def _line_rules(path: str, lines: list[str]) -> list[str]:
+    """Tag pattern and action pin rules, one line at a time."""
+    found: list[str] = []
     for number, line in enumerate(lines, 1):
         tags = TAGS.match(line)
         if tags and tags.group(1).strip() != "'npm-v*'":
@@ -32,24 +42,31 @@ def problems_in(path: str, text: str) -> list[str]:
         uses = USES.match(line)
         if uses and not FULL_SHA.search(uses.group(1)) and not uses.group(1).startswith("./"):
             found.append(f"{path}:{number}: action {uses.group(1)} is not pinned by a full sha")
-        head = JOB.match(line)
-        if head:
-            jobs.append((head.group(1), number, []))
-        elif jobs:
-            jobs[-1][2].append(line)
+    return found
+
+
+def _publish_rules(path: str, jobs: list[tuple[str, int, list[str]]]) -> list[str]:
+    """Each npm publish line needs a tag-only job, environment npm and no dry-run skip."""
+    found: list[str] = []
     for name, number, body in jobs:
         if_text = next((line for line in body if line.startswith("    if:")), "")
+        has_env = "    environment: npm" in body
         for offset, line in enumerate(body, number + 1):
-            if PUBLISH.search(line) and not line.lstrip().startswith("#"):
-                if TAG_IF not in if_text or "workflow_dispatch" in if_text:
-                    found.append(
-                        f"{path}:{offset}: npm publish without --dry-run can run on "
-                        f"workflow_dispatch (job {name} needs if: {TAG_IF})"
-                    )
-                if "    environment: npm" not in body:
-                    found.append(
-                        f"{path}:{offset}: npm publish has no environment: npm (job {name})"
-                    )
+            if not PUBLISH.search(line) or line.lstrip().startswith("#"):
+                continue
+            if TAG_IF not in if_text or "workflow_dispatch" in if_text:
+                found.append(
+                    f"{path}:{offset}: npm publish without --dry-run can run on "
+                    f"workflow_dispatch (job {name} needs if: {TAG_IF})"
+                )
+            if not has_env:
+                found.append(f"{path}:{offset}: npm publish has no environment: npm (job {name})")
+    return found
+
+
+def _global_rules(path: str, lines: list[str], text: str) -> list[str]:
+    """Rules that need the whole file: tags line, dry run step, tag/version check."""
+    found: list[str] = []
     if not any(TAGS.match(line) for line in lines):
         found.append(f"{path}: no push tags line: the tag pattern must be npm-v*")
     if "npm publish --dry-run" not in text:
@@ -60,6 +77,16 @@ def problems_in(path: str, text: str) -> list[str]:
             "a tag must equal npm-v$version from wasm/js/package.json"
         )
     return found
+
+
+def problems_in(path: str, text: str) -> list[str]:
+    """Return one message per broken rule, each naming the file and line."""
+    lines = text.splitlines()
+    return (
+        _line_rules(path, lines)
+        + _publish_rules(path, _jobs(lines))
+        + _global_rules(path, lines, text)
+    )
 
 
 GOOD = """name: npm
