@@ -106,15 +106,9 @@ CASES = {
     "tag pattern": ("tags: ['npm-v*']", "tags: ['v*']", "tag pattern must be npm-v*"),
     "tag check missing": ("npm-v$version", "v$version", "tag/version check is missing"),
     "unpinned action": (
-        "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-        "actions/checkout@v4",
-        "not pinned",
-    ),
+        "checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "checkout@v4", "not pinned"),
     "no dry run": (
-        "npm publish --dry-run --access public",
-        "echo skipped",
-        "no npm publish --dry-run",
-    ),
+        "npm publish --dry-run --access public", "echo skipped", "no npm publish --dry-run"),
 }
 
 
