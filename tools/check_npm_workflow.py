@@ -29,14 +29,13 @@ USES = re.compile(r"""^\s*(?:-\s*)?uses:\s*['"]?([^'"\s#]+)""")
 FULL_SHA = re.compile(r"@[0-9a-f]{40}$")
 PUBLISH = re.compile(r"\bnpm publish\b")
 DRY_RUN = re.compile(r"\bnpm publish\b.*--dry-run")
+TAG_CHECK = "npm-v$version"
+PACKAGE_JSON = "wasm/js/package.json"
 
 
-def problems_in(path: str, text: str) -> list[str]:
-    """Return one message per broken rule, each naming the file and line."""
-    found: list[str] = []
-    lines = text.splitlines()
+def scan_jobs(lines: list[str]) -> tuple[dict[int, str], dict[str, str], dict[str, bool]]:
+    """Map each line number to its job, and record each job's if: and environment."""
     job_of: dict[int, str] = {}
-    job_start: dict[str, int] = {}
     job_if: dict[str, str] = {}
     job_env: dict[str, bool] = {}
     current = ""
@@ -50,7 +49,6 @@ def problems_in(path: str, text: str) -> list[str]:
         match = JOB.match(line)
         if match:
             current = match.group(1)
-            job_start[current] = number
             job_if[current] = ""
             job_env[current] = False
             continue
@@ -60,43 +58,66 @@ def problems_in(path: str, text: str) -> list[str]:
             job_if[current] = if_match.group(1)
         if ENV_NPM.match(line) and current:
             job_env[current] = True
+    return job_of, job_if, job_env
 
+
+def check_tags_and_uses(path: str, lines: list[str]) -> list[str]:
+    """Check the push tag pattern and that every action is pinned by a full sha."""
+    found: list[str] = []
     tag_pattern_seen = False
     for number, line in enumerate(lines, 1):
         tags = TAG_PUSH.match(line)
         if tags:
             tag_pattern_seen = True
             if tags.group(1).strip() != "'npm-v*'":
-                found.append(f"{path}:{number}: tag pattern must be npm-v*, not {tags.group(1)}")
+                found.append(
+                    f"{path}:{number}: tag pattern must be npm-v*, not {tags.group(1)}"
+                )
         uses = USES.match(line)
-        if uses and not FULL_SHA.search(uses.group(1)) and not uses.group(1).startswith("./"):
-            found.append(f"{path}:{number}: action {uses.group(1)} is not pinned by a 40-character sha")
-
+        if uses:
+            target = uses.group(1)
+            if not FULL_SHA.search(target) and not target.startswith("./"):
+                found.append(
+                    f"{path}:{number}: action {target} is not pinned by a 40-character sha"
+                )
     if not tag_pattern_seen:
         found.append(f"{path}: no push tags line: the tag pattern must be npm-v*")
+    return found
 
-    dispatch_dry_run = False
+
+def check_publish(path: str, lines: list[str]) -> list[str]:
+    """Check every npm publish without --dry-run: tag-only job and environment npm."""
+    found: list[str] = []
+    job_of, job_if, job_env = scan_jobs(lines)
     for number, line in enumerate(lines, 1):
         if not PUBLISH.search(line) or line.lstrip().startswith("#"):
             continue
         if DRY_RUN.search(line):
-            dispatch_dry_run = True
             continue
         job = job_of.get(number, "")
         condition = job_if.get(job, "")
         if "github.ref_type == 'tag'" not in condition or "workflow_dispatch" in condition:
             found.append(
-                f"{path}:{number}: npm publish without --dry-run can run on workflow_dispatch "
-                f"(job {job} needs if: github.ref_type == 'tag')"
+                f"{path}:{number}: npm publish without --dry-run can run on "
+                f"workflow_dispatch (job {job} needs if: github.ref_type == 'tag')"
             )
         if not job_env.get(job, False):
             found.append(f"{path}:{number}: npm publish has no environment: npm (job {job})")
+    return found
 
-    if not dispatch_dry_run:
+
+def problems_in(path: str, text: str) -> list[str]:
+    """Return one message per broken rule, each naming the file and line."""
+    lines = text.splitlines()
+    found = check_tags_and_uses(path, lines)
+    found += check_publish(path, lines)
+    if not any(DRY_RUN.search(line) for line in lines if not line.lstrip().startswith("#")):
         found.append(f"{path}: no npm publish --dry-run step for a manual run")
-
-    if "npm-v$version" not in text or "wasm/js/package.json" not in text:
-        found.append(f"{path}: the tag/version check is missing: a tag must equal npm-v$version from wasm/js/package.json")
+    if TAG_CHECK not in text or PACKAGE_JSON not in text:
+        found.append(
+            f"{path}: the tag/version check is missing: a tag must equal "
+            f"{TAG_CHECK} from {PACKAGE_JSON}"
+        )
     return found
 
 
@@ -138,17 +159,30 @@ jobs:
 def self_test() -> int:
     """Check the good text passes and each broken variant fails with its rule."""
     path = "self-test.yml"
-    if problems_in(path, GOOD):
-        print(f"self-test: good file reported {problems_in(path, GOOD)}", file=sys.stderr)
+    good_found = problems_in(path, GOOD)
+    if good_found:
+        print(f"self-test: good file reported {good_found}", file=sys.stderr)
         return 1
     cases = {
         "dispatch publish": (
-            "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", "", "can run on workflow_dispatch"),
-        "publish without environment": ("    environment: npm\n", "", "no environment: npm"),
+            "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n",
+            "",
+            "can run on workflow_dispatch",
+        ),
+        "publish without environment": (
+            "    environment: npm\n", "", "no environment: npm",
+        ),
         "tag pattern": ("tags: ['npm-v*']", "tags: ['v*']", "tag pattern must be npm-v*"),
         "tag check missing": ("npm-v$version", "v$version", "tag/version check is missing"),
-        "unpinned action": ("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "actions/checkout@v4", "not pinned"),
-        "no dry run": ("npm publish --dry-run --access public", "echo skipped", "no npm publish --dry-run"),
+        "unpinned action": (
+            "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "actions/checkout@v4",
+            "not pinned",
+        ),
+        "no dry run": (
+            "npm publish --dry-run --access public", "echo skipped",
+            "no npm publish --dry-run",
+        ),
     }
     for name, (old, new, rule) in cases.items():
         if old not in GOOD:
@@ -156,7 +190,10 @@ def self_test() -> int:
             return 1
         found = problems_in(path, GOOD.replace(old, new))
         if not any(rule in message for message in found):
-            print(f"self-test: case {name} did not fail with '{rule}': {found}", file=sys.stderr)
+            print(
+                f"self-test: case {name} did not fail with '{rule}': {found}",
+                file=sys.stderr,
+            )
             return 1
     print("self-test: ok")
     return 0
