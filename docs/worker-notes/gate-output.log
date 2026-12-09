@@ -1914,3 +1914,4 @@ Suppressed 243739 warnings (243738 in non-user code, 1 NOLINT).
 Use -header-filter=.* to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.
 
 == XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117554-b05f45052cbb4ab2adfab62d9c31f21d/demand-08e72e7393164ad49a3d82bd68dfe2a3-20261208-230827/work/target/xll/wine'
