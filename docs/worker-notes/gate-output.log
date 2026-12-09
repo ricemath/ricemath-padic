@@ -956,3 +956,18 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 == validation report is current
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
      Running `target/debug/examples/validation_report`
+   Compiling ricemath-padic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117554-b05f45052cbb4ab2adfab62d9c31f21d/demand-08e72e7393164ad49a3d82bd68dfe2a3-20261208-230827/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.64s
+     Running unittests examples/validation_report.rs (target/debug/build/ricemath-padic/f77f58f2b18f859c/out/validation_report-f77f58f2b18f859c)
+
+running 4 tests
+test tests::malformed_fixture_tables_are_rejected ... ok
+test tests::missing_fixture_columns_are_rejected ... ok
+test common::common_helpers_are_used ... ok
+test tests::a_changed_o_value_fails_the_report ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-padic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117554-b05f45052cbb4ab2adfab62d9c31f21d/demand-08e72e7393164ad49a3d82bd68dfe2a3-20261208-230827/work)
