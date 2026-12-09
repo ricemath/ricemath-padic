@@ -1915,3 +1915,13 @@ Use -header-filter=.* to display errors from all non-system headers. Use -system
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117554-b05f45052cbb4ab2adfab62d9c31f21d/demand-08e72e7393164ad49a3d82bd68dfe2a3-20261208-230827/work/target/xll/wine'
+XLL replay: 6823 lines, 746 scalar-domain exemptions, 0 unregistered, 0 differences
+PADIC.ADD({5,-1,3,4},{5,-1,3,4}) = [5, -1, 6, 4]
+PADIC.FROM_RATIONAL(5,1,3,4) = [5, 0, 417, 4]
+PADIC.VALUATION(5,3125) = 5
+PADIC.VALUATION(5,0) = #NUM!
+XLL: 46 registrations and fixture checks, 0 failures
+XLL steps: 126 seconds
+
+GATE GREEN
+gate rc=0
