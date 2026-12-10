@@ -1,2 +1,3 @@
 Fix sverif.rs go_cgo_data_replay_claim strings to match repoDir helper; then run gate.
 - 2026-12-10T06:24:03Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-32be8ab7d79d49338ccd644ed67f0bd3.md, tests/sverif.rs.
+- 2026-12-10T06:25:04Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-32be8ab7d79d49338ccd644ed67f0bd3.md, tests/sverif.rs.
