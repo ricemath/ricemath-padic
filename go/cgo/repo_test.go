@@ -41,16 +41,6 @@ func repoPath(t *testing.T, rel string) string {
 	return path
 }
 
-// repoFile reads the file rel of the repository.
-func repoFile(t *testing.T, rel string) []byte {
-	t.Helper()
-	data, err := os.ReadFile(repoPath(t, rel))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return data
-}
-
 // repoDir returns the folder rel of the repository as a file system.
 func repoDir(t *testing.T, rel string) fs.FS {
 	t.Helper()
