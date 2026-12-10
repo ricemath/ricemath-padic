@@ -485,9 +485,9 @@ fn plan_later_list_claim() {
 fn go_cgo_data_replay_claim() {
     let go = include_str!("../go/cgo/padiccgo_test.go");
     assert!(go.contains("func TestDataReplay(t *testing.T)"));
-    assert!(go.contains("os.ReadDir(\"../../tests/data\")"));
+    assert!(go.contains("fs.ReadDir(repoDir(t, \"tests/data\"), \".\")"));
     assert!(go.contains("func TestFreshPointsReplay(t *testing.T)"));
-    assert!(go.contains("\"../../tests/sverif/generated\", \"fresh_points.tsv\""));
+    assert!(go.contains("repoDir(t, \"tests/sverif/generated\"), \"fresh_points.tsv\""));
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data");
     for entry in std::fs::read_dir(dir).expect("tests/data") {
         let name = entry
