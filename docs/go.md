@@ -19,18 +19,18 @@ Results are exact, at the same stated precision. It is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-padic-rust/go`, and the package name is `padic`. Import it with:
+Use Go 1.24 or newer. The module path is `ricemath.com/padic`, and the package name is `padic`. Import it with:
 
 ```go
-import padic "github.com/ricemath/ricemath-padic-rust/go"
+import padic "ricemath.com/padic"
 ```
 
 Since the module is not published, clone the repository and add a local replacement to your application’s `go.mod` (adjust the path to your
 clone):
 
 ```gomod
-require github.com/ricemath/ricemath-padic-rust/go v0.0.0
-replace github.com/ricemath/ricemath-padic-rust/go => ../ricemath-padic-rust/go
+require ricemath.com/padic v0.0.0
+replace ricemath.com/padic => ../ricemath-padic-rust/go
 ```
 
 The port has no third-party module dependency. Integer inputs represented by `*big.Int` use `math/big` from the standard library; for
@@ -176,7 +176,7 @@ cd go && go test -race -run 'Example|Docs' -v ./...
 
 `go/example_test.go` contains five executable examples using the first successful fixture row for each function in `exact.tsv`, and the
 first error row for `valuation`. Integer output is printed exactly, without rounding. The two marked snippets below use the imports `fmt`,
-`errors`, `math/big` and `github.com/ricemath/ricemath-padic-rust/go` (package `padic`). `TestDocsGoHoldsTheExample` checks their code and
+`errors`, `math/big` and `ricemath.com/padic` (package `padic`). `TestDocsGoHoldsTheExample` checks their code and
 combined output against this document; `TestDocsGoNamesEveryFunction` checks all 46 function names and the required sections.
 
 ```go
@@ -215,7 +215,7 @@ error: no value: the valuation of 0 is infinite
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-padic-rust/go/cgo` (package `padiccgo`) to obtain
+Import `ricemath.com/padic/cgo` (package `padiccgo`) to obtain
 Rust results through the C library. Build the static library before building Go:
 
 ```sh

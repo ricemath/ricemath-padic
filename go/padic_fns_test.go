@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
+	"ricemath.com/padic/internal/fixture"
 )
 
 // Rust-to-Go coverage: Padic::new -> NewPadic, Padic::zero -> Zero;
@@ -76,7 +76,7 @@ func TestPadicAccessorsAndNormalForm(t *testing.T) {
 
 // Replay the p-adic results validated by tests/fixtures.rs; constructors have no dedicated rows.
 func TestPadicFixtureReplay(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/exact.tsv")
+	table, err := fixture.Read("testdata/fixtures/exact.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

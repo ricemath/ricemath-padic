@@ -3,7 +3,6 @@ package padic
 import (
 	"io/fs"
 	"math/big"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -23,7 +22,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	re := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)\(`)
 	for _, module := range []string{"arith", "convert", "expansion", "gamma", "hensel", "logexp", "roots", "valuation"} {
-		data := fixtureValue(fs.ReadFile(os.DirFS("../src"), module+".rs"))
+		data := fixtureValue(fs.ReadFile(repoDir(t, "src"), module+".rs"))
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, m := range re.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
