@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package padiccgo
 
@@ -15,8 +15,8 @@ import (
 	"sync"
 	"testing"
 
-	padic "github.com/ricemath/ricemath-padic-rust/go"
-	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
+	padic "ricemath.com/padic"
+	"ricemath.com/padic/internal/fixture"
 )
 
 func must[T any](v T, err error) T {
@@ -179,7 +179,7 @@ func errorText(err error) string {
 }
 
 func TestAgreement(t *testing.T) {
-	table := must(fixture.Read("../../tests/fixtures/exact.tsv"))
+	table := must(fixture.Read("../testdata/fixtures/exact.tsv"))
 	equal := 0
 	for _, r := range table.Rows {
 		name := r[table.Col("function")]
@@ -266,7 +266,7 @@ var (
 )
 
 func benchmark(b *testing.B, name string, which int) {
-	table := must(fixture.Read("../../tests/fixtures/exact.tsv"))
+	table := must(fixture.Read("../testdata/fixtures/exact.tsv"))
 	f := operations[name][which]
 	for _, r := range table.Rows {
 		if r[table.Col("function")] != name || r[table.Col("error")] != "-" {
@@ -503,9 +503,9 @@ func replayRow(t *testing.T, where string, r *dataRow) {
 	}
 }
 
-func dataLines(t *testing.T, dir, name string) [][]string {
+func dataLines(t *testing.T, dir fs.FS, name string) [][]string {
 	t.Helper()
-	body := must(fs.ReadFile(os.DirFS(dir), name))
+	body := must(fs.ReadFile(dir, name))
 	var rows [][]string
 	for _, line := range strings.Split(strings.TrimSuffix(string(body), "\n"), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
@@ -518,7 +518,7 @@ func dataLines(t *testing.T, dir, name string) [][]string {
 
 // TestDataReplay replays every file of tests/data through cgo and pure Go with exact equality.
 func TestDataReplay(t *testing.T) {
-	entries := must(os.ReadDir("../../tests/data"))
+	entries := must(fs.ReadDir(repoDir(t, "tests/data"), "."))
 	files := 0
 	for _, e := range entries {
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".tsv") {
@@ -528,7 +528,7 @@ func TestDataReplay(t *testing.T) {
 		if !ok {
 			t.Fatalf("tests/data/%s has no replay layout", e.Name())
 		}
-		lines := dataLines(t, "../../tests/data", e.Name())
+		lines := dataLines(t, repoDir(t, "tests/data"), e.Name())
 		if len(lines) == 0 {
 			t.Fatalf("tests/data/%s has no rows", e.Name())
 		}
@@ -546,7 +546,7 @@ func TestDataReplay(t *testing.T) {
 
 // TestFreshPointsReplay replays tests/sverif/generated/fresh_points.tsv with exact equality.
 func TestFreshPointsReplay(t *testing.T) {
-	lines := dataLines(t, "../../tests/sverif/generated", "fresh_points.tsv")
+	lines := dataLines(t, repoDir(t, "tests/sverif/generated"), "fresh_points.tsv")
 	if len(lines) == 0 {
 		t.Fatal("fresh_points.tsv has no rows")
 	}

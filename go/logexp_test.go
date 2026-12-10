@@ -5,12 +5,12 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
+	"ricemath.com/padic/internal/fixture"
 )
 
 func TestFactorialUnitFactorialPadicBinomialPadicPrincipalUnitUnitPowerPrincipalRootNthRootIsNthPowerReplay(t *testing.T) {
 	for file, rows := range map[string]int{"nth_root": 63, "unit_power": 441, "factorial": 617} {
-		table := fixtureValue(fixture.Read("../tests/data/" + file + ".tsv"))
+		table := fixtureValue(fixture.Read(repoPath(t, "tests/data/"+file+".tsv")))
 		errorRows := 0
 		for _, a := range table.Rows {
 			p, args := parseUint(a[2]), a[3:5]

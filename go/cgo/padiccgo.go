@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package padiccgo
 
@@ -14,7 +14,7 @@ import (
 	"math/big"
 	"strings"
 
-	padic "github.com/ricemath/ricemath-padic-rust/go"
+	padic "ricemath.com/padic"
 )
 
 // Padic is the pure Go value type, also accepted by the C wrappers.

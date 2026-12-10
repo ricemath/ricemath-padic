@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math/big"
 
-	padic "github.com/ricemath/ricemath-padic-rust/go"
+	padic "ricemath.com/padic"
 )
 
 func ExampleAdd() {
