@@ -8,7 +8,10 @@
   "exports": { ".": { "types": "./padic.d.ts", "import": "./padic.js" } },
   "files": ["padic.js", "padic.d.ts", "padic.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": { "access": "public" },
-  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-padic-rust.git", "directory": "wasm/js" },
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-padic.git", "directory": "wasm/js" },
+  "homepage": "https://github.com/ricemath/ricemath-padic/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-padic/issues" },
+  "keywords": ["p-adic", "number-theory", "hensel-lifting", "valuation", "no-std", "webassembly", "wasm"],
   "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

@@ -10,6 +10,16 @@
 | 4: gate types/fixture replay | done |
 | 5: user documentation/calculator example | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/padic
+```
+
+Use Node 22 or later. The package is an ES module. It holds the module `padic.wasm`, so `await load()` is enough.
+The npm page is https://www.npmjs.com/package/@ricemath/padic and its text is `wasm/js/README.md`.
+The next section tells how to build the module from source.
+
 ## Build
 
 The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
@@ -56,7 +66,7 @@ Catch `PadicError` to read `status`, `code`, `input` and `reason`; the example b
   An argument buffer is limited to 16,777,216 f64 slots; longer lists give `bad_call`.
   Each member retains the core's input and precision rules.
 - A Wasm panic traps as a `WebAssembly.RuntimeError`; it does not return a `PadicError`.
-- The JavaScript package is private (`private: true`) and is not published.
+- The JavaScript package is `@ricemath/padic` on npm. See "Install from npm".
 
 ## Example
 

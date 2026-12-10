@@ -49,6 +49,10 @@ step "workflow action pins: no known bad pin, every uses ref is a full commit ha
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "npm.yml: tag publish only from environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml: py-v* trigger, publish job with trusted publishing, id-token only in publish"
 python3 -I - <<'PY'
 import pathlib
@@ -338,6 +342,9 @@ node wasm/js/example.mjs target/wasm/padic.wasm > target/wasm/example.actual
 awk 'f==1 && $0=="```text" {f=2; next} f==2 && $0=="```" {exit} f==2 {print} index($0,"<!-- expected output of wasm/js/example.mjs -->")==1 {f=1}' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+
+step "WebAssembly: README of the npm package (example, sections, links)"
+node --test wasm/tests/readme.mjs
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
