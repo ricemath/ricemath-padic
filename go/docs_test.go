@@ -94,7 +94,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func readModuleFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := os.ReadFile(filepath.Clean(name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,7 +162,8 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 	}
 	text, _, _ = strings.Cut(text, "\n```")
 	got := strings.Split(text, "\n")
-	first := strings.Count(readme[:strings.Index(readme, "```text\n")], "\n") + 2
+	textAt, _, _ := strings.Cut(readme, "```text\n")
+	first := strings.Count(textAt, "\n") + 2
 	if len(got) != len(output) {
 		t.Fatalf("README.md:%d: output has %d lines, want %d", first, len(got), len(output))
 	}
@@ -209,7 +210,7 @@ func TestNoReplaceText(t *testing.T) {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		data, err := os.ReadFile(path)
+		data, err := os.ReadFile(filepath.Clean(path))
 		if err != nil {
 			return err
 		}
