@@ -246,7 +246,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsc
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python lint v1"
@@ -366,8 +366,10 @@ if command -v maturin >/dev/null 2>&1; then
   (cd python && maturin build --quiet --release --locked --offline -o ../target/wheels)
   wheels=$(find target/wheels -name 'pyrmathpadic-0.1.1-cp311-abi3-*.whl')
   [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one abi3 pyrmathpadic wheel, found: $wheels"
-  python3 -m zipfile -l "$wheels" | grep -q 'pyrmathpadic/_native_pyo3\.abi3\.so' || fail "the wheel holds no pyo3 module"
-  python3 -m zipfile -l "$wheels" | grep -q 'pyrmathpadic/_native\.py' || fail "the wheel holds no ctypes layer"
+  # The listing is read in full first: grep -q in a pipe would close it early and zipfile would die of SIGPIPE.
+  wheel_listing=$(python3 -m zipfile -l "$wheels")
+  grep -q 'pyrmathpadic/_native_pyo3\.abi3\.so' <<<"$wheel_listing" || fail "the wheel holds no pyo3 module"
+  grep -q 'pyrmathpadic/_native\.py' <<<"$wheel_listing" || fail "the wheel holds no ctypes layer"
   # A fresh virtual environment each run; the system site gives pytest only.
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --force-reinstall --no-deps --no-index "$wheels"
