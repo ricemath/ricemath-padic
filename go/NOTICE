@@ -1,0 +1,19 @@
+ricemath-padic
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical definitions.
+
+1. The formulas are the definitions of p-adic numbers and functions as the textbooks give them
+   (valuations, Legendre's formula, Kummer's theorem, Hensel's lemma, Newton's method, the
+   Tonelli-Shanks method, the logarithm and exponential series, Morita's gamma, rational
+   reconstruction). No text source was read for the seed: the sources are cited in spec/*.yaml as
+   not read.
+
+2. sympy (Python package), version 1.14.0, BSD-3-Clause
+   Used only by the fixture generator, for route X values (multiplicity, factorial, binomial,
+   mod_inverse, sqrt_mod, nthroot_mod, polynomial_congruence, digits, isprime, prevprime).
+
+3. mpmath (Python package), version 1.3.0, BSD-3-Clause
+   Imported by sympy; its version is recorded in the fixture header. Not called directly.
