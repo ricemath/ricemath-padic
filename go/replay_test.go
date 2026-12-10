@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
+	"ricemath.com/padic/internal/fixture"
 )
 
 func fields(text string) []string {
@@ -98,7 +98,7 @@ func errorOK(want string, got error) bool {
 // Error rows check variant and input name; no rows is a failure.
 func replay(t replayTesting, function string, f func(uint64, []string) ([]string, error)) replayReport {
 	report := replayReport{}
-	table := fixtureValue(fixture.Read("../tests/fixtures/exact.tsv"))
+	table := fixtureValue(fixture.Read("testdata/fixtures/exact.tsv"))
 	cf, cc, cp, ca := table.Col("function"), table.Col("case"), table.Col("p"), table.Col("args")
 	ce, co, cx := table.Col("error"), table.Col("o"), table.Col("x")
 	if cf < 0 || cc < 0 || cp < 0 || ca < 0 || ce < 0 || co < 0 || cx < 0 {

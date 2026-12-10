@@ -3,7 +3,6 @@ package padic
 import (
 	"fmt"
 	"io/fs"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -76,7 +75,7 @@ func TestRootsModPHenselLiftSimpleRootsReplay(t *testing.T) {
 
 func TestHenselLiftGeneralNewtonPolygonRootValuationsRootsInZpReplay(t *testing.T) {
 	for file, rows := range map[string]int{"newton": 324, "roots_in_zp": 60, "general_hensel": 304} {
-		data := fixtureValue(fs.ReadFile(os.DirFS("../tests/data"), file+".tsv"))
+		data := fixtureValue(fs.ReadFile(repoDir(t, "tests/data"), file+".tsv"))
 		report := replayReport{}
 		for _, line := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n") {
 			if strings.HasPrefix(line, "#") {

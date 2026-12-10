@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/ricemath/ricemath-padic-rust/go/internal/fixture"
+	"ricemath.com/padic/internal/fixture"
 )
 
 func TestDigitsFromDigitsToRationalReplay(t *testing.T) {
@@ -69,7 +69,7 @@ func TestToRationalZeroAndOverflow(t *testing.T) {
 }
 
 func TestMahlerCoefficientsMahlerValuesReplay(t *testing.T) {
-	table := fixtureValue(fixture.Read("../tests/data/mahler.tsv"))
+	table := fixtureValue(fixture.Read(repoPath(t, "tests/data/mahler.tsv")))
 	for _, op := range []struct {
 		name string
 		f    func([]Padic, []Padic) (int, error)

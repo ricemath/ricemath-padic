@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-padic-rust/go
+module ricemath.com/padic
 
 go 1.24
