@@ -157,7 +157,8 @@ For JavaScript, install the package from npm with `npm install @ricemath/padic` 
 ### Go
 
 The repository of this crate also contains a complete port for Go (package `padic`, standard
-library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+library only). Install it with `go get ricemath.com/padic@latest`. See
+https://pkg.go.dev/ricemath.com/padic and [docs/go.md](docs/go.md).
 
 ### Perl
 

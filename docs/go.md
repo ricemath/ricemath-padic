@@ -1,7 +1,7 @@
 # Go library (`go/`)
 
 The pure Go package `padic` ports every public function of the Rust crate. It uses only the standard library and has no cgo requirement.
-Results are exact, at the same stated precision. It is not published.
+Results are exact, at the same stated precision. It is installed with `go get`.
 
 ## Status
 
@@ -25,13 +25,13 @@ Use Go 1.24 or newer. The module path is `ricemath.com/padic`, and the package n
 import padic "ricemath.com/padic"
 ```
 
-Since the module is not published, clone the repository and add a local replacement to your application’s `go.mod` (adjust the path to your
-clone):
+Install it from the module proxy:
 
-```gomod
-require ricemath.com/padic v0.0.0
-replace ricemath.com/padic => ../ricemath-padic-rust/go
+```sh
+go get ricemath.com/padic@latest
 ```
+
+See [go/README.md](../go/README.md) for the install steps and the package overview.
 
 The port has no third-party module dependency. Integer inputs represented by `*big.Int` use `math/big` from the standard library; for
 example, `big.NewInt(1)`.
