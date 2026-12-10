@@ -206,11 +206,16 @@ func TestChangelogTopVersion(t *testing.T) {
 
 func TestNoReplaceText(t *testing.T) {
 	bad := []string{"github.com/ricemath/ricemath-padic" + "-rust/go", "replace " + "ricemath.com/padic"}
-	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
+	root, err := os.OpenRoot(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	err = fs.WalkDir(root.FS(), ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		data, err := os.ReadFile(filepath.Clean(path))
+		data, err := fs.ReadFile(root.FS(), path)
 		if err != nil {
 			return err
 		}
