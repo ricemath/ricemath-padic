@@ -7,6 +7,10 @@ on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
+# rust-toolchain.toml says channel = "stable", which overrides rustup default.
+# This pins every job to the toolchain that has the wasm32 target installed.
+env:
+  RUSTUP_TOOLCHAIN: 1.100.1
 permissions:
   contents: read
 jobs:
