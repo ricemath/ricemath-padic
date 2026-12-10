@@ -8,11 +8,7 @@ import (
 
 func readGoGuide(t *testing.T) string {
 	t.Helper()
-	data, err := repoFile(t, "docs/go.md"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
+	return string(repoFile(t, "docs/go.md"))
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {

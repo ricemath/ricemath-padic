@@ -3,7 +3,6 @@ package padic
 import (
 	"io/fs"
 	"math/big"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
