@@ -3,3 +3,4 @@ Plan: read the mutant lines, write tests in tests/mutants_9_arith_gamma.rs, docu
 Read all 12 lines; all equivalent by code facts; wrote doc and 5 pinning tests; running gate.
 - 2026-12-11T04:50:42Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/mutants/9-arith-gamma.md, docs/worker-notes/demand-ad5ccbbf2555451bb248a75aa4e5f96b.md, tests/mutants_9_arith_gamma.rs.
 - 2026-12-11T04:51:42Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/mutants/9-arith-gamma.md, docs/worker-notes/demand-ad5ccbbf2555451bb248a75aa4e5f96b.md, tests/mutants_9_arith_gamma.rs.
+- 2026-12-11T04:52:42Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/mutants/9-arith-gamma.md, docs/worker-notes/demand-ad5ccbbf2555451bb248a75aa4e5f96b.md, tests/mutants_9_arith_gamma.rs.
