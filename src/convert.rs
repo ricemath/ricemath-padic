@@ -101,6 +101,11 @@ mod mutant_tests {
     use super::split;
 
     #[test]
+    fn split_zero_has_zero_unit_for_either_sign_branch() {
+        assert_eq!(split(5, 0, 125), (0, 0));
+    }
+
+    #[test]
     fn split_keeps_the_integer_sign() {
         // The signed units of 2 and -2 modulo 125 are 2 and 123.
         assert_eq!(split(5, 2, 125), (0, 2));
