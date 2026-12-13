@@ -39,17 +39,17 @@ are made here. A finite range can still be impractically large.
 | `src/gamma.rs:141`, `factorial_unit`, `n % m` | `%` to `+` | The quotient loop has 64 slots; the prefix sweep still increments j toward a finite remainder, but that remainder can approach `u64::MAX` (or addition can panic). |
 | `src/gamma.rs:141`, `factorial_unit`, `n % m` | `%` to `/` | The quotient loop has 64 slots; the prefix sweep is finite but its upper bound can approach `u64::MAX / m`. |
 | `src/gamma.rs:149`, `factorial_unit`, `j += 1` | `+=` to `*=` | No counter: j starts at zero and multiplication by one keeps it zero forever for a positive remainder. |
-| `src/modular.rs:12`, `low` | return 0 | No local loop; callers of the corrupted modular operations require separate termination analysis. |
-| `src/modular.rs:12`, `low` | return 1 | No local loop; callers of the corrupted modular operations require separate termination analysis. |
-| `src/modular.rs:17`, `mul_mod` | return 0 | No local loop; its use in pow_mod does not alter the at-most-64 right shifts. |
-| `src/modular.rs:17`, `mul_mod` | return 1 | No local loop; its use in pow_mod does not alter the at-most-64 right shifts. |
-| `src/modular.rs:17`, `mul_mod`, remainder | `%` to `+` | No local loop; the result can cease to be a reduced residue and callers must be assessed separately. |
-| `src/modular.rs:17`, `mul_mod`, remainder | `%` to `/` | No local loop; pow_mod remains bounded by 64 right shifts, regardless of this wrong value. |
-| `src/modular.rs:22`, `pow_mod` | return 0 | Replacing the body removes its loop; a timeout must occur elsewhere. |
-| `src/modular.rs:22`, `pow_mod` | return 1 | Replacing the body removes its loop; a timeout must occur elsewhere. |
+| `src/modular.rs:12`, `low` | return 0 | No local loop; the constant corrupts pow_mod and leaves the non-residue search in `roots.rs:118` or `:230` without a matching value or iteration cap. |
+| `src/modular.rs:12`, `low` | return 1 | No local loop; the constant corrupts pow_mod and leaves the non-residue search in `roots.rs:118` or `:230` without a matching value or iteration cap. |
+| `src/modular.rs:17`, `mul_mod` | return 0 | No local loop; pow_mod still has at most 64 shifts, but the non-residue searches in `roots.rs:118` and `:230` have no cap and cannot find p-1 from this constant result. |
+| `src/modular.rs:17`, `mul_mod` | return 1 | No local loop; pow_mod still has at most 64 shifts, but the non-residue searches in `roots.rs:118` and `:230` have no cap and cannot find p-1 from this constant result. |
+| `src/modular.rs:17`, `mul_mod`, remainder | `%` to `+` | No local loop; the result can cease to be a reduced residue, and the dependent non-residue searches in `roots.rs:118` and `:230` have no iteration cap. |
+| `src/modular.rs:17`, `mul_mod`, remainder | `%` to `/` | No local loop; pow_mod remains bounded by 64 shifts, but its callers at `roots.rs:118` and `:230` have no cap if the required non-residue never appears. |
+| `src/modular.rs:22`, `pow_mod` | return 0 | Replacing the body removes its loop; the non-residue searches in `roots.rs:118` and `:230` have no cap and can never see p-1 for an odd prime from this constant. |
+| `src/modular.rs:22`, `pow_mod` | return 1 | Replacing the body removes its loop; the non-residue searches in `roots.rs:118` and `:230` have no cap and can never see p-1 for an odd prime from this constant. |
 | `src/modular.rs:22`, `pow_mod`, `b % m` | `%` to `/` | No explicit counter, but e still shifts right to zero in at most 64 iterations. |
 | `src/modular.rs:24`, `pow_mod`, `1 % m` | `%` to `/` | No explicit counter, but e still shifts right to zero in at most 64 iterations. |
-| `src/modular.rs:25`, `pow_mod`, `e > 0` | `>` to `<` | Unsigned e cannot be negative, so the loop executes zero times. |
+| `src/modular.rs:25`, `pow_mod`, `e > 0` | `>` to `<` | Unsigned e cannot be negative, so the loop executes zero times and returns 1; the non-residue searches in `roots.rs:118` and `:230` then have no cap and no matching value. |
 | `src/modular.rs:25`, `pow_mod`, `e > 0` | `>` to `==` | No limit: when initially zero, e remains zero forever. |
 | `src/modular.rs:25`, `pow_mod`, `e > 0` | `>` to `>=` | No limit: an unsigned e is always at least zero and stays zero after its bits are exhausted. |
 | `src/modular.rs:26`, `pow_mod`, `e & 1` | `&` to `^` | No explicit counter, but the unchanged right shift bounds the loop to 64 passes. |
@@ -61,3 +61,9 @@ are made here. A finite range can still be impractically large.
 The loop audit identifies possible nontermination from the changed expressions,
 not a proof that every historical timeout was a hang; helper replacements have
 no local loop and a slow caller is not automatically an infinite caller.
+
+For the remaining pow_mod arithmetic changes, its own 64-shift termination
+argument does not bound its callers: the non-residue searches at
+`src/roots.rs:118` and `:230`, and the Tonelli loops at `:124` and `:127`,
+have no explicit iteration cap. This identifies possible propagation paths,
+without claiming to reproduce the historical timing measurements.
