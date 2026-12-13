@@ -83,3 +83,10 @@ before completing the scan. At the observed build rate the full scan cannot
 fit this session. A longer unrestricted run is still required to check for
 additional survivors beyond the twelve packet entries; no full-scan result
 is claimed here. Two workers respect the repository CPU limit.
+
+The project gate did not reach `GATE GREEN` in this session. Its first run
+passed Rust, no_std and C checks, then failed because staticcheck tried to
+write its default cache on a read-only filesystem. Staticcheck passed with
+`XDG_CACHE_HOME="$PWD/target/gate-cache"`; the unchanged gate rerun passed
+Go lint and race tests but was interrupted during Go cross builds at the
+session limit. The complete gate remains required with that writable cache.
