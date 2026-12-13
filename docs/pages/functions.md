@@ -4,7 +4,7 @@
 
 ## In plain words
 
-`ricemath-padic` is a library for a kind of number called a p-adic number. A p-adic number is a way to look at whole numbers and fractions through one prime number `p`. Two numbers are "close" when their difference is divisible by many factors of `p`. This is the opposite of the usual idea of close. The library keeps an exact count of the digits that you know, so the answer never claims more than the data supports. People use it in number theory and computer algebra. Example: you want a square root of 2 that works modulo 7, then modulo 49, then modulo 343. The library finds the root 3 modulo 7 and improves it to as many digits as you ask for. All results are exact.
+`ricemath-padic` is a library for a kind of number called a p-adic number. A p-adic number is a way to look at whole numbers and fractions through one prime number `p`. Two numbers are "close" when their difference is divisible by many factors of `p`. The library keeps an exact count of the digits that you know, so the answer never claims more than the data supports. People use it in number theory and computer algebra. Example: you want a square root of 2 that works modulo 7, then modulo 49, then modulo 343. The library finds the root 3 modulo 7 and improves it to as many digits as you ask for. All results are exact.
 
 ## Words to know
 
@@ -14,6 +14,7 @@
 - **Unit:** the part of a number that `p` does not divide.
 - **Precision:** how many digits of a number are known. Relative precision counts digits from the first digit. Absolute precision counts from the power of `p` where the error starts.
 - **Zero with precision:** a number known only to be divisible by a power of `p`. It is written `O(p^a)`.
+- **Modulo:** "modulo `m`" means that you keep only the remainder after division by `m`.
 - **Residue:** the remainder after division by `p`.
 - **Root of a polynomial:** a number that makes the polynomial equal to 0.
 - **Hensel lifting:** a method that improves a root modulo `p` into a root with many more digits.
