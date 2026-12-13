@@ -163,7 +163,7 @@ fn log_exp_boundaries() {
             let y = Padic::new(p, 0, m - u, r).unwrap();
             if p != 2 || r > 1 {
                 let l = log(&x).unwrap();
-                assert_eq!(l.valuation() >= 1 || l.is_zero(), true);
+                assert!(l.valuation() >= 1 || l.is_zero());
             }
             let _ = y;
         }
