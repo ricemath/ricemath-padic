@@ -35,7 +35,7 @@ are made here. A finite range can still be impractically large.
 |---|---|---|
 | `src/expansion.rs:167`, `to_rational`, `q * r` | `*` to `/` | No counter: the Euclidean remainder need not decrease; an unchanged state can repeat (for example unit 2 modulo 5). |
 | `src/expansion.rs:218`, `step` | return `Ok(())` | No loop in `step`; both Mahler callers use finite nested ranges with input length at most 64, so the changed step cannot make those loops infinite. |
-| `src/gamma.rs:78`, `morita_gamma`, cap condition | `/` to `*` | No counter, but `power *= p` grows toward a finite threshold at most `2^40`; the later product is a finite range, potentially near `2^40` terms. |
+| `src/gamma.rs:78`, `morita_gamma`, cap condition | `/` to `*` | No counter, but `power *= p` grows toward a finite threshold at most `2^40`; the later product is a finite range, potentially near `2^60` terms. |
 | `src/gamma.rs:141`, `factorial_unit`, `n % m` | `%` to `+` | The quotient loop has 64 slots; the prefix sweep still increments j toward a finite remainder, but that remainder can approach `u64::MAX` (or addition can panic). |
 | `src/gamma.rs:141`, `factorial_unit`, `n % m` | `%` to `/` | The quotient loop has 64 slots; the prefix sweep is finite but its upper bound can approach `u64::MAX / m`. |
 | `src/gamma.rs:149`, `factorial_unit`, `j += 1` | `+=` to `*=` | No counter: j starts at zero and multiplication by one keeps it zero forever for a positive remainder. |
@@ -54,7 +54,7 @@ are made here. A finite range can still be impractically large.
 | `src/modular.rs:25`, `pow_mod`, `e > 0` | `>` to `>=` | No limit: an unsigned e is always at least zero and stays zero after its bits are exhausted. |
 | `src/modular.rs:26`, `pow_mod`, `e & 1` | `&` to `^` | No explicit counter, but the unchanged right shift bounds the loop to 64 passes. |
 | `src/modular.rs:30`, `pow_mod`, `e >>= 1` | `>>=` to `<<=` | No explicit counter, but all bits shift out of the u64 in at most 64 passes, leaving zero. |
-| `src/modular.rs:40`, `inv_mod`, `r0 / r1` | `/` to `%` | No limit: the Euclidean pair can cycle, for example (2, 1) becomes (1, 2) and then (2, 1). |
+| `src/modular.rs:40`, `inv_mod`, `r0 / r1` | `/` to `%` | No limit: the Euclidean pair can cycle, for example (2, 1) returns to itself after four passes. |
 | `src/modular.rs:41`, `inv_mod`, `q * r1` | `*` to `/` | No limit: the new remainder need not decrease, for example (3, 2) and (2, 3) alternate. |
 | `src/modular.rs:107`, `split_valuation` | `&&` to `\|\|` | No limit: division eventually reaches zero, after which the condition remains true and only a debug counter-overflow panic stops it. |
 
