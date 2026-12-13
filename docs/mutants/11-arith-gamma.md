@@ -67,3 +67,19 @@ argument does not bound its callers: the non-residue searches at
 `src/roots.rs:118` and `:230`, and the Tonelli loops at `:124` and `:127`,
 have no explicit iteration cap. This identifies possible propagation paths,
 without claiming to reproduce the historical timing measurements.
+
+## Validation
+
+Cargo-mutants 27.1.0 completed the focused run of all twelve exact packet
+expressions with `--no-shuffle -j 2 -- --lib --test mutants_11_arith_gamma`:
+**12 tested, 12 missed, 0 caught, 0 timed out** in nine minutes (exit 2 is the
+expected result for equivalent survivors). Selection used the locations and
+replacement operators in the table above. The unmutated focused tests passed;
+the integration suite took 0.17 seconds in its initial run.
+
+The initial unrestricted command discovered 309 mutants and passed its
+unmutated baseline (39 seconds build, 42 seconds tests), but was interrupted
+before completing the scan. At the observed build rate the full scan cannot
+fit this session. A longer unrestricted run is still required to check for
+additional survivors beyond the twelve packet entries; no full-scan result
+is claimed here. Two workers respect the repository CPU limit.
