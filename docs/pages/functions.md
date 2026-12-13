@@ -4,7 +4,7 @@
 
 ## In plain words
 
-`ricemath-padic` is a library for a kind of number called a p-adic number. A p-adic number is a way to look at whole numbers and fractions through one prime number `p`. Two numbers are "close" when their difference is divisible by many factors of `p`. This is the opposite of the usual idea of close. The library keeps an exact count of the digits that you know, so the answer never claims more than the data supports. People use it in number theory, in cryptography research and in computer algebra, for example to solve an equation one digit at a time. Example: you want a square root of 2 that works "modulo 7, then 49, then 343". The library finds the root 3 modulo 7 and improves it to as many digits as you ask for. All results are exact. No result is a rounded decimal.
+`ricemath-padic` is a library for a kind of number called a p-adic number. A p-adic number is a way to look at whole numbers and fractions through one prime number `p`. Two numbers are "close" when their difference is divisible by many factors of `p`. This is the opposite of the usual idea of close. The library keeps an exact count of the digits that you know, so the answer never claims more than the data supports. People use it in number theory and computer algebra. Example: you want a square root of 2 that works modulo 7, then modulo 49, then modulo 343. The library finds the root 3 modulo 7 and improves it to as many digits as you ask for. All results are exact.
 
 ## Words to know
 

@@ -8,7 +8,7 @@ These languages have no package yet. Each section says which page to use now.
 
 ## R
 
-Under construction. R users can call the same functions with R vectors and whole numbers. For now, use the C page; see the Languages line above.
+Under construction. R users will get the same functions with R vectors and whole numbers. For now, use the C page; see the Languages line above.
 
 <a id="java"></a>
 
