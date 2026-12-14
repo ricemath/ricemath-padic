@@ -14,3 +14,4 @@ The no_std host tests and doctests passed. Documentation and cross-target checks
 The first full gate stopped at staticcheck because its default cache is outside the writable checkout. This is an environment permission issue. Rerun the unchanged gate with XDG_CACHE_HOME in target/gate-cache.
 The full gate rerun uses only a writable cache override. All setup changes and prerequisite tests remain as validated. Fresh runner installation still needs the GitHub run, because this session is offline.
 The rerun passed prerequisite coverage and the Rust checks again with the writable cache override. Wait for the remaining language checks; no additional code changes are planned.
+The rerun has reached Go after passing Rust, C, and microcontroller checks again. The prior failure was a cache write permission, and the gate now has a writable cache directory.
