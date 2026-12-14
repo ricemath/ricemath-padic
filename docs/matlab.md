@@ -157,7 +157,7 @@ Ordinary real numeric inputs become double: finite integers with `abs(x) < 2^53`
 | [`teichmuller`](#teichmuller) | `ricemath.padic.teichmuller(p, a, prec)` | `rm_padic_teichmuller` | V: p, unit, val, prec |
 | [`to_rational`](#to_rational) | `ricemath.padic.to_rational(x)` | `rm_padic_to_rational` | out_num, out_den (wide integer records) |
 | [`unit_power`](#unit_power) | `ricemath.padic.unit_power(x, a)` | `rm_padic_unit_power` | V: p, unit, val, prec |
-| [`valuation`](#valuation) | `ricemath.padic.valuation(p, n)` | `rm_padic_valuation` | double (integer; booleans are 0 or 1) |
+| [`valuation`](#valuation-of-a-whole-number) | `ricemath.padic.valuation(p, n)` | `rm_padic_valuation` | double (integer; booleans are 0 or 1) |
 | [`version`](#version) | `ricemath.padic.version()` | `rm_padic_version` | character string |
 | [`zero`](#zero) | `ricemath.padic.zero(p, absolute_precision)` | `rm_padic_zero` | V: p, unit, val, prec |
 
@@ -888,7 +888,7 @@ Every wrapper supports `result = ricemath.padic.from_integer(5, 1, 4)` and `[res
 - **Errors:** `x` is not close to 1, `a` has a negative valuation, or the primes differ. The identifier is `ricemath:padic:<kind>`, for example `ricemath:padic:invalid_input` or `ricemath:padic:no_value`. Correct the input, or catch the error with `try ... catch err, disp(err.identifier), end`.
 - **Method:** Raise `x` to a whole power that agrees with `a` to the needed digits.
 
-### `valuation`
+### `valuation` (of a whole number)
 
 - **In plain words:** Tells you how many times your prime divides a whole number. Use it when you want to know how "p-heavy" a number is.
 - **Call:** `ricemath.padic.valuation(p, n)`. With two outputs: `[result, err] = ricemath.padic.valuation(p, n)`.
@@ -932,6 +932,10 @@ Every wrapper supports `result = ricemath.padic.from_integer(5, 1, 4)` and `[res
 - **Errors:** `p` is not prime, or the precision is out of range. The identifier is `ricemath:padic:<kind>`, for example `ricemath:padic:invalid_input` or `ricemath:padic:no_value`. Correct the input, or catch the error with `try ... catch err, disp(err.identifier), end`.
 - **Method:** Store the zero with no digits.
 
+
+Not in this language: valuation (the method of a p-adic number). Read the field `x.val` of the struct instead.
+
+Not in this language: prime, unit, precision, absolute_precision, is_zero (methods of a p-adic number). Read the fields `x.p`, `x.unit` and `x.prec` of the struct instead.
 
 ## Errors
 
