@@ -1,2 +1,3 @@
 Plan: rewrite README.md per task (sections, per-function docs from docs/pages/functions.md), update tests. Started.
 turn6: explored; writing generator /tmp/gen/gen.py (README+doc_examples from specs, outputs from scratch run)
+- 2026-12-14T09:48:50Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-7a4ef576d45f4ac080ed6ec8cfe8ad2a.md.
