@@ -1762,3 +1762,4 @@ all doctests ran in 1.08s; merged doctests compilation took 1.03s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/padic	32.168s
