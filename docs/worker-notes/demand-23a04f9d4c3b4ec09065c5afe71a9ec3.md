@@ -20,3 +20,4 @@ Plan: rebuild docs/perl.md with a generator (plain words copied from functions.m
 - 2026-12-14T10:35:29Z launcher: no commit for 60 s; 1454 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-23a04f9d4c3b4ec09065c5afe71a9ec3.md, perl/t/20-docs.t.
 - 2026-12-14T10:36:30Z launcher: no commit for 60 s; 1515 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-23a04f9d4c3b4ec09065c5afe71a9ec3.md, perl/t/20-docs.t.
 - 2026-12-14T10:37:30Z launcher: no commit for 60 s; 1575 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-23a04f9d4c3b4ec09065c5afe71a9ec3.md, perl/t/20-docs.t.
+Gate running in background after tidy fix; page check passes (46 functions).
