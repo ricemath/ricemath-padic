@@ -38,3 +38,4 @@ The wheel installation and both replay checks passed. All three MISS_HIT tools p
 - 2026-12-14T20:35:45Z launcher: no commit for 60 s; 1495 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-32e79eb2ec9643e6afb6d6733b5ee69f.md.
 Octave replay passed all 6,823 rows across 46 functions with zero differences. The gate is now checking Excel types, lint, formatting, tests, and build before the Windows XLL.
 Excel passed types, lint, formatting, manifest checks, all 24 tests, replay, and add-in build. The Windows static library and XLL cross build passed. The gate is checking XLL C analysis, then the Wine harness.
+All checks reached the final Wine harness, which stopped because /run/user/1000/wine is read-only. Add XDG_RUNTIME_DIR under target/gate-runtime and restart the full unchanged gate with the cache and system Git overrides. This does not require a runner setup change.
