@@ -2,7 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use FindBin ();
+use FindBin    ();
 use File::Spec ();
 use lib "$FindBin::Bin/lib";
 use Fixture ();
@@ -70,7 +70,7 @@ sub run_rows {
     return ( \%count, \%bad );
 }
 
-my $rows = Fixture::read_rows(File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' ));
+my $rows = Fixture::read_rows( File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' ) );
 my ( $count, $bad ) = run_rows( $rows, \%op );
 my $total = 0;
 for my $name ( sort keys %want ) {
