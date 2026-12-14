@@ -1,0 +1,72 @@
+name: cpan
+on:
+  push:
+    tags:
+      - 'v*'
+      - 'perl-v*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Test2::V0
+        run: cpanm --notest Test2::V0
+      - name: Build the standalone tarball
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Unpack and test outside the repository
+        run: |
+          tmp_out="$(mktemp -d)"
+          tar -xzf perl/Math-RiceMath-Padic-*.tar.gz -C "$tmp_out"
+          cd "$tmp_out"/Math-RiceMath-Padic-*/
+          perl Makefile.PL
+          make test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-Padic-*.tar.gz
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-latest
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Install CPAN::Uploader
+        run: cpanm --notest CPAN::Uploader
+      - name: Check the tag version and skip a release that exists
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag_ver="${REF_NAME#perl-}"
+          tag_ver="${tag_ver#v}"
+          tarball="$(ls dist/Math-RiceMath-Padic-*.tar.gz)"
+          file_ver="$(basename "$tarball" .tar.gz)"
+          file_ver="${file_ver#Math-RiceMath-Padic-}"
+          file_ver="${file_ver#v}"
+          if [ "$tag_ver" != "$file_ver" ]; then
+            echo "tag version $tag_ver does not match tarball version $file_ver" >&2
+            exit 1
+          fi
+          code="$(curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Padic-$tag_ver")"
+          if [ "$code" = "200" ]; then
+            echo "Math-RiceMath-Padic-$tag_ver is already on CPAN. Skip the upload."
+            exit 0
+          fi
+          echo "UPLOAD=yes" >> "$GITHUB_ENV"
+          echo "TARBALL=$tarball" >> "$GITHUB_ENV"
+      - name: Upload to PAUSE
+        if: env.UPLOAD == 'yes'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "$TARBALL"
