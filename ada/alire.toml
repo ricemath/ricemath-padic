@@ -1,0 +1,5 @@
+name = "ricemath_padic"
+description = "p-adic arithmetic with exact results, ported from the Rust crate ricemath-padic"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_padic.gpr"]
