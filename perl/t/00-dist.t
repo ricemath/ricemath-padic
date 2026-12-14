@@ -83,6 +83,7 @@ my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workfl
 if ( -f $workflow ) {
     my $yaml = slurp($workflow);
     like( $yaml, qr{workflow_dispatch}msx, 'cpan.yml triggers on workflow_dispatch' );
+    like( $yaml, qr{'v[*]'}msx,            'cpan.yml triggers on v* tags' );
     like( $yaml, qr{'perl-v[*]'}msx,       'cpan.yml triggers on perl-v* tags' );
     like( $yaml, qr{environment:\s*cpan}msx, 'cpan.yml publishes in environment cpan' );
     like( $yaml, qr{cpan-upload}msx,       'cpan.yml runs cpan-upload' );
