@@ -1,8 +1,4 @@
 //! Checks the C archive workflow and rejects unsafe release or action-pin changes.
-#[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
-
 const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 const TARGETS: [&str; 5] = [
     "x86_64-unknown-linux-gnu",
@@ -13,19 +9,30 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn read(relative: &str) -> String {
-    std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(relative))
-        .unwrap()
+    std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(relative),
+    )
+    .unwrap()
 }
 
 fn check(workflow: &str) -> Result<(), &'static str> {
     let (header, jobs) = workflow.split_once("\njobs:\n").ok_or("no jobs")?;
-    for required in ["  push:\n    tags: ['v*', 'c-v*']", "  workflow_dispatch:", "permissions:\n  contents: read"] {
+    for required in [
+        "  push:\n    tags: ['v*', 'c-v*']",
+        "  workflow_dispatch:",
+        "permissions:\n  contents: read",
+    ] {
         if !header.contains(required) {
             return Err("missing trigger or read permission");
         }
     }
     let (build, release) = jobs.split_once("\n  release:\n").ok_or("no release job")?;
-    let conditions: Vec<_> = release.lines().filter(|line| line.starts_with("    if:")).collect();
+    let conditions: Vec<_> = release
+        .lines()
+        .filter(|line| line.starts_with("    if:"))
+        .collect();
     if conditions != [RELEASE_GUARD] || !release.contains("    needs: build\n") {
         return Err("release must require a successful tag push build");
     }
@@ -51,7 +58,18 @@ fn check(workflow: &str) -> Result<(), &'static str> {
             return Err("missing target");
         }
     }
-    for required in ["sha256sum *.tar.gz *.zip > SHA256SUMS.txt", "sha256sum -c SHA256SUMS.txt", "gh release view", "gh release create", "gh release upload", "--clobber", "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}", "capi/Cargo.toml", "Cargo.toml", "GITHUB_REF_NAME"] {
+    for required in [
+        "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
+        "sha256sum -c SHA256SUMS.txt",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        "capi/Cargo.toml",
+        "Cargo.toml",
+        "GITHUB_REF_NAME",
+    ] {
         if !release.contains(required) {
             return Err("missing checksum, version, or release operation");
         }
@@ -64,7 +82,12 @@ fn tag_archives_and_documentation_meet_the_contract() {
     // Given the workflow and page, when checked, then all release and install requirements exist.
     assert_eq!(check(&read(".github/workflows/c-release.yml")), Ok(()));
     let page = read("docs/c-api.md");
-    for required in ["## Prebuilt archives", "https://github.com/ricemath/ricemath-padic/releases", "ricemath-padic-capi-<version>-<target>", "sha256sum -c SHA256SUMS.txt"] {
+    for required in [
+        "## Prebuilt archives",
+        "https://github.com/ricemath/ricemath-padic/releases",
+        "ricemath-padic-capi-<version>-<target>",
+        "sha256sum -c SHA256SUMS.txt",
+    ] {
         assert!(page.contains(required), "missing {required}");
     }
     for target in TARGETS {
@@ -77,11 +100,19 @@ fn manual_release_and_unpinned_actions_are_rejected() {
     // Given the valid workflow, when a guard or pin is weakened, then the check rejects it.
     let workflow = read(".github/workflows/c-release.yml");
     assert_eq!(check(&workflow), Ok(()));
-    for replacement in ["    if: github.event_name == 'workflow_dispatch'", "    if: startsWith(github.ref, 'refs/tags/v')", "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'", ""] {
+    for replacement in [
+        "    if: github.event_name == 'workflow_dispatch'",
+        "    if: startsWith(github.ref, 'refs/tags/v')",
+        "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
+        "",
+    ] {
         assert!(check(&workflow.replace(RELEASE_GUARD, replacement)).is_err());
     }
     for line in workflow.lines().filter(|line| line.contains("uses:")) {
-        let reference = line.split_whitespace().find(|word| word.contains('@')).unwrap();
+        let reference = line
+            .split_whitespace()
+            .find(|word| word.contains('@'))
+            .unwrap();
         let (action, _) = reference.rsplit_once('@').unwrap();
         assert!(check(&workflow.replace(reference, &format!("{action}@v7"))).is_err());
         assert!(check(&workflow.replace(reference, action)).is_err());
