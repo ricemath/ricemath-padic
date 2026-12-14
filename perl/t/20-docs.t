@@ -5,6 +5,7 @@ use Carp qw(croak);
 use Test2::V0;
 use File::Spec            ();
 use FindBin               ();
+use File::Temp            qw(tempfile);
 use Math::RiceMath::Padic ();
 
 sub read_text {
@@ -44,6 +45,20 @@ for my $module ( 'Math::RiceMath::Padic', @Math::RiceMath::Padic::EXPORT_OK ) {
     for my $name ( grep {length} @names ) {
         like( $doc, qr/`\Q$name\E`/msx, "$module export $name documented" );
     }
+}
+
+# Every example block followed by "Output:" and a text block runs and prints that text.
+my @pairs = $doc =~ m{```perl\n((?:(?!```).)*)```\n\nOutput:\n\n```text\n(.*?)```}gmsx;
+ok( scalar(@pairs) >= 2 * 51, 'page has an example with output for each function and the quick start' );
+while ( my ( $program, $printed ) = splice @pairs, 0, 2 ) {
+    my ( $fh, $file ) = tempfile( 'example-XXXXXX', TMPDIR => 1, UNLINK => 1 );
+    print {$fh} $program or croak "write $file: $!";
+    close $fh or croak "close $file: $!";
+    open my $pipe, '-|', $^X, "-I$root/perl/lib", $file or croak "run example: $!";
+    my $got = do { local $/ = undef; <$pipe> };
+    close $pipe or croak "example failed: $program";
+    my ($first) = split /\n/msx, $program, 1;
+    is( $got, $printed, 'page example output: ' . ( ( $program =~ m{(\w+)\(}msx )[0] // 'program' ) );
 }
 
 done_testing;
