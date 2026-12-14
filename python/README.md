@@ -102,6 +102,7 @@ print(padic.valuation(5, 250))
 ```
 
 - **Method:** Divide `n` by `p` again and again and count the divisions.
+- **See also:** the Rust method `valuation` of `Padic` is the field `val` in Python. In plain words: Reads the power of `p` that stands in front of the digits. For a zero it gives the power of the error term.
 
 ### `rational_valuation`
 

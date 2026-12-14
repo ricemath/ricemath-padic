@@ -5,21 +5,28 @@ build-backend = "maturin"
 [project]
 name = "pyrmathpadic"
 version = "0.1.1"
-description = "Exact p-adic numbers for Python: valuations, digits, Hensel lifting, roots, log, exp and Morita gamma."
+description = "Exact p-adic numbers for Python: digits, roots, logarithms and more, with a stated precision."
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
 readme = "README.md"
+keywords = ["p-adic", "number theory", "hensel lifting", "valuation", "mathematics", "exact arithmetic", "teaching"]
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Education",
     "Typing :: Typed",
 ]
 

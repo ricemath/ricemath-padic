@@ -10,6 +10,7 @@ from run import run
 
 BASE = "https://github.com/ricemath/ricemath-padic/blob/main/"
 fn = open("docs/pages/functions.md", encoding="utf-8").read()
+full = fn
 fn = fn.split("## Methods of the `Padic` type")[0]
 intro = re.search(r"## In plain words\n\n(.+?)\n\n", fn, re.DOTALL).group(1)
 
@@ -37,6 +38,9 @@ for part in re.split(r"^## ", fn, flags=re.MULTILINE)[1:]:
 def field(text, label):
     m = re.search(r"\*\*" + re.escape(label) + r"\*\*\s*(.+?)(?:\n\s*\n|\n---|\Z)", text, re.DOTALL)
     return " ".join(m.group(1).split()) if m else ""
+
+
+METHOD_VAL = field(full.split("## Methods of the `Padic` type")[1].split("### valuation")[1], "In plain words:")
 
 
 def py(text):
@@ -174,6 +178,8 @@ for head, pre, funcs in cats:
         out.append("- **Example:**\n")
         out.append(block("import pyrmathpadic as padic\n\n" + EX[n]))
         out.append(f"- **Method:** {field(text, 'Method:')}")
+        if n == "valuation":
+            out.append(f"- **See also:** the Rust method `valuation` of `Padic` is the field `val` in Python. In plain words: {METHOD_VAL}")
         out.append("")
         shown.add(n)
 assert shown == set(EX), set(EX) ^ shown
