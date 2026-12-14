@@ -361,3 +361,121 @@ crates.io package: 68 files, archive 177957 bytes
 check_fixtures: 3 files match tests/fixtures/MANIFEST
 
 == each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 17 specs, 46 functions, 46 implemented, all consistent
+
+== user pages: function sections, plain words, footer (standard-library check)
+check_pages self-test ok
+check_pages ok (46 functions)
+
+== each public function has its rustdoc sections (standard-library check)
+check_fn_docs: 54 public functions, all sections present
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.60s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.14s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-124944-8ceb38e7f8104b70b8948cef78d186af/demand-db1701113f8b4e49bc852a84a414fb50-20261214-035006/work/capi/examples/example.c.
+1449 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-124944-8ceb38e7f8104b70b8948cef78d186af/demand-db1701113f8b4e49bc852a84a414fb50-20261214-035006/work/capi/tests/smoke.c.
+3109 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.40s
+     Running unittests src/lib.rs (target/debug/build/ricemath-padic/4453042902639c9e/out/ricemath_padic-4453042902639c9e)
+
+running 12 tests
+test convert::mutant_tests::split_keeps_the_integer_sign ... ok
+test error::tests::constructors ... ok
+test modular::mutant_tests::inv_mod_reduces_large_argument_without_overflow ... ok
+test padic::tests::accessors_and_normal_form ... ok
+test modular::tests::primes ... ok
+test logexp::mutant_tests::logarithm_series_returns_a_reduced_residue ... ok
+test error::tests::errors_display ... ok
+test tests::version_is_set ... ok
+test modular::mutant_tests::pow_mod_reduces_large_base_without_overflow ... ok
+test padic::tests::new_checks_in_order ... ok
+test roots::mutant_tests::tonelli_decomposes_the_even_order ... ok
+test modular::tests::modular ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arith.rs (target/debug/build/ricemath-padic/277024d4235546ee/out/arith-277024d4235546ee)
+
+running 5 tests
+test bounds_and_prime_checks ... ok
+test extreme_powers_and_precision ... ok
+test field_identities ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/check_fn_docs.rs (target/debug/build/ricemath-padic/2b899a86e82c7d04/out/check_fn_docs-2b899a86e82c7d04)
+
+running 3 tests
+test the_crate_passes ... ok
+test complete_sections_pass ... ok
+test missing_sections_are_reported ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/convert.rs (target/debug/build/ricemath-padic/0581b51b5a03bb0a/out/convert-0581b51b5a03bb0a)
+
+running 3 tests
+test defining_relations ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-padic/8151238af53acdda/out/doc_examples-8151238af53acdda)
+
+running 12 tests
+test compute_p_adic_valuation_of_integer_factorial_binomial_block_1 ... ok
+test convert_rational_to_p_adic_digits_and_back_block_1 ... ok
+test guide_examples_match_tests ... ok
+test guide_index_covers_readme_task_groups ... ok
+test hensel_lifting_polynomial_roots_block_1 ... ok
+test p_adic_logarithm_exponential_and_morita_gamma_block_1 ... ok
+test p_adic_square_roots_and_teichmuller_block_1 ... ok
+test readme_errors ... ok
+test readme_quick_start ... ok
+test p_adic_arithmetic_with_precision_tracking_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/expansion.rs (target/debug/build/ricemath-padic/f805bc03fa2e1646/out/expansion-f805bc03fa2e1646)
+
+running 5 tests
+test zero_and_overflow ... ok
+test digit_roundtrip ... ok
+test common::common_helpers_are_used ... ok
+test rational_roundtrip ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/factorial.rs (target/debug/build/ricemath-padic/d0256f9ee718638b/out/factorial-d0256f9ee718638b)
+
+running 4 tests
+test gamma_blocks ... ok
+test common::common_helpers_are_used ... ok
+test binomial_identities ... ok
