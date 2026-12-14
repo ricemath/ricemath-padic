@@ -49,7 +49,8 @@ for my $module ( 'Math::RiceMath::Padic', @Math::RiceMath::Padic::EXPORT_OK ) {
 
 # Every example block followed by "Output:" and a text block runs and prints that text.
 my @pairs = $doc =~ m{```perl\n((?:(?!```).)*)```\n\nOutput:\n\n```text\n(.*?)```}gmsx;
-ok( scalar(@pairs) >= 2 * 51, 'page has an example with output for each function and the quick start' );
+ok( scalar(@pairs) >= 2 * 51,
+    'page has an example with output for each function and the quick start' );
 while ( my ( $program, $printed ) = splice @pairs, 0, 2 ) {
     my ( $fh, $file ) = tempfile( 'example-XXXXXX', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $program or croak "write $file: $!";
