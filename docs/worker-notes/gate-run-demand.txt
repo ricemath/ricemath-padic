@@ -379,3 +379,288 @@ ok 63 - removing setup entry eslint@9.39.5 fails and names eslint
   duration_ms: 684.674828
   type: 'test'
   ...
+# Subtest: removing setup entry prettier@3.10.2 fails and names prettier
+ok 64 - removing setup entry prettier@3.10.2 fails and names prettier
+  ---
+  duration_ms: 711.152193
+  type: 'test'
+  ...
+# Subtest: removing setup entry typescript-eslint@8.74.0 fails and names typescript-eslint
+ok 65 - removing setup entry typescript-eslint@8.74.0 fails and names typescript-eslint
+  ---
+  duration_ms: 662.753035
+  type: 'test'
+  ...
+# Subtest: removing setup entry @types/node@22.20.7 fails and names @types/node
+ok 66 - removing setup entry @types/node@22.20.7 fails and names @types/node
+  ---
+  duration_ms: 703.557038
+  type: 'test'
+  ...
+# Subtest: removing setup entry python3-venv fails and names python3-venv
+ok 67 - removing setup entry python3-venv fails and names python3-venv
+  ---
+  duration_ms: 712.346448
+  type: 'test'
+  ...
+# Subtest: removing setup entry x86_64-pc-windows-gnu fails and names x86_64-pc-windows-gnu
+ok 68 - removing setup entry x86_64-pc-windows-gnu fails and names x86_64-pc-windows-gnu
+  ---
+  duration_ms: 741.914867
+  type: 'test'
+  ...
+# Subtest: removing the pyo3 fetch fails and names its lockfile
+ok 69 - removing the pyo3 fetch fails and names its lockfile
+  ---
+  duration_ms: 645.679403
+  type: 'test'
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13063.429863
+
+== workflow actions are pinned by full commit hash
+
+== workflow action pins: no known bad pin, every uses ref is a full commit hash (standard-library check)
+check_action_pins: self-test passed
+check_action_pins: every workflow pin is a full commit hash; no known bad pin
+check_action_pins: every workflow pin is a full commit hash; no known bad pin
+
+== npm.yml: tag publish only from environment npm, manual run is a dry run (standard-library check)
+self-test: ok
+check_npm_workflow: .github/workflows/npm.yml ok
+
+== wheels.yml: py-v* trigger, publish job with trusted publishing, id-token only in publish
+wheels.yml: publish job and py-v* trigger present
+
+== release files: CITATION.cff and .zenodo.json
+
+== Python package version equals the crate version
+version: crate and Python package are 0.1.1
+
+== crates.io package: file list and size
+crates.io package: 69 files, archive 188095 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 3 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 17 specs, 46 functions, 46 implemented, all consistent
+
+== user pages: function sections, plain words, footer (standard-library check)
+check_pages self-test ok
+check_pages ok (46 functions)
+
+== each public function has its rustdoc sections (standard-library check)
+check_fn_docs: 54 public functions, all sections present
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.10s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.39s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-127032-4513dfaacef14528a4e8e07a68d89611/demand-c3783f5902264febbbbe18679153c9f4-20261214-163544/work/capi/examples/example.c.
+1449 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-127032-4513dfaacef14528a4e8e07a68d89611/demand-c3783f5902264febbbbe18679153c9f4-20261214-163544/work/capi/tests/smoke.c.
+3109 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/ricemath-padic/4453042902639c9e/out/ricemath_padic-4453042902639c9e)
+
+running 12 tests
+test convert::mutant_tests::split_keeps_the_integer_sign ... ok
+test logexp::mutant_tests::logarithm_series_returns_a_reduced_residue ... ok
+test error::tests::errors_display ... ok
+test error::tests::constructors ... ok
+test modular::mutant_tests::pow_mod_reduces_large_base_without_overflow ... ok
+test padic::tests::accessors_and_normal_form ... ok
+test modular::tests::primes ... ok
+test roots::mutant_tests::tonelli_decomposes_the_even_order ... ok
+test padic::tests::new_checks_in_order ... ok
+test modular::tests::modular ... ok
+test tests::version_is_set ... ok
+test modular::mutant_tests::inv_mod_reduces_large_argument_without_overflow ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arith.rs (target/debug/build/ricemath-padic/277024d4235546ee/out/arith-277024d4235546ee)
+
+running 5 tests
+test bounds_and_prime_checks ... ok
+test extreme_powers_and_precision ... ok
+test field_identities ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/check_fn_docs.rs (target/debug/build/ricemath-padic/2b899a86e82c7d04/out/check_fn_docs-2b899a86e82c7d04)
+
+running 3 tests
+test missing_sections_are_reported ... ok
+test the_crate_passes ... ok
+test complete_sections_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/convert.rs (target/debug/build/ricemath-padic/0581b51b5a03bb0a/out/convert-0581b51b5a03bb0a)
+
+running 3 tests
+test defining_relations ... ok
+test replay ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-padic/8151238af53acdda/out/doc_examples-8151238af53acdda)
+
+running 59 tests
+test p_adic_logarithm_exponential_and_morita_gamma_block_1 ... ok
+test hensel_lifting_polynomial_roots_block_1 ... ok
+test p_adic_square_roots_and_teichmuller_block_1 ... ok
+test guide_examples_match_tests ... ok
+test readme_errors ... ok
+test guide_index_covers_readme_task_groups ... ok
+test p_adic_arithmetic_with_precision_tracking_block_1 ... ok
+test readme_function_example_add ... ok
+test readme_function_example_digits ... ok
+test compute_p_adic_valuation_of_integer_factorial_binomial_block_1 ... ok
+test readme_function_example_binomial_padic ... ok
+test readme_function_example_binomial_valuation ... ok
+test readme_function_example_div ... ok
+test convert_rational_to_p_adic_digits_and_back_block_1 ... ok
+test readme_function_example_exp ... ok
+test readme_function_example_factorial_unit ... ok
+test readme_function_example_from_integer ... ok
+test readme_function_example_from_digits ... ok
+test readme_function_example_factorial_valuation ... ok
+test readme_function_example_factorial_padic ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_function_example_form_discriminant ... ok
+test readme_function_example_hasse_invariant ... ok
+test readme_function_example_from_rational ... ok
+test readme_function_example_hensel_lift ... ok
+test readme_function_example_hilbert_symbol ... ok
+test readme_function_example_inverse ... ok
+test readme_function_example_hensel_lift_general ... ok
+test readme_function_example_is_square ... ok
+test readme_function_example_log ... ok
+test readme_function_example_is_isotropic ... ok
+test readme_function_example_mahler_values ... ok
+test readme_function_example_is_nth_power ... ok
+test readme_function_example_mahler_coefficients ... ok
+test readme_function_example_morita_gamma ... ok
+test readme_function_example_mul ... ok
+test readme_function_example_neg ... ok
+test readme_function_example_newton_polygon ... ok
+test readme_function_example_nth_root ... ok
+test readme_function_example_principal_root ... ok
+test readme_function_example_nth_root_count ... ok
+test readme_function_example_pow ... ok
+test readme_function_example_padic_abs ... ok
+test readme_function_example_principal_unit ... ok
+test readme_function_example_root_valuations ... ok
+test readme_function_example_rational_valuation ... ok
+test readme_function_example_roots_in_zp ... ok
+test readme_function_example_sqrt ... ok
+test readme_function_example_roots_mod_p ... ok
+test readme_function_example_square_class ... ok
+test readme_function_example_simple_roots ... ok
+test readme_function_example_teichmuller ... ok
+test readme_function_example_sub ... ok
+test readme_function_example_to_rational ... ok
+test readme_function_example_unit_power ... ok
+test readme_quick_start ... ok
+test readme_function_example_valuation ... ok
+test readme_has_one_example_per_function ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/expansion.rs (target/debug/build/ricemath-padic/f805bc03fa2e1646/out/expansion-f805bc03fa2e1646)
+
+running 5 tests
+test digit_roundtrip ... ok
+test zero_and_overflow ... ok
+test replay ... ok
+test rational_roundtrip ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/factorial.rs (target/debug/build/ricemath-padic/d0256f9ee718638b/out/factorial-d0256f9ee718638b)
+
+running 4 tests
+test gamma_blocks ... ok
+test common::common_helpers_are_used ... ok
+test binomial_identities ... ok
+test replay_factorial ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.71s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-padic/0c45384f16dc5e26/out/fixtures-0c45384f16dc5e26)
+
+running 3 tests
+test hard_cases_have_rows ... ok
+test common::common_helpers_are_used ... ok
+test every_function_has_rows_and_valid_fields ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/gamma.rs (target/debug/build/ricemath-padic/a520f2c70269201b/out/gamma-a520f2c70269201b)
+
+running 5 tests
+test precision_and_input_boundaries ... ok
+test endpoints_and_reflection ... ok
+test functional_equation ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/gate_versions.rs (target/debug/build/ricemath-padic/18ba94373dc1e4e2/out/gate_versions-18ba94373dc1e4e2)
+
+running 2 tests
+test different_python_version_fails ... ok
+test equal_versions_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/general_hensel.rs (target/debug/build/ricemath-padic/d23314568735948b/out/general_hensel-d23314568735948b)
+
+running 3 tests
+test simple_lifts_agree_and_precision_truncates ... ok
+test replay_general_hensel ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/hensel.rs (target/debug/build/ricemath-padic/c8f035d8fdabbd6c/out/hensel-c8f035d8fdabbd6c)
+
+running 6 tests
+test polynomial_roots_and_precision ... ok
+test unity_and_rejections ... ok
+test common::common_helpers_are_used ... ok
+test replay_lifts ... ok
