@@ -3,6 +3,7 @@ with Interfaces;
 --  p-adic arithmetic with exact results.
 --  Port of the Rust crate ricemath-padic.
 --  Errors are values, not exceptions.
+
 package Ricemath_Padic
   with SPARK_Mode => On, Pure
 is
@@ -30,7 +31,9 @@ is
    --  Ok is no error. The other kinds are the variants of the Rust Error.
 
    type Error
-     (Kind : Status_Kind; Name_Length : Natural; Reason_Length : Natural)
+     (Kind          : Status_Kind;
+      Name_Length   : Natural;
+      Reason_Length : Natural)
    is record
       Name   : String (1 .. Name_Length);
       Reason : String (1 .. Reason_Length);
@@ -41,8 +44,7 @@ is
 
    function Invalid (Name : String; Reason : String) return Error
    is (Invalid_Input, Name'Length, Reason'Length, Name, Reason)
-   with
-     Pre => Name'First = 1 and then Reason'First = 1;
+   with Pre => Name'First = 1 and then Reason'First = 1;
    --  The error Invalid_Input of the argument Name.
 
    function No_Value_Error (Reason : String) return Error
@@ -52,9 +54,9 @@ is
 
    function Error_Text (E : Error) return String
    is (case E.Kind is
-         when Ok => "",
+         when Ok            => "",
          when Invalid_Input => "invalid input " & E.Name & ": " & E.Reason,
-         when No_Value => "no value: " & E.Reason)
+         when No_Value      => "no value: " & E.Reason)
    with Post => Error_Text'Result'First = 1;
    --  The Rust Display text of the error.
 
