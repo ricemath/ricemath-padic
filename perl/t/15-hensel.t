@@ -2,7 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp    qw(croak);
+use Carp       qw(croak);
 use FindBin    ();
 use File::Spec ();
 use lib "$FindBin::Bin/lib";
@@ -54,7 +54,9 @@ sub check_row {
     }
     return;
 }
-for my $r ( @{ Fixture::read_rows(File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' )) } ) {
+for my $r (
+    @{ Fixture::read_rows( File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' ) ) } )
+{
     my $f = $r->{function};
     next if $f ne 'roots_mod_p' && $f ne 'hensel_lift' && $f ne 'simple_roots';
     my @a = Fixture::fields( $r->{args} );
@@ -63,7 +65,8 @@ for my $r ( @{ Fixture::read_rows(File::Spec->catfile( $FindBin::Bin, 'fixtures'
 
 sub replay_data {
     my ($file) = @_;
-    open my $fh, '<', File::Spec->catfile( $FindBin::Bin, 'fixtures', "$file.tsv" ) or croak "$file: $!";
+    open my $fh, '<', File::Spec->catfile( $FindBin::Bin, 'fixtures', "$file.tsv" )
+        or croak "$file: $!";
     my @lines = <$fh>;
     close $fh or croak "close: $!";
     for my $line (@lines) {
