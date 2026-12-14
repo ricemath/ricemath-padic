@@ -13,3 +13,4 @@ Start: fix gate failure (perlcritic ProhibitComplexRegexes line 36 in some perl 
 - 2026-12-14T18:25:24Z launcher: no commit for 60 s; 846 s elapsed. Files changed so far: docs/worker-notes/demand-e4bc0f8da37142dd8b3ab47912bfb737.md, perl/t/00-dist.t, wasm/js/README.md, wasm/tests/readme.mjs.
 - 2026-12-14T18:26:24Z launcher: no commit for 60 s; 907 s elapsed. Files changed so far: docs/worker-notes/demand-e4bc0f8da37142dd8b3ab47912bfb737.md, perl/t/00-dist.t, wasm/js/README.md, wasm/tests/readme.mjs.
 - 2026-12-14T18:27:25Z launcher: no commit for 60 s; 967 s elapsed. Files changed so far: docs/worker-notes/demand-e4bc0f8da37142dd8b3ab47912bfb737.md, perl/t/00-dist.t, wasm/js/README.md, wasm/tests/readme.mjs.
+- 2026-12-14T18:28:56Z launcher: no commit for 60 s; 1058 s elapsed. Files changed so far: docs/worker-notes/demand-e4bc0f8da37142dd8b3ab47912bfb737.md, perl/t/00-dist.t, perl/t/12-padic.t, wasm/js/README.md, wasm/tests/readme.mjs.
