@@ -2022,3 +2022,8 @@ Excel steps: 48 seconds
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-124944-8ceb38e7f8104b70b8948cef78d186af/demand-db1701113f8b4e49bc852a84a414fb50-20261214-035006/work/excel-xll/tests/harness.c.
 162808 warnings generated.
 [3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-124944-8ceb38e7f8104b70b8948cef78d186af/demand-db1701113f8b4e49bc852a84a414fb50-20261214-035006/work/excel-xll/tests/docs.c.
+243738 warnings generated.
+Suppressed 243739 warnings (243738 in non-user code, 1 NOLINT).
+Use -header-filter=.* to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.
+
+== XLL: UDF harness under wine
