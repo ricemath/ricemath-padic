@@ -1,3 +1,4 @@
+with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Interfaces;
 with Ricemath_Padic;
