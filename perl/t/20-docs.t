@@ -53,12 +53,12 @@ ok( scalar(@pairs) >= 2 * 51, 'page has an example with output for each function
 while ( my ( $program, $printed ) = splice @pairs, 0, 2 ) {
     my ( $fh, $file ) = tempfile( 'example-XXXXXX', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $program or croak "write $file: $!";
-    close $fh or croak "close $file: $!";
+    close $fh            or croak "close $file: $!";
     open my $pipe, '-|', $^X, "-I$root/perl/lib", $file or croak "run example: $!";
     my $got = do { local $/ = undef; <$pipe> };
     close $pipe or croak "example failed: $program";
-    my ($first) = split /\n/msx, $program, 1;
-    is( $got, $printed, 'page example output: ' . ( ( $program =~ m{(\w+)\(}msx )[0] // 'program' ) );
+    is( $got, $printed,
+        'page example output: ' . ( ( $program =~ m{(\w+)\(}msx )[0] // 'program' ) );
 }
 
 done_testing;
