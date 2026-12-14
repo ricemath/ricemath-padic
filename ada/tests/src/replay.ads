@@ -17,17 +17,14 @@ package Replay is
             Error_Name  : Ada.Strings.Unbounded.Unbounded_String;
       end case;
    end record;
-
    type Function_Under_Test is access function
      (P : Interfaces.Unsigned_64; Args : String_Vectors.Vector) return Outcome;
-
    type Report is record
       Rows       : Natural := 0;
       Error_Rows : Natural := 0;
       X_Rows     : Natural := 0;
       Failures   : String_Vectors.Vector;
    end record;
-
    function Fields (Text : String) return String_Vectors.Vector;
    --  The fields of a ';' list. "-" is the empty list.
 
