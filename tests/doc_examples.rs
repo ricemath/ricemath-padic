@@ -300,12 +300,12 @@ fn readme_function_example_add() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "add",
-        r##"use ricemath_padic::{add, from_integer};
+        r#"use ricemath_padic::{add, from_integer};
 
 let a = from_integer(5, 7, 4).unwrap();
 let b = from_integer(5, 3, 4).unwrap();
 let y = add(&a, &b).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -320,12 +320,12 @@ fn readme_function_example_div() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "div",
-        r##"use ricemath_padic::{div, from_integer};
+        r#"use ricemath_padic::{div, from_integer};
 
 let a = from_integer(5, 7, 4).unwrap();
 let b = from_integer(5, 3, 4).unwrap();
 let y = div(&a, &b).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -339,11 +339,11 @@ fn readme_function_example_inverse() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "inverse",
-        r##"use ricemath_padic::{from_integer, inverse};
+        r#"use ricemath_padic::{from_integer, inverse};
 
 let a = from_integer(5, 7, 4).unwrap();
 let y = inverse(&a).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -358,12 +358,12 @@ fn readme_function_example_mul() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "mul",
-        r##"use ricemath_padic::{from_integer, mul};
+        r#"use ricemath_padic::{from_integer, mul};
 
 let a = from_integer(5, 7, 4).unwrap();
 let b = from_integer(5, 3, 4).unwrap();
 let y = mul(&a, &b).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -377,11 +377,11 @@ fn readme_function_example_neg() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "neg",
-        r##"use ricemath_padic::{from_integer, neg};
+        r#"use ricemath_padic::{from_integer, neg};
 
 let a = from_integer(5, 7, 4).unwrap();
 let y = neg(&a);
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -395,11 +395,11 @@ fn readme_function_example_pow() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "pow",
-        r##"use ricemath_padic::{from_integer, pow};
+        r#"use ricemath_padic::{from_integer, pow};
 
 let a = from_integer(5, 7, 4).unwrap();
 let y = pow(&a, 3).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -414,12 +414,12 @@ fn readme_function_example_sub() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "sub",
-        r##"use ricemath_padic::{from_integer, sub};
+        r#"use ricemath_padic::{from_integer, sub};
 
 let a = from_integer(5, 7, 4).unwrap();
 let b = from_integer(5, 3, 4).unwrap();
 let y = sub(&a, &b).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -432,10 +432,10 @@ fn readme_function_example_from_integer() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "from_integer",
-        r##"use ricemath_padic::{from_integer};
+        r#"use ricemath_padic::{from_integer};
 
 let y = from_integer(5, 250, 6).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -448,10 +448,10 @@ fn readme_function_example_from_rational() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "from_rational",
-        r##"use ricemath_padic::{from_rational};
+        r#"use ricemath_padic::{from_rational};
 
 let y = from_rational(5, 1, 3, 4).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -466,12 +466,12 @@ fn readme_function_example_digits() {
     let shown = format!("{:?}", &out[..n]);
     readme_example(
         "digits",
-        r##"use ricemath_padic::{digits, from_rational};
+        r#"use ricemath_padic::{digits, from_rational};
 
 let x = from_rational(5, 1, 3, 4).unwrap();
 let mut out = [0u64; 62];
 let n = digits(&x, &mut out).unwrap();
-println!("{:?}", &out[..n]);"##,
+println!("{:?}", &out[..n]);"#,
         &shown,
     );
 }
@@ -484,10 +484,10 @@ fn readme_function_example_from_digits() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "from_digits",
-        r##"use ricemath_padic::{from_digits};
+        r#"use ricemath_padic::{from_digits};
 
 let y = from_digits(5, 0, &[2, 3, 1, 3]).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -509,13 +509,13 @@ fn readme_function_example_mahler_coefficients() {
     );
     readme_example(
         "mahler_coefficients",
-        r##"use ricemath_padic::{Padic, from_integer, mahler_coefficients};
+        r#"use ricemath_padic::{Padic, from_integer, mahler_coefficients};
 
 let zero = Padic::zero(5, 4).unwrap();
 let values = [0, 1, 4, 9].map(|i| from_integer(5, i, 4).unwrap());
 let mut out = [zero; 4];
 let n = mahler_coefficients(&values, &mut out).unwrap();
-println!("{:?}", out[..n].iter().map(|c| (c.valuation(), c.unit(), c.precision())).collect::<Vec<_>>());"##,
+println!("{:?}", out[..n].iter().map(|c| (c.valuation(), c.unit(), c.precision())).collect::<Vec<_>>());"#,
         &shown,
     );
 }
@@ -537,13 +537,13 @@ fn readme_function_example_mahler_values() {
     );
     readme_example(
         "mahler_values",
-        r##"use ricemath_padic::{Padic, from_integer, mahler_values};
+        r#"use ricemath_padic::{Padic, from_integer, mahler_values};
 
 let zero = Padic::zero(5, 4).unwrap();
 let coeffs = [0, 1, 2, 0].map(|i| from_integer(5, i, 4).unwrap());
 let mut out = [zero; 4];
 let n = mahler_values(&coeffs, &mut out).unwrap();
-println!("{:?}", out[..n].iter().map(|c| (c.valuation(), c.unit(), c.precision())).collect::<Vec<_>>());"##,
+println!("{:?}", out[..n].iter().map(|c| (c.valuation(), c.unit(), c.precision())).collect::<Vec<_>>());"#,
         &shown,
     );
 }
@@ -556,10 +556,10 @@ fn readme_function_example_to_rational() {
     let shown = format!("{:?}", to_rational(&x));
     readme_example(
         "to_rational",
-        r##"use ricemath_padic::{from_rational, to_rational};
+        r#"use ricemath_padic::{from_rational, to_rational};
 
 let x = from_rational(5, 1, 3, 4).unwrap();
-println!("{:?}", to_rational(&x));"##,
+println!("{:?}", to_rational(&x));"#,
         &shown,
     );
 }
@@ -572,10 +572,10 @@ fn readme_function_example_binomial_padic() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "binomial_padic",
-        r##"use ricemath_padic::{binomial_padic};
+        r#"use ricemath_padic::{binomial_padic};
 
 let y = binomial_padic(5, 10, 5, 4).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -588,10 +588,10 @@ fn readme_function_example_factorial_padic() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "factorial_padic",
-        r##"use ricemath_padic::{factorial_padic};
+        r#"use ricemath_padic::{factorial_padic};
 
 let y = factorial_padic(5, 10, 4).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -604,10 +604,10 @@ fn readme_function_example_factorial_unit() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "factorial_unit",
-        r##"use ricemath_padic::{factorial_unit};
+        r#"use ricemath_padic::{factorial_unit};
 
 let y = factorial_unit(5, 10, 4).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -621,11 +621,11 @@ fn readme_function_example_morita_gamma() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "morita_gamma",
-        r##"use ricemath_padic::{from_integer, morita_gamma};
+        r#"use ricemath_padic::{from_integer, morita_gamma};
 
 let x = from_integer(5, 3, 4).unwrap();
 let y = morita_gamma(&x).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -638,10 +638,10 @@ fn readme_function_example_hensel_lift() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "hensel_lift",
-        r##"use ricemath_padic::{hensel_lift};
+        r#"use ricemath_padic::{hensel_lift};
 
 let y = hensel_lift(5, &[-6, 0, 1], 1, 4).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -654,10 +654,10 @@ fn readme_function_example_hensel_lift_general() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "hensel_lift_general",
-        r##"use ricemath_padic::{hensel_lift_general};
+        r#"use ricemath_padic::{hensel_lift_general};
 
 let y = hensel_lift_general(5, &[-6, 0, 1], 1, 1, 4).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -671,11 +671,11 @@ fn readme_function_example_newton_polygon() {
     let shown = format!("{:?}", &out[..n]);
     readme_example(
         "newton_polygon",
-        r##"use ricemath_padic::{newton_polygon};
+        r#"use ricemath_padic::{newton_polygon};
 
 let mut out = [(0u32, 0u32); 3];
 let n = newton_polygon(5, &[5, 0, 1], &mut out).unwrap(); // x^2 + 5
-println!("{:?}", &out[..n]);"##,
+println!("{:?}", &out[..n]);"#,
         &shown,
     );
 }
@@ -689,11 +689,11 @@ fn readme_function_example_root_valuations() {
     let shown = format!("{:?}", &out[..n]);
     readme_example(
         "root_valuations",
-        r##"use ricemath_padic::{root_valuations};
+        r#"use ricemath_padic::{root_valuations};
 
 let mut out = [(0i64, 0u64, 0u32); 3];
 let n = root_valuations(5, &[5, 0, 1], &mut out).unwrap(); // x^2 + 5
-println!("{:?}", &out[..n]);"##,
+println!("{:?}", &out[..n]);"#,
         &shown,
     );
 }
@@ -714,12 +714,12 @@ fn readme_function_example_roots_in_zp() {
     );
     readme_example(
         "roots_in_zp",
-        r##"use ricemath_padic::{Padic, roots_in_zp};
+        r#"use ricemath_padic::{Padic, roots_in_zp};
 
 let zero = Padic::zero(5, 4).unwrap();
 let mut out = [zero; 2];
 let n = roots_in_zp(5, &[-6, 0, 1], 4, &mut out).unwrap(); // x^2 - 6
-println!("{:?}", out[..n].iter().map(|c| (c.valuation(), c.unit(), c.precision())).collect::<Vec<_>>());"##,
+println!("{:?}", out[..n].iter().map(|c| (c.valuation(), c.unit(), c.precision())).collect::<Vec<_>>());"#,
         &shown,
     );
 }
@@ -733,11 +733,11 @@ fn readme_function_example_roots_mod_p() {
     let shown = format!("{:?}", &out[..n]);
     readme_example(
         "roots_mod_p",
-        r##"use ricemath_padic::{roots_mod_p};
+        r#"use ricemath_padic::{roots_mod_p};
 
 let mut out = [0u64; 2];
 let n = roots_mod_p(5, &[-1, 0, 1], &mut out).unwrap(); // x^2 - 1
-println!("{:?}", &out[..n]);"##,
+println!("{:?}", &out[..n]);"#,
         &shown,
     );
 }
@@ -758,12 +758,12 @@ fn readme_function_example_simple_roots() {
     );
     readme_example(
         "simple_roots",
-        r##"use ricemath_padic::{Padic, simple_roots};
+        r#"use ricemath_padic::{Padic, simple_roots};
 
 let zero = Padic::zero(5, 4).unwrap();
 let mut out = [zero; 2];
 let n = simple_roots(5, &[-6, 0, 1], 4, &mut out).unwrap(); // x^2 - 6
-println!("{:?}", out[..n].iter().map(|c| (c.valuation(), c.unit(), c.precision())).collect::<Vec<_>>());"##,
+println!("{:?}", out[..n].iter().map(|c| (c.valuation(), c.unit(), c.precision())).collect::<Vec<_>>());"#,
         &shown,
     );
 }
@@ -777,11 +777,11 @@ fn readme_function_example_exp() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "exp",
-        r##"use ricemath_padic::{exp, from_integer};
+        r#"use ricemath_padic::{exp, from_integer};
 
 let x = from_integer(5, 5, 4).unwrap();
 let y = exp(&x).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -794,10 +794,10 @@ fn readme_function_example_is_nth_power() {
     let shown = format!("{:?}", is_nth_power(&x, 2));
     readme_example(
         "is_nth_power",
-        r##"use ricemath_padic::{from_integer, is_nth_power};
+        r#"use ricemath_padic::{from_integer, is_nth_power};
 
 let x = from_integer(5, 6, 4).unwrap();
-println!("{:?}", is_nth_power(&x, 2));"##,
+println!("{:?}", is_nth_power(&x, 2));"#,
         &shown,
     );
 }
@@ -811,11 +811,11 @@ fn readme_function_example_log() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "log",
-        r##"use ricemath_padic::{from_integer, log};
+        r#"use ricemath_padic::{from_integer, log};
 
 let x = from_integer(5, 6, 4).unwrap();
 let y = log(&x).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -829,11 +829,11 @@ fn readme_function_example_nth_root() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "nth_root",
-        r##"use ricemath_padic::{from_integer, nth_root};
+        r#"use ricemath_padic::{from_integer, nth_root};
 
 let x = from_integer(5, 6, 4).unwrap();
 let y = nth_root(&x, 2).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -845,9 +845,9 @@ fn readme_function_example_nth_root_count() {
     let shown = format!("{:?}", nth_root_count(5, 2));
     readme_example(
         "nth_root_count",
-        r##"use ricemath_padic::{nth_root_count};
+        r#"use ricemath_padic::{nth_root_count};
 
-println!("{:?}", nth_root_count(5, 2));"##,
+println!("{:?}", nth_root_count(5, 2));"#,
         &shown,
     );
 }
@@ -861,11 +861,11 @@ fn readme_function_example_principal_root() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "principal_root",
-        r##"use ricemath_padic::{from_integer, principal_root};
+        r#"use ricemath_padic::{from_integer, principal_root};
 
 let x = from_integer(5, 6, 4).unwrap();
 let y = principal_root(&x, 3).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -879,11 +879,11 @@ fn readme_function_example_principal_unit() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "principal_unit",
-        r##"use ricemath_padic::{from_integer, principal_unit};
+        r#"use ricemath_padic::{from_integer, principal_unit};
 
 let x = from_integer(5, 7, 4).unwrap();
 let y = principal_unit(&x).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -898,12 +898,12 @@ fn readme_function_example_unit_power() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "unit_power",
-        r##"use ricemath_padic::{from_integer, unit_power};
+        r#"use ricemath_padic::{from_integer, unit_power};
 
 let x = from_integer(5, 6, 4).unwrap();
 let a = from_integer(5, 3, 4).unwrap();
 let y = unit_power(&x, &a).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -917,11 +917,11 @@ fn readme_function_example_form_discriminant() {
     let shown = format!("{:?}", form_discriminant(&[a, b]));
     readme_example(
         "form_discriminant",
-        r##"use ricemath_padic::{form_discriminant, from_integer};
+        r#"use ricemath_padic::{form_discriminant, from_integer};
 
 let a = from_integer(5, 2, 4).unwrap();
 let b = from_integer(5, 5, 4).unwrap();
-println!("{:?}", form_discriminant(&[a, b]));"##,
+println!("{:?}", form_discriminant(&[a, b]));"#,
         &shown,
     );
 }
@@ -935,11 +935,11 @@ fn readme_function_example_hasse_invariant() {
     let shown = format!("{:?}", hasse_invariant(&[a, b]));
     readme_example(
         "hasse_invariant",
-        r##"use ricemath_padic::{from_integer, hasse_invariant};
+        r#"use ricemath_padic::{from_integer, hasse_invariant};
 
 let a = from_integer(5, 2, 4).unwrap();
 let b = from_integer(5, 5, 4).unwrap();
-println!("{:?}", hasse_invariant(&[a, b]));"##,
+println!("{:?}", hasse_invariant(&[a, b]));"#,
         &shown,
     );
 }
@@ -953,11 +953,11 @@ fn readme_function_example_hilbert_symbol() {
     let shown = format!("{:?}", hilbert_symbol(&a, &b));
     readme_example(
         "hilbert_symbol",
-        r##"use ricemath_padic::{from_integer, hilbert_symbol};
+        r#"use ricemath_padic::{from_integer, hilbert_symbol};
 
 let a = from_integer(5, 2, 4).unwrap();
 let b = from_integer(5, 5, 4).unwrap();
-println!("{:?}", hilbert_symbol(&a, &b));"##,
+println!("{:?}", hilbert_symbol(&a, &b));"#,
         &shown,
     );
 }
@@ -971,11 +971,11 @@ fn readme_function_example_is_isotropic() {
     let shown = format!("{:?}", is_isotropic(&[a, b]));
     readme_example(
         "is_isotropic",
-        r##"use ricemath_padic::{from_integer, is_isotropic};
+        r#"use ricemath_padic::{from_integer, is_isotropic};
 
 let a = from_integer(5, 1, 4).unwrap();
 let b = from_integer(5, -1, 4).unwrap();
-println!("{:?}", is_isotropic(&[a, b]));"##,
+println!("{:?}", is_isotropic(&[a, b]));"#,
         &shown,
     );
 }
@@ -988,10 +988,10 @@ fn readme_function_example_is_square() {
     let shown = format!("{:?}", is_square(&x));
     readme_example(
         "is_square",
-        r##"use ricemath_padic::{from_integer, is_square};
+        r#"use ricemath_padic::{from_integer, is_square};
 
 let x = from_integer(5, 6, 4).unwrap();
-println!("{:?}", is_square(&x));"##,
+println!("{:?}", is_square(&x));"#,
         &shown,
     );
 }
@@ -1005,11 +1005,11 @@ fn readme_function_example_sqrt() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "sqrt",
-        r##"use ricemath_padic::{from_integer, sqrt};
+        r#"use ricemath_padic::{from_integer, sqrt};
 
 let x = from_integer(5, 6, 4).unwrap();
 let y = sqrt(&x).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -1022,10 +1022,10 @@ fn readme_function_example_square_class() {
     let shown = format!("{:?}", square_class(&a));
     readme_example(
         "square_class",
-        r##"use ricemath_padic::{from_integer, square_class};
+        r#"use ricemath_padic::{from_integer, square_class};
 
 let a = from_integer(5, 10, 4).unwrap();
-println!("{:?}", square_class(&a));"##,
+println!("{:?}", square_class(&a));"#,
         &shown,
     );
 }
@@ -1038,10 +1038,10 @@ fn readme_function_example_teichmuller() {
     let shown = format!("{:?}", (y.valuation(), y.unit(), y.precision()));
     readme_example(
         "teichmuller",
-        r##"use ricemath_padic::{teichmuller};
+        r#"use ricemath_padic::{teichmuller};
 
 let y = teichmuller(5, 2, 4).unwrap();
-println!("{:?}", (y.valuation(), y.unit(), y.precision()));"##,
+println!("{:?}", (y.valuation(), y.unit(), y.precision()));"#,
         &shown,
     );
 }
@@ -1053,9 +1053,9 @@ fn readme_function_example_binomial_valuation() {
     let shown = format!("{:?}", binomial_valuation(5, 10, 5));
     readme_example(
         "binomial_valuation",
-        r##"use ricemath_padic::{binomial_valuation};
+        r#"use ricemath_padic::{binomial_valuation};
 
-println!("{:?}", binomial_valuation(5, 10, 5));"##,
+println!("{:?}", binomial_valuation(5, 10, 5));"#,
         &shown,
     );
 }
@@ -1067,9 +1067,9 @@ fn readme_function_example_factorial_valuation() {
     let shown = format!("{:?}", factorial_valuation(5, 100));
     readme_example(
         "factorial_valuation",
-        r##"use ricemath_padic::{factorial_valuation};
+        r#"use ricemath_padic::{factorial_valuation};
 
-println!("{:?}", factorial_valuation(5, 100));"##,
+println!("{:?}", factorial_valuation(5, 100));"#,
         &shown,
     );
 }
@@ -1081,9 +1081,9 @@ fn readme_function_example_padic_abs() {
     let shown = format!("{:?}", padic_abs(5, 1, 25));
     readme_example(
         "padic_abs",
-        r##"use ricemath_padic::{padic_abs};
+        r#"use ricemath_padic::{padic_abs};
 
-println!("{:?}", padic_abs(5, 1, 25));"##,
+println!("{:?}", padic_abs(5, 1, 25));"#,
         &shown,
     );
 }
@@ -1095,9 +1095,9 @@ fn readme_function_example_rational_valuation() {
     let shown = format!("{:?}", rational_valuation(5, 1, 25));
     readme_example(
         "rational_valuation",
-        r##"use ricemath_padic::{rational_valuation};
+        r#"use ricemath_padic::{rational_valuation};
 
-println!("{:?}", rational_valuation(5, 1, 25));"##,
+println!("{:?}", rational_valuation(5, 1, 25));"#,
         &shown,
     );
 }
@@ -1109,9 +1109,9 @@ fn readme_function_example_valuation() {
     let shown = format!("{:?}", valuation(5, 250));
     readme_example(
         "valuation",
-        r##"use ricemath_padic::{valuation};
+        r#"use ricemath_padic::{valuation};
 
-println!("{:?}", valuation(5, 250));"##,
+println!("{:?}", valuation(5, 250));"#,
         &shown,
     );
 }
