@@ -47,7 +47,10 @@ for my $command (
     diag @output if !$success;
 }
 my @archives = glob 'Math-RiceMath-Padic-*.tar.gz';
-is( \@archives, ['Math-RiceMath-Padic-v0.1.1.tar.gz'], 'one distribution tarball v0.1.1 produced outside the source tree' );
+is( \@archives,
+    ['Math-RiceMath-Padic-v0.1.1.tar.gz'],
+    'one distribution tarball v0.1.1 produced outside the source tree'
+);
 my $archive = Archive::Tar->new;
 if ( $archive->read( $archives[0], 1 ) ) {
     my %packed = map { $_ => 1 } $archive->list_files;
