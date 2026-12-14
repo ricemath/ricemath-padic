@@ -3,11 +3,8 @@ with Fixture_Reader;
 with Interfaces;
 with Ricemath_Padic;
 
---  The replay helper. It has the rules of tests/common/mod.rs: for each row
---  of one function, an error row checks the error kind and the input name,
---  and a value row checks that the result fields equal the fields of
---  column o (and of column x where it is not "-"). The check is equality of
---  text, because every result is exact.
+--  The replay rules of tests/common/mod.rs: an error row checks the error
+--  kind and name; a value row checks the text of column o (and x if set).
 
 package Replay is
 
@@ -38,7 +35,6 @@ package Replay is
 
    function Run
      (T : Table; Name : String; F : Function_Under_Test) return Report;
-   --  Replays every row of the function Name. A row of other functions is
-   --  skipped. No rows of Name is a failure in Failures.
+   --  Replays the rows of function Name. No rows is a failure.
 
 end Replay;

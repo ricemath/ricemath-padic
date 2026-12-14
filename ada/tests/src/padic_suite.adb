@@ -109,9 +109,7 @@ package body Padic_Suite is
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            if Line'Length = 0 or else Line (Line'First) /= '#' then
-               Count := Count + 1;
-            end if;
+            Count := Count + Boolean'Pos (Line = "" or else Line (1) /= '#');
          end;
       end loop;
       Ada.Text_IO.Close (File);
@@ -130,14 +128,12 @@ package body Padic_Suite is
 
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Good : constant Fixture_Reader.Table :=
-        Fixture_Reader.Parse ("a" & HT & "b" & LF & HT & "x", "t");
       Bad  : constant Fixture_Reader.Table :=
         Fixture_Reader.Parse
           ("# c" & LF & "a" & HT & "b" & LF & "1" & HT & "2" & LF & "3" & LF,
            "t.tsv");
    begin
-      Assert (False, "bad row accepted" & Good.Rows (0) (0) & Bad.Rows.Length'Image);
+      Assert (False, "bad row accepted" & Bad.Rows.Length'Image);
    exception
       when E : Fixture_Reader.Fixture_Error =>
          Assert

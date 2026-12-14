@@ -7,18 +7,6 @@ package body Replay is
    function Fields (Text : String) return String_Vectors.Vector
    is (if Text = "-" then String_Vectors.Empty_Vector else Split (Text, ';'));
 
-   function Join (V : String_Vectors.Vector) return String is
-      Result : Unbounded_String;
-   begin
-      for I in 0 .. Integer (V.Length) - 1 loop
-         if I > 0 then
-            Append (Result, ";");
-         end if;
-         Append (Result, V (I));
-      end loop;
-      return To_String (Result);
-   end Join;
-
    function Error_Ok (Want : String; Got : Outcome) return Boolean is
       Prefix : constant String := "InvalidInput:";
    begin
@@ -38,19 +26,23 @@ package body Replay is
      (T : Table; Name : String; F : Function_Under_Test) return Report
    is
       Result : Report;
-      CF     : constant Integer := Col (T, "function");
-      CC     : constant Integer := Col (T, "case");
-      CP     : constant Integer := Col (T, "p");
-      CA     : constant Integer := Col (T, "args");
-      CE     : constant Integer := Col (T, "error");
-      CO     : constant Integer := Col (T, "o");
-      CX     : constant Integer := Col (T, "x");
+
+      function C (Column : String) return Natural is
+      begin
+         return Natural (Fixture_Reader.Col (T, Column));
+      exception
+         when Constraint_Error =>
+            raise Fixture_Error with "exact.tsv: missing column " & Column;
+      end C;
+
+      CF : constant Natural := C ("function");
+      CC : constant Natural := C ("case");
+      CP : constant Natural := C ("p");
+      CA : constant Natural := C ("args");
+      CE : constant Natural := C ("error");
+      CO : constant Natural := C ("o");
+      CX : constant Natural := C ("x");
    begin
-      if Integer'Min (CF, Integer'Min (CC, Integer'Min (CP, CA))) < 0
-        or else Integer'Min (CE, Integer'Min (CO, CX)) < 0
-      then
-         raise Fixture_Error with "exact.tsv: missing column";
-      end if;
       for R of T.Rows loop
          if R (CF) = Name then
             Result.Rows := Result.Rows + 1;
@@ -64,8 +56,7 @@ package body Replay is
                begin
                   if not String_Vectors."=" (Got.Fields, Fields (Want)) then
                      Result.Failures.Append
-                       (At_Row & ": route " & Route & ": got "
-                        & Join (Got.Fields) & ", want " & Want);
+                       (At_Row & ": route " & Route & ": want " & Want);
                   end if;
                end Check;
             begin

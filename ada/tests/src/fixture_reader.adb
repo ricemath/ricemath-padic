@@ -115,13 +115,13 @@ package body Fixture_Reader is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Field);
    begin
       if Field = "-" then
-         return (Kind => Absent, Value => 0.0);
+         return (Kind => Absent, others => <>);
       elsif Lower = "nan" then
-         return (Kind => Not_A_Number, Value => 0.0);
+         return (Kind => Not_A_Number, others => <>);
       elsif Lower in "inf" | "+inf" | "infinity" | "+infinity" then
-         return (Kind => Pos_Infinity, Value => 0.0);
+         return (Kind => Pos_Infinity, others => <>);
       elsif Lower in "-inf" | "-infinity" then
-         return (Kind => Neg_Infinity, Value => 0.0);
+         return (Kind => Neg_Infinity, others => <>);
       end if;
       begin
          if Field'Length = 0 then
