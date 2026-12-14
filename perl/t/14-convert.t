@@ -94,7 +94,7 @@ my %mahler = (
     mahler_coefficients => mahler_op( \&mahler_coefficients ),
     mahler_values       => mahler_op( \&mahler_values )
 );
-my $mrows = Fixture::read_rows(File::Spec->catfile( $FindBin::Bin, 'fixtures', 'mahler.tsv' ));
+my $mrows = Fixture::read_rows( File::Spec->catfile( $FindBin::Bin, 'fixtures', 'mahler.tsv' ) );
 my %mcount;
 for my $row ( @{$mrows} ) {
     my $f = $mahler{ $row->{function} } or next;
