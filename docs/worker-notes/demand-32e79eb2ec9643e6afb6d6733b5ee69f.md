@@ -28,3 +28,4 @@ Workspace tests and doctests passed in the restart. The validation report is bei
 The restarted gate passed no_std, C examples, and Go static analysis. It is rerunning Go race tests and cross builds before the standalone module test that previously hit the git shim.
 - 2026-12-14T20:29:09Z launcher: no commit for 60 s; 1098 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-32e79eb2ec9643e6afb6d6733b5ee69f.md.
 All Go checks, including the standalone module test, passed with the system Git executable. Perl syntax and critic checks are passing. Continue through binding checks and the final XLL harness.
+Perl syntax, critic, formatting, arithmetic replay, and conversion replay passed. The remaining Perl tests are running. No setup or gate changes are needed from these results.
