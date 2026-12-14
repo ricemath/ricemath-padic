@@ -467,3 +467,135 @@ test('a workflows directory with no workflow passes the pin check', async () => 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// Given gate requirements, when setup runs, then each requirement has a provider.
+async function setupCalls(change = (text) => text) {
+  return withBin(async (bin) => {
+    const script = path.join(bin, 'workflows', 'gate-setup.sh');
+    fs.mkdirSync(path.dirname(script));
+    fs.writeFileSync(script, change(fs.readFileSync(path.join(repoRoot, '.github/workflows/gate-setup.sh'), 'utf8')));
+    writeExe(bin, 'sudo', '#!/bin/sh\nexec "$@"\n');
+    for (const name of ['apt-get', 'rustup', 'npm', 'python3', 'go', 'cargo']) {
+      writeExe(bin, name, `#!${process.execPath}\nprocess.stdout.write(JSON.stringify([${JSON.stringify(name)}, ...process.argv.slice(2)]) + '\\n');\n`);
+    }
+    const result = await runFile('/bin/bash', [script], { HOME: bin, PATH: bin });
+    assert.equal(result.status, 0, result.out);
+    return result.out.trim().split('\n').map((line) => JSON.parse(line));
+  });
+}
+
+function setupErrors(calls) {
+  const errors = [];
+  const gate = fs.readFileSync(gatePath, 'utf8');
+  const ci = fs.readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8');
+  const installed = new Set();
+  const packages = new Set();
+  const targets = new Set();
+  const fetched = new Set();
+  const aptTools = {
+    'build-essential': ['c++', 'cc', 'g++', 'gcc'],
+    'clang-tidy': ['clang-tidy'], cppcheck: ['cppcheck'],
+    'libperl-critic-perl': ['perlcritic'], perltidy: ['perltidy'],
+    octave: ['octave'], 'liboctave-dev': ['mkoctfile'],
+    'gcc-mingw-w64-x86-64': ['x86_64-w64-mingw32-gcc'], wine: ['wine'],
+  };
+  const pipTools = { ruff: ['ruff'], maturin: ['maturin'], 'miss-hit': ['mh_lint'],
+    'miss-hit-core': ['mh_style', 'mh_metric'] };
+  let aptUpdate = false;
+  for (const [tool, ...args] of calls) {
+    if (tool === 'apt-get' && args.includes('update')) aptUpdate = true;
+    if (tool === 'apt-get' && args.includes('install')) {
+      if (!aptUpdate) errors.push('apt-get update must precede install');
+      if (!args.includes('--no-install-recommends')) errors.push('apt-get needs --no-install-recommends');
+      for (const arg of args.filter((arg) => !arg.startsWith('-') && arg !== 'install')) {
+        packages.add(arg);
+        for (const name of aptTools[arg] ?? []) installed.add(name);
+      }
+    }
+    if (tool === 'python3' && args.includes('pip') && args.includes('install')) {
+      for (const arg of args.filter((arg) => !arg.startsWith('-') && !['pip', 'install'].includes(arg))) {
+        if (!/^[\w-]+==\d+\.\d+\.\d+$/.test(arg)) errors.push(`Python package needs a fixed version: ${arg}`);
+        const name = arg.split('==')[0];
+        packages.add(name);
+        for (const binary of pipTools[name] ?? []) installed.add(binary);
+      }
+    }
+    if (tool === 'npm' && args.includes('install')) {
+      if (!args.includes('--prefix') || !args.some((arg) => arg.endsWith('/.local/share/ricemath-js-tools'))) {
+        errors.push('npm packages must use the gate JS_TOOLS prefix');
+      }
+      for (const arg of args.filter((arg) => /@\d/.test(arg))) {
+        if (!/@\d+\.\d+\.\d+$/.test(arg)) errors.push(`npm package needs a fixed version: ${arg}`);
+        const name = arg.slice(0, arg.lastIndexOf('@'));
+        packages.add(name);
+        if (name === 'typescript') installed.add('tsc');
+        if (['eslint', 'prettier'].includes(name)) installed.add(name);
+      }
+    }
+    if (tool === 'go' && args[0] === 'install') {
+      for (const arg of args.slice(1)) {
+        if (!/@v\d+\.\d+\.\d+$/.test(arg)) errors.push(`Go tool needs a fixed version: ${arg}`);
+        installed.add(arg.split('@')[0].split('/').at(-1));
+      }
+    }
+    if (tool === 'rustup' && args[0] === 'target' && args[1] === 'add') {
+      for (const arg of args.slice(2)) targets.add(arg);
+    }
+    if (tool === 'cargo' && args[0] === 'fetch') {
+      if (!args.includes('--locked')) errors.push('cargo fetch needs --locked');
+      const at = args.indexOf('--manifest-path');
+      fetched.add(at === -1 ? 'Cargo.toml' : args[at + 1]);
+    }
+  }
+  // Ubuntu 24.04 supplies shell utilities, Python, Perl, prove and podchecker.
+  for (const name of ['python3', 'perl', 'prove', 'podchecker']) installed.add(name);
+  if (/toolchain: 1\.100\.1/.test(ci) && /components: clippy, rustfmt/.test(ci)) {
+    installed.add('cargo'); installed.add('rustup');
+  }
+  if (/node-version: 22/.test(ci)) installed.add('node');
+  if (/go-version: '1\.26\.11'/.test(ci)) installed.add('go');
+  const required = gate.match(/for tool in ([^;]+); do/)[1].split(' ');
+  required.push(...[...gate.matchAll(/excel_tool (\w+)/g)].map((match) => match[1]));
+  required.push(gate.match(/^XLL_CC=(.+)$/m)[1], 'wine', 'maturin', 'podchecker');
+  for (const name of new Set(required)) {
+    if (!installed.has(name)) errors.push(`setup does not install tool ${name}`);
+  }
+  for (const name of ['pytest', 'miss-hit-core', 'libtest2-suite-perl', 'python3-venv',
+    'python3-pip', 'typescript-eslint', '@types/node']) {
+    if (!packages.has(name)) errors.push(`setup does not install package ${name}`);
+  }
+  const requiredTargets = [...gate.matchAll(/^require_target ([\w-]+)$/gm)].map((match) => match[1]);
+  requiredTargets.push(gate.match(/^XLL_TARGET=(.+)$/m)[1]);
+  for (const name of requiredTargets) {
+    if (!targets.has(name)) errors.push(`setup does not install Rust target ${name}`);
+  }
+  // The root workspace covers capi and wasm; pyo3 has its own lockfile.
+  for (const name of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    if (!fetched.has(name)) errors.push(`setup does not fetch lockfile for ${name}`);
+  }
+  return errors;
+}
+
+test('runner setup covers every gate prerequisite with fixed package versions', async () => {
+  assert.deepEqual(setupErrors(await setupCalls()), []);
+});
+
+for (const [entry, diagnostic] of [
+  ['miss-hit==0.9.44', 'mh_lint'], ['miss-hit-core==0.9.44', 'mh_style'],
+  ['octave', 'octave'], ['liboctave-dev', 'mkoctfile'],
+  ['gcc-mingw-w64-x86-64', 'x86_64-w64-mingw32-gcc'], ['wine', 'wine'],
+  ['maturin==1.16.0', 'maturin'], ['eslint@9.39.5', 'eslint'],
+  ['prettier@3.10.2', 'prettier'], ['typescript-eslint@8.74.0', 'typescript-eslint'],
+  ['@types/node@22.20.7', '@types/node'], ['python3-venv', 'python3-venv'],
+  ['x86_64-pc-windows-gnu', 'x86_64-pc-windows-gnu'],
+]) {
+  test(`removing setup entry ${entry} fails and names ${diagnostic}`, async () => {
+    const calls = await setupCalls((text) => text.replace(entry, ''));
+    assert.ok(setupErrors(calls).some((error) => error.includes(diagnostic)), diagnostic);
+  });
+}
+
+test('removing the pyo3 fetch fails and names its lockfile', async () => {
+  const calls = await setupCalls((text) => text.replace(/^cargo fetch .*python\/pyo3\/Cargo.toml\n/m, ''));
+  assert.ok(setupErrors(calls).some((error) => error.includes('python/pyo3/Cargo.toml')));
+});
