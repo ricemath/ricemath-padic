@@ -1,10 +1,13 @@
 with Interfaces;
 
---  p-adic arithmetic with exact results. Port of the Rust crate ricemath-padic.
+--  p-adic arithmetic with exact results.
+--  Port of the Rust crate ricemath-padic.
 --  Errors are values, not exceptions.
 package Ricemath_Padic
   with SPARK_Mode => On, Pure
 is
+   use type Interfaces.Unsigned_64;
+   use type Interfaces.Integer_32;
 
    Version : constant String := "0.1.1";
    --  The version of Cargo.toml.
