@@ -33,3 +33,4 @@ Perl syntax, critic, formatting, arithmetic replay, and conversion replay passed
 All 6,350 Perl tests passed. The WebAssembly module built and its declared types match its exports. The gate is continuing with fixture replay and Python bindings.
 - 2026-12-14T20:32:12Z launcher: no commit for 60 s; 1281 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-32e79eb2ec9643e6afb6d6733b5ee69f.md.
 WebAssembly replay passed all 6,823 exact rows and its examples passed. Python lint and formatting passed. The ctypes pytest replay is running without failures so far.
+Python ctypes tests passed (6,919 passed, one skipped). PyO3 formatting, Clippy, build, and all 241 extension tests passed. The gate is building and replaying the wheel locally; nothing is published.
