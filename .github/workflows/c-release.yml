@@ -79,7 +79,10 @@ jobs:
           arch=()
           native_libs=()
           if [ "$RUNNER_OS" = macOS ]; then
-            arch=(-arch "${TARGET%%-*}")
+            case "$TARGET" in
+              x86_64-*) arch=(-arch x86_64) ;;
+              aarch64-*) arch=(-arch arm64) ;;
+            esac
           else
             native_libs=(-ldl -lpthread -lm)
           fi
