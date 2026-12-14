@@ -2,7 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use FindBin ();
+use FindBin    ();
 use File::Spec ();
 use lib "$FindBin::Bin/lib";
 use Fixture ();
@@ -13,7 +13,7 @@ my $P    = 'Math::RiceMath::Padic::Padic';
 my $MAXV = Math::RiceMath::Padic::Padic::MAX_VALUATION();
 
 # The fixture file has no row of src/padic.rs: the reader gives every other row.
-my $rows = Fixture::read_rows(File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' ));
+my $rows = Fixture::read_rows( File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' ) );
 is( scalar @{$rows}, 4315, 'the reader gives 4315 rows of exact.tsv' );
 my @own = grep { $_->{function} =~ m{\A(?:new|zero|normalized)\z}msx } @{$rows};
 is( scalar @own, 0, 'padic.rs has 0 fixture rows to replay' );
