@@ -18,3 +18,4 @@ The rerun has reached Go after passing Rust, C, and microcontroller checks again
 - 2026-12-14T20:21:30Z launcher: no commit for 60 s; 640 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-32e79eb2ec9643e6afb6d6733b5ee69f.md.
 Staticcheck and golangci-lint passed with zero issues under the writable cache override. Go race tests and benchmarks are running. No source changes were needed for the cache restriction.
 Go race tests and benchmarks passed for the core and cgo packages. The gate is running Go cross builds before the remaining language bindings.
+Go cross builds are still running with no new diagnostic. Keep the existing gate session running and preserve all checks.
