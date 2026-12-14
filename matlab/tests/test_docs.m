@@ -6,7 +6,9 @@ function test_docs(document)
         document = fileread(fullfile(root, 'docs', 'matlab.md'));
     end
     script = fileread(fullfile(root, 'matlab', 'examples', 'example.m'));
-    example = regexp(document, '```matlab\n([^`]*)```\s+<!-- expected output of matlab/examples/example.m -->', 'tokens', 'once');
+    pattern = ['```matlab\n([^`]*)```\s+', ...
+               '<!-- expected output of matlab/examples/example.m -->'];
+    example = regexp(document, pattern, 'tokens', 'once');
     assert(~isempty(example), 'Missing documented example');
     assert(strcmp(example{1}, script), 'Documented MATLAB block differs from example.m');
     marker = '<!-- expected output of matlab/examples/example.m -->';
