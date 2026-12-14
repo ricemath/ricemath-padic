@@ -1827,3 +1827,147 @@ perl/lib/Math/RiceMath/Padic/Valuation.pm source OK
 perl/Makefile.PL source OK
 perl/t/00-dist.t source OK
 perl/t/12-padic.t source OK
+perl/t/13-arith.t source OK
+perl/t/14-convert.t source OK
+perl/t/15-hensel.t source OK
+perl/t/16-roots.t source OK
+perl/t/17-logexp.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+
+# Failed test 'cpan.yml gates publish on a push event'
+# at perl/t/00-dist.t line 90.
+# +---------------------------------+----+---------------------------------+
+# | GOT                             | OP | CHECK                           |
+# +---------------------------------+----+---------------------------------+
+# | name: cpan\n                    | =~ | (?^msx:github[.]event_name == ' |
+# | on:\n                           |    | push')                          |
+# |   push:\n                       |    |                                 |
+# |     tags:\n                     |    |                                 |
+# |       - 'v*'\n                  |    |                                 |
+# |       - 'perl-v*'\n             |    |                                 |
+# |   workflow_dispatch:\n          |    |                                 |
+# | permissions:\n                  |    |                                 |
+# |   contents: read\n              |    |                                 |
+# | jobs:\n                         |    |                                 |
+# |   test:\n                       |    |                                 |
+# |     runs-on: ubuntu-latest\n    |    |                                 |
+# |     steps:\n                    |    |                                 |
+# |       - uses: actions/checkout@ |    |                                 |
+# | 11bd71901bbe5b1630ceea73d275973 |    |                                 |
+# | 64c9af683 # v4.2.2\n            |    |                                 |
+# |       - name: Install Test2::V0 |    |                                 |
+# | \n                              |    |                                 |
+# |         run: cpanm --notest Tes |    |                                 |
+# | t2::V0\n                        |    |                                 |
+# |       - name: Build the standal |    |                                 |
+# | one tarball\n                   |    |                                 |
+# |         working-directory: perl |    |                                 |
+# | \n                              |    |                                 |
+# |         run: |\n                |    |                                 |
+# |           perl Makefile.PL\n    |    |                                 |
+# |           make distcheck\n      |    |                                 |
+# |           make dist\n           |    |                                 |
+# |       - name: Unpack and test o |    |                                 |
+# | utside the repository\n         |    |                                 |
+# |         run: |\n                |    |                                 |
+# |           tmp_out="$(mktemp -d) |    |                                 |
+# | "\n                             |    |                                 |
+# |           tar -xzf perl/Math-Ri |    |                                 |
+# | ceMath-Padic-*.tar.gz -C "$tmp_ |    |                                 |
+# | out"\n                          |    |                                 |
+# |           cd "$tmp_out"/Math-Ri |    |                                 |
+# | ceMath-Padic-*/\n               |    |                                 |
+# |           perl Makefile.PL\n    |    |                                 |
+# |           make test\n           |    |                                 |
+# |       - uses: actions/upload-ar |    |                                 |
+# | tifact@cf430e030ddbb5b0abf93d22 |    |                                 |
+# | 962f4752f3646cd9 # v7.0.2\n     |    |                                 |
+# |         with:\n                 |    |                                 |
+# |           name: cpan-tarball\n  |    |                                 |
+# |           path: perl/Math-RiceM |    |                                 |
+# | ath-Padic-*.tar.gz\n            |    |                                 |
+# |   publish:\n                    |    |                                 |
+# |     needs: test\n               |    |                                 |
+# |     if: github.event_name == 'p |    |                                 |
+# | ush' && (startsWith(github.ref, |    |                                 |
+# |  'refs/tags/v') || startsWith(g |    |                                 |
+# | ithub.ref, 'refs/tags/perl-v')) |    |                                 |
+# | \n                              |    |                                 |
+# |     runs-on: ubuntu-latest\n    |    |                                 |
+# |     environment: cpan\n         |    |                                 |
+# |     steps:\n                    |    |                                 |
+# |       - uses: actions/download- |    |                                 |
+# | artifact@9000827ccba6bdab643e8b |    |                                 |
+# | 6fd33ac0654aef8333 # v8.0.2\n   |    |                                 |
+# |         with:\n                 |    |                                 |
+# |           name: cpan-tarball\n  |    |                                 |
+# |           path: dist\n          |    |                                 |
+# |       - name: Install CPAN::Upl |    |                                 |
+# | oader\n                         |    |                                 |
+# |         run: cpanm --notest CPA |    |                                 |
+# | N::Uploader\n                   |    |                                 |
+# |       - name: Check the tag ver |    |                                 |
+# | sion and skip a release that ex |    |                                 |
+# | ists\n                          |    |                                 |
+# |         env:\n                  |    |                                 |
+# |           REF_NAME: ${{ github. |    |                                 |
+# | ref_name }}\n                   |    |                                 |
+# |         run: |\n                |    |                                 |
+# |           tag_ver="${REF_NAME#p |    |                                 |
+# | erl-}"\n                        |    |                                 |
+# |           tag_ver="${tag_ver#v} |    |                                 |
+# | "\n                             |    |                                 |
+# |           tarball="$(ls dist/Ma |    |                                 |
+# | th-RiceMath-Padic-*.tar.gz)"\n  |    |                                 |
+# |           file_ver="$(basename  |    |                                 |
+# | "$tarball" .tar.gz)"\n          |    |                                 |
+# |           file_ver="${file_ver# |    |                                 |
+# | Math-RiceMath-Padic-}"\n        |    |                                 |
+# |           file_ver="${file_ver# |    |                                 |
+# | v}"\n                           |    |                                 |
+# |           if [ "$tag_ver" != "$ |    |                                 |
+# | file_ver" ]; then\n             |    |                                 |
+# |             echo "tag version $ |    |                                 |
+# | tag_ver does not match tarball  |    |                                 |
+# | version $file_ver" >&2\n        |    |                                 |
+# |             exit 1\n            |    |                                 |
+# |           fi\n                  |    |                                 |
+# |           code="$(curl -s -o /d |    |                                 |
+# | ev/null -w '%{http_code}' "http |    |                                 |
+# | s://fastapi.metacpan.org/v1/rel |    |                                 |
+# | ease/Math-RiceMath-Padic-$tag_v |    |                                 |
+# | er")"\n                         |    |                                 |
+# |           if [ "$code" = "200"  |    |                                 |
+# | ]; then\n                       |    |                                 |
+# |             echo "Math-RiceMath |    |                                 |
+# | -Padic-$tag_ver is already on C |    |                                 |
+# | PAN. Skip the upload."\n        |    |                                 |
+# |             exit 0\n            |    |                                 |
+# |           fi\n                  |    |                                 |
+# |           echo "UPLOAD=yes" >>  |    |                                 |
+# | "$GITHUB_ENV"\n                 |    |                                 |
+# |           echo "TARBALL=$tarbal |    |                                 |
+# | l" >> "$GITHUB_ENV"\n           |    |                                 |
+# |       - name: Upload to PAUSE\n |    |                                 |
+# |         if: env.UPLOAD == 'yes' |    |                                 |
+# | \n                              |    |                                 |
+# |         env:\n                  |    |                                 |
+# |           PAUSE_USER: ${{ secre |    |                                 |
+# | ts.PAUSE_USER }}\n              |    |                                 |
+# |           PAUSE_PASSWORD: ${{ s |    |                                 |
+# | ecrets.PAUSE_PASSWORD }}\n      |    |                                 |
+# |         run: cpan-upload -u "$P |    |                                 |
+# | AUSE_USER" -p "$PAUSE_PASSWORD" |    |                                 |
+# |  "$TARBALL"\n                   |    |                                 |
+# +---------------------------------+----+---------------------------------+
+# Seeded srand with seed '20261214' from local date.
+perl/t/00-dist.t ..... 
+Dubious, test returned 1 (wstat 256, 0x100)
+Failed 1/32 subtests 
+perl/t/12-padic.t .... ok
