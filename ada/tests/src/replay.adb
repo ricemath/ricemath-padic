@@ -4,23 +4,8 @@ package body Replay is
 
    use type Ricemath_Padic.Status_Kind;
 
-
-   function Fields (Text : String) return String_Vectors.Vector is
-      Result : String_Vectors.Vector;
-      Start  : Positive := Text'First;
-   begin
-      if Text = "-" then
-         return Result;
-      end if;
-      for I in Text'Range loop
-         if Text (I) = ';' then
-            Result.Append (Text (Start .. I - 1));
-            Start := I + 1;
-         end if;
-      end loop;
-      Result.Append (Text (Start .. Text'Last));
-      return Result;
-   end Fields;
+   function Fields (Text : String) return String_Vectors.Vector
+   is (if Text = "-" then String_Vectors.Empty_Vector else Split (Text, ';'));
 
    function Join (V : String_Vectors.Vector) return String is
       Result : Unbounded_String;
@@ -74,6 +59,15 @@ package body Replay is
                  Name & " case=" & R (CC) & " p=" & R (CP) & " args=" & R (CA);
                Got    : constant Outcome :=
                  F (Interfaces.Unsigned_64'Value (R (CP)), Fields (R (CA)));
+
+               procedure Check (Route, Want : String) is
+               begin
+                  if not String_Vectors."=" (Got.Fields, Fields (Want)) then
+                     Result.Failures.Append
+                       (At_Row & ": route " & Route & ": got "
+                        & Join (Got.Fields) & ", want " & Want);
+                  end if;
+               end Check;
             begin
                if R (CE) /= "-" then
                   Result.Error_Rows := Result.Error_Rows + 1;
@@ -83,18 +77,10 @@ package body Replay is
                elsif Got.Failed then
                   Result.Failures.Append (At_Row & ": expected a value, got an error");
                else
-                  if not String_Vectors."=" (Got.Fields, Fields (R (CO))) then
-                     Result.Failures.Append
-                       (At_Row & ": route O: got " & Join (Got.Fields)
-                        & ", oracle " & R (CO));
-                  end if;
+                  Check ("O", R (CO));
                   if R (CX) /= "-" then
                      Result.X_Rows := Result.X_Rows + 1;
-                     if not String_Vectors."=" (Got.Fields, Fields (R (CX))) then
-                        Result.Failures.Append
-                          (At_Row & ": route X: got " & Join (Got.Fields)
-                           & ", x " & R (CX));
-                     end if;
+                     Check ("X", R (CX));
                   end if;
                end if;
             end;

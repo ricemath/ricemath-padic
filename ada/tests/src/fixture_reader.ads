@@ -22,8 +22,9 @@ package Fixture_Reader is
       Rows    : Row_Vectors.Vector;
    end record;
 
-   function Split (Line : String) return String_Vectors.Vector;
-   --  The fields of a line, split at the tab character. An empty field stays.
+   function Split (Line : String; Sep : Character := Character'Val (9))
+     return String_Vectors.Vector;
+   --  The fields of a line, split at Sep. An empty field stays.
 
    function Read (Path : String) return Table;
    --  Reads a file. Raises Fixture_Error for a missing header, an empty

@@ -10,12 +10,13 @@ package body Fixture_Reader is
 
    use type Ada.Containers.Count_Type;
 
-   function Split (Line : String) return String_Vectors.Vector is
+   function Split (Line : String; Sep : Character := HT)
+     return String_Vectors.Vector is
       Result : String_Vectors.Vector;
       Start  : Positive := Line'First;
    begin
       for I in Line'Range loop
-         if Line (I) = HT then
+         if Line (I) = Sep then
             Result.Append (Line (Start .. I - 1));
             Start := I + 1;
          end if;
@@ -102,7 +103,7 @@ package body Fixture_Reader is
 
    function Col (T : Table; Name : String) return Integer is
    begin
-      for I in 0 .. Integer (T.Columns.Length) - 1 loop
+      for I in T.Columns.First_Index .. T.Columns.Last_Index loop
          if T.Columns (I) = Name then
             return I;
          end if;
