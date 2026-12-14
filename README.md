@@ -77,6 +77,15 @@ assert!(matches!(bad, Err(Error::InvalidInput { name: "den", .. })));
 
 For a guide by task, see the [guide index and function chooser](https://github.com/ricemath/ricemath-padic/blob/main/docs/guide/index.md).
 
+To choose a function by task, read one of these guides:
+
+- [p-adic valuation of an integer, rational, factorial (Legendre) or binomial coefficient](https://github.com/ricemath/ricemath-padic/blob/main/docs/guide/compute-p-adic-valuation-of-integer-factorial-binomial.md)
+- [p-adic expansion and digits of a rational number, and rational reconstruction](https://github.com/ricemath/ricemath-padic/blob/main/docs/guide/convert-rational-to-p-adic-digits-and-back.md)
+- [p-adic arithmetic with precision tracking: add, subtract, multiply, divide, invert, power](https://github.com/ricemath/ricemath-padic/blob/main/docs/guide/p-adic-arithmetic-with-precision-tracking.md)
+- [Polynomial roots modulo p and Hensel lifting to higher p-adic precision](https://github.com/ricemath/ricemath-padic/blob/main/docs/guide/hensel-lifting-polynomial-roots.md)
+- [p-adic square roots, the square test in Q_p and Teichmuller representatives](https://github.com/ricemath/ricemath-padic/blob/main/docs/guide/p-adic-square-roots-and-teichmuller.md)
+- [p-adic logarithm, p-adic exponential and Morita's p-adic gamma function](https://github.com/ricemath/ricemath-padic/blob/main/docs/guide/p-adic-logarithm-exponential-and-morita-gamma.md)
+
 ## Functions
 
 All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digits. The crate root also has the constants `MAX_MODULUS` (2^62), `MAX_VALUATION` (2^30) and `VERSION`.

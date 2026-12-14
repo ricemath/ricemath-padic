@@ -208,7 +208,7 @@ fn guide_index_covers_readme_task_groups() {
     assert!(index.contains("Which function do I need?"));
     let groups = readme.split("To choose a function by task").nth(1).unwrap();
     for line in groups.split("\n## ").next().unwrap().lines() {
-        if let Some((_, target)) = line.split_once("](docs/guide/") {
+        if let Some((_, target)) = line.split_once("/docs/guide/") {
             assert!(index.contains(target), "missing task group: {line}");
         }
     }

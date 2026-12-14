@@ -29,3 +29,18 @@ code may not be read or copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library,
 of Numerical Recipes, or of the crates `padic` and `adic` while writing this repository. Nothing was
 downloaded. Books and papers are cited with `read: none`.
+
+## Citation table
+
+The specs in `spec/` cite these works. The "Read" column tells what text was read. `none` means that no source text was read.
+
+| Work | Cited for | Read |
+|---|---|---|
+| Gouvea, F. Q., *p-adic Numbers: An Introduction* | definitions of p-adic numbers | none |
+| Koblitz, N., *p-adic Numbers, p-adic Analysis, and Zeta-Functions* | logarithm, exponential and gamma | none |
+| Robert, A. M., *A Course in p-adic Analysis* | Hensel's lemma, square roots | none |
+| Serre, J.-P., *A Course in Arithmetic* | quadratic forms, Hilbert symbol | none |
+| Cohen, H., *A Course in Computational Algebraic Number Theory* | algorithms | none |
+| Morita, Y., *A p-adic analogue of the Gamma function* (1975) | the p-adic gamma function | none |
+| Wang, P. S., *A p-adic algorithm for univariate partial fractions* (1981) | rational reconstruction | none |
+| Mahler (1958); Granville, *Binomial coefficients modulo prime powers* | Mahler series; binomial and factorial residues | none |
