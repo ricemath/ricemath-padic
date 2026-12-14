@@ -1950,3 +1950,4 @@ cp lib/Math/RiceMath/Padic/Convert.pm blib/lib/Math/RiceMath/Padic/Convert.pm
 PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
 t/00-dist.t ..... ok
 t/12-padic.t .... ok
+make: *** [Makefile:884: test_dynamic] Terminated
