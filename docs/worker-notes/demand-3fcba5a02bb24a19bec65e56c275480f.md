@@ -2,3 +2,4 @@ Plan: generate docs/c-api.md from header + docs/pages/functions.md with a script
 - 2026-12-14T10:00:38Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-3fcba5a02bb24a19bec65e56c275480f.md.
 - 2026-12-14T10:01:40Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-3fcba5a02bb24a19bec65e56c275480f.md.
 Page generated and filled from real example output; page_examples test added; next: run tests and gate.
+- 2026-12-14T10:04:43Z launcher: no commit for 60 s; 397 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/c-api.md, docs/worker-notes/demand-3fcba5a02bb24a19bec65e56c275480f.md.
