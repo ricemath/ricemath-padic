@@ -3,10 +3,11 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use File::Find ();
-use File::Spec ();
-use FindBin    ();
-use version    ();
+use ExtUtils::Manifest qw(maniread);
+use File::Find         ();
+use File::Spec         ();
+use FindBin            ();
+use version            ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
@@ -42,9 +43,7 @@ my @generated = (
     !grep { $f =~ $_ } @generated;
 } @files;
 
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
-my @listed = sort grep {length} map {s/\s+\z//msxr} <$fh>;
-close $fh or croak "close: $!";
+my @listed = sort keys %{ maniread( File::Spec->catfile( $root, 'MANIFEST' ) ) };
 @listed = grep { !m{^META[.](?:yml|json)$}msx } @listed;
 
 is( \@files, \@listed, 'every file of perl/ is in MANIFEST and every line exists' );
