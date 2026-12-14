@@ -1837,3 +1837,13 @@ warning: called from
 
 MATLAB replay: 1000 rows in 8.33 seconds
 MATLAB replay: 2000 rows in 11.3 seconds
+MATLAB replay: 3000 rows in 14.1 seconds
+MATLAB replay: 4000 rows in 30 seconds
+MATLAB replay: 5000 rows in 35.6 seconds
+MATLAB replay: 6000 rows in 39.3 seconds
+MATLAB replay: 6823 rows, 46 functions, 0 differences, 41.4 seconds
+MATLAB steps: 109 seconds
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
