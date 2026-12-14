@@ -1158,3 +1158,50 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 == validation report is current
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
      Running `target/debug/examples/validation_report`
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests examples/validation_report.rs (target/debug/build/ricemath-padic/f77f58f2b18f859c/out/validation_report-f77f58f2b18f859c)
+
+running 4 tests
+test tests::malformed_fixture_tables_are_rejected ... ok
+test tests::missing_fixture_columns_are_rejected ... ok
+test tests::a_changed_o_value_fails_the_report ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.77s
+     Running unittests src/lib.rs (target/debug/build/ricemath-padic/7e1439e80ecd0087/out/ricemath_padic-7e1439e80ecd0087)
+
+running 11 tests
+test convert::mutant_tests::split_keeps_the_integer_sign ... ok
+test error::tests::constructors ... ok
+test logexp::mutant_tests::logarithm_series_returns_a_reduced_residue ... ok
+test modular::mutant_tests::pow_mod_reduces_large_base_without_overflow ... ok
+test padic::tests::new_checks_in_order ... ok
+test padic::tests::accessors_and_normal_form ... ok
+test modular::tests::primes ... ok
+test modular::tests::modular ... ok
+test tests::version_is_set ... ok
+test roots::mutant_tests::tonelli_decomposes_the_even_order ... ok
+test modular::mutant_tests::inv_mod_reduces_large_argument_without_overflow ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arith.rs (target/debug/build/ricemath-padic/a132774f9de7085b/out/arith-a132774f9de7085b)
+
+running 5 tests
+test bounds_and_prime_checks ... ok
+test extreme_powers_and_precision ... ok
+test field_identities ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running tests/check_fn_docs.rs (target/debug/build/ricemath-padic/792424d3c8536319/out/check_fn_docs-792424d3c8536319)
+
+running 3 tests
+test complete_sections_pass ... ok
+test missing_sections_are_reported ... ok
