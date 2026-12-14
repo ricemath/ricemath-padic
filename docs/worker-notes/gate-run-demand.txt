@@ -1930,3 +1930,23 @@ Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Padic.pm
 Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Gamma.pm
 rm -rf Math-RiceMath-Padic-v0.1.1
 gzip --best Math-RiceMath-Padic-v0.1.1.tar
+Created Math-RiceMath-Padic-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Padic
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Padic/Logexp.pm blib/lib/Math/RiceMath/Padic/Logexp.pm
+cp lib/Math/RiceMath/Padic/Valuation.pm blib/lib/Math/RiceMath/Padic/Valuation.pm
+cp lib/Math/RiceMath/Padic/Expansion.pm blib/lib/Math/RiceMath/Padic/Expansion.pm
+cp lib/Math/RiceMath/Padic/Hensel.pm blib/lib/Math/RiceMath/Padic/Hensel.pm
+cp lib/Math/RiceMath/Padic/Gamma.pm blib/lib/Math/RiceMath/Padic/Gamma.pm
+cp lib/Math/RiceMath/Padic/Arith.pm blib/lib/Math/RiceMath/Padic/Arith.pm
+cp lib/Math/RiceMath/Padic/Roots.pm blib/lib/Math/RiceMath/Padic/Roots.pm
+cp lib/Math/RiceMath/Padic.pm blib/lib/Math/RiceMath/Padic.pm
+cp lib/Math/RiceMath/Padic/Error.pm blib/lib/Math/RiceMath/Padic/Error.pm
+cp lib/Math/RiceMath/Padic/Padic.pm blib/lib/Math/RiceMath/Padic/Padic.pm
+cp lib/Math/RiceMath/Padic/Convert.pm blib/lib/Math/RiceMath/Padic/Convert.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ..... ok
+t/12-padic.t .... ok
