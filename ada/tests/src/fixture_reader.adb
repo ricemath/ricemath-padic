@@ -1,4 +1,5 @@
 with Ada.Characters.Handling;
+with Ada.Containers;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
@@ -6,6 +7,8 @@ with Ada.Text_IO;
 package body Fixture_Reader is
 
    HT : constant Character := Character'Val (9);
+
+   use type Ada.Containers.Count_Type;
 
    function Split (Line : String) return String_Vectors.Vector is
       Result : String_Vectors.Vector;

@@ -3,7 +3,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 package body Replay is
 
    use type Ricemath_Padic.Status_Kind;
-   use type String_Vectors.Vector;
+
 
    function Fields (Text : String) return String_Vectors.Vector is
       Result : String_Vectors.Vector;
@@ -83,14 +83,14 @@ package body Replay is
                elsif Got.Failed then
                   Result.Failures.Append (At_Row & ": expected a value, got an error");
                else
-                  if Got.Fields /= Fields (R (CO)) then
+                  if not String_Vectors."=" (Got.Fields, Fields (R (CO))) then
                      Result.Failures.Append
                        (At_Row & ": route O: got " & Join (Got.Fields)
                         & ", oracle " & R (CO));
                   end if;
                   if R (CX) /= "-" then
                      Result.X_Rows := Result.X_Rows + 1;
-                     if Got.Fields /= Fields (R (CX)) then
+                     if not String_Vectors."=" (Got.Fields, Fields (R (CX))) then
                         Result.Failures.Append
                           (At_Row & ": route X: got " & Join (Got.Fields)
                            & ", x " & R (CX));
