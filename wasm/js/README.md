@@ -71,7 +71,7 @@ This binding has one number format: exact integers. It has no single precision.
 |---|---|
 | [`valuation`](#valuation) | Tells you how many times your prime divides a whole number. |
 | [`rationalValuation`](#rationalvaluation) | Tells you how many times your prime divides a fraction. |
-| [`factorialValuation`](#factorialvaluation) | Tells you how many times your prime divides `n!` (1 x 2 x . |
+| [`factorialValuation`](#factorialvaluation) | Tells you how many times your prime divides `n!` (1 x 2 x ... x n). |
 | [`binomialValuation`](#binomialvaluation) | Tells you how many times your prime divides "n choose k", the number of ways to pick `k` items from `n`. |
 | [`padicAbs`](#padicabs) | Tells you how "big" a fraction is when you look at it through your prime. |
 | [`fromInteger`](#frominteger) | Turns a whole number into a p-adic number. |
