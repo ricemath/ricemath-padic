@@ -36,3 +36,4 @@ WebAssembly replay passed all 6,823 exact rows and its examples passed. Python l
 Python ctypes tests passed (6,919 passed, one skipped). PyO3 formatting, Clippy, build, and all 241 extension tests passed. The gate is building and replaying the wheel locally; nothing is published.
 The wheel installation and both replay checks passed. All three MISS_HIT tools passed the MATLAB checks. The MEX gateway passed C analysis and the Octave tests are running.
 - 2026-12-14T20:35:45Z launcher: no commit for 60 s; 1495 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-32e79eb2ec9643e6afb6d6733b5ee69f.md.
+Octave replay passed all 6,823 rows across 46 functions with zero differences. The gate is now checking Excel types, lint, formatting, tests, and build before the Windows XLL.
