@@ -11,3 +11,4 @@ Workspace compilation finished. The Rust test files are passing so far, includin
 All workspace tests and doctests passed, including C fixture replay and WebAssembly unit tests. The gate is checking the generated validation report, then no_std builds. No implementation changes were needed.
 The validation report and its four tests passed. The no_std host test build is still running; continue the existing gate session without changing its checks.
 The no_std host tests and doctests passed. Documentation and cross-target checks are next. The changes remain confined to setup coverage and installation commands, with the required worker notes.
+The first full gate stopped at staticcheck because its default cache is outside the writable checkout. This is an environment permission issue. Rerun the unchanged gate with XDG_CACHE_HOME in target/gate-cache.
