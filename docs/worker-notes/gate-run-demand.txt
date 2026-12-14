@@ -1205,3 +1205,147 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 3 tests
 test complete_sections_pass ... ok
 test missing_sections_are_reported ... ok
+test the_crate_passes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/convert.rs (target/debug/build/ricemath-padic/1d1788c4565a3e36/out/convert-1d1788c4565a3e36)
+
+running 3 tests
+test defining_relations ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-padic/60de614b92f4a350/out/doc_examples-60de614b92f4a350)
+
+running 59 tests
+test hensel_lifting_polynomial_roots_block_1 ... ok
+test guide_index_covers_readme_task_groups ... ok
+test p_adic_arithmetic_with_precision_tracking_block_1 ... ok
+test compute_p_adic_valuation_of_integer_factorial_binomial_block_1 ... ok
+test p_adic_logarithm_exponential_and_morita_gamma_block_1 ... ok
+test readme_function_example_add ... ok
+test p_adic_square_roots_and_teichmuller_block_1 ... ok
+test guide_examples_match_tests ... ok
+test readme_function_example_binomial_padic ... ok
+test convert_rational_to_p_adic_digits_and_back_block_1 ... ok
+test readme_function_example_digits ... ok
+test readme_errors ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_function_example_div ... ok
+test readme_function_example_factorial_padic ... ok
+test readme_function_example_exp ... ok
+test readme_function_example_factorial_valuation ... ok
+test readme_function_example_factorial_unit ... ok
+test readme_function_example_form_discriminant ... ok
+test readme_function_example_from_digits ... ok
+test readme_function_example_hensel_lift_general ... ok
+test readme_function_example_from_integer ... ok
+test readme_function_example_hensel_lift ... ok
+test readme_function_example_hasse_invariant ... ok
+test readme_function_example_from_rational ... ok
+test readme_function_example_inverse ... ok
+test readme_function_example_binomial_valuation ... ok
+test readme_function_example_is_nth_power ... ok
+test readme_function_example_is_square ... ok
+test readme_function_example_hilbert_symbol ... ok
+test readme_function_example_morita_gamma ... ok
+test readme_function_example_neg ... ok
+test readme_function_example_newton_polygon ... ok
+test readme_function_example_mul ... ok
+test readme_function_example_log ... ok
+test readme_function_example_nth_root_count ... ok
+test readme_function_example_is_isotropic ... ok
+test readme_function_example_nth_root ... ok
+test readme_function_example_padic_abs ... ok
+test readme_function_example_principal_root ... ok
+test readme_function_example_mahler_coefficients ... ok
+test readme_function_example_rational_valuation ... ok
+test readme_function_example_root_valuations ... ok
+test readme_function_example_pow ... ok
+test readme_function_example_roots_in_zp ... ok
+test readme_function_example_roots_mod_p ... ok
+test readme_function_example_sqrt ... ok
+test readme_function_example_sub ... ok
+test readme_function_example_principal_unit ... ok
+test readme_function_example_simple_roots ... ok
+test readme_function_example_to_rational ... ok
+test readme_quick_start ... ok
+test readme_function_example_square_class ... ok
+test readme_function_example_valuation ... ok
+test readme_function_example_teichmuller ... ok
+test readme_function_example_mahler_values ... ok
+test readme_function_example_unit_power ... ok
+test readme_has_one_example_per_function ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/expansion.rs (target/debug/build/ricemath-padic/bb25fb4e41962c83/out/expansion-bb25fb4e41962c83)
+
+running 5 tests
+test zero_and_overflow ... ok
+test digit_roundtrip ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+test rational_roundtrip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/factorial.rs (target/debug/build/ricemath-padic/1a437ce6cedf999e/out/factorial-1a437ce6cedf999e)
+
+running 4 tests
+test gamma_blocks ... ok
+test common::common_helpers_are_used ... ok
+test binomial_identities ... ok
+test replay_factorial ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.45s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-padic/56bd053d31424d43/out/fixtures-56bd053d31424d43)
+
+running 3 tests
+test hard_cases_have_rows ... ok
+test common::common_helpers_are_used ... ok
+test every_function_has_rows_and_valid_fields ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running tests/gamma.rs (target/debug/build/ricemath-padic/ee53fd8d5e2560d8/out/gamma-ee53fd8d5e2560d8)
+
+running 5 tests
+test precision_and_input_boundaries ... ok
+test endpoints_and_reflection ... ok
+test functional_equation ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
+
+     Running tests/gate_versions.rs (target/debug/build/ricemath-padic/348ff20c1b46c8d1/out/gate_versions-348ff20c1b46c8d1)
+
+running 2 tests
+test equal_versions_pass ... ok
+test different_python_version_fails ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running tests/general_hensel.rs (target/debug/build/ricemath-padic/b48690b602a88bdb/out/general_hensel-b48690b602a88bdb)
+
+running 3 tests
+test simple_lifts_agree_and_precision_truncates ... ok
+test replay_general_hensel ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/hensel.rs (target/debug/build/ricemath-padic/3c7b464295b1f3f9/out/hensel-3c7b464295b1f3f9)
+
+running 6 tests
+test polynomial_roots_and_precision ... ok
+test unity_and_rejections ... ok
+test replay_lifts ... ok
+test common::common_helpers_are_used ... ok
+test replay_roots ... ok
