@@ -478,8 +478,9 @@ async function setupCalls(change = (text) => text) {
     for (const name of ['apt-get', 'rustup', 'npm', 'python3', 'go', 'cargo']) {
       writeExe(bin, name, `#!${process.execPath}\nprocess.stdout.write(JSON.stringify([${JSON.stringify(name)}, ...process.argv.slice(2)]) + '\\n');\n`);
     }
-    const result = await runFile('/bin/bash', [script], { HOME: bin, PATH: bin });
+    const result = await runFile('/bin/bash', [script], { HOME: bin, PATH: bin, GITHUB_PATH: path.join(bin, "github-path") });
     assert.equal(result.status, 0, result.out);
+    assert.ok(fs.readFileSync(path.join(bin, "github-path"), "utf8").includes("/.local/share/ricemath-js-tools/node_modules/.bin"));
     return result.out.trim().split('\n').map((line) => JSON.parse(line));
   });
 }
