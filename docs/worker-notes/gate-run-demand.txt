@@ -1,0 +1,381 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: release files: real metadata passes
+ok 1 - release files: real metadata passes
+  ---
+  duration_ms: 82.608561
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisite tests and the gate for pushes and pull requests
+ok 2 - CI runs setup, prerequisite tests and the gate for pushes and pull requests
+  ---
+  duration_ms: 43.151142
+  type: 'test'
+  ...
+# Subtest: release files: invalid Zenodo title fails
+ok 3 - release files: invalid Zenodo title fails
+  ---
+  duration_ms: 82.615441
+  type: 'test'
+  ...
+# Subtest: release files: invalid Zenodo license fails
+ok 4 - release files: invalid Zenodo license fails
+  ---
+  duration_ms: 68.942322
+  type: 'test'
+  ...
+# Subtest: release files: invalid Zenodo publication_date fails
+ok 5 - release files: invalid Zenodo publication_date fails
+  ---
+  duration_ms: 61.234488
+  type: 'test'
+  ...
+# Subtest: release files: invalid Zenodo doi fails
+ok 6 - release files: invalid Zenodo doi fails
+  ---
+  duration_ms: 65.790538
+  type: 'test'
+  ...
+# Subtest: release files: invalid Zenodo creators fails
+ok 7 - release files: invalid Zenodo creators fails
+  ---
+  duration_ms: 75.268373
+  type: 'test'
+  ...
+# Subtest: release files: explicitly empty citation owner fields pass
+ok 8 - release files: explicitly empty citation owner fields pass
+  ---
+  duration_ms: 75.099378
+  type: 'test'
+  ...
+# Subtest: release files: filled citation orcid fails
+ok 9 - release files: filled citation orcid fails
+  ---
+  duration_ms: 72.965715
+  type: 'test'
+  ...
+# Subtest: release files: filled citation date-released fails
+ok 10 - release files: filled citation date-released fails
+  ---
+  duration_ms: 47.428057
+  type: 'test'
+  ...
+# Subtest: release files: filled doi in CITATION.cff fails
+ok 11 - release files: filled doi in CITATION.cff fails
+  ---
+  duration_ms: 69.312465
+  type: 'test'
+  ...
+# Subtest: release files: filled doi in .zenodo.json fails
+ok 12 - release files: filled doi in .zenodo.json fails
+  ---
+  duration_ms: 77.374385
+  type: 'test'
+  ...
+# Subtest: missing tool c++ fails closed before cargo
+ok 13 - missing tool c++ fails closed before cargo
+  ---
+  duration_ms: 11.958304
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails closed before cargo
+ok 14 - missing tool cargo fails closed before cargo
+  ---
+  duration_ms: 9.358564
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails closed before cargo
+ok 15 - missing tool cc fails closed before cargo
+  ---
+  duration_ms: 11.492555
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails closed before cargo
+ok 16 - missing tool clang-tidy fails closed before cargo
+  ---
+  duration_ms: 9.597394
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails closed before cargo
+ok 17 - missing tool cppcheck fails closed before cargo
+  ---
+  duration_ms: 10.164467
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails closed before cargo
+ok 18 - missing tool g++ fails closed before cargo
+  ---
+  duration_ms: 11.728482
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails closed before cargo
+ok 19 - missing tool gcc fails closed before cargo
+  ---
+  duration_ms: 10.151819
+  type: 'test'
+  ...
+# Subtest: missing tool go fails closed before cargo
+ok 20 - missing tool go fails closed before cargo
+  ---
+  duration_ms: 12.038838
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails closed before cargo
+ok 21 - missing tool gofumpt fails closed before cargo
+  ---
+  duration_ms: 13.854618
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails closed before cargo
+ok 22 - missing tool goimports fails closed before cargo
+  ---
+  duration_ms: 11.362698
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails closed before cargo
+ok 23 - missing tool golangci-lint fails closed before cargo
+  ---
+  duration_ms: 9.324853
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails closed before cargo
+ok 24 - missing tool mh_lint fails closed before cargo
+  ---
+  duration_ms: 8.094991
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails closed before cargo
+ok 25 - missing tool mh_metric fails closed before cargo
+  ---
+  duration_ms: 8.956198
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails closed before cargo
+ok 26 - missing tool mh_style fails closed before cargo
+  ---
+  duration_ms: 9.886553
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails closed before cargo
+ok 27 - missing tool mkoctfile fails closed before cargo
+  ---
+  duration_ms: 8.655301
+  type: 'test'
+  ...
+# Subtest: missing tool node fails closed before cargo
+ok 28 - missing tool node fails closed before cargo
+  ---
+  duration_ms: 12.949049
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails closed before cargo
+ok 29 - missing tool octave fails closed before cargo
+  ---
+  duration_ms: 10.392433
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails closed before cargo
+ok 30 - missing tool perl fails closed before cargo
+  ---
+  duration_ms: 10.626248
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails closed before cargo
+ok 31 - missing tool perlcritic fails closed before cargo
+  ---
+  duration_ms: 9.761911
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails closed before cargo
+ok 32 - missing tool perltidy fails closed before cargo
+  ---
+  duration_ms: 10.967855
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails closed before cargo
+ok 33 - missing tool prove fails closed before cargo
+  ---
+  duration_ms: 9.687258
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails closed before cargo
+ok 34 - missing tool python3 fails closed before cargo
+  ---
+  duration_ms: 12.859928
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails closed before cargo
+ok 35 - missing tool ruff fails closed before cargo
+  ---
+  duration_ms: 12.252673
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails closed before cargo
+ok 36 - missing tool rustup fails closed before cargo
+  ---
+  duration_ms: 9.283161
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails closed before cargo
+ok 37 - missing tool staticcheck fails closed before cargo
+  ---
+  duration_ms: 9.887871
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails closed before cargo
+ok 38 - missing tool tsc fails closed before cargo
+  ---
+  duration_ms: 13.495922
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf fails closed
+ok 39 - missing Rust target thumbv7em-none-eabihf fails closed
+  ---
+  duration_ms: 13.024196
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown fails closed
+ok 40 - missing Rust target wasm32-unknown-unknown fails closed
+  ---
+  duration_ms: 14.83454
+  type: 'test'
+  ...
+# Subtest: failing rustup cannot list installed Rust targets
+ok 41 - failing rustup cannot list installed Rust targets
+  ---
+  duration_ms: 16.568892
+  type: 'test'
+  ...
+# Subtest: named steps have no tool or target skip, and every SKIPPED line is a file guard
+ok 42 - named steps have no tool or target skip, and every SKIPPED line is a file guard
+  ---
+  duration_ms: 3.193679
+  type: 'test'
+  ...
+# Subtest: an unpinned uses line fails the workflow pin check
+ok 43 - an unpinned uses line fails the workflow pin check
+  ---
+  duration_ms: 60.684779
+  type: 'test'
+  ...
+# Subtest: a pinned uses line passes the workflow pin check
+ok 44 - a pinned uses line passes the workflow pin check
+  ---
+  duration_ms: 74.50503
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 45 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 441.044061
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails and the message names it
+ok 46 - crates.io package: an extra path fails and the message names it
+  ---
+  duration_ms: 206.006012
+  type: 'test'
+  ...
+# Subtest: crates.io package: a list without LICENSE-MIT fails
+ok 47 - crates.io package: a list without LICENSE-MIT fails
+  ---
+  duration_ms: 234.470236
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 48 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 100.988899
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, scoped id-token, crates-io environment, pins, no secrets
+ok 49 - release workflow: tag trigger, scoped id-token, crates-io environment, pins, no secrets
+  ---
+  duration_ms: 1.665065
+  type: 'test'
+  ...
+# Subtest: wheels.yml: the real workflow passes the publish check
+ok 50 - wheels.yml: the real workflow passes the publish check
+  ---
+  duration_ms: 79.592355
+  type: 'test'
+  ...
+# Subtest: wheels.yml: a workflow without the publish job fails the check
+ok 51 - wheels.yml: a workflow without the publish job fails the check
+  ---
+  duration_ms: 64.333675
+  type: 'test'
+  ...
+# Subtest: wheels.yml: a v* tag trigger fails the check
+ok 52 - wheels.yml: a v* tag trigger fails the check
+  ---
+  duration_ms: 67.206112
+  type: 'test'
+  ...
+# Subtest: wheels.yml: id-token in a build job fails the check
+ok 53 - wheels.yml: id-token in a build job fails the check
+  ---
+  duration_ms: 63.52374
+  type: 'test'
+  ...
+# Subtest: a workflows directory with no workflow passes the pin check
+ok 54 - a workflows directory with no workflow passes the pin check
+  ---
+  duration_ms: 91.418845
+  type: 'test'
+  ...
+# Subtest: runner setup covers every gate prerequisite with fixed package versions
+ok 55 - runner setup covers every gate prerequisite with fixed package versions
+  ---
+  duration_ms: 678.966794
+  type: 'test'
+  ...
+# Subtest: removing setup entry miss-hit==0.9.44 fails and names mh_lint
+ok 56 - removing setup entry miss-hit==0.9.44 fails and names mh_lint
+  ---
+  duration_ms: 679.306197
+  type: 'test'
+  ...
+# Subtest: removing setup entry miss-hit-core==0.9.44 fails and names mh_style
+ok 57 - removing setup entry miss-hit-core==0.9.44 fails and names mh_style
+  ---
+  duration_ms: 796.419042
+  type: 'test'
+  ...
+# Subtest: removing setup entry octave fails and names octave
+ok 58 - removing setup entry octave fails and names octave
+  ---
+  duration_ms: 613.180634
+  type: 'test'
+  ...
+# Subtest: removing setup entry liboctave-dev fails and names mkoctfile
+ok 59 - removing setup entry liboctave-dev fails and names mkoctfile
+  ---
+  duration_ms: 636.638421
+  type: 'test'
+  ...
+# Subtest: removing setup entry gcc-mingw-w64-x86-64 fails and names x86_64-w64-mingw32-gcc
+ok 60 - removing setup entry gcc-mingw-w64-x86-64 fails and names x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 692.572354
+  type: 'test'
+  ...
+# Subtest: removing setup entry wine fails and names wine
+ok 61 - removing setup entry wine fails and names wine
+  ---
+  duration_ms: 707.346489
+  type: 'test'
+  ...
+# Subtest: removing setup entry maturin==1.16.0 fails and names maturin
+ok 62 - removing setup entry maturin==1.16.0 fails and names maturin
+  ---
+  duration_ms: 614.679115
+  type: 'test'
+  ...
+# Subtest: removing setup entry eslint@9.39.5 fails and names eslint
+ok 63 - removing setup entry eslint@9.39.5 fails and names eslint
+  ---
+  duration_ms: 684.674828
+  type: 'test'
+  ...
