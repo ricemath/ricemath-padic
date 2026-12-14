@@ -30,7 +30,8 @@ function compareOutput(document: string, actual: string): void {
 await test("Given the document, when the example runs, then its output and source match", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   const wasm =
-    process.env.RICEMATH_PADIC_WASM ?? new URL("../../target/wasm/padic.wasm", import.meta.url).pathname;
+    process.env.RICEMATH_PADIC_WASM ??
+    new URL("../../target/wasm/padic.wasm", import.meta.url).pathname;
   assert.ok(wasm, "RICEMATH_PADIC_WASM must name the wasm module");
   const result = spawnSync(
     process.execPath,
@@ -92,7 +93,8 @@ await test("Given the metadata, when the document is checked, then all IDs and u
 await test("Given each example line of the page, when it is replayed, then the output is the same", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   const wasm =
-    process.env.RICEMATH_PADIC_WASM ?? new URL("../../target/wasm/padic.wasm", import.meta.url).pathname;
+    process.env.RICEMATH_PADIC_WASM ??
+    new URL("../../target/wasm/padic.wasm", import.meta.url).pathname;
   assert.ok(wasm, "RICEMATH_PADIC_WASM must name the wasm module");
   setEngine(await load(await readFile(wasm)));
   const lines = document
