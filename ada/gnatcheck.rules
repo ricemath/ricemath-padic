@@ -1,0 +1,5 @@
+-- Rules of the Ada library. Run: gnatcheck -P ricemath_padic.gpr -rules -from=gnatcheck.rules
++RGoto_Statements
++RAbort_Statements
++RRecursive_Subprograms
++RCyclomatic_Complexity:20

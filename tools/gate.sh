@@ -7,6 +7,10 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${0%/*}/.."
+# Keep tool caches in the build tree for restricted hosts.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/cache}"
+export STATICCHECK_CACHE="${STATICCHECK_CACHE:-$PWD/target/cache/staticcheck}"
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/cache/golangci-lint}"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -319,11 +323,16 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
   && test "$(go list -m)" = ricemath.com/padic \
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
+
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
+bash ada/gate.sh
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 step "Perl: perl -c and podchecker (perl/)"

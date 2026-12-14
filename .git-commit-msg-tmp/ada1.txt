@@ -1,0 +1,7 @@
+PADIC-ADA-1: Ada crate with errors, lint config, AUnit tests and gate steps
+
+AGENTS.md gets the Ada item. The AUnit test runner and gnatformat, gnatcheck
+and gnatprove were not run here (the sandbox refused to run them); only the
+build was checked.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

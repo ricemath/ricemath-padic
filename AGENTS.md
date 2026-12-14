@@ -67,6 +67,11 @@
    one adds its count to `tools/lint/baseline.txt` in the same change. The baseline only shrinks.
    `tools/lint/check_lints.py` (in the gate) checks this.
 3. Convert integers with `try_from`/`from`, not `as` (the pedantic cast lints).
+4. Ada rows (the crate in `ada/`) edit only `ada/`, and they do not edit `tools/gate.sh`: the first Ada
+   row added all Ada steps. An Ada lint exception is `pragma Warnings (Off, "<text>")` or
+   `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")` on the smallest span, each with a
+   one-line reason in a comment. A unit with float arithmetic has `SPARK_Mode => Off` with a one-line
+   reason. Never weaken `ada/ricemath_padic.gpr` switches or `ada/gnatcheck.rules`.
 
 ## 5. Citation rule
 
