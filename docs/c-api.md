@@ -8,7 +8,7 @@ The C library is the crate `ricemath-padic-capi`. It is a thin layer over the Ru
 
 ## Install
 
-The C library is in this repository. It is in no package registry, so build it from a checkout. You need a C compiler (C99 or later) and a Rust toolchain (Rust 1.85 or later). The commands below are for Linux.
+To build the C library from source, use a checkout of this repository. You need a C compiler (C99 or later) and a Rust toolchain (Rust 1.85 or later). The commands below are for Linux.
 
 ```sh
 cargo build --release -p ricemath-padic-capi
@@ -39,6 +39,46 @@ cargo rustc --release -p ricemath-padic-capi --lib --crate-type staticlib --no-d
 ```
 
 The header `capi/include/ricemath_padic.h` is generated. Do not edit it by hand.
+
+## Prebuilt archives
+
+Download C library archives from [GitHub Releases](https://github.com/ricemath/ricemath-padic/releases).
+Each archive contains the C99 header in `include/` and the libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+Unix archives contain shared and static libraries.
+Windows archives contain a DLL and its import library.
+They also contain the static library if the build produces it.
+
+The archive name is `ricemath-padic-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-padic-capi-<version>-<target>.zip`.
+
+| Target | System |
+|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |
+| `aarch64-unknown-linux-gnu` | Linux, Arm64, glibc |
+| `x86_64-apple-darwin` | macOS, Intel |
+| `aarch64-apple-darwin` | macOS, Apple silicon |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+
+Download `SHA256SUMS.txt` from the same release.
+Put it and the archives in one directory.
+Run this command with all five archives present:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Check that each line ends with `OK` before you extract an archive.
+To check only the archives that you downloaded, use `sha256sum --ignore-missing -c SHA256SUMS.txt`.
+Use a SHA-256 tool on systems that do not provide `sha256sum`.
+Use `include/` as the compiler include path.
+Use `lib/` as the linker library path.
+Make the shared library available to the system loader when you run your program.
+On Windows, link with `ricemath_padic_capi.dll.lib` and keep the DLL beside the program.
+
+Tag pushes for `v<version>` or `c-v<version>` attach these files to the tag release.
+A manual workflow run builds archives as workflow artifacts.
+A manual run does not create or change a release.
 
 ## Quick start
 
