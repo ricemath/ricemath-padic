@@ -1849,3 +1849,31 @@ perl/t/14-convert.t .. ok
 # replayed 1446 rows
 perl/t/15-hensel.t ... ok
 perl/t/16-roots.t .... ok
+perl/t/17-logexp.t ... ok
+perl/t/20-docs.t ..... ok
+perl/t/21-dist.t ..... ok
+All tests successful.
+Files=9, Tests=6392, 184 wallclock secs ( 1.10 usr  0.11 sys + 176.74 cusr  1.85 csys = 179.80 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball (distcheck, dist, unpack outside the repository, make test)
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Padic
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Padic-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Padic-v0.1.1', 'best');"
+mkdir Math-RiceMath-Padic-v0.1.1
+mkdir Math-RiceMath-Padic-v0.1.1/lib
+mkdir Math-RiceMath-Padic-v0.1.1/lib/Math
+mkdir Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic
+mkdir Math-RiceMath-Padic-v0.1.1/t
+mkdir Math-RiceMath-Padic-v0.1.1/t/fixtures
+mkdir Math-RiceMath-Padic-v0.1.1/examples
+mkdir Math-RiceMath-Padic-v0.1.1/t/lib
+Generating META.yml
+Generating META.json
