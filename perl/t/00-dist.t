@@ -32,8 +32,11 @@ File::Find::find(
     },
     $root
 );
-my @generated = ( qr{^blib/}msx, qr{^Makefile$}msx, qr{^pm_to_blib}msx, qr{^MYMETA}msx,
-    qr{^META[.](?:yml|json)$}msx, qr{^Makefile\.old$}msx );
+my @generated = (
+    qr{^blib/}msx,                qr{^Makefile$}msx,
+    qr{^pm_to_blib}msx,           qr{^MYMETA}msx,
+    qr{^META[.](?:yml|json)$}msx, qr{^Makefile\.old$}msx
+);
 @files = sort grep {
     my $f = $_;
     !grep { $f =~ $_ } @generated;
