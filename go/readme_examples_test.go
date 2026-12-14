@@ -10,6 +10,9 @@ import (
 	"testing"
 )
 
+// scratchDir is the folder where the page programs run. The tests make it and remove it.
+const scratchDir = "zzreadme"
+
 // pageExample is one go block of go/README.md with the text block that follows it.
 type pageExample struct {
 	code, want string
@@ -19,8 +22,9 @@ func readmeExamples(t *testing.T) []pageExample {
 	t.Helper()
 	readme := readModuleFile(t, "README.md")
 	re := regexp.MustCompile("(?s)```go\n(.*?)\n```\n\n```text\n(.*?)\n```")
-	var out []pageExample
-	for _, m := range re.FindAllStringSubmatch(readme, -1) {
+	matches := re.FindAllStringSubmatch(readme, -1)
+	out := make([]pageExample, 0, len(matches))
+	for _, m := range matches {
 		out = append(out, pageExample{m[1], m[2]})
 	}
 	return out
@@ -29,15 +33,15 @@ func readmeExamples(t *testing.T) []pageExample {
 // runGoSource runs one program inside this module and returns its output.
 func runGoSource(t *testing.T, source string) string {
 	t.Helper()
-	dir, err := os.MkdirTemp(".", "zzreadme")
-	if err != nil {
+	dir := scratchDir
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = os.RemoveAll(dir) }()
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command("go", "run", "./"+filepath.Base(dir)).CombinedOutput()
+	out, err := exec.Command("go", "run", "./"+scratchDir).CombinedOutput()
 	if err != nil {
 		t.Fatalf("go run failed: %v\n%s", err, out)
 	}
