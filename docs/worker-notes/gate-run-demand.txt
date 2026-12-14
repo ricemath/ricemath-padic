@@ -1877,3 +1877,56 @@ mkdir Math-RiceMath-Padic-v0.1.1/examples
 mkdir Math-RiceMath-Padic-v0.1.1/t/lib
 Generating META.yml
 Generating META.json
+tar cvf Math-RiceMath-Padic-v0.1.1.tar Math-RiceMath-Padic-v0.1.1
+Math-RiceMath-Padic-v0.1.1/
+Math-RiceMath-Padic-v0.1.1/META.json
+Math-RiceMath-Padic-v0.1.1/META.yml
+Math-RiceMath-Padic-v0.1.1/.perltidyrc
+Math-RiceMath-Padic-v0.1.1/.perlcriticrc
+Math-RiceMath-Padic-v0.1.1/Makefile.PL
+Math-RiceMath-Padic-v0.1.1/README.md
+Math-RiceMath-Padic-v0.1.1/Changes
+Math-RiceMath-Padic-v0.1.1/examples/
+Math-RiceMath-Padic-v0.1.1/examples/example.pl
+Math-RiceMath-Padic-v0.1.1/LICENSE
+Math-RiceMath-Padic-v0.1.1/MANIFEST
+Math-RiceMath-Padic-v0.1.1/t/
+Math-RiceMath-Padic-v0.1.1/t/13-arith.t
+Math-RiceMath-Padic-v0.1.1/t/14-convert.t
+Math-RiceMath-Padic-v0.1.1/t/21-dist.t
+Math-RiceMath-Padic-v0.1.1/t/lib/
+Math-RiceMath-Padic-v0.1.1/t/lib/Fixture.pm
+Math-RiceMath-Padic-v0.1.1/t/17-logexp.t
+Math-RiceMath-Padic-v0.1.1/t/00-dist.t
+Math-RiceMath-Padic-v0.1.1/t/16-roots.t
+Math-RiceMath-Padic-v0.1.1/t/20-docs.t
+Math-RiceMath-Padic-v0.1.1/t/12-padic.t
+Math-RiceMath-Padic-v0.1.1/t/15-hensel.t
+Math-RiceMath-Padic-v0.1.1/t/fixtures/
+Math-RiceMath-Padic-v0.1.1/t/fixtures/nth_root.tsv
+Math-RiceMath-Padic-v0.1.1/t/fixtures/general_hensel.tsv
+Math-RiceMath-Padic-v0.1.1/t/fixtures/roots_in_zp.tsv
+Math-RiceMath-Padic-v0.1.1/t/fixtures/unit_power.tsv
+Math-RiceMath-Padic-v0.1.1/t/fixtures/factorial.tsv
+Math-RiceMath-Padic-v0.1.1/t/fixtures/quadratic_form.tsv
+Math-RiceMath-Padic-v0.1.1/t/fixtures/mahler.tsv
+Math-RiceMath-Padic-v0.1.1/t/fixtures/exact.tsv
+Math-RiceMath-Padic-v0.1.1/t/fixtures/newton.tsv
+Math-RiceMath-Padic-v0.1.1/t/fixtures/hilbert.tsv
+Math-RiceMath-Padic-v0.1.1/lib/
+Math-RiceMath-Padic-v0.1.1/lib/Math/
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic.pm
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Arith.pm
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Hensel.pm
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Expansion.pm
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Valuation.pm
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Logexp.pm
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Roots.pm
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Error.pm
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Convert.pm
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Padic.pm
+Math-RiceMath-Padic-v0.1.1/lib/Math/RiceMath/Padic/Gamma.pm
+rm -rf Math-RiceMath-Padic-v0.1.1
+gzip --best Math-RiceMath-Padic-v0.1.1.tar
