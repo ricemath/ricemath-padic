@@ -74,6 +74,8 @@ package body Padic_Suite is
 
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      pragma Warnings (Off, "condition is always True");
+      --  Reason: the test compares two constants on purpose.
    begin
       Assert (Ricemath_Padic.Max_Modulus = 4_611_686_018_427_387_904, "Max_Modulus");
       Assert (Ricemath_Padic.Max_Valuation = 1_073_741_824, "Max_Valuation");
