@@ -13,8 +13,20 @@ fn examples(page: &str) -> Vec<(String, String, String)> {
     while let Some(i) = rest.find("<!-- example: ") {
         rest = &rest[i + "<!-- example: ".len()..];
         let name = rest.split(" -->").next().unwrap().to_string();
-        let code = rest.split("```c\n").nth(1).unwrap().split("```").next().unwrap();
-        let after = rest.split("```text\n").nth(1).unwrap().split("```").next().unwrap();
+        let code = rest
+            .split("```c\n")
+            .nth(1)
+            .unwrap()
+            .split("```")
+            .next()
+            .unwrap();
+        let after = rest
+            .split("```text\n")
+            .nth(1)
+            .unwrap()
+            .split("```")
+            .next()
+            .unwrap();
         out.push((name, code.to_string(), after.to_string()));
     }
     out
@@ -24,7 +36,13 @@ fn library() -> PathBuf {
     let lib = root().join("target/release/libricemath_padic_capi.a");
     if !lib.exists() {
         let status = Command::new("cargo")
-            .args(["build", "--offline", "--release", "-p", "ricemath-padic-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--release",
+                "-p",
+                "ricemath-padic-capi",
+            ])
             .current_dir(root())
             .status()
             .unwrap();
@@ -50,7 +68,9 @@ fn page_examples_print_what_the_page_shows() {
     let mut program = String::from(prelude);
     program.push_str("int main(void) {\n");
     for (name, code, _) in &list {
-        program.push_str(&format!("    (void)printf(\"\\001{name}\\002\");\n    {{\n{code}    }}\n"));
+        program.push_str(&format!(
+            "    (void)printf(\"\\001{name}\\002\");\n    {{\n{code}    }}\n"
+        ));
     }
     program.push_str("    return 0;\n}\n");
     let dir = root().join("target/page_examples");
@@ -66,7 +86,11 @@ fn page_examples_print_what_the_page_shows() {
         .arg(dir.join("page"))
         .output()
         .unwrap();
-    assert!(compile.status.success(), "{}", String::from_utf8_lossy(&compile.stderr));
+    assert!(
+        compile.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compile.stderr)
+    );
     let run = Command::new(dir.join("page")).output().unwrap();
     assert!(run.status.success());
     let actual = String::from_utf8(run.stdout).unwrap();
@@ -87,15 +111,33 @@ fn page_has_a_section_for_each_function() {
     let header = std::fs::read_to_string(root().join("capi/include/ricemath_padic.h")).unwrap();
     let page = std::fs::read_to_string(root().join("docs/c-api.md")).unwrap();
     let mut count = 0;
-    for line in header.lines().filter(|l| l.contains("rm_padic_") && l.ends_with(");")) {
-        let name = line.split("rm_padic_").nth(1).unwrap().split('(').next().unwrap();
+    for line in header
+        .lines()
+        .filter(|l| l.contains("rm_padic_") && l.ends_with(");"))
+    {
+        let name = line
+            .split("rm_padic_")
+            .nth(1)
+            .unwrap()
+            .split('(')
+            .next()
+            .unwrap();
         if name.starts_with("int128") {
             continue;
         }
         count += 1;
-        assert!(page.contains(&format!("\n### `{name}`\n")), "no section for {name}");
-        assert!(page.contains(&format!("<!-- example: {name} -->")), "no example for {name}");
-        assert!(page.contains(&format!("{line}")) || page.contains(&format!("rm_padic_{name}(")), "no call for {name}");
+        assert!(
+            page.contains(&format!("\n### `{name}`\n")),
+            "no section for {name}"
+        );
+        assert!(
+            page.contains(&format!("<!-- example: {name} -->")),
+            "no example for {name}"
+        );
+        assert!(
+            page.contains(&format!("{line}")) || page.contains(&format!("rm_padic_{name}(")),
+            "no call for {name}"
+        );
     }
     assert!(count >= 51, "only {count} functions");
 }
