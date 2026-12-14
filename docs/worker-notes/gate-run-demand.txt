@@ -1971,3 +1971,5 @@ perl/t/00-dist.t .....
 Dubious, test returned 1 (wstat 256, 0x100)
 Failed 1/32 subtests 
 perl/t/12-padic.t .... ok
+# replayed 1456 rows
+perl/t/13-arith.t .... ok
