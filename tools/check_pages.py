@@ -84,7 +84,7 @@ def check_page(name: str, text: str, plain: dict[str, str],
         f.append("the footer is missing")
     if Path(name).name not in SKIP_NOTES and "## Release notes" not in text:
         f.append("'## Release notes' is missing")
-    body = text.split("\n## Technical notes")[0] if "\n## Technical notes" in text else text
+    body = text.split("\n## Technical notes", maxsplit=1)[0]
     f += ["banned text: " + b for b in BANNED if b in body]
     if Path(name).name in SKIP_NOTES:
         return [name + ": " + x for x in f]
