@@ -5,9 +5,7 @@ with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 
 package body Fixture_Reader is
-
    use type Ada.Containers.Count_Type;
-
    function Split (Line : String; Sep : Character := Character'Val (9))
      return String_Vectors.Vector is
       Result : String_Vectors.Vector;
@@ -22,16 +20,13 @@ package body Fixture_Reader is
       Result.Append (Line (Start .. Line'Last));
       return Result;
    end Split;
-
    function Img (N : Natural) return String
    is (Ada.Strings.Fixed.Trim (Natural'Image (N), Ada.Strings.Both));
-
    function Parse (Text : String; Name : String) return Table is
       Result  : Table;
       Have    : Boolean := False;
       Start   : Positive := Text'First;
       Line_No : Natural := 0;
-
       function Where return String
       is ("fixture " & Name & " line " & Img (Line_No));
 
@@ -80,7 +75,6 @@ package body Fixture_Reader is
       end if;
       return Result;
    end Parse;
-
    function Read (Path : String) return Table is
       use Ada.Strings.Unbounded;
       File : Ada.Text_IO.File_Type;
@@ -99,7 +93,6 @@ package body Fixture_Reader is
       Ada.Text_IO.Close (File);
       return Parse (To_String (Text), Path);
    end Read;
-
    function Col (T : Table; Name : String) return Integer is
    begin
       for I in T.Columns.First_Index .. T.Columns.Last_Index loop
@@ -109,7 +102,6 @@ package body Fixture_Reader is
       end loop;
       return -1;
    end Col;
-
    function Number_Field (Field : String) return Number is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Field);
    begin

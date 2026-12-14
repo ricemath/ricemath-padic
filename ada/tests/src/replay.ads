@@ -7,9 +7,7 @@ with Ricemath_Padic;
 --  kind and name; a value row checks the text of column o (and x if set).
 
 package Replay is
-
    use Fixture_Reader;
-
    type Outcome (Failed : Boolean := False) is record
       case Failed is
          when False =>

@@ -6,10 +6,8 @@ with Ada.Containers.Indefinite_Vectors;
 package Fixture_Reader is
 
    Fixture_Error : exception;
-
    package String_Vectors is new
      Ada.Containers.Indefinite_Vectors (Natural, String);
-
    package Row_Vectors is new
      Ada.Containers.Indefinite_Vectors
        (Natural, String_Vectors.Vector, String_Vectors."=");
@@ -18,7 +16,6 @@ package Fixture_Reader is
       Columns : String_Vectors.Vector;
       Rows    : Row_Vectors.Vector;
    end record;
-
    function Split (Line : String; Sep : Character := Character'Val (9))
      return String_Vectors.Vector;
    --  The fields of a line, split at Sep. An empty field stays.

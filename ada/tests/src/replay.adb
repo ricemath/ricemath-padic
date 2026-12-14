@@ -1,9 +1,7 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 package body Replay is
-
    use type Ricemath_Padic.Status_Kind;
-
    function Fields (Text : String) return String_Vectors.Vector
    is (if Text = "-" then String_Vectors.Empty_Vector else Split (Text, ';'));
 
@@ -22,7 +20,6 @@ package body Replay is
      (T : Table; Name : String; F : Function_Under_Test) return Report
    is
       Result : Report;
-
       function C (Column : String) return Natural is
       begin
          return Natural (Fixture_Reader.Col (T, Column));
@@ -30,7 +27,6 @@ package body Replay is
          when Constraint_Error =>
             raise Fixture_Error with "exact.tsv: missing column " & Column;
       end C;
-
       CF : constant Natural := C ("function");
       CC : constant Natural := C ("case");
       CP : constant Natural := C ("p");
@@ -47,7 +43,6 @@ package body Replay is
                  Name & " case=" & R (CC) & " p=" & R (CP) & " args=" & R (CA);
                Got    : constant Outcome :=
                  F (Interfaces.Unsigned_64'Value (R (CP)), Fields (R (CA)));
-
                procedure Check (Route, Want : String) is
                begin
                   if not String_Vectors."=" (Got.Fields, Fields (Want)) then
