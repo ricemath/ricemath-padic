@@ -1634,3 +1634,40 @@ Result: PASS
    Compiling ricemath-padic-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124944-8ceb38e7f8104b70b8948cef78d186af/demand-db1701113f8b4e49bc852a84a414fb50-20261214-035006/work/wasm)
     Finished `release` profile [optimized] target(s) in 5.91s
 types check: 4 value exports and 49 functions agree with padic.d.ts
+wasm replay: 6823 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: README of the npm package (example, sections, links)
+TAP version 13
+# Subtest: the sections are in the order of the row
+ok 1 - the sections are in the order of the row
+  ---
+  duration_ms: 4.02713
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// and no line names the old repository
+ok 2 - every link starts with https:// and no line names the old repository
+  ---
+  duration_ms: 4.567241
+  type: 'test'
+  ...
+# Subtest: the first Node example runs on the built package and prints its expected output
+ok 3 - the first Node example runs on the built package and prints its expected output
+  ---
+  duration_ms: 145.485163
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 481.697505
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
