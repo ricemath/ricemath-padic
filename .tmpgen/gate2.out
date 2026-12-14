@@ -1977,3 +1977,41 @@ ok 17 - Given integer boundaries, when dispatched, then exact text and rejection
   duration_ms: 1.339184
   type: 'test'
   ...
+# replayed 6823 lines with equal bits
+# Subtest: Given a missing custom function, when coverage runs, then it names the member
+ok 18 - Given a missing custom function, when coverage runs, then it names the member
+  ---
+  duration_ms: 4.500038
+  type: 'test'
+  ...
+# Subtest: Given wrapper members, when checked, then each has a custom function
+ok 19 - Given wrapper members, when checked, then each has a custom function
+  ---
+  duration_ms: 1.255844
+  type: 'test'
+  ...
+# Subtest: Given the results file, when replayed, then every R line has equal bits
+ok 20 - Given the results file, when replayed, then every R line has equal bits
+  ---
+  duration_ms: 29421.930802
+  type: 'test'
+  ...
+1..20
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29743.178062
+
+== Excel: add-in build
+Excel steps: 48 seconds
+
+== XLL: capi static library (windows-gnu)
+   Compiling ricemath-padic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124944-8ceb38e7f8104b70b8948cef78d186af/demand-db1701113f8b4e49bc852a84a414fb50-20261214-035006/work)
+   Compiling ricemath-padic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124944-8ceb38e7f8104b70b8948cef78d186af/demand-db1701113f8b4e49bc852a84a414fb50-20261214-035006/work/capi)
+    Finished `release` profile [optimized] target(s) in 4.47s
+
+== XLL: cross build with -Werror
