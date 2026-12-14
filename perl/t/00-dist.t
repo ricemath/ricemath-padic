@@ -3,11 +3,23 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use File::Find ();
-use File::Spec ();
-use FindBin    ();
+use ExtUtils::Manifest qw(maniread);
+use File::Find         ();
+use File::Spec         ();
+use FindBin            ();
+use version            ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
+
+sub slurp {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "$path: $!";
+    binmode $fh or croak "binmode: $!";
+    local $/ = undef;
+    my $text = <$fh>;
+    close $fh or croak "close: $!";
+    return $text;
+}
 
 my @files;
 File::Find::find(
@@ -21,25 +33,51 @@ File::Find::find(
     },
     $root
 );
-@files = sort grep { !m{^blib/|^Makefile$|^pm_to_blib|^MYMETA|^Makefile\.old$}msx } @files;
+my @generated = (
+    qr{^blib/}msx,                qr{^Makefile$}msx,
+    qr{^pm_to_blib}msx,           qr{^MYMETA}msx,
+    qr{^META[.](?:yml|json)$}msx, qr{^Makefile\.old$}msx
+);
+@files = sort grep {
+    my $f = $_;
+    !grep { $f =~ $_ } @generated;
+} @files;
 
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
-my @listed = sort grep {length} map {s/\s+\z//msxr} <$fh>;
-close $fh or croak "close: $!";
+my @listed = sort keys %{ maniread( File::Spec->catfile( $root, 'MANIFEST' ) ) };
+@listed = grep { !m{^META[.](?:yml|json)$}msx } @listed;
 
 is( \@files, \@listed, 'every file of perl/ is in MANIFEST and every line exists' );
 
-my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $cf, '<', $cargo or croak "Cargo.toml: $!";
-my $version;
-while ( my $line = <$cf> ) {
-    if ( $line =~ m{^version\s*=\s*"([^"]+)"}msx ) { $version = $1; last }
-}
-close $cf or croak "close: $!";
-
 require Math::RiceMath::Padic;
-is( $Math::RiceMath::Padic::VERSION, $version, '$VERSION equals Cargo.toml' );
+ok( version::is_strict($Math::RiceMath::Padic::VERSION), '$VERSION is a strict version' );
+
+my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
+if ( -f $cargo ) {
+    my $version;
+    open my $cf, '<', $cargo or croak "Cargo.toml: $!";
+    while ( my $line = <$cf> ) {
+        if ( $line =~ m{^version\s*=\s*"([^"]+)"}msx ) { $version = $1; last }
+    }
+    close $cf or croak "close: $!";
+    is( $Math::RiceMath::Padic::VERSION =~ s{\Av}{}msxr, $version, '$VERSION equals Cargo.toml' );
+}
 ok( Math::RiceMath::Padic->can('import'), 'the module loads' );
+
+my $source = File::Spec->catdir( $root, File::Spec->updir, 'tests' );
+if ( -d File::Spec->catdir( $source, 'fixtures' ) ) {
+    my $bundled = File::Spec->catdir( $FindBin::Bin, 'fixtures' );
+    opendir my $dh, $bundled or croak "fixtures: $!";
+    my @names = sort grep { !m{\A[.]}msx } readdir $dh;
+    closedir $dh or croak "closedir: $!";
+    for my $name (@names) {
+        my ($origin) = grep { -f $_ }
+            map { File::Spec->catfile( $source, $_, $name ) } qw(fixtures data);
+        ok( defined $origin, "$name has a source in tests/" );
+        next if !defined $origin;
+        ok( slurp($origin) eq slurp( File::Spec->catfile( $bundled, $name ) ),
+            "$name equals its source" );
+    }
+}
 
 done_testing;
 

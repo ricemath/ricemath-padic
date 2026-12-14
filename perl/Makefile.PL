@@ -4,6 +4,7 @@ use ExtUtils::MakeMaker;
 
 WriteMakefile(
     NAME             => 'Math::RiceMath::Padic',
+    AUTHOR           => 'Kevin J. Rice <info@ricemath.com>',
     VERSION_FROM     => 'lib/Math/RiceMath/Padic.pm',
     ABSTRACT_FROM    => 'lib/Math/RiceMath/Padic.pm',
     MIN_PERL_VERSION => '5.020',
@@ -13,5 +14,14 @@ WriteMakefile(
     META_MERGE       => {
         'meta-spec' => { version => 2 },
         license     => [qw(mit apache_2_0)],
+        resources   => {
+            homepage   => 'https://github.com/ricemath/ricemath-padic/blob/HEAD/docs/perl.md',
+            repository => {
+                type => 'git',
+                url  => 'https://github.com/ricemath/ricemath-padic.git',
+                web  => 'https://github.com/ricemath/ricemath-padic',
+            },
+            bugtracker => { web => 'https://github.com/ricemath/ricemath-padic/issues' },
+        },
     },
 );

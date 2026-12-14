@@ -15,6 +15,9 @@ my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
 plan skip_all => 'make is not available' if !defined $make;
 my $root = File::Spec->catdir( $FindBin::Bin, '..' );
+plan skip_all => 'repository checkout required'
+    if !-f File::Spec->catfile( $root, 'Makefile.PL' )
+    || !-f File::Spec->catfile( $root, '..', 'docs', 'perl.md' );
 my $temp = tempdir( CLEANUP => 1 );
 open my $manifest, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
 my @files = map {s/\s+\z//msxr} <$manifest>;
@@ -44,7 +47,10 @@ for my $command (
     diag @output if !$success;
 }
 my @archives = glob 'Math-RiceMath-Padic-*.tar.gz';
-is( scalar @archives, 1, 'one distribution tarball produced outside the source tree' );
+is( \@archives,
+    ['Math-RiceMath-Padic-v0.1.1.tar.gz'],
+    'one distribution tarball v0.1.1 produced outside the source tree'
+);
 my $archive = Archive::Tar->new;
 if ( $archive->read( $archives[0], 1 ) ) {
     my %packed = map { $_ => 1 } $archive->list_files;

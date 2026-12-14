@@ -17,7 +17,10 @@ sub read_text {
     return $text;
 }
 
-my $root   = File::Spec->catdir( $FindBin::Bin, '..', '..' );
+my $root = File::Spec->catdir( $FindBin::Bin, '..', '..' );
+plan skip_all => 'repository checkout required'
+    if !-f File::Spec->catfile( $root, 'docs', 'perl.md' )
+    || !-f File::Spec->catfile( $root, 'perl', 'Makefile.PL' );
 my $doc    = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my ($code) = $doc =~ m{```perl\n(.*?)```}msx;
