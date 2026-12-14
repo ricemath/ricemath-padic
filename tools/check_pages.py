@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages: docs/pages/functions.md and every page with the user-page line."""
 import re
 import sys
@@ -11,46 +10,53 @@ LANGS = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/READM
          ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
          ("R (under construction)", UC + "r"), ("Perl", "docs/perl.md"),
          ("Java (under construction)", UC + "java"), ("Ada (under construction)", UC + "ada"),
-         ("Kotlin (under construction)", UC + "kotlin"), ("Fortran (under construction)", UC + "fortran"),
-         ("MATLAB and Octave", "docs/matlab.md"), ("C# and .NET (under construction)", UC + "csharp"),
+         ("Kotlin (under construction)", UC + "kotlin"),
+         ("Fortran (under construction)", UC + "fortran"),
+         ("MATLAB and Octave", "docs/matlab.md"),
+         ("C# and .NET (under construction)", UC + "csharp"),
          ("Excel", "docs/excel.md"), ("PHP (under construction)", UC + "php"),
-         ("Swift (under construction)", UC + "swift"), ("Visual Basic (under construction)", UC + "vb")]
+         ("Swift (under construction)", UC + "swift"),
+         ("Visual Basic (under construction)", UC + "vb")]
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{n}]({u if u.startswith('http') else BASE + u})" for n, u in LANGS)
 FOOTER = (
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
-    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](" + BASE + "LICENSE-MIT) or the "
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]("
+    + BASE + "LICENSE-MIT) or the "
     "[Apache Licence 2.0](" + BASE + "LICENSE-APACHE), at your option.")
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
           "route X", "not yet published", "names no overlap"]
-NOT_HERE = re.compile(r"^Not in this language:\s*(.*)$", re.M)
-PLAIN = re.compile(r"\*\*In plain words:\*\*\s*(.+?)(?:\n\s*\n|\Z)", re.S)
+NOT_HERE = re.compile(r"^Not in this language:\s*(.*)$", re.MULTILINE)
+PLAIN = re.compile(r"\*\*In plain words:\*\*\s*(.+?)(?:\n\s*\n|\Z)", re.DOTALL)
 SKIP_NOTES = ("functions.md", "under-construction.md")
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Lowercase a name and drop each character that is not a letter or a digit."""
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
-def crate_functions(lib_text):
-    """Public function names re-exported at the crate root (lowercase items after the type exports)."""
+def crate_functions(lib_text: str) -> list[str]:
+    """Return the public function names re-exported at the crate root."""
     names = []
     for block in re.findall(r"pub use \w+::(\{[^}]*\}|\w+);", lib_text):
         names += [n for n in re.findall(r"\w+", block) if n == n.lower()]
     return names
 
 
-def sections(text):
+def sections(text: str) -> dict[str, str]:
     """Map the normalized header name to the plain-words paragraph ('' when missing)."""
     out = {}
-    for part in re.split(r"^### ", text, flags=re.M)[1:]:
+    for part in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
         head, _, body = part.partition("\n")
         m = PLAIN.search(body.split("\n## ")[0])
         out[norm(head.strip("` ()"))] = " ".join(m.group(1).split()) if m else ""
     return out
 
 
-def check_functions(text, names):
+def check_functions(text: str, names: list[str]) -> list[str]:
+    """Return the faults of functions.md against the crate function names."""
     found = sections(text)
     faults = []
     for n in names:
@@ -61,11 +67,13 @@ def check_functions(text, names):
     return faults
 
 
-def headers(text):
-    return {norm(h.strip("` ()")) for h in re.findall(r"^#+ +(.+)$", text, flags=re.M)}
+def headers(text: str) -> set[str]:
+    """Return the normalized header names of a page."""
+    return {norm(h.strip("` ()")) for h in re.findall(r"^#+ +(.+)$", text, flags=re.MULTILINE)}
 
 
-def check_page(name, text, plain, languages=LANGUAGES, footer=FOOTER):
+def check_page(name: str, text: str, plain: dict[str, str],
+               languages: str = LANGUAGES, footer: str = FOOTER) -> list[str]:
     """Return the faults of one page; a page without the user-page line is not checked."""
     if MARK not in text:
         return []
@@ -92,20 +100,33 @@ def check_page(name, text, plain, languages=LANGUAGES, footer=FOOTER):
     return [name + ": " + x for x in f]
 
 
-def self_test():
+def self_test() -> int:
+    """Run the self-test cases; return 0 when all pass."""
     plain = {"alpha": "Plain A.", "betafn": "Plain B."}
-    page = "# T\n\n" + LANGUAGES + "\n\n### Alpha\n\n**In plain words:** Plain A.\n\n### NewBetaFn\n\n**In plain words:** Plain B.\n\n## Release notes\n\nx\n\n" + FOOTER + "\n\n" + MARK + "\n"
-    cases = [(page, False), (page.replace("Plain A.", "Other."), True), (page.replace(FOOTER, ""), True),
-             (page.replace("### NewBetaFn", "### Gamma"), True), (page.replace("## Release notes", "## Notes"), True),
-             (page.replace("\nx\n", "\nfixture\n"), True), (page.replace(LANGUAGES, ""), True),
-             (page.replace("### NewBetaFn\n\n**In plain words:** Plain B.", "Not in this language: beta_fn"), False),
-             (page.replace("\nx\n", "\n## Technical notes\n\nfixture\n"), False), ("no marker", False)]
+    page = (
+        "# T\n\n" + LANGUAGES + "\n\n### Alpha\n\n**In plain words:** Plain A.\n\n"
+        "### NewBetaFn\n\n**In plain words:** Plain B.\n\n## Release notes\n\nx\n\n"
+        + FOOTER + "\n\n" + MARK + "\n")
+    cases = [
+        (page, False),
+        (page.replace("Plain A.", "Other."), True),
+        (page.replace(FOOTER, ""), True),
+        (page.replace("### NewBetaFn", "### Gamma"), True),
+        (page.replace("## Release notes", "## Notes"), True),
+        (page.replace("\nx\n", "\nfixture\n"), True),
+        (page.replace(LANGUAGES, ""), True),
+        (page.replace("### NewBetaFn\n\n**In plain words:** Plain B.",
+                      "Not in this language: beta_fn"), False),
+        (page.replace("\nx\n", "\n## Technical notes\n\nfixture\n"), False),
+        ("no marker", False),
+    ]
     for i, (text, bad) in enumerate(cases):
         got = bool(check_page("p.md", text, plain))
         if got != bad:
             print(f"self-test case {i} failed")
             return 1
-    if not check_functions("### a\n\n**In plain words:** X.\n", ["a", "b"]) or check_functions("### a\n\n**In plain words:** X.\n", ["a"]):
+    one = "### a\n\n**In plain words:** X.\n"
+    if not check_functions(one, ["a", "b"]) or check_functions(one, ["a"]):
         print("self-test of functions failed")
         return 1
     if not check_functions("### a\n\ntext\n", ["a"]):
@@ -115,10 +136,15 @@ def self_test():
     return 0
 
 
-def main():
+def read(path: str) -> str:
+    """Return the text of a file."""
+    return Path(path).read_text(encoding="utf-8")
+
+
+def main() -> int:
+    """Check all pages; return 1 when a fault is found."""
     if "--self-test" in sys.argv:
         return self_test()
-    read = lambda p: Path(p).read_text(encoding="utf-8")
     names = crate_functions(read("src/lib.rs"))
     fn_text = read("docs/pages/functions.md")
     faults = check_functions(fn_text, names)
