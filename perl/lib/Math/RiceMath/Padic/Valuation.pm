@@ -60,6 +60,21 @@ __END__
 
 Math::RiceMath::Padic::Valuation - exact valuations and norms
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Padic::Valuation qw(valuation);
+    print valuation( 5, 250 ), "\n";    # 3
+
+=head1 DESCRIPTION
+
 C<valuation(p, n)> counts prime factors of a nonzero signed i128 integer. C<rational_valuation(p, num, den)> subtracts denominator valuation. C<factorial_valuation(p, n)> uses Legendre's sum for every u64 n. C<binomial_valuation(p, n, k)> subtracts factorial valuations; k > n throws NoValue. C<padic_abs(p, num, den)> returns an array reference [numerator, denominator], with BigInt components when needed. Zero gives [0, 1]; overflow beyond u128 throws NoValue. All functions check prime p first; a zero denominator throws InvalidInput named den, and a zero valuation argument throws NoValue.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
 
 =cut

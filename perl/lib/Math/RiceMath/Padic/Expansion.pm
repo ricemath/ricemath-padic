@@ -146,6 +146,17 @@ __END__
 
 Math::RiceMath::Padic::Expansion - digits, fractions and Mahler coefficients
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Padic::Convert   qw(from_rational);
+    use Math::RiceMath::Padic::Expansion qw(to_rational);
+    my ($num, $den) = to_rational( from_rational( 5, 1, 3, 4 ) );
+    print "$num/$den\n";    # 1/3
+
+=head1 DESCRIPTION
+
+This module gives digits, fractions and Mahler coefficients. It is part of L<Math::RiceMath::Padic>. It is pure Perl.
+
 =head1 FUNCTIONS
 
 Port of C<src/expansion.rs>; an output buffer is an array ref written in place.
@@ -153,5 +164,13 @@ C<digits($x,\@out)> gives the base-p digit count; C<from_digits($p,$val,\@digits
 builds a value; C<to_rational($x)> gives C<($num,$den)> as L<Math::BigInt>;
 C<mahler_coefficients(\@values,\@out)> and C<mahler_values(\@coeffs,\@out)> are
 inverse and give C<n>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
 
 =cut

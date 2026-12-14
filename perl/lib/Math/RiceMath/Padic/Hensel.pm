@@ -241,6 +241,17 @@ __END__
 
 Math::RiceMath::Padic::Hensel - exact polynomial roots and Newton polygons
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Padic::Hensel qw(roots_mod_p);
+    my @out = (0) x 2;
+    my $count = roots_mod_p( 5, [ -1, 0, 1 ], \@out );
+    print "$count @out\n";    # 2 1 4
+
+=head1 DESCRIPTION
+
+This module gives exact polynomial roots and Newton polygons. It is part of L<Math::RiceMath::Padic>. It is pure Perl.
+
 =head1 FUNCTIONS
 
 Constant-first coefficients: 1 to 33 entries. Array-reference buffers hold at
@@ -258,5 +269,13 @@ C<[numerator,denominator,multiplicity]> triples, omitting zero roots.
 C<roots_in_zp($p,\@coeffs,$prec,\@out)> includes nonunit derivatives, ordered
 by successive digits. Repeated roots are unresolved. Trial functions require
 C<p E<lt>= 2^20>. Single lifts return normalized p-adic values.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
 
 =cut
