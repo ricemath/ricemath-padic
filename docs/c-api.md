@@ -8,7 +8,7 @@ The C library is the crate `ricemath-padic-capi`. It is a thin layer over the Ru
 
 ## Install
 
-The C library is in this repository. It is in no package registry, so build it from a checkout. You need a C compiler (C99 or later) and a Rust toolchain (Rust 1.85 or later). The commands below are for Linux.
+To build the C library from source, use a checkout of this repository. You need a C compiler (C99 or later) and a Rust toolchain (Rust 1.85 or later). The commands below are for Linux.
 
 ```sh
 cargo build --release -p ricemath-padic-capi
