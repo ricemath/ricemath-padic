@@ -87,7 +87,7 @@ if ( -f $workflow ) {
     like( $yaml, qr{'perl-v[*]'}msx,                   'cpan.yml triggers on perl-v* tags' );
     like( $yaml, qr{environment:\s*cpan}msx,           'cpan.yml publishes in environment cpan' );
     like( $yaml, qr{cpan-upload}msx,                   'cpan.yml runs cpan-upload' );
-    like( $yaml, qr{github[.]event_name == 'push'}msx, 'cpan.yml gates publish on a push event' );
+    like( $yaml, qr{github[.]event_name\s*==\s*'push'}msx, 'cpan.yml gates publish on a push event' );
     like( $yaml, qr{refs/tags/perl-v}msx,              'cpan.yml gates publish on a perl-v tag' );
     like(
         $yaml,
