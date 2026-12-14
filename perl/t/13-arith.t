@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use FindBin ();
+use File::Spec ();
 use lib "$FindBin::Bin/lib";
 use Fixture ();
 use Math::RiceMath::Padic::Padic;
@@ -35,7 +36,7 @@ my %op = (
 my %want
     = ( add => 140, sub => 140, neg => 112, mul => 140, div => 140, inverse => 112, pow => 672 );
 
-my $rows = Fixture::read_rows("$FindBin::Bin/../../tests/fixtures/exact.tsv");
+my $rows = Fixture::read_rows(File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' ));
 my ( %count, %bad, $total );
 for my $row ( @{$rows} ) {
     my $f = $op{ $row->{function} } or next;

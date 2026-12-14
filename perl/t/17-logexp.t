@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use FindBin ();
+use File::Spec ();
 use lib "$FindBin::Bin/lib";
 use Fixture               ();
 use Math::RiceMath::Padic ();
@@ -39,8 +40,8 @@ sub execute {
     return $api{$f}->(@args);
 }
 my %count;
-for my $file (qw(fixtures/exact data/unit_power data/nth_root data/factorial)) {
-    for my $r ( @{ Fixture::read_rows("$FindBin::Bin/../../tests/$file.tsv") } ) {
+for my $file (qw(exact unit_power nth_root factorial)) {
+    for my $r ( @{ Fixture::read_rows(File::Spec->catfile( $FindBin::Bin, 'fixtures', "$file.tsv" )) } ) {
         my $f = $r->{function};
         next if !exists $api{$f};
         $count{$f}++;
