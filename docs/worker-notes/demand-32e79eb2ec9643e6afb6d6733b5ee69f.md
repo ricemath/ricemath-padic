@@ -19,3 +19,5 @@ The rerun has reached Go after passing Rust, C, and microcontroller checks again
 Staticcheck and golangci-lint passed with zero issues under the writable cache override. Go race tests and benchmarks are running. No source changes were needed for the cache restriction.
 Go race tests and benchmarks passed for the core and cgo packages. The gate is running Go cross builds before the remaining language bindings.
 Go cross builds are still running with no new diagnostic. Keep the existing gate session running and preserve all checks.
+Go cross builds passed. The gate then stopped because git archive supplied no usable tar archive for the standalone Go-module test. Check the available git executable before deciding how to rerun the unchanged gate.
+The command path selects a git shim, while /usr/bin/git is available and can read this checkout. Rerun the full gate with an exported shell function that routes its read-only git commands to /usr/bin/git, plus the writable cache override. Do not change gate code.
