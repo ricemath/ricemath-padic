@@ -66,15 +66,20 @@ await test("Given the metadata, when the document is checked, then all IDs and u
     assert.ok(document.includes(`\`PADIC.${id}\``), `missing Excel ID ${id}`);
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
+  }
+  for (const { id } of metadata.functions) {
+    assert.ok(document.includes(`### \`${id}\`\n`), `missing function section ${id}`);
   }
   assert.match(document, /owner steps/iu);
   assert.doesNotMatch(document, /TODO/u);
