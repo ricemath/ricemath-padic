@@ -23,3 +23,4 @@ Go cross builds passed. The gate then stopped because git archive supplied no us
 The command path selects a git shim, while /usr/bin/git is available and can read this checkout. Rerun the full gate with an exported shell function that routes its read-only git commands to /usr/bin/git, plus the writable cache override. Do not change gate code.
 - 2026-12-14T20:25:35Z launcher: no commit for 60 s; 884 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-32e79eb2ec9643e6afb6d6733b5ee69f.md.
 The full gate restart passed the 69 workflow tests and lint checks with both environment overrides. The implementation is unchanged; wait for the complete result before handoff.
+Workspace tests and doctests passed in the restart. The validation report is being checked again before no_std and Go. No new failure has appeared.
