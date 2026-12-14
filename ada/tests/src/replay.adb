@@ -9,17 +9,13 @@ package body Replay is
 
    function Error_Ok (Want : String; Got : Outcome) return Boolean is
       Prefix : constant String := "InvalidInput:";
+      Kind   : constant Ricemath_Padic.Status_Kind :=
+        (if Want = "NoValue" then Ricemath_Padic.No_Value
+         else Ricemath_Padic.Invalid_Input);
    begin
-      if not Got.Failed then
-         return False;
-      elsif Want'Length > Prefix'Length
-        and then Want (Want'First .. Want'First + Prefix'Length - 1) = Prefix
-      then
-         return Got.Error_Value = Ricemath_Padic.Invalid_Input
-           and then To_String (Got.Error_Name)
-                    = Want (Want'First + Prefix'Length .. Want'Last);
-      end if;
-      return Want = "NoValue" and then Got.Error_Value = Ricemath_Padic.No_Value;
+      return Got.Failed and then Got.Error_Value = Kind
+        and then (Kind = Ricemath_Padic.No_Value
+                  or else Prefix & To_String (Got.Error_Name) = Want);
    end Error_Ok;
 
    function Run

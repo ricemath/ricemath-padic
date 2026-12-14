@@ -6,11 +6,9 @@ with Ada.Text_IO;
 
 package body Fixture_Reader is
 
-   HT : constant Character := Character'Val (9);
-
    use type Ada.Containers.Count_Type;
 
-   function Split (Line : String; Sep : Character := HT)
+   function Split (Line : String; Sep : Character := Character'Val (9))
      return String_Vectors.Vector is
       Result : String_Vectors.Vector;
       Start  : Positive := Line'First;
@@ -34,6 +32,9 @@ package body Fixture_Reader is
       Start   : Positive := Text'First;
       Line_No : Natural := 0;
 
+      function Where return String
+      is ("fixture " & Name & " line " & Img (Line_No));
+
       procedure Take (Raw : String) is
          Line : constant String :=
            (if Raw'Length > 0 and then Raw (Raw'Last) = Character'Val (13)
@@ -46,9 +47,7 @@ package body Fixture_Reader is
          end if;
          if not Have then
             if Line'Length = 0 then
-               raise Fixture_Error
-                 with "fixture " & Name & " line " & Img (Line_No)
-                      & ": empty header";
+               raise Fixture_Error with Where & ": empty header";
             end if;
             Result.Columns := Split (Line);
             Have := True;
@@ -59,8 +58,8 @@ package body Fixture_Reader is
          begin
             if Fields.Length /= Result.Columns.Length then
                raise Fixture_Error
-                 with "fixture " & Name & " line " & Img (Line_No) & ": got "
-                      & Img (Natural (Fields.Length)) & " fields, want "
+                 with Where & ": got " & Img (Natural (Fields.Length))
+                      & " fields, want "
                       & Img (Natural (Result.Columns.Length));
             end if;
             Result.Rows.Append (Fields);
@@ -124,9 +123,6 @@ package body Fixture_Reader is
          return (Kind => Neg_Infinity, others => <>);
       end if;
       begin
-         if Field'Length = 0 then
-            raise Constraint_Error;
-         end if;
          return (Kind => Finite, Value => Long_Float'Value (Field));
       exception
          when Constraint_Error =>
