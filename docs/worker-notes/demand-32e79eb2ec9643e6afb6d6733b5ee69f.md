@@ -29,3 +29,5 @@ The restarted gate passed no_std, C examples, and Go static analysis. It is reru
 - 2026-12-14T20:29:09Z launcher: no commit for 60 s; 1098 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-32e79eb2ec9643e6afb6d6733b5ee69f.md.
 All Go checks, including the standalone module test, passed with the system Git executable. Perl syntax and critic checks are passing. Continue through binding checks and the final XLL harness.
 Perl syntax, critic, formatting, arithmetic replay, and conversion replay passed. The remaining Perl tests are running. No setup or gate changes are needed from these results.
+- 2026-12-14T20:31:11Z launcher: no commit for 60 s; 1220 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-32e79eb2ec9643e6afb6d6733b5ee69f.md.
+All 6,350 Perl tests passed. The WebAssembly module built and its declared types match its exports. The gate is continuing with fixture replay and Python bindings.
