@@ -6,7 +6,15 @@
 
 ## Install
 
-The Perl module `Math::RiceMath::Padic` version 0.1.1 is in this repository. It is not on CPAN, so `cpan` and `cpanm` cannot find it. Build it from a checkout.
+Install the Perl module `Math::RiceMath::Padic` from CPAN with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::Padic
+```
+
+The module page is at <https://metacpan.org/pod/Math::RiceMath::Padic>.
+
+To build version 0.1.1 from a checkout instead, read the steps below.
 
 - **Perl:** version 5.20 or newer.
 - **Platforms:** any platform where Perl runs. The module is plain Perl. It needs no compiler and no other library, only the Perl core modules.
