@@ -174,7 +174,18 @@ fn readme_and_guide_links_resolve() {
         for tail in text.split("](").skip(1) {
             let target = tail.split(')').next().unwrap();
             let file = target.split('#').next().unwrap();
-            assert!(!file.contains("://"), "external link in {}", page.display());
+            // The README links are absolute: a repository link maps to a local file.
+            let base = "https://github.com/ricemath/ricemath-padic/blob/main/";
+            if file.starts_with("https://") {
+                let known = file.starts_with(base)
+                    || file.starts_with("https://justanyone.com")
+                    || file.starts_with("https://github.com/ricemath/ricemath-padic/issues");
+                assert!(known, "external link in {}: {file}", page.display());
+                if let Some(local) = file.strip_prefix(base) {
+                    assert!(root.join(local).is_file(), "broken link {file}");
+                }
+                continue;
+            }
             let destination = if file.is_empty() {
                 page.clone()
             } else {
@@ -195,7 +206,7 @@ fn guide_index_covers_readme_task_groups() {
     let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     assert!(index.contains("Which function do I need?"));
-    let groups = readme.split("## What you can calculate").nth(1).unwrap();
+    let groups = readme.split("To choose a function by task").nth(1).unwrap();
     for line in groups.split("\n## ").next().unwrap().lines() {
         if let Some((_, target)) = line.split_once("](docs/guide/") {
             assert!(index.contains(target), "missing task group: {line}");
