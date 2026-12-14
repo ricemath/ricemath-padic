@@ -178,6 +178,18 @@ Every wrapper supports `result = ricemath.padic.from_integer(5, 1, 4)` and `[res
 
 - **Result:** V: p, unit, val, prec. The sum. It keeps the smaller absolute precision.
 - **Errors:** The primes differ, or the result power is out of range (beyond 2^30). The identifier is `ricemath:padic:<kind>`, for example `ricemath:padic:invalid_input` or `ricemath:padic:no_value`. Correct the input, or catch the error with `try ... catch err, disp(err.identifier), end`.
+- **Example:**
+
+  ```matlab
+  x = ricemath.padic.from_rational(5, 1, 3, 4);
+  y = ricemath.padic.add(x, x);
+  fprintf('add val=%.12g unit=%.12g prec=%.12g\n', y.val, y.unit, y.prec);
+  ```
+
+  ```text
+  add val=0 unit=209 prec=4
+  ```
+
 - **Method:** Add the aligned digits and cut to the smaller precision.
 
 ### `binomial_padic`
@@ -392,6 +404,17 @@ Every wrapper supports `result = ricemath.padic.from_integer(5, 1, 4)` and `[res
 
 - **Result:** V: p, unit, val, prec. A p-adic number.
 - **Errors:** `p` is not prime, `den` is 0, `prec` is 0, or `p^prec` is more than 2^62. The identifier is `ricemath:padic:<kind>`, for example `ricemath:padic:invalid_input` or `ricemath:padic:no_value`. Correct the input, or catch the error with `try ... catch err, disp(err.identifier), end`.
+- **Example:**
+
+  ```matlab
+  x = ricemath.padic.from_rational(5, 1, 3, 4);
+  fprintf('from_rational val=%.12g unit=%.12g prec=%.12g\n', x.val, x.unit, x.prec);
+  ```
+
+  ```text
+  from_rational val=0 unit=417 prec=4
+  ```
+
 - **Method:** Divide `num` by `den` using exact modular arithmetic.
 
 ### `hasse_invariant`
@@ -423,6 +446,17 @@ Every wrapper supports `result = ricemath.padic.from_integer(5, 1, 4)` and `[res
 
 - **Result:** V: p, unit, val, prec. A p-adic number with absolute precision `prec`.
 - **Errors:** `p` is not prime, `coeffs` has a bad length, `a0` is `p` or more, `prec` is out of range, or `a0` is not a simple root. The identifier is `ricemath:padic:<kind>`, for example `ricemath:padic:invalid_input` or `ricemath:padic:no_value`. Correct the input, or catch the error with `try ... catch err, disp(err.identifier), end`.
+- **Example:**
+
+  ```matlab
+  root = ricemath.padic.hensel_lift(7, [-2, 0, 1], 3, 2);
+  fprintf('hensel_lift val=%.12g unit=%.12g prec=%.12g\n', root.val, root.unit, root.prec);
+  ```
+
+  ```text
+  hensel_lift val=0 unit=10 prec=2
+  ```
+
 - **Method:** Newton's method modulo `p^prec`.
 
 ### `hensel_lift_general`
@@ -569,6 +603,18 @@ Every wrapper supports `result = ricemath.padic.from_integer(5, 1, 4)` and `[res
 
 - **Result:** V: p, unit, val, prec. A unit (valuation 0). Its precision is capped near 2^20 residues.
 - **Errors:** The prime is above 2^20, the valuation is negative, or the absolute precision is below 1. The identifier is `ricemath:padic:<kind>`, for example `ricemath:padic:invalid_input` or `ricemath:padic:no_value`. Correct the input, or catch the error with `try ... catch err, disp(err.identifier), end`.
+- **Example:**
+
+  ```matlab
+  x = ricemath.padic.from_rational(5, 1, 3, 4);
+  gamma = ricemath.padic.morita_gamma(x);
+  fprintf('morita_gamma val=%.12g unit=%.12g prec=%.12g\n', gamma.val, gamma.unit, gamma.prec);
+  ```
+
+  ```text
+  morita_gamma val=0 unit=216 prec=4
+  ```
+
 - **Method:** Multiply the integers below `n` that `p` does not divide, with a sign, and extend by continuity.
 
 ### `mul`
@@ -901,6 +947,16 @@ Every wrapper supports `result = ricemath.padic.from_integer(5, 1, 4)` and `[res
 
 - **Result:** double (integer; booleans are 0 or 1). A count of factors, 0 or more.
 - **Errors:** `p` is not prime, or `n` is 0 (a count would never end). The identifier is `ricemath:padic:<kind>`, for example `ricemath:padic:invalid_input` or `ricemath:padic:no_value`. Correct the input, or catch the error with `try ... catch err, disp(err.identifier), end`.
+- **Example:**
+
+  ```matlab
+  fprintf('valuation=%.12g\n', ricemath.padic.valuation(5, 125));
+  ```
+
+  ```text
+  valuation=3
+  ```
+
 - **Method:** Divide `n` by `p` again and again and count the divisions.
 
 ### `version`
