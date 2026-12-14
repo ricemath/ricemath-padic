@@ -1823,3 +1823,48 @@ perl/lib/Math/RiceMath/Padic/Logexp.pm source OK
 perl/lib/Math/RiceMath/Padic/Padic.pm source OK
 perl/lib/Math/RiceMath/Padic.pm source OK
 perl/lib/Math/RiceMath/Padic/Roots.pm source OK
+perl/lib/Math/RiceMath/Padic/Valuation.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/12-padic.t source OK
+perl/t/13-arith.t source OK
+perl/t/14-convert.t source OK
+perl/t/15-hensel.t source OK
+perl/t/16-roots.t source OK
+perl/t/17-logexp.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
+--- perl/t/00-dist.t	2026-12-14 16:36:28.402647609 -0600
++++ -	2026-12-14 16:51:28.018005527 -0600
+@@ -82,16 +82,18 @@
+ my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+ if ( -f $workflow ) {
+     my $yaml = slurp($workflow);
+-    like( $yaml, qr{workflow_dispatch}msx, 'cpan.yml triggers on workflow_dispatch' );
+-    like( $yaml, qr{'v[*]'}msx,            'cpan.yml triggers on v* tags' );
+-    like( $yaml, qr{'perl-v[*]'}msx,       'cpan.yml triggers on perl-v* tags' );
+-    like( $yaml, qr{environment:\s*cpan}msx, 'cpan.yml publishes in environment cpan' );
+-    like( $yaml, qr{cpan-upload}msx,       'cpan.yml runs cpan-upload' );
+-    like( $yaml, qr{github[.]event_name == 'push'}msx,
+-        'cpan.yml gates publish on a push event' );
+-    like( $yaml, qr{refs/tags/perl-v}msx, 'cpan.yml gates publish on a perl-v tag' );
+-    like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release}msx,
+-        'cpan.yml checks MetaCPAN for an existing release' );
++    like( $yaml, qr{workflow_dispatch}msx,             'cpan.yml triggers on workflow_dispatch' );
++    like( $yaml, qr{'v[*]'}msx,                        'cpan.yml triggers on v* tags' );
++    like( $yaml, qr{'perl-v[*]'}msx,                   'cpan.yml triggers on perl-v* tags' );
++    like( $yaml, qr{environment:\s*cpan}msx,           'cpan.yml publishes in environment cpan' );
++    like( $yaml, qr{cpan-upload}msx,                   'cpan.yml runs cpan-upload' );
++    like( $yaml, qr{github[.]event_name == 'push'}msx, 'cpan.yml gates publish on a push event' );
++    like( $yaml, qr{refs/tags/perl-v}msx,              'cpan.yml gates publish on a perl-v tag' );
++    like(
++        $yaml,
++        qr{fastapi[.]metacpan[.]org/v1/release}msx,
++        'cpan.yml checks MetaCPAN for an existing release'
++    );
+ }
+ 
+ done_testing;
