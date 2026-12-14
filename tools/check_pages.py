@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Check the user pages: docs/pages/functions.md and every page with the user-page line."""
-import glob
-import os
 import re
 import sys
+from pathlib import Path
 
 MARK = "<!-- user-page -->"
 BASE = "https://github.com/ricemath/ricemath-padic/blob/main/"
@@ -17,7 +16,7 @@ LANGS = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/READM
          ("Excel", "docs/excel.md"), ("PHP (under construction)", UC + "php"),
          ("Swift (under construction)", UC + "swift"), ("Visual Basic (under construction)", UC + "vb")]
 LANGUAGES = "**Languages:** " + " | ".join(
-    "[%s](%s)" % (n, u if u.startswith("http") else BASE + u) for n, u in LANGS)
+    f"[{n}]({u if u.startswith('http') else BASE + u})" for n, u in LANGS)
 FOOTER = (
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](" + BASE + "LICENSE-MIT) or the "
@@ -75,11 +74,11 @@ def check_page(name, text, plain, languages=LANGUAGES, footer=FOOTER):
         f.append("the Languages line is missing")
     if footer not in text:
         f.append("the footer is missing")
-    if os.path.basename(name) not in SKIP_NOTES and "## Release notes" not in text:
+    if Path(name).name not in SKIP_NOTES and "## Release notes" not in text:
         f.append("'## Release notes' is missing")
     body = text.split("\n## Technical notes")[0] if "\n## Technical notes" in text else text
     f += ["banned text: " + b for b in BANNED if b in body]
-    if os.path.basename(name) in SKIP_NOTES:
+    if Path(name).name in SKIP_NOTES:
         return [name + ": " + x for x in f]
     absent = {norm(w) for line in NOT_HERE.findall(text) for w in re.findall(r"[\w]+", line)}
     heads = headers(text)
@@ -87,9 +86,9 @@ def check_page(name, text, plain, languages=LANGUAGES, footer=FOOTER):
     for key, para in plain.items():
         hit = key in heads or ("new" + key) in heads
         if hit and para not in flat:
-            f.append("the plain words of %s differ from functions.md" % key)
+            f.append(f"the plain words of {key} differ from functions.md")
         if not hit and key not in absent:
-            f.append("function %s is missing (add a section or a 'Not in this language:' line)" % key)
+            f.append(f"function {key} is missing (add a section or a 'Not in this language:' line)")
     return [name + ": " + x for x in f]
 
 
@@ -104,7 +103,7 @@ def self_test():
     for i, (text, bad) in enumerate(cases):
         got = bool(check_page("p.md", text, plain))
         if got != bad:
-            print("self-test case %d failed" % i)
+            print(f"self-test case {i} failed")
             return 1
     if not check_functions("### a\n\n**In plain words:** X.\n", ["a", "b"]) or check_functions("### a\n\n**In plain words:** X.\n", ["a"]):
         print("self-test of functions failed")
@@ -119,20 +118,20 @@ def self_test():
 def main():
     if "--self-test" in sys.argv:
         return self_test()
-    read = lambda p: open(p, encoding="utf-8").read()
+    read = lambda p: Path(p).read_text(encoding="utf-8")
     names = crate_functions(read("src/lib.rs"))
     fn_text = read("docs/pages/functions.md")
     faults = check_functions(fn_text, names)
     plain = {k: v for k, v in sections(fn_text).items() if k in {norm(n) for n in names}}
     pages = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-    pages += sorted(glob.glob("docs/*.md") + glob.glob("docs/pages/*.md"))
+    pages += sorted(str(q) for q in [*Path("docs").glob("*.md"), *Path("docs/pages").glob("*.md")])
     for p in pages:
-        if os.path.exists(p):
+        if Path(p).exists():
             faults += check_page(p, read(p), plain)
     for x in faults:
         print("check_pages: " + x)
     if not faults:
-        print("check_pages ok (%d functions)" % len(names))
+        print(f"check_pages ok ({len(names)} functions)")
     return 1 if faults else 0
 
 
