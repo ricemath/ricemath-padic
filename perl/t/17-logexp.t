@@ -41,7 +41,9 @@ sub execute {
 }
 my %count;
 for my $file (qw(exact unit_power nth_root factorial)) {
-    for my $r ( @{ Fixture::read_rows(File::Spec->catfile( $FindBin::Bin, 'fixtures', "$file.tsv" )) } ) {
+    for my $r (
+        @{ Fixture::read_rows( File::Spec->catfile( $FindBin::Bin, 'fixtures', "$file.tsv" ) ) } )
+    {
         my $f = $r->{function};
         next if !exists $api{$f};
         $count{$f}++;
