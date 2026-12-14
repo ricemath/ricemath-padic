@@ -7,6 +7,10 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${0%/*}/.."
+# Keep tool caches in the build tree for restricted hosts.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/cache}"
+export STATICCHECK_CACHE="${STATICCHECK_CACHE:-$PWD/target/cache/staticcheck}"
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/cache/golangci-lint}"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -507,7 +511,8 @@ clang-tidy --config-file=excel-xll/.clang-tidy excel-xll/src/xll.c excel-xll/tes
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-padic-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_padic.xll target/xll/fixture_results.tsv tests/fixtures
+mkdir -p -m 700 target/xll/runtime
+XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_padic.xll target/xll/fixture_results.tsv tests/fixtures
 printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_start))"
 
 printf '\nGATE GREEN\n'
