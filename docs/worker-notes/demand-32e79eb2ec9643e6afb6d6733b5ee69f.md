@@ -13,3 +13,4 @@ The validation report and its four tests passed. The no_std host test build is s
 The no_std host tests and doctests passed. Documentation and cross-target checks are next. The changes remain confined to setup coverage and installation commands, with the required worker notes.
 The first full gate stopped at staticcheck because its default cache is outside the writable checkout. This is an environment permission issue. Rerun the unchanged gate with XDG_CACHE_HOME in target/gate-cache.
 The full gate rerun uses only a writable cache override. All setup changes and prerequisite tests remain as validated. Fresh runner installation still needs the GitHub run, because this session is offline.
+The rerun passed prerequisite coverage and the Rust checks again with the writable cache override. Wait for the remaining language checks; no additional code changes are planned.
