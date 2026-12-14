@@ -15,3 +15,4 @@ The first full gate stopped at staticcheck because its default cache is outside 
 The full gate rerun uses only a writable cache override. All setup changes and prerequisite tests remain as validated. Fresh runner installation still needs the GitHub run, because this session is offline.
 The rerun passed prerequisite coverage and the Rust checks again with the writable cache override. Wait for the remaining language checks; no additional code changes are planned.
 The rerun has reached Go after passing Rust, C, and microcontroller checks again. The prior failure was a cache write permission, and the gate now has a writable cache directory.
+- 2026-12-14T20:21:30Z launcher: no commit for 60 s; 640 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-32e79eb2ec9643e6afb6d6733b5ee69f.md.
