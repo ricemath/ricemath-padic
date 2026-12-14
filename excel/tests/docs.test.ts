@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { load } from "../../wasm/js/padic.js";
+import { evaluate } from "../examples/formulas.ts";
+import { setEngine } from "../src/engine.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 const exampleUrl = new URL("../examples/example.ts", import.meta.url);
@@ -26,7 +29,9 @@ function compareOutput(document: string, actual: string): void {
 
 await test("Given the document, when the example runs, then its output and source match", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
-  const wasm = process.env.RICEMATH_PADIC_WASM;
+  const wasm =
+    process.env.RICEMATH_PADIC_WASM ??
+    new URL("../../target/wasm/padic.wasm", import.meta.url).pathname;
   assert.ok(wasm, "RICEMATH_PADIC_WASM must name the wasm module");
   const result = spawnSync(
     process.execPath,
@@ -63,19 +68,51 @@ await test("Given the metadata, when the document is checked, then all IDs and u
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) {
-    assert.ok(document.includes(`\`PADIC.${id}\``), `missing Excel ID ${id}`);
+    assert.ok(document.includes(`\`=PADIC.${id}(`), `missing Excel ID ${id}`);
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   }
+  for (const { id } of metadata.functions) {
+    assert.ok(document.includes(`### \`${id}\`\n`), `missing function section ${id}`);
+  }
   assert.match(document, /owner steps/iu);
   assert.doesNotMatch(document, /TODO/u);
+});
+
+await test("Given each example line of the page, when it is replayed, then the output is the same", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const wasm =
+    process.env.RICEMATH_PADIC_WASM ??
+    new URL("../../target/wasm/padic.wasm", import.meta.url).pathname;
+  assert.ok(wasm, "RICEMATH_PADIC_WASM must name the wasm module");
+  setEngine(await load(await readFile(wasm)));
+  const lines = document
+    .split("\n")
+    .filter((line: string): boolean => /^\s*=PADIC\..* => /u.test(line));
+  assert.ok(lines.length >= 48, "each function has an example line");
+  for (const line of lines) {
+    const text = line.trim();
+    const formula = text.slice(0, text.indexOf(" => "));
+    assert.equal(`${formula} => ${evaluate(formula)}`, text, `example ${formula}`);
+  }
+  const metadata = JSON.parse(
+    await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string }[] };
+  for (const { id } of metadata.functions) {
+    assert.ok(
+      lines.some((line: string): boolean => line.trim().startsWith(`=PADIC.${id}(`)),
+      `no example line for ${id}`,
+    );
+  }
 });
