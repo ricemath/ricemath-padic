@@ -9,10 +9,13 @@ import runpy
 import tomllib
 from pathlib import Path
 
+import pyrmathpadic as padic
 from test_replay import require
 
 PYTHON_DIR = Path(__file__).resolve().parents[1]
 MAX_DESCRIPTION = 120
+MIN_EXAMPLES = 40
+MIN_FUNCTIONS = 44
 README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
 FENCE = re.compile(r"```(\w+)\n(.*?)```", re.DOTALL)
 HEADINGS = [
@@ -53,7 +56,7 @@ def test_every_example_runs_and_prints_the_documented_output(tmp_path: Path) -> 
             checked += 1
         else:
             require(got == "", f"a block with no output block prints {got!r}")
-    require(checked >= 40, f"only {checked} examples have an output block")
+    require(checked >= MIN_EXAMPLES, f"only {checked} examples have an output block")
 
 
 def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
@@ -68,7 +71,7 @@ def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
 
 
 def test_every_link_is_absolute() -> None:
-    """Given the readme, when its links are read, then every target is absolute or is a # link in the page."""
+    """Given the readme, when its links are read, then each target is absolute or a # link."""
     targets = re.findall(r"\]\(([^)]*)\)", README)
     require(bool(targets), "the readme has no link")
     for target in targets:
@@ -87,10 +90,8 @@ def test_first_line_sections_and_install_command() -> None:
 
 def test_every_function_has_its_own_section() -> None:
     """Given the public functions, when compared with the page, then each has a full section."""
-    import pyrmathpadic as padic
-
     names = [n for n in padic.__all__ if callable(getattr(padic, n)) and n.islower()]
-    require(len(names) >= 44, "the package has too few functions")
+    require(len(names) >= MIN_FUNCTIONS, "the package has too few functions")
     parts = re.split(r"^### ", README, flags=re.MULTILINE)
     sections = {p.partition("\n")[0].strip("`"): p for p in parts[1:]}
     for name in names:

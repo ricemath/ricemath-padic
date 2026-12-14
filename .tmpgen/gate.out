@@ -1671,3 +1671,43 @@ ok 3 - the first Node example runs on the built package and prints its expected 
 == Python: ruff check and ruff format --check (python/)
 warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
 warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+PLR2004 Magic value used in comparison, consider replacing `40` with a constant variable
+  --> python/tests/test_readme.py:56:24
+   |
+54 |         else:
+55 |             require(got == "", f"a block with no output block prints {got!r}")
+56 |     require(checked >= 40, f"only {checked} examples have an output block")
+   |                        ^^
+
+E501 Line too long (110 > 100)
+  --> python/tests/test_readme.py:71:101
+   |
+70 | def test_every_link_is_absolute() -> None:
+71 |     """Given the readme, when its links are read, then every target is absolute or is a # link in the page."""
+   |                                                                                                     ^^^^^^^^^^
+72 |     targets = re.findall(r"\]\(([^)]*)\)", README)
+73 |     require(bool(targets), "the readme has no link")
+   |
+
+PLC0415 `import` should be at the top-level of a file
+  --> python/tests/test_readme.py:90:5
+   |
+88 | def test_every_function_has_its_own_section() -> None:
+89 |     """Given the public functions, when compared with the page, then each has a full section."""
+90 |     import pyrmathpadic as padic
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+91 |
+92 |     names = [n for n in padic.__all__ if callable(getattr(padic, n)) and n.islower()]
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `44` with a constant variable
+  --> python/tests/test_readme.py:93:27
+   |
+92 |     names = [n for n in padic.__all__ if callable(getattr(padic, n)) and n.islower()]
+93 |     require(len(names) >= 44, "the package has too few functions")
+   |                           ^^
+94 |     parts = re.split(r"^### ", README, flags=re.MULTILINE)
+95 |     sections = {p.partition("\n")[0].strip("`"): p for p in parts[1:]}
+   |
+
+Found 4 errors.
