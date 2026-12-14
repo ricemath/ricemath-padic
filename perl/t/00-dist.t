@@ -32,8 +32,11 @@ File::Find::find(
     },
     $root
 );
+my @generated = ( qr{^blib/}msx, qr{^Makefile$}msx, qr{^pm_to_blib}msx, qr{^MYMETA}msx,
+    qr{^META[.](?:yml|json)$}msx, qr{^Makefile\.old$}msx );
 @files = sort grep {
-    !m{^blib/|^Makefile$|^pm_to_blib|^MYMETA|^META[.](?:yml|json)$|^Makefile\.old$}msx
+    my $f = $_;
+    !grep { $f =~ $_ } @generated;
 } @files;
 
 open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
