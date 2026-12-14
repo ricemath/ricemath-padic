@@ -344,6 +344,16 @@ for f in $(perl_files); do perltidy --profile=perl/.perltidyrc -st "$f" | diff -
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball (distcheck, dist, unpack outside the repository, make test)"
+tmp_src=$(mktemp -d)
+tmp_out=$(mktemp -d)
+cp -R perl/. "$tmp_src/"
+(cd "$tmp_src" && perl Makefile.PL && make distcheck && make dist)
+test -f "$tmp_src/Math-RiceMath-Padic-v0.1.1.tar.gz"
+tar -xzf "$tmp_src/Math-RiceMath-Padic-v0.1.1.tar.gz" -C "$tmp_out"
+(cd "$tmp_out/Math-RiceMath-Padic-v0.1.1" && perl Makefile.PL && make test)
+rm -rf "$tmp_src" "$tmp_out"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-padic-wasm
 mkdir -p target/wasm
