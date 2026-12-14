@@ -21,7 +21,7 @@ if command -v gnatprove >/dev/null 2>&1; then
   gnatprove -P ada/ricemath_padic.gpr --level=2 --report=fail -j2
 else echo "SKIPPED: gnatprove"; fi
 step "Ada: AUnit tests"
-if command -v gprbuild >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_padic_tests.gpr >/dev/null 2>&1; then
   gprbuild -q -p -j2 -P ada/tests/ricemath_padic_tests.gpr
   mkdir -p target/ada
   "$RICEMATH_ADA_OBJ/tests/test_runner" | tee target/ada/test.out

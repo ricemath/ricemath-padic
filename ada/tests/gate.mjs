@@ -29,3 +29,18 @@ test('missing Ada tools skip every optional step and leave ada clean', () => {
     fs.rmSync(bin, { recursive: true, force: true });
   }
 });
+
+// Given an installed builder that fails, when the gate runs, then it fails without a skip.
+test('an Ada build failure stops the gate', () => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'padic-ada-failure-'));
+  try {
+    fs.writeFileSync(path.join(bin, 'gprbuild'), '#!/bin/sh\nexit 23\n', { mode: 0o755 });
+    const result = spawnSync('/bin/bash', ['ada/gate.sh'], {
+      cwd: root, env: { ...process.env, PATH: bin }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.status, 23, result.stdout + result.stderr);
+    assert.equal(result.stdout.includes('SKIPPED:'), false);
+  } finally {
+    fs.rmSync(bin, { recursive: true, force: true });
+  }
+});
