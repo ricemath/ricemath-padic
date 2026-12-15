@@ -110,6 +110,10 @@ The argument name of an C<InvalidInput> error.
 
 What is wrong.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 MIT OR Apache-2.0

@@ -192,6 +192,10 @@ The sum of valuation and precision.
 
 1 for a zero, else 0.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 MIT OR Apache-2.0
