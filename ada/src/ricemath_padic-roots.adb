@@ -45,19 +45,8 @@ is
 
    --  Tonelli-Shanks for a nonzero square u modulo an odd prime p.
 
-
-
-
-
-
    function Bit (B : Boolean) return U32
    is (if B then 1 else 0);
-
-
-
-
-
-
 
    function Check_Form (Diag : Expansion.Padic_Array) return Int_Result is
    begin
@@ -142,10 +131,15 @@ is
          if A.Precision < 3 or else B.Precision < 3 then
             return I_No (Low_Precision);
          end if;
-         Sum := U32 ((U mod 4) / 2 * ((V mod 4) / 2))
-           + Al * Bit (V mod 8 in 3 | 5) + Be * Bit (U mod 8 in 3 | 5);
+         Sum :=
+           U32 ((U mod 4) / 2 * ((V mod 4) / 2))
+           + Al * Bit (V mod 8 in 3 | 5)
+           + Be * Bit (U mod 8 in 3 | 5);
       else
-         Sum := Al * Be * U32 (((P - 1) / 2) mod 2)
+         Sum :=
+           Al
+           * Be
+           * U32 (((P - 1) / 2) mod 2)
            + Be * Bit (not Odd_Residue (U, P))
            + Al * Bit (not Odd_Residue (V, P));
       end if;
@@ -153,8 +147,8 @@ is
    end Hilbert_Symbol;
 
    function Is_Isotropic (Diag : Expansion.Padic_Array) return Bool_Result is
-      Check : constant Int_Result := Check_Form (Diag);
-      First : Padic;
+      Check     : constant Int_Result := Check_Form (Diag);
+      First     : Padic;
       Minus_One : Padic;
    begin
       if Check.Kind /= Ok then
@@ -180,8 +174,10 @@ is
          elsif Diag'Length = 3 then
             return Isotropic_3 (First, D.Value, E.Value);
          end if;
-         return (if H.Kind /= Ok then To_Bool (H)
-                 else B_Ok (D.Value /= 1 or else E.Value = H.Value));
+         return
+           (if H.Kind /= Ok
+            then To_Bool (H)
+            else B_Ok (D.Value /= 1 or else E.Value = H.Value));
       end;
    end Is_Isotropic;
 
@@ -203,7 +199,7 @@ is
    --  Dimension 3: -1 and -d give Hilbert symbol eps.
    function Isotropic_3 (First : Padic; D, Eps : I128) return Bool_Result is
       Minus_One : constant Padic := Neg ((First.Prime, 0, 1, First.Precision));
-      Back : constant Result :=
+      Back      : constant Result :=
         Convert.From_Rational (First.Prime, -D, 1, First.Precision);
    begin
       if Back.Kind /= Ok then
@@ -247,16 +243,15 @@ is
             Y := Y + Pow2 (Natural (K) - 1);
          end if;
       end loop;
-      return Normalize
-               (2, Interfaces.Integer_64 (A / 2), Y, X.Precision - 1);
+      return Normalize (2, Interfaces.Integer_64 (A / 2), Y, X.Precision - 1);
    end Sqrt;
 
    --  Newton y <- (y + u / y) / 2 modulo p^r, then the root choice.
    function Sqrt_Odd (X : Padic) return Result is
-      P : constant U64 := X.Prime;
-      R : constant U32 := X.Precision;
-      M : constant U64 := Modulus (P, R);
-      Y : U64 := Tonelli (X.Unit mod P, P);
+      P     : constant U64 := X.Prime;
+      R     : constant U32 := X.Precision;
+      M     : constant U64 := Modulus (P, R);
+      Y     : U64 := Tonelli (X.Unit mod P, P);
       Known : U32 := 1;
    begin
       if M = 0 then
@@ -269,9 +264,9 @@ is
             if Inv.Kind /= Ok then
                return No_Val ("root is not a unit");
             end if;
-            Y := Mulmod
-                   ((Y + Mulmod (X.Unit, Inv.Value.Unit, M)) mod M,
-                    M / 2 + 1, M);
+            Y :=
+              Mulmod
+                ((Y + Mulmod (X.Unit, Inv.Value.Unit, M)) mod M, M / 2 + 1, M);
             Known := Known * 2;
          end;
       end loop;
@@ -295,13 +290,15 @@ is
          Factor := 2;
          Class :=
            (case X.Unit mod 8 is
-              when 1 => 1,
-              when 3 => -5,
-              when 5 => 5,
+              when 1      => 1,
+              when 3      => -5,
+              when 5      => 5,
               when others => -1);
       else
-         Class := (if Odd_Residue (X.Unit, P)
-                   then 1 else I128 (Least_Non_Residue (P)));
+         Class :=
+           (if Odd_Residue (X.Unit, P)
+            then 1
+            else I128 (Least_Non_Residue (P)));
       end if;
       return I_Ok (if X.Valuation mod 2 /= 0 then Class * Factor else Class);
    end Square_Class;
@@ -327,11 +324,11 @@ is
 
    --  Tonelli-Shanks for a nonzero square u modulo an odd prime p.
    function Tonelli (U, P : U64) return U64 is
-      S     : Natural := 0;
-      Q     : U64 := P - 1;
-      Z     : U64 := 2;
+      S                 : Natural := 0;
+      Q                 : U64 := P - 1;
+      Z                 : U64 := 2;
       C, Y, T, B, Power : U64;
-      I     : Natural;
+      I                 : Natural;
    begin
       while Q mod 2 = 0 loop
          Q := Q / 2;

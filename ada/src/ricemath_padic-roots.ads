@@ -11,14 +11,16 @@ is
    --  SPARK_Mode is Off: the wide integer loops are not proved in time.
    subtype Result is Arith.Result;
    type Bool_Result
-     (Kind : Status_Kind; Name_Length, Reason_Length : Natural)
+     (Kind                       : Status_Kind;
+      Name_Length, Reason_Length : Natural)
    is record
       Value  : Boolean := False;
       Name   : String (1 .. Name_Length);
       Reason : String (1 .. Reason_Length);
    end record;
    type Int_Result
-     (Kind : Status_Kind; Name_Length, Reason_Length : Natural)
+     (Kind                       : Status_Kind;
+      Name_Length, Reason_Length : Natural)
    is record
       Value  : Convert.Integer_128 := 0;
       Name   : String (1 .. Name_Length);
