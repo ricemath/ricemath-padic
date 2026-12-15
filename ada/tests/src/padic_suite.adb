@@ -212,32 +212,23 @@ package body Padic_Suite is
    subtype U64 is Interfaces.Unsigned_64;
    subtype Vector is Fixture_Reader.String_Vectors.Vector;
    function Parse (P : U64; Text : String) return Padic is
-      At_Sign : constant Natural := Ada.Strings.Fixed.Index (Text, "@");
-      Body_Text : constant String :=
-        (if At_Sign = 0 then Text else Text (Text'First .. At_Sign - 1));
-      Parts : constant Vector := Fixture_Reader.Split (Body_Text, ':');
+      Parts : constant Vector := Fixture_Reader.Split (Text, '@');
+      V : constant Vector := Fixture_Reader.Split (Parts (0), ':');
    begin
-      return
-        (Prime     => (if At_Sign = 0 then P
-                       else U64'Value (Text (At_Sign + 1 .. Text'Last))),
-         Valuation => Interfaces.Integer_32'Value (Parts (0)),
-         Unit      => U64'Value (Parts (1)),
-         Precision => Interfaces.Unsigned_32'Value (Parts (2)));
+      return (Prime => (if Natural (Parts.Length) = 1 then P else U64'Value (Parts (1))),
+              Valuation => Interfaces.Integer_32'Value (V (0)),
+              Unit => U64'Value (V (1)),
+              Precision => Interfaces.Unsigned_32'Value (V (2)));
    end Parse;
    function Trim (Text : String) return String
    is (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
    function Show (X : Padic) return String
    is (Trim (X.Valuation'Image) & ":" & Trim (X.Unit'Image) & ":"
        & Trim (X.Precision'Image));
-   function Outcome_Of (R : Result) return Replay.Outcome is
-      Fields : Vector;
-   begin
-      if R.Kind /= Ok then
-         return (True, R.Kind, Ada.Strings.Unbounded.To_Unbounded_String (R.Name));
-      end if;
-      Fields.Append (Show (R.Value));
-      return (Failed => False, Fields => Fields);
-   end Outcome_Of;
+   function Outcome_Of (R : Result) return Replay.Outcome
+   is (if R.Kind /= Ok
+       then (True, R.Kind, Ada.Strings.Unbounded.To_Unbounded_String (R.Name))
+       else (False, Replay.Fields (Show (R.Value))));
    function Value_Of (R : Result) return Padic is
    begin
       Assert (R.Kind = Ok, "expected a value: " & R.Reason);

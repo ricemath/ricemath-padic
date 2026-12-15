@@ -35,14 +35,14 @@ is
    begin
       if A.Prime /= B.Prime then
          return Bad_Prime;
-      end if;
-      if W >= Limit then
+      elsif W >= Limit then
          return Normalize (A.Prime, Limit, 0, 0);
       end if;
       declare
          R        : constant U32 := U32 (Limit - W);
          M        : constant U64 := Modulus (A.Prime, R);
          Sum      : U64 := 0;
+         Shift    : U64;
          Operands : constant array (1 .. 2) of Padic := [A, B];
       begin
          if M = 0 then
@@ -50,13 +50,8 @@ is
          end if;
          for T of Operands loop
             if T.Unit /= 0 and then I64 (T.Valuation) < Limit then
-               Sum :=
-                 (Sum
-                  + Mulmod
-                      (T.Unit,
-                       Powmod (A.Prime, U64 (I64 (T.Valuation) - W), M),
-                       M))
-                 mod M;
+               Shift := Powmod (A.Prime, U64 (I64 (T.Valuation) - W), M);
+               Sum := (Sum + Mulmod (T.Unit, Shift, M)) mod M;
             end if;
          end loop;
          return Normalize (A.Prime, W, Sum, R);
@@ -74,11 +69,8 @@ is
    begin
       while R1 /= 0 loop
          declare
-            Q       : constant U64 := R0 / R1;
-            Product : constant U64 := Mulmod (Q, T1, M);
-            Next    : constant U64 :=
-              (if T0 < Product then M - (Product - T0) else T0 - Product);
-            R2      : constant U64 := R0 mod R1;
+            Next : constant U64 := (T0 + M - Mulmod (R0 / R1, T1, M)) mod M;
+            R2   : constant U64 := R0 mod R1;
          begin
             R0 := R1;
             R1 := R2;
@@ -108,14 +100,10 @@ is
    is (Product (A, B, False));
    function Mulmod (A, B, M : U64) return U64
    is (U64 ((U128 (A) * U128 (B)) mod U128 (M)));
-   function Neg (X : Padic) return Padic is
-      M : constant U64 := Modulus (X.Prime, X.Precision);
-   begin
-      if X.Unit = 0 or else M = 0 then
-         return X;
-      end if;
-      return (X.Prime, X.Valuation, M - X.Unit, X.Precision);
-   end Neg;
+   function Neg (X : Padic) return Padic
+   is (if X.Unit = 0
+       then X
+       else (X with delta Unit => Modulus (X.Prime, X.Precision) - X.Unit));
    function Normalize
      (P : U64; Val : I64; Residue : U64; Prec : U32) return Result
    is
@@ -157,18 +145,15 @@ is
          Base : constant Result :=
            (if E < 0 then Inverse (X) else (Ok, 0, 0, X, "", ""));
          M    : constant U64 := Modulus (X.Prime, X.Precision);
+         U    : U64;
       begin
          if Base.Kind /= Ok then
             return Base;
          elsif M = 0 then
             return Fail (Modulus_Text);
          end if;
-         return
-           Normalize
-             (X.Prime,
-              I64 (V),
-              Powmod (Base.Value.Unit, Exponent, M),
-              X.Precision);
+         U := Powmod (Base.Value.Unit, Exponent, M);
+         return Normalize (X.Prime, I64 (V), U, X.Precision);
       end;
    end Pow;
    function Powmod (B, E, M : U64) return U64 is
@@ -195,14 +180,11 @@ is
    begin
       if A.Prime /= B.Prime then
          return Bad_Prime;
-      end if;
-      if Quotient and then B.Unit = 0 then
+      elsif Quotient and then B.Unit = 0 then
          return Fail ("division by zero");
-      end if;
-      if abs V > I64 (Max_Valuation) then
+      elsif abs V > I64 (Max_Valuation) then
          return Fail (Bound_Text);
-      end if;
-      if A.Unit = 0 or else B.Unit = 0 then
+      elsif A.Unit = 0 or else B.Unit = 0 then
          return Normalize (A.Prime, V, 0, 0);
       end if;
       M := Modulus (A.Prime, R);
