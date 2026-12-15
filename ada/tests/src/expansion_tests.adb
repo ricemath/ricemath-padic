@@ -13,6 +13,7 @@ package body Expansion_Tests is
    subtype Vector is Fixture_Reader.String_Vectors.Vector;
    use type Interfaces.Unsigned_64;
    use type Interfaces.Integer_32;
+   use type Interfaces.Unsigned_32;
    use Ricemath_Padic.Convert;
    use Ricemath_Padic.Expansion;
    subtype Integer_128 is Ricemath_Padic.Convert.Integer_128;
@@ -89,7 +90,8 @@ package body Expansion_Tests is
       Tab : constant Fixture_Reader.Table := Fixture_Reader.Read ("tests/fixtures/exact.tsv");
       Mahler : constant Fixture_Reader.Table := Mahler_Table; Names : constant Vector := Replay.Fields
         ("from_integer;from_rational;digits;from_digits;to_rational;mahler_coefficients;mahler_values");
-      Rows : constant array (0 .. 6) of Natural := [286, 281, 121, 107, 128, 0, 0];
+      Rows : constant array (0 .. 4) of Natural := [286, 281, 121, 107, 128];
+      Errors : constant array (0 .. 4) of Natural := [38, 35, 51, 27, 22];
    begin
       for Mode in 1 .. 2 loop
          for K in 0 .. 6 loop
@@ -98,7 +100,17 @@ package body Expansion_Tests is
             begin
                Assert (R.Failures.Is_Empty, Names (K) & Mode'Image &
                        (if R.Failures.Is_Empty then "" else R.Failures (0)));
-               Assert (Rows (K) = 0 or else R.Rows = Rows (K), "fixture counts"); end; end loop;
+               if K < 5 then
+                  Assert (R.Rows = Rows (K), "fixture counts");
+                  Assert (R.Error_Rows = Errors (K), "error fixture counts");
+                  if K = 1 then
+                     Assert (R.X_Rows = 246, "independent conversion route");
+                  end if;
+               else
+                  Assert (R.Rows >= 100, "Mahler fixture coverage");
+               end if;
+            end;
+         end loop;
       end loop;
    end Replay_All;
    function Gcd (A, B : Integer_128) return Integer_128 is
@@ -252,9 +264,68 @@ package body Expansion_Tests is
       Assert (From_Integer (5, 2, 3).Value.Unit = 2, "positive unit");
       Assert (From_Integer (5, -2, 3).Value.Unit = 123, "negative unit");
    end Test_Conversion_Bounds;
+   --  Given integers below the modulus, when converted, then p^v*u=n.
+   procedure Test_Integer_Relations
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Primes : constant array (1 .. 5) of U64 := [2, 3, 5, 7, 101];
+      Prec : Interfaces.Unsigned_32;
+      M : U64;
+   begin
+      for P of Primes loop
+         Prec := 0;
+         M := 1;
+         while P <= Max_Modulus / M loop
+            M := M * P;
+            Prec := Prec + 1;
+         end loop;
+         Prec := Interfaces.Unsigned_32'Min (20, Prec);
+         for N in Integer_128 range 1 .. 199 loop
+            declare
+               X : constant Padic := Value_Of (From_Integer (P, N, Prec));
+            begin
+               Assert (Integer_128 (P)**Natural (X.Valuation) *
+                       Integer_128 (X.Unit) = N, "integer defining relation");
+            end;
+         end loop;
+      end loop;
+   end Test_Integer_Relations;
+   --  Given invalid digit inputs, when checked, then the first error wins.
+   procedure Test_Digit_Bounds
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      D : Digit_Array (9 .. 12) := [others => U64'Last];
+      Empty : constant Digit_Array (1 .. 0) := [];
+      Status : Count_Result;
+      X : constant Padic := Value_Of (From_Integer (5, 7, 3));
+   begin
+      Assert (From_Digits (4, Max_Valuation + 1, Empty).Name = "p", "prime first");
+      Assert (From_Digits (5, Max_Valuation + 1, Empty).Name = "val", "valuation next");
+      Assert (From_Digits (5, 0, Empty).Name = "digits", "empty digits");
+      Assert (From_Digits (5, 0, [5]).Name = "digits", "digit bound");
+      Assert (From_Digits (2, Max_Valuation, [0, 1]).Kind = No_Value,
+              "normalization bound");
+      Assert (From_Digits (2, 0, [1 .. 63 => 1]).Name = "digits", "modulus bound");
+      Digits_Of (X, D (9 .. 10), Status);
+      Assert (Status.Kind = Invalid_Input and then Status.Name = "out" and then
+              Status.Reason = "must hold all known digits", "short output");
+      Assert ((for all V of D => V = U64'Last), "short output unchanged");
+      Digits_Of ((5, 4, 0, 0), D, Status);
+      Assert (Status.Kind = Ok and then Status.Count = 0, "zero has no digits");
+      Assert ((for all V of D => V = U64'Last), "zero output unchanged");
+      declare
+         R : constant Rational_Result := To_Rational ((3, 4, 0, 0));
+      begin
+         Assert (R.Kind = Ok and then R.Num = 0 and then R.Den = 1, "zero fraction");
+      end;
+   end Test_Digit_Bounds;
    procedure Register (T : in out AUnit.Test_Cases.Test_Case'Class) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Integer_Relations'Access, "Integer defining relations");
+      Register_Routine (T, Test_Digit_Bounds'Access, "Digit bounds and output buffers");
       Register_Routine (T, Test_Conversion_Bounds'Access, "Conversion signed bounds");
       Register_Routine (T, Replay_All'Access, "Conversion expansion replay");
       Register_Routine (T, Test_Expansion_Identities'Access, "Conversion expansion identities");
