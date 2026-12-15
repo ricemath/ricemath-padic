@@ -51,10 +51,8 @@ package body Convert_Expansion_Tests is
             D : Digit_Array (1 .. Natural (Args.Length) - 1);
          begin
             for K in D'Range loop
-               D (K) := U64'Value (Args (K));
-            end loop;
-            return Outcome_Of (From_Digits (P, I32'Value (Args (0)), D));
-         end;
+               D (K) := U64'Value (Args (K)); end loop;
+            return Outcome_Of (From_Digits (P, I32'Value (Args (0)), D)); end;
       elsif Name = "digits" then
          declare
             D : Digit_Array (1 .. Natural'Value (Args (1)));
@@ -63,22 +61,17 @@ package body Convert_Expansion_Tests is
          begin
             Digits_Of (Parse (P, Args (0)), D, R);
             if R.Kind /= Ok then
-               return (True, R.Kind, To_Unbounded_String (R.Name));
-            end if;
+               return (True, R.Kind, To_Unbounded_String (R.Name)); end if;
             for K in 1 .. R.Count loop
-               F.Append (Trim (D (K)'Image));
-            end loop;
-            return (False, F);
-         end;
+               F.Append (Trim (D (K)'Image)); end loop;
+            return (False, F); end;
       elsif Name = "to_rational" then
          declare
             R : constant Rational_Result := To_Rational (Parse (P, Args (0)));
          begin
             if R.Kind /= Ok then
-               return (True, R.Kind, To_Unbounded_String (R.Name));
-            end if;
-            return (False, Replay.Fields (Trim (R.Num'Image) & ";" & Trim (R.Den'Image)));
-         end;
+               return (True, R.Kind, To_Unbounded_String (R.Name)); end if;
+            return (False, Replay.Fields (Trim (R.Num'Image) & ";" & Trim (R.Den'Image))); end;
       else
          declare
             N : constant Natural := Natural'Value (Args (0));
@@ -87,26 +80,19 @@ package body Convert_Expansion_Tests is
             F : Vector;
          begin
             for K in A'Range loop
-               A (K) := Parse (P, Args (K));
-            end loop;
+               A (K) := Parse (P, Args (K)); end loop;
             declare
                R : Count_Result;
             begin
                if Name = "mahler_coefficients" then
                   Mahler_Coefficients (A, B, R);
                else
-                  Mahler_Values (A, B, R);
-               end if;
+                  Mahler_Values (A, B, R); end if;
                if R.Kind /= Ok then
-                  return (True, R.Kind, To_Unbounded_String (R.Name));
-               end if;
+                  return (True, R.Kind, To_Unbounded_String (R.Name)); end if;
                for K in 1 .. R.Count loop
-                  F.Append (Show (B (K)));
-               end loop;
-               return (False, F);
-            end;
-         end;
-      end if;
+                  F.Append (Show (B (K))); end loop;
+               return (False, F); end; end; end if;
    end Run;
    function Mahler_Table return Fixture_Reader.Table is
       use Ada.Strings.Unbounded;
@@ -123,9 +109,7 @@ package body Convert_Expansion_Tests is
          begin
             Append (Text, Row (0) & ASCII.HT & Row (1) & ASCII.HT & Row (2)
                     & ASCII.HT & Args & ASCII.HT & Row (5) & ASCII.HT & Row (6)
-                    & ASCII.HT & "-" & ASCII.LF);
-         end;
-      end loop;
+                    & ASCII.HT & "-" & ASCII.LF); end; end loop;
       return Fixture_Reader.Parse (To_String (Text), "mahler replay");
    end Mahler_Table;
    --  Given every fixture, when replayed in both modes, then exact values and errors agree.
@@ -144,9 +128,7 @@ package body Convert_Expansion_Tests is
             begin
                Assert (R.Failures.Is_Empty, Names (K) & Mode'Image &
                        (if R.Failures.Is_Empty then "" else R.Failures (0)));
-               Assert (Rows (K) = 0 or else R.Rows = Rows (K), "fixture counts");
-            end;
-         end loop;
+               Assert (Rows (K) = 0 or else R.Rows = Rows (K), "fixture counts"); end; end loop;
       end loop;
    end Replay_All;
    function Gcd (A, B : Ricemath_Padic.Convert.Integer_128)
@@ -156,8 +138,7 @@ package body Convert_Expansion_Tests is
       Z : Ricemath_Padic.Convert.Integer_128;
    begin
       while Y /= 0 loop
-         Z := X rem Y; X := Y; Y := Z;
-      end loop;
+         Z := X rem Y; X := Y; Y := Z; end loop;
       return X;
    end Gcd;
    procedure Fractions is
@@ -177,13 +158,8 @@ package body Convert_Expansion_Tests is
                              "reduced fraction roundtrip");
                      if X.Unit /= 0 then
                         Assert (Value (From_Rational (P, R.Num, R.Den, X.Precision)) = X,
-                                "reconstruction roundtrip");
-                     end if;
-                  end;
-               end if;
-            end loop;
-         end loop;
-      end loop;
+                                "reconstruction roundtrip"); end if; end; end if; end loop;
+         end loop; end loop;
    end Fractions;
    procedure Relations is
       subtype Int is Ricemath_Padic.Convert.Integer_128;
@@ -247,7 +223,7 @@ package body Convert_Expansion_Tests is
       for M in 0 .. 11 loop
          for J in A'Range loop
             V := 1;
-            for I in 0 .. M - 1 loop V := V * Int (Integer (J) - I) / Int (I + 1); end loop;
+            for I in 0 .. M - 1 loop V := V * Int (J - I) / Int (I + 1); end loop;
             A (J) := Value (From_Integer (7, V, 9));
          end loop;
          Mahler_Coefficients (A, AA, R); Assert (R.Kind = Ok, "binomial transform");
