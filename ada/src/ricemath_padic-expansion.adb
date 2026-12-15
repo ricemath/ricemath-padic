@@ -1,8 +1,8 @@
 with Ricemath_Padic.Arith;
 
+--  SPARK_Mode is Off: the wide integer loops are not proved in time.
 package body Ricemath_Padic.Expansion
   with SPARK_Mode => Off
---  Off: the proof of the wide integer loops does not end in the gate time.
 is
    use type Convert.Integer_128;
    use type Interfaces.Unsigned_32;
