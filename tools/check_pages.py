@@ -9,7 +9,7 @@ UC = BASE + "docs/pages/under-construction.md#"
 LANGS = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
          ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
          ("R (under construction)", UC + "r"), ("Perl", "docs/perl.md"),
-         ("Java (under construction)", UC + "java"), ("Ada (under construction)", UC + "ada"),
+         ("Java (under construction)", UC + "java"), ("Ada", "docs/ada.md"),
          ("Kotlin (under construction)", UC + "kotlin"),
          ("Fortran (under construction)", UC + "fortran"),
          ("MATLAB and Octave", "docs/matlab.md"),
