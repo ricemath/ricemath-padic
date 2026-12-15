@@ -1,3 +1,4 @@
+with Convert_Expansion_Tests;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ada.Strings.Fixed;
@@ -333,6 +334,8 @@ package body Padic_Suite is
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Convert_Expansion_Tests.Replay_All'Access, "Conversion expansion replay");
+      Register_Routine (T, Convert_Expansion_Tests.Identities'Access, "Conversion expansion identities");
       Register_Routine (T, Test_Arith_Replay'Access, "Arith fixture replay");
       Register_Routine (T, Test_Field_Identities'Access, "Arith field identities");
       Register_Routine (T, Test_Bounds'Access, "Arith bounds and primes");
