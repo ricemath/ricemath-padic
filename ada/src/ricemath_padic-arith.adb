@@ -257,8 +257,13 @@ is
       return Normalized (A.Prime, V, Mul_Mod (A.Unit, Unit, M), R);
    end Product;
 
-   function Sub (A, B : Padic) return Result
-   is (Add (A, Neg (B)));
+   function Sub (A, B : Padic) return Result is
+   begin
+      if A.Prime /= B.Prime then
+         return Bad_Prime;
+      end if;
+      return Add (A, Neg (B));
+   end Sub;
 
    function Unit_Power (X : Padic; V : I64; E : I64) return Result is
       M        : constant U64 := Prime_Power (X.Prime, X.Precision);

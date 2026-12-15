@@ -33,25 +33,31 @@ is
    --  (primes differ); No_Value (valuation outside +-Max_Valuation).
 
    function Sub (A, B : Padic) return Result;
-   --  Formula: Add (A, Neg (B)). Errors: as Add.
+   --  Formula: Add (A, Neg (B)). Units: base-p digits at the smaller
+   --  absolute precision. Errors: as Add.
 
    function Neg (X : Padic) return Padic;
-   --  Formula: u -> p^r - u, same v and r; a zero stays. No error.
+   --  Formula: u -> p^r - u, same v and r; a zero stays.
+   --  Units: r relative base-p digits. No error.
 
    function Mul (A, B : Padic) return Result;
    --  Formula: v = v_a + v_b, r = min (r_a, r_b), u = u_a u_b mod p^r.
-   --  A zero gives O(p^(v_a + v_b)). Errors: Invalid_Input "b"; No_Value.
+   --  Units: r relative base-p digits. A zero gives O(p^(v_a + v_b)).
+   --  Errors: Invalid_Input "b"; No_Value (valuation bound).
 
    function Div (A, B : Padic) return Result;
    --  Formula: v = v_a - v_b, r = min (r_a, r_b), u = u_a / u_b mod p^r.
+   --  Units: r relative base-p digits; a zero gives O(p^(v_a - v_b)).
    --  Errors: Invalid_Input "b"; No_Value (B zero, bound, no inverse).
 
    function Inverse (X : Padic) return Result;
    --  Formula: v = -v, same r, u^(-1) mod p^r.
-   --  Errors: No_Value (X zero, bound, no inverse).
+   --  Units: r relative base-p digits.
+   --  Errors: No_Value (X zero, modulus bound, no inverse).
 
    function Pow (X : Padic; E : Interfaces.Integer_64) return Result;
    --  Formula: v = e v, same r, u^e mod p^r (e < 0: inverse first).
-   --  Errors: No_Value (zero with e <= 0, bound, no inverse).
+   --  Units: r relative base-p digits; a zero with e > 0 gives O(p^(e v)).
+   --  Errors: No_Value (zero with e <= 0, valuation bound, no inverse).
 
 end Ricemath_Padic.Arith;
