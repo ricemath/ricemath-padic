@@ -31,15 +31,18 @@ for my $file ( sort @modules ) {
     open my $null, '>', File::Spec->devnull or croak "devnull: $!";
     $checker->parse_from_file( $file, $null );
     close $null or croak "close devnull: $!";
-    is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$file: no POD error or warning" );
+    is( [ $checker->num_errors, $checker->num_warnings ],
+        [ 0,                    0 ],
+        "$file: no POD error or warning"
+    );
 }
 
 my $source = slurp($main);
 my @heads  = $source =~ /^=head1[ ]+(.+?)\s*$/gmsx;
 my @wanted = (
-    'NAME',            'VERSION',  'SYNOPSIS', 'DESCRIPTION',
-    'INSTALLATION',    'EXPORTS',  'FUNCTIONS', 'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
     'COPYRIGHT AND LICENSE'
 );
 is( \@heads, \@wanted, 'all 13 =head1 sections, in order' );
@@ -51,14 +54,15 @@ for my $name (@Math::RiceMath::Padic::EXPORT_OK) {
 }
 
 my ($section) = $source =~ /^=head1[ ]+SYNOPSIS\n(.*?)(?=^=head1)/msx;
-my $code = join q{}, map { s/^[ ]{4}//msxr } grep { /^(?:[ ]{4}|\n)/msx } split /(?<=\n)/msx, $section // q{};
+my $code      = join q{}, map {s/^[ ]{4}//msxr} grep {/^(?:[ ]{4}|\n)/msx} split /(?<=\n)/msx,
+    $section // q{};
 ok( $code =~ /\S/msx, 'SYNOPSIS has a code block' );
 my ( $fh, $script ) = tempfile( 'synopsis-XXXXXX', TMPDIR => 1, UNLINK => 1 );
 print {$fh} $code or croak "write $script: $!";
 close $fh         or croak "close $script: $!";
 open my $run, '-|', $^X, "-I$lib", $script or croak "run synopsis: $!";
 my $output = do { local $/ = undef; <$run> };
-ok( close($run), 'SYNOPSIS exits 0' );
+ok( close($run),              'SYNOPSIS exits 0' );
 ok( length( $output // q{} ), 'SYNOPSIS prints output' );
 isnt( $output, "$Math::RiceMath::Padic::VERSION\n", 'SYNOPSIS does not only print the version' );
 
