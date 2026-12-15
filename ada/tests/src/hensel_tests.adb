@@ -4,6 +4,7 @@ with Fixture_Reader;
 with Interfaces;
 with Replay; use Replay;
 with Ricemath_Padic; use Ricemath_Padic;
+with Ricemath_Padic.Arith; use Ricemath_Padic.Arith;
 with Ricemath_Padic.Expansion;
 with Ricemath_Padic.Hensel; use Ricemath_Padic.Hensel;
 
