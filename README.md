@@ -60,7 +60,8 @@ This program finds a p-adic valuation and expands a rational number. It prints a
 use ricemath_padic::{digits, from_rational, to_rational, valuation};
 
 assert_eq!(valuation(5, 250), Ok(3)); // 250 = 2 * 5^3
-let x = from_rational(5, 1, 3, 4).unwrap(); // 1/3 in Z_5, known modulo 5^4
+// 1/3 in Z_5, known modulo 5^4
+let x = from_rational(5, 1, 3, 4).unwrap();
 assert_eq!((x.valuation(), x.unit(), x.precision()), (0, 417, 4));
 let mut out = [0; 62];
 let n = digits(&x, &mut out).unwrap(); // base-5 digits, lowest first
@@ -74,7 +75,10 @@ This program shows an error. A call with a wrong input gives an `Error`. It does
 use ricemath_padic::{Error, from_rational, valuation};
 
 assert!(matches!(valuation(5, 0), Err(Error::NoValue { .. })));
-assert!(matches!(valuation(4, 8), Err(Error::InvalidInput { name: "p", .. })));
+assert!(matches!(
+    valuation(4, 8),
+    Err(Error::InvalidInput { name: "p", .. })
+));
 let bad = from_rational(5, 1, 0, 4);
 assert!(matches!(bad, Err(Error::InvalidInput { name: "den", .. })));
 ```
@@ -94,54 +98,52 @@ To choose a function by task, read one of these guides:
 
 All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digits. The crate root also has the constants `MAX_MODULUS` (2^62), `MAX_VALUATION` (2^30) and `VERSION`.
 
-| Function | Group | What it does |
-|---|---|---|
-| [`add`](#add) | Doing arithmetic | Adds two p-adic numbers. |
-| [`div`](#div) | Doing arithmetic | Divides one p-adic number by another. |
-| [`inverse`](#inverse) | Doing arithmetic | Gives `1 / x`. |
-| [`mul`](#mul) | Doing arithmetic | Multiplies two p-adic numbers. |
-| [`neg`](#neg) | Doing arithmetic | Flips the sign of a p-adic number. |
-| [`pow`](#pow) | Doing arithmetic | Raises a p-adic number to a whole power. |
-| [`sub`](#sub) | Doing arithmetic | Subtracts one p-adic number from another. |
-| [`from_integer`](#from_integer) | Making p-adic numbers | Turns a whole number into a p-adic number. |
-| [`from_rational`](#from_rational) | Making p-adic numbers | Turns a fraction into a p-adic number. |
-| [`digits`](#digits) | Digits and fractions | Writes the digits of a p-adic number into your list, lowest digit first. |
-| [`from_digits`](#from_digits) | Making p-adic numbers | Builds a p-adic number from its digits, lowest digit first. |
-| [`mahler_coefficients`](#mahler_coefficients) | Digits and fractions | Turns a list of sample values `f(0), f(1), ...` into the Mahler coefficients, which describe a function on whole numbers. |
-| [`mahler_values`](#mahler_values) | Digits and fractions | Does the reverse of `mahler_coefficients`: it turns the coefficients back into the sample values. |
-| [`to_rational`](#to_rational) | Digits and fractions | Finds the small fraction that a p-adic number stands for. |
-| [`binomial_padic`](#binomial_padic) | Special functions | Gives "n choose k" as a p-adic number. |
-| [`factorial_padic`](#factorial_padic) | Special functions | Gives `n!` as a p-adic number, with both the power of `p` and the digits. |
-| [`factorial_unit`](#factorial_unit) | Special functions | Gives `n!` with all factors of `p` removed. |
-| [`morita_gamma`](#morita_gamma) | Special functions | Gives Morita's p-adic gamma function, a smooth stand-in for the factorial on p-adic numbers. |
-| [`hensel_lift`](#hensel_lift) | Polynomial roots | Improves one known root modulo `p` to many digits. |
-| [`hensel_lift_general`](#hensel_lift_general) | Polynomial roots | Improves a root even when the polynomial is flat at the starting point, if the start is close enough. |
-| [`newton_polygon`](#newton_polygon) | Polynomial roots | Draws the "Newton polygon" of a polynomial: a lower outline that shows how big the roots are. |
-| [`root_valuations`](#root_valuations) | Polynomial roots | Tells you the sizes of the roots of a polynomial without finding them. |
-| [`roots_in_zp`](#roots_in_zp) | Polynomial roots | Finds every root in the p-adic whole numbers, even double roots. |
-| [`roots_mod_p`](#roots_mod_p) | Polynomial roots | Finds every whole number from 0 to `p - 1` that makes the polynomial divisible by `p`. |
-| [`simple_roots`](#simple_roots) | Polynomial roots | Finds every simple root in the p-adic whole numbers, with many digits. |
-| [`exp`](#exp) | Logarithm, exponential and roots of order n | Gives the p-adic exponential of a number that is small enough to converge. |
-| [`is_nth_power`](#is_nth_power) | Logarithm, exponential and roots of order n | Tells you whether a number is an n-th power. |
-| [`log`](#log) | Logarithm, exponential and roots of order n | Gives the p-adic logarithm of a number. |
-| [`nth_root`](#nth_root) | Logarithm, exponential and roots of order n | Finds an n-th root of a number, when one exists. |
-| [`nth_root_count`](#nth_root_count) | Logarithm, exponential and roots of order n | Counts how many n-th roots of 1 exist in the p-adic numbers. |
-| [`principal_root`](#principal_root) | Logarithm, exponential and roots of order n | Finds the n-th root of a number that is close to 1. |
-| [`principal_unit`](#principal_unit) | Logarithm, exponential and roots of order n | Strips the power of `p` and the root-of-1 factor from a number, and leaves the part that is close to 1. |
-| [`unit_power`](#unit_power) | Logarithm, exponential and roots of order n | Raises a number that is close to 1 to a p-adic power, not just a whole power. |
-| [`form_discriminant`](#form_discriminant) | Square roots and quadratic forms | Gives the square class of the product of the numbers on the diagonal of a quadratic form. |
-| [`hasse_invariant`](#hasse_invariant) | Square roots and quadratic forms | Gives a sign that, with the discriminant, tells quadratic forms apart. |
-| [`hilbert_symbol`](#hilbert_symbol) | Square roots and quadratic forms | Gives the Hilbert symbol of two numbers: `1` if `a x^2 + b y^2 = 1` can be solved, `-1` if not. |
-| [`is_isotropic`](#is_isotropic) | Square roots and quadratic forms | Tells you whether a quadratic form can be zero for some input that is not all zeros. |
-| [`is_square`](#is_square) | Square roots and quadratic forms | Tells you whether a p-adic number has a square root. |
-| [`sqrt`](#sqrt) | Square roots and quadratic forms | Finds a square root of a p-adic number, if one exists. |
-| [`square_class`](#square_class) | Square roots and quadratic forms | Sorts a number into its "square class": two numbers share a class when one is the other times a square. |
-| [`teichmuller`](#teichmuller) | Making p-adic numbers | Gives the "cleanest" p-adic number that has the same last digit as `a`. |
-| [`binomial_valuation`](#binomial_valuation) | Size of a number (valuation) | Tells you how many times your prime divides "n choose k", the number of ways to pick `k` items from `n`. |
-| [`factorial_valuation`](#factorial_valuation) | Size of a number (valuation) | Tells you how many times your prime divides `n!` (1 x 2 x . |
-| [`padic_abs`](#padic_abs) | Size of a number (valuation) | Tells you how "big" a fraction is when you look at it through your prime. |
-| [`rational_valuation`](#rational_valuation) | Size of a number (valuation) | Tells you how many times your prime divides a fraction. |
-| [`valuation`](#valuation) | Methods of the `Padic` type | Reads the power of `p` that stands in front of the digits. |
+- [`add`](#add): Doing arithmetic. Adds two p-adic numbers.
+- [`div`](#div): Doing arithmetic. Divides one p-adic number by another.
+- [`inverse`](#inverse): Doing arithmetic. Gives `1 / x`.
+- [`mul`](#mul): Doing arithmetic. Multiplies two p-adic numbers.
+- [`neg`](#neg): Doing arithmetic. Flips the sign of a p-adic number.
+- [`pow`](#pow): Doing arithmetic. Raises a p-adic number to a whole power.
+- [`sub`](#sub): Doing arithmetic. Subtracts one p-adic number from another.
+- [`from_integer`](#from_integer): Making p-adic numbers. Turns a whole number into a p-adic number.
+- [`from_rational`](#from_rational): Making p-adic numbers. Turns a fraction into a p-adic number.
+- [`digits`](#digits): Digits and fractions. Writes the digits of a p-adic number into your list, lowest digit first.
+- [`from_digits`](#from_digits): Making p-adic numbers. Builds a p-adic number from its digits, lowest digit first.
+- [`mahler_coefficients`](#mahler_coefficients): Digits and fractions. Turns a list of sample values `f(0), f(1), ...` into the Mahler coefficients, which describe a function on whole numbers.
+- [`mahler_values`](#mahler_values): Digits and fractions. Does the reverse of `mahler_coefficients`: it turns the coefficients back into the sample values.
+- [`to_rational`](#to_rational): Digits and fractions. Finds the small fraction that a p-adic number stands for.
+- [`binomial_padic`](#binomial_padic): Special functions. Gives "n choose k" as a p-adic number.
+- [`factorial_padic`](#factorial_padic): Special functions. Gives `n!` as a p-adic number, with both the power of `p` and the digits.
+- [`factorial_unit`](#factorial_unit): Special functions. Gives `n!` with all factors of `p` removed.
+- [`morita_gamma`](#morita_gamma): Special functions. Gives Morita's p-adic gamma function, a smooth stand-in for the factorial on p-adic numbers.
+- [`hensel_lift`](#hensel_lift): Polynomial roots. Improves one known root modulo `p` to many digits.
+- [`hensel_lift_general`](#hensel_lift_general): Polynomial roots. Improves a root even when the polynomial is flat at the starting point, if the start is close enough.
+- [`newton_polygon`](#newton_polygon): Polynomial roots. Draws the "Newton polygon" of a polynomial: a lower outline that shows how big the roots are.
+- [`root_valuations`](#root_valuations): Polynomial roots. Tells you the sizes of the roots of a polynomial without finding them.
+- [`roots_in_zp`](#roots_in_zp): Polynomial roots. Finds every root in the p-adic whole numbers, even double roots.
+- [`roots_mod_p`](#roots_mod_p): Polynomial roots. Finds every whole number from 0 to `p - 1` that makes the polynomial divisible by `p`.
+- [`simple_roots`](#simple_roots): Polynomial roots. Finds every simple root in the p-adic whole numbers, with many digits.
+- [`exp`](#exp): Logarithm, exponential and roots of order n. Gives the p-adic exponential of a number that is small enough to converge.
+- [`is_nth_power`](#is_nth_power): Logarithm, exponential and roots of order n. Tells you whether a number is an n-th power.
+- [`log`](#log): Logarithm, exponential and roots of order n. Gives the p-adic logarithm of a number.
+- [`nth_root`](#nth_root): Logarithm, exponential and roots of order n. Finds an n-th root of a number, when one exists.
+- [`nth_root_count`](#nth_root_count): Logarithm, exponential and roots of order n. Counts how many n-th roots of 1 exist in the p-adic numbers.
+- [`principal_root`](#principal_root): Logarithm, exponential and roots of order n. Finds the n-th root of a number that is close to 1.
+- [`principal_unit`](#principal_unit): Logarithm, exponential and roots of order n. Strips the power of `p` and the root-of-1 factor from a number, and leaves the part that is close to 1.
+- [`unit_power`](#unit_power): Logarithm, exponential and roots of order n. Raises a number that is close to 1 to a p-adic power, not just a whole power.
+- [`form_discriminant`](#form_discriminant): Square roots and quadratic forms. Gives the square class of the product of the numbers on the diagonal of a quadratic form.
+- [`hasse_invariant`](#hasse_invariant): Square roots and quadratic forms. Gives a sign that, with the discriminant, tells quadratic forms apart.
+- [`hilbert_symbol`](#hilbert_symbol): Square roots and quadratic forms. Gives the Hilbert symbol of two numbers: `1` if `a x^2 + b y^2 = 1` can be solved, `-1` if not.
+- [`is_isotropic`](#is_isotropic): Square roots and quadratic forms. Tells you whether a quadratic form can be zero for some input that is not all zeros.
+- [`is_square`](#is_square): Square roots and quadratic forms. Tells you whether a p-adic number has a square root.
+- [`sqrt`](#sqrt): Square roots and quadratic forms. Finds a square root of a p-adic number, if one exists.
+- [`square_class`](#square_class): Square roots and quadratic forms. Sorts a number into its "square class": two numbers share a class when one is the other times a square.
+- [`teichmuller`](#teichmuller): Making p-adic numbers. Gives the "cleanest" p-adic number that has the same last digit as `a`.
+- [`binomial_valuation`](#binomial_valuation): Size of a number (valuation). Tells you how many times your prime divides "n choose k", the number of ways to pick `k` items from `n`.
+- [`factorial_valuation`](#factorial_valuation): Size of a number (valuation). Tells you how many times your prime divides `n!` (1 x 2 x .
+- [`padic_abs`](#padic_abs): Size of a number (valuation). Tells you how "big" a fraction is when you look at it through your prime.
+- [`rational_valuation`](#rational_valuation): Size of a number (valuation). Tells you how many times your prime divides a fraction.
+- [`valuation`](#valuation): Methods of the `Padic` type. Reads the power of `p` that stands in front of the digits.
 
 ### `add`
 
