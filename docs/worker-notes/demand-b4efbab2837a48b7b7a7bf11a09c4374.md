@@ -1,2 +1,3 @@
 Converted README input tables to nested lists and split long pub fn signatures with a script (outside repo).
 No test reads the table header (grep found none). Running tools/gate.sh next.
+- 2026-12-15T13:48:09Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-b4efbab2837a48b7b7a7bf11a09c4374.md.
