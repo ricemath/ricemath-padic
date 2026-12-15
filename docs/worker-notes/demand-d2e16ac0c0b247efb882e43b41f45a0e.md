@@ -36,3 +36,4 @@ The corrected Ada formatting and focused suite pass. Waiting for the full gate a
 The corrected Ada formatting and focused suite pass. Waiting for the full gate and the remaining SPARK checks.
 The corrected Ada formatting and focused suite pass. Waiting for the full gate and the remaining SPARK checks.
 The corrected Ada formatting and focused suite pass. Waiting for the full gate and the remaining SPARK checks.
+The restarted full gate passed the Ada build and formatting checks. It is waiting in SPARK proof. All code and 17 AUnit cases are complete; no proof settings were changed.
