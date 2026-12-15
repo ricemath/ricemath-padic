@@ -230,9 +230,32 @@ package body Expansion_Tests is
       Assert (From_Rational (5, 1, 0, 0).Name = "den", "den first");
       Assert (To_Rational ((2, 130, 1, 10)).Kind = No_Value, "overflow");
    end Test_Expansion_Identities;
+   --  Given signed boundary inputs, when converted, then signs and errors agree.
+   procedure Test_Conversion_Bounds
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      X : constant Padic := Value_Of (From_Integer (2, Integer_128'First, 62));
+      R : constant Rational_Result := To_Rational (X);
+      Positive : constant Rational_Result := To_Rational ((2, 126, 3, 10));
+      Negative : constant Rational_Result := To_Rational
+        (Value_Of (From_Integer (2, -3 * 2**125, 10)));
+   begin
+      Assert (X.Valuation = 127, "minimum i128 valuation");
+      Assert (X.Unit = 2**62 - 1, "minimum i128 sign");
+      Assert (R.Kind = No_Value and then R.Reason = "prime power does not fit i128",
+              "factor is checked before scaling");
+      Assert (Positive.Kind = No_Value and then
+              Positive.Reason = "numerator does not fit i128", "positive scaling overflow");
+      Assert (Negative.Kind = Ok and then Negative.Num = -3 * 2**125 and then
+              Negative.Den = 1, "negative scaling fits i128");
+      Assert (From_Integer (5, 2, 3).Value.Unit = 2, "positive unit");
+      Assert (From_Integer (5, -2, 3).Value.Unit = 123, "negative unit");
+   end Test_Conversion_Bounds;
    procedure Register (T : in out AUnit.Test_Cases.Test_Case'Class) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Conversion_Bounds'Access, "Conversion signed bounds");
       Register_Routine (T, Replay_All'Access, "Conversion expansion replay");
       Register_Routine (T, Test_Expansion_Identities'Access, "Conversion expansion identities");
    end Register;
