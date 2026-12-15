@@ -123,35 +123,21 @@ C<O(p^absolute_precision)>.
 Field arithmetic. Each function takes values of the same prime. A different
 prime throws C<InvalidInput> named C<b>.
 
-=head3 add
-
 C<add( $a, $b )> returns the sum. It is known to the smaller absolute
 precision.
-
-=head3 sub_
 
 C<sub_( $a, $b )> returns the difference. The Rust name C<sub> is not possible
 in Perl, so the name is C<sub_>.
 
-=head3 neg
-
 C<neg( $x )> returns the additive inverse.
-
-=head3 mul
 
 C<mul( $a, $b )> returns the product with the smaller relative precision.
 It throws C<NoValue> when the valuation is out of range.
 
-=head3 div
-
 C<div( $a, $b )> returns the quotient. It throws C<NoValue> when C<$b> is zero.
-
-=head3 inverse
 
 C<inverse( $x )> returns the multiplicative inverse. It throws C<NoValue> for
 a zero.
-
-=head3 pow
 
 C<pow( $x, $e )> returns the integer power. The exponent can be any 64-bit
 integer.
@@ -166,12 +152,8 @@ integer.
 Values from integers and fractions. Integers can have up to 128 bits. Give
 them as numbers or as decimal text.
 
-=head3 from_integer
-
 C<from_integer( $p, $n, $prec )> returns the integer C<$n> known modulo
 C<p^$prec>. It throws C<InvalidInput> for a bad prime or precision.
-
-=head3 from_rational
 
 C<from_rational( $p, $num, $den, $prec )> returns the fraction C<$num/$den>
 known modulo C<p^$prec>. It throws C<InvalidInput> for bad input.
@@ -184,26 +166,16 @@ known modulo C<p^$prec>. It throws C<InvalidInput> for bad input.
 Digits, fractions and Mahler coefficients. An output buffer is an array
 reference. The function writes into it.
 
-=head3 digits
-
 C<digits( $x, \@out )> writes the base-p digits, lowest first. It returns the
 digit count.
 
-=head3 from_digits
-
 C<from_digits( $p, $val, \@digits )> builds a value from digits.
-
-=head3 to_rational
 
 C<to_rational( $x )> returns the list C<( $num, $den )> as L<Math::BigInt>
 objects.
 
-=head3 mahler_coefficients
-
 C<mahler_coefficients( \@values, \@out )> writes the Mahler coefficients and
 returns the count.
-
-=head3 mahler_values
 
 C<mahler_values( \@coeffs, \@out )> is the inverse of C<mahler_coefficients>.
 It returns the count.
@@ -220,36 +192,22 @@ that fills a buffer returns the count written. Functions throw C<InvalidInput>
 or C<NoValue>. Absolute precision must satisfy C<p^prec E<lt>= 2^62>. The
 trial functions need C<p E<lt>= 2^20>.
 
-=head3 roots_mod_p
-
 C<roots_mod_p( $p, \@coeffs, \@out )> writes the residue roots in ascending
 order.
-
-=head3 hensel_lift
 
 C<hensel_lift( $p, \@coeffs, $a0, $prec )> lifts a simple root C<$a0>
 (with C<$a0 E<lt> $p>) and returns one value.
 
-=head3 hensel_lift_general
-
 C<hensel_lift_general( $p, \@coeffs, $a0, $k, $prec )> needs
 C<$a0 E<lt> p^$k> and C<v_p(f(a0)) E<gt> 2 v_p(f'(a0))>. It returns one value.
 
-=head3 simple_roots
-
 C<simple_roots( $p, \@coeffs, $prec, \@out )> lifts all simple residue roots.
-
-=head3 newton_polygon
 
 C<newton_polygon( $p, \@coeffs, \@out )> gives the lower-hull
 C<[index, valuation]> pairs.
 
-=head3 root_valuations
-
 C<root_valuations( $p, \@coeffs, \@out )> gives ascending reduced
 C<[numerator, denominator, multiplicity]> triples. It omits zero roots.
-
-=head3 roots_in_zp
 
 C<roots_in_zp( $p, \@coeffs, $prec, \@out )> finds the roots in C<Z_p>,
 ordered by successive digits. Repeated roots are unresolved.
@@ -265,38 +223,22 @@ an array reference of 1 to 8 nonzero values of one prime. At prime 2 they need
 at least three digits. A length or prime error throws C<InvalidInput> named
 C<diag>. Zeros and too little binary precision throw C<NoValue>.
 
-=head3 sqrt
-
 C<sqrt( $x )> returns the chosen square root. At an odd prime it is the
 smaller residue. At 2 it is C<1 mod 4>. An odd valuation or a nonsquare unit
 throws C<NoValue>.
 
-=head3 is_square
-
 C<is_square( $x )> returns 1 or 0. A zero is a square.
-
-=head3 teichmuller
 
 C<teichmuller( $p, $a, $prec )> lifts C<0 E<lt>= $a E<lt> $p> to a root of
 unity. It throws C<InvalidInput> for a bad prime, residue or precision.
 
-=head3 hilbert_symbol
-
 C<hilbert_symbol( $a, $b )> returns 1 or -1 for nonzero values of one prime.
-
-=head3 square_class
 
 C<square_class( $x )> returns the square class of a nonzero value.
 
-=head3 form_discriminant
-
 C<form_discriminant( \@diag )> returns the square class of the determinant.
 
-=head3 hasse_invariant
-
 C<hasse_invariant( \@diag )> multiplies the Hilbert symbols of all pairs.
-
-=head3 is_isotropic
 
 C<is_isotropic( \@diag )> returns 1 when the form has a nonzero zero vector.
 
@@ -306,38 +248,22 @@ C<is_isotropic( \@diag )> returns 1 when the form has a nonzero zero vector.
 
 Exact logarithms, powers and roots. Integers can be decimal text.
 
-=head3 log
-
 C<log( $x )> is the Iwasawa logarithm. A zero throws C<NoValue>.
-
-=head3 exp
 
 C<exp( $x )> needs valuation of at least 1 (at least 2 at prime 2). Otherwise
 it throws C<NoValue>.
 
-=head3 principal_unit
-
 C<principal_unit( $x )> removes valuation and torsion. A zero throws
 C<NoValue>.
 
-=head3 unit_power
-
 C<unit_power( $x, $a )> raises a principal base to a same-prime exponent.
-
-=head3 principal_root
 
 C<principal_root( $x, $n )> needs a principal base and a positive C<$n> coprime
 to p.
 
-=head3 nth_root_count
-
 C<nth_root_count( $p, $n )> counts the roots of unity by C<gcd( n, p - 1 )>.
 
-=head3 is_nth_power
-
 C<is_nth_power( $x, $n )> tests a nonzero value.
-
-=head3 nth_root
 
 C<nth_root( $x, $n )> returns the root with the smallest residue at an odd
 prime. It needs C<p E<lt>= 2^20>. A bad prime or C<$n> throws C<InvalidInput>.
@@ -350,25 +276,15 @@ A zero or a non-power throws C<NoValue>.
 Exact valuations and norms. Each function checks the prime first. A zero
 valuation argument throws C<NoValue>.
 
-=head3 valuation
-
 C<valuation( $p, $n )> returns the valuation of a nonzero integer.
-
-=head3 rational_valuation
 
 C<rational_valuation( $p, $num, $den )> subtracts the valuation of the
 denominator. A zero denominator throws C<InvalidInput> named C<den>.
 
-=head3 factorial_valuation
-
 C<factorial_valuation( $p, $n )> uses Legendre's sum.
-
-=head3 binomial_valuation
 
 C<binomial_valuation( $p, $n, $k )> subtracts factorial valuations. C<$k>
 greater than C<$n> throws C<NoValue>.
-
-=head3 padic_abs
 
 C<padic_abs( $p, $num, $den )> returns an array reference
 C<[ numerator, denominator ]>. A zero gives C<[ 0, 1 ]>.
@@ -380,21 +296,13 @@ C<[ numerator, denominator ]>. A zero gives C<[ 0, 1 ]>.
 The Morita gamma function and factorial units. The prime must not exceed
 C<2^20>.
 
-=head3 morita_gamma
-
 C<morita_gamma( $x )> uses the signed product on C<Z_p>. A negative valuation
 or no known digit throws C<NoValue>.
-
-=head3 factorial_unit
 
 C<factorial_unit( $p, $n, $prec )> returns C<n!> with the factors of p
 removed.
 
-=head3 factorial_padic
-
 C<factorial_padic( $p, $n, $prec )> restores the valuation.
-
-=head3 binomial_padic
 
 C<binomial_padic( $p, $n, $k, $prec )> divides factorial units. C<$k> greater
 than C<$n> throws C<InvalidInput>.
