@@ -80,48 +80,48 @@ is
       Transform (Coeffs, Output, True, "coeffs", Status);
    end Mahler_Values;
 
+   function Scale (X : Padic; R, T : Integer_128) return Rational_Result is
+      Factor : Integer_128 := 1;
+      P      : constant Integer_128 := Integer_128 (X.Prime);
+      Target : constant Integer_128 := (if X.Valuation >= 0 then R else T);
+   begin
+      for K in 1 .. abs I64 (X.Valuation) loop
+         if Factor > Integer_128'Last / P then
+            return Fail ("prime power does not fit i128");
+         end if;
+         Factor := Factor * P;
+      end loop;
+      if (Target > 0 and then Target > Integer_128'Last / Factor)
+        or else (Target < 0 and then Target < Integer_128'First / Factor)
+      then
+         return
+           Fail
+             (if X.Valuation >= 0
+              then "numerator does not fit i128"
+              else "denominator does not fit i128");
+      end if;
+      if X.Valuation >= 0 then
+         return (Ok, 0, 0, R * Factor, T, "", "");
+      end if;
+      return (Ok, 0, 0, R, T * Factor, "", "");
+   end Scale;
+
+   function Sqrt (N : U64) return U64 is
+      Root : U64 := N;
+      Next : U64;
+   begin
+      if N = 0 then
+         return 0;
+      end if;
+      loop
+         Next := (Root + N / Root) / 2;
+         exit when Next >= Root;
+         Root := Next;
+      end loop;
+      return Root;
+   end Sqrt;
+
    function To_Rational (X : Padic) return Rational_Result is
-      function Scale (X : Padic; R, T : Integer_128) return Rational_Result is
-         Factor : Integer_128 := 1;
-         P      : constant Integer_128 := Integer_128 (X.Prime);
-         Target : constant Integer_128 := (if X.Valuation >= 0 then R else T);
-      begin
-         for K in 1 .. abs I64 (X.Valuation) loop
-            if Factor > Integer_128'Last / P then
-               return Fail ("prime power does not fit i128");
-            end if;
-            Factor := Factor * P;
-         end loop;
-         if (Target > 0 and then Target > Integer_128'Last / Factor)
-           or else (Target < 0 and then Target < Integer_128'First / Factor)
-         then
-            return
-              Fail
-                (if X.Valuation >= 0
-                 then "numerator does not fit i128"
-                 else "denominator does not fit i128");
-         end if;
-         if X.Valuation >= 0 then
-            return (Ok, 0, 0, R * Factor, T, "", "");
-         end if;
-         return (Ok, 0, 0, R, T * Factor, "", "");
-      end Scale;
-
-      function Sqrt (N : U64) return U64 is
-         Root : U64 := N;
-         Next : U64;
-      begin
-         if N = 0 then
-            return 0;
-         end if;
-         loop
-            Next := (Root + N / Root) / 2;
-            exit when Next >= Root;
-            Root := Next;
-         end loop;
-         return Root;
-      end Sqrt;
-
       M                                        : U64 := 1;
       Bound, Old_R, R, Old_T, T, Q, Next, A, B : Integer_128;
    begin
