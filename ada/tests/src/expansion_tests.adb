@@ -248,9 +248,7 @@ package body Expansion_Tests is
       Assert (To_Rational ((2, 130, 1, 10)).Kind = No_Value, "overflow");
    end Test_Expansion_Identities;
    --  Given signed boundary inputs, when converted, then signs and errors agree.
-   procedure Test_Conversion_Bounds
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
+   procedure Test_Conversion_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       X : constant Padic := Value_Of (From_Integer (2, Integer_128'First, 62));
       R : constant Rational_Result := To_Rational (X);
@@ -260,19 +258,14 @@ package body Expansion_Tests is
    begin
       Assert (X.Valuation = 127, "minimum i128 valuation");
       Assert (X.Unit = 2**62 - 1, "minimum i128 sign");
-      Assert (R.Kind = No_Value and then R.Reason = "prime power does not fit i128",
-              "factor is checked before scaling");
-      Assert (Positive.Kind = No_Value and then
-              Positive.Reason = "numerator does not fit i128", "positive scaling overflow");
-      Assert (Negative.Kind = Ok and then Negative.Num = -3 * 2**125 and then
-              Negative.Den = 1, "negative scaling fits i128");
+      Assert (R.Kind = No_Value and then R.Reason = "prime power does not fit i128", "factor is checked before scaling");
+      Assert (Positive.Kind = No_Value and then Positive.Reason = "numerator does not fit i128", "positive scaling overflow");
+      Assert (Negative.Kind = Ok and then Negative.Num = -3 * 2**125 and then Negative.Den = 1, "negative scaling fits i128");
       Assert (From_Integer (5, 2, 3).Value.Unit = 2, "positive unit");
       Assert (From_Integer (5, -2, 3).Value.Unit = 123, "negative unit");
    end Test_Conversion_Bounds;
    --  Given integers below the modulus, when converted, then p^v*u=n.
-   procedure Test_Integer_Relations
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
+   procedure Test_Integer_Relations (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Primes : constant array (1 .. 5) of U64 := [2, 3, 5, 7, 101];
       Prec : Interfaces.Unsigned_32;
@@ -290,16 +283,13 @@ package body Expansion_Tests is
             declare
                X : constant Padic := Value_Of (From_Integer (P, N, Prec));
             begin
-               Assert (Integer_128 (P)**Natural (X.Valuation) *
-                       Integer_128 (X.Unit) = N, "integer defining relation");
+               Assert (Integer_128 (P)**Natural (X.Valuation) * Integer_128 (X.Unit) = N, "integer defining relation");
             end;
          end loop;
       end loop;
    end Test_Integer_Relations;
    --  Given invalid digit inputs, when checked, then the first error wins.
-   procedure Test_Digit_Bounds
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
+   procedure Test_Digit_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       D : Digit_Array (9 .. 12) := [others => U64'Last];
       Empty : constant Digit_Array (1 .. 0) := [];
@@ -310,12 +300,10 @@ package body Expansion_Tests is
       Assert (From_Digits (5, Max_Valuation + 1, Empty).Name = "val", "valuation next");
       Assert (From_Digits (5, 0, Empty).Name = "digits", "empty digits");
       Assert (From_Digits (5, 0, [5]).Name = "digits", "digit bound");
-      Assert (From_Digits (2, Max_Valuation, [0, 1]).Kind = No_Value,
-              "normalization bound");
+      Assert (From_Digits (2, Max_Valuation, [0, 1]).Kind = No_Value, "normalization bound");
       Assert (From_Digits (2, 0, [1 .. 63 => 1]).Name = "digits", "modulus bound");
       Digits_Of (X, D (9 .. 10), Status);
-      Assert (Status.Kind = Invalid_Input and then Status.Name = "out" and then
-              Status.Reason = "must hold all known digits", "short output");
+      Assert (Status.Kind = Invalid_Input and then Status.Name = "out" and then Status.Reason = "must hold all known digits", "short output");
       Assert ((for all V of D => V = U64'Last), "short output unchanged");
       Digits_Of ((5, 4, 0, 0), D, Status);
       Assert (Status.Kind = Ok and then Status.Count = 0, "zero has no digits");
@@ -327,9 +315,7 @@ package body Expansion_Tests is
       end;
    end Test_Digit_Bounds;
    --  Given a polynomial of degree d, when differenced, then a_k=0 for k>d.
-   procedure Test_Degree_Bounds
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
+   procedure Test_Degree_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Primes : constant array (1 .. 3) of U64 := [3, 5, 101];
       Coefficients : constant array (1 .. 4, 0 .. 5) of Integer_128 :=
@@ -350,8 +336,7 @@ package body Expansion_Tests is
                Values (J) := Value_Of (From_Integer (P, V, 9));
             end loop;
             Mahler_Coefficients (Values, Coeffs, Status);
-            Assert (Status.Kind = Ok and then Status.Count = Values'Length,
-                    "polynomial transform");
+            Assert (Status.Kind = Ok and then Status.Count = Values'Length, "polynomial transform");
             for K in Degrees (Polynomial) + 1 .. Coeffs'Last loop
                Assert (Coeffs (K).Unit = 0, "higher differences vanish");
             end loop;

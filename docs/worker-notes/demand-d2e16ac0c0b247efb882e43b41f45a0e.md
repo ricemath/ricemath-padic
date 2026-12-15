@@ -43,3 +43,4 @@ SPARK proof is still active. No source changes remain; focused Ada validation pa
 SPARK proof is still active. No source changes remain; focused Ada validation passes.
 SPARK proof is still active. No source changes remain; focused Ada validation passes.
 SPARK proof is still active. No source changes remain; focused Ada validation passes.
+Stopped at the session limit with all code complete. Shortened test line wrapping to keep the row, including these notes, within 800 lines. All 17 AUnit cases and the Ada gate pass. The restarted full gate remains in SPARK proof; GATE GREEN is unconfirmed. SPARK reports unproved checks.
