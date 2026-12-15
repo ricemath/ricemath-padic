@@ -1,18 +1,12 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with Ada.Strings.Fixed;
-with Ada.Strings.Unbounded;
-with Fixture_Reader;
-with Replay;
-with Interfaces;
+with Ada.Strings.Fixed, Ada.Strings.Unbounded;
+with Fixture_Reader, Replay, Interfaces;
 with Ricemath_Padic.Arith;
 with Ricemath_Padic.Convert;
 with Ricemath_Padic.Expansion;
 package body Convert_Expansion_Tests is
-   use Ricemath_Padic;
-   use Ricemath_Padic.Convert;
-   use Ricemath_Padic.Expansion;
-   use type Interfaces.Unsigned_64;
-   use type Interfaces.Integer_32;
+   use Ricemath_Padic, Ricemath_Padic.Convert, Ricemath_Padic.Expansion;
+   use type Interfaces.Unsigned_64, Interfaces.Integer_32;
    subtype Int is Ricemath_Padic.Convert.Integer_128;
    subtype U64 is Interfaces.Unsigned_64;
    subtype U32 is Interfaces.Unsigned_32;
