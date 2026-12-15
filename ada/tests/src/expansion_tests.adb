@@ -93,6 +93,8 @@ package body Expansion_Tests is
       Rows : constant array (0 .. 4) of Natural := [286, 281, 121, 107, 128];
       Errors : constant array (0 .. 4) of Natural := [38, 35, 51, 27, 22];
    begin
+      --  Float and Long_Float share these exact integer operations.
+      --  Neither mode rounds a result or uses a tolerance.
       for Mode in 1 .. 2 loop
          for K in 0 .. 6 loop
             declare
@@ -321,9 +323,42 @@ package body Expansion_Tests is
          Assert (R.Kind = Ok and then R.Num = 0 and then R.Den = 1, "zero fraction");
       end;
    end Test_Digit_Bounds;
+   --  Given a polynomial of degree d, when differenced, then a_k=0 for k>d.
+   procedure Test_Degree_Bounds
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Primes : constant array (1 .. 3) of U64 := [3, 5, 101];
+      Coefficients : constant array (1 .. 4, 0 .. 5) of Integer_128 :=
+        [[4, 0, 0, 0, 0, 0], [1, -2, 0, 0, 0, 0],
+         [3, 0, 5, 0, 0, 0], [-1, 2, 3, 4, 5, -6]];
+      Degrees : constant array (1 .. 4) of Natural := [0, 1, 2, 5];
+      Values, Coeffs : Padic_Array (0 .. 19);
+      V : Integer_128;
+      Status : Count_Result;
+   begin
+      for P of Primes loop
+         for Polynomial in Degrees'Range loop
+            for J in Values'Range loop
+               V := 0;
+               for K in reverse 0 .. Degrees (Polynomial) loop
+                  V := V * Integer_128 (J) + Coefficients (Polynomial, K);
+               end loop;
+               Values (J) := Value_Of (From_Integer (P, V, 9));
+            end loop;
+            Mahler_Coefficients (Values, Coeffs, Status);
+            Assert (Status.Kind = Ok and then Status.Count = Values'Length,
+                    "polynomial transform");
+            for K in Degrees (Polynomial) + 1 .. Coeffs'Last loop
+               Assert (Coeffs (K).Unit = 0, "higher differences vanish");
+            end loop;
+         end loop;
+      end loop;
+   end Test_Degree_Bounds;
    procedure Register (T : in out AUnit.Test_Cases.Test_Case'Class) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Degree_Bounds'Access, "Mahler polynomial degree bounds");
       Register_Routine (T, Test_Integer_Relations'Access, "Integer defining relations");
       Register_Routine (T, Test_Digit_Bounds'Access, "Digit bounds and output buffers");
       Register_Routine (T, Test_Conversion_Bounds'Access, "Conversion signed bounds");

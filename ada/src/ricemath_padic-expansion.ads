@@ -44,12 +44,14 @@ is
      (Values : Padic_Array;
       Output : in out Padic_Array;
       Status : out Count_Result);
-   --  a_k=Delta^k f(0); differences keep min absolute base-p precision.
+   --  a_k=Delta^k f(0), for 1 to 64 samples of one prime.
+   --  Differences keep min absolute precision, in base-p digits.
    --  Invalid_Input values then out; arithmetic No_Value is passed through.
    procedure Mahler_Values
      (Coeffs : Padic_Array;
       Output : in out Padic_Array;
       Status : out Count_Result);
-   --  f(j)=sum C(j,k)*a_k; sums keep min absolute base-p precision.
+   --  f(j)=sum C(j,k)*a_k, for 1 to 64 coefficients of one prime.
+   --  Sums keep min absolute precision, in base-p digits.
    --  Invalid_Input coeffs then out; arithmetic No_Value is passed through.
 end Ricemath_Padic.Expansion;
