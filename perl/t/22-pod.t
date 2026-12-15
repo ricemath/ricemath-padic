@@ -72,3 +72,5 @@ my $version = $Math::RiceMath::Padic::VERSION =~ s/\Av//msxr;
 like( slurp($changes), qr/\Q$version\E/msx, 'Changes names the current version' );
 
 done_testing;
+
+1;
