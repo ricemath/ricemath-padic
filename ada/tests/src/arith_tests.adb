@@ -180,7 +180,7 @@ package body Arith_Tests is
                      Want : constant Padic :=
                        (if A.Unit = 0 then A else Fraction (P, N, 6, 5));
                   begin
-                     Assert (Value_Of (Add (A, B)) = Value_Of (Add (B, A)),
+                     Assert (Value_Of (Add (A, B)) = Value_Of (Add (A => B, B => A)),
                              "addition commutes");
                      Assert (Value_Of (Mul (Value_Of (Div (A, B)), B)) = Want,
                              "quotient round trip keeps common precision");
@@ -228,6 +228,13 @@ package body Arith_Tests is
                     "prime mismatch names b");
          end;
       end loop;
+      --  Given a mismatched prime, check it before inspecting B's fields.
+      declare
+         E : constant Result := Sub (A, (1, 0, 1, 1));
+      begin
+         Assert (E.Kind = Invalid_Input and then E.Name = "b",
+                 "sub checks primes before negating b");
+      end;
    end Test_Bounds;
 
    --  Port of extreme_powers_and_precision.
