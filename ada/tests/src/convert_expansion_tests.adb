@@ -4,6 +4,7 @@ with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Replay;
 with Interfaces;
+with Ricemath_Padic.Arith;
 with Ricemath_Padic.Convert;
 with Ricemath_Padic.Expansion;
 package body Convert_Expansion_Tests is
@@ -148,11 +149,104 @@ package body Convert_Expansion_Tests is
          end loop;
       end loop;
    end Replay_All;
+   function Gcd (A, B : Ricemath_Padic.Convert.Integer_128)
+     return Ricemath_Padic.Convert.Integer_128 is
+      use type Ricemath_Padic.Convert.Integer_128;
+      X : Ricemath_Padic.Convert.Integer_128 := abs A;
+      Y : Ricemath_Padic.Convert.Integer_128 := B;
+      Z : Ricemath_Padic.Convert.Integer_128;
+   begin
+      while Y /= 0 loop
+         Z := X rem Y; X := Y; Y := Z;
+      end loop;
+      return X;
+   end Gcd;
+   procedure Fractions is
+      use type Ricemath_Padic.Convert.Integer_128;
+      subtype Int is Ricemath_Padic.Convert.Integer_128;
+      Primes : constant array (1 .. 3) of U64 := [3, 7, 101];
+   begin
+      for P of Primes loop
+         for A in Int range -50 .. 50 loop
+            for B in Int range 1 .. 50 loop
+               if Gcd (A, B) = 1 and then B rem Int (P) /= 0 then
+                  declare
+                     X : constant Padic := Value (From_Rational
+                       (P, A, B, (if P = 101 then 4 else 10)));
+                     R : constant Rational_Result := To_Rational (X);
+                  begin
+                     Assert (R.Kind = Ok and then R.Num = A and then R.Den = B,
+                             "reduced fraction roundtrip");
+                     if X.Unit /= 0 then
+                        Assert (Value (From_Rational (P, R.Num, R.Den, X.Precision)) = X,
+                                "reconstruction roundtrip");
+                     end if;
+                  end;
+               end if;
+            end loop;
+         end loop;
+      end loop;
+   end Fractions;
+   procedure Relations is
+      use type Ricemath_Padic.Convert.Integer_128;
+      subtype Int is Ricemath_Padic.Convert.Integer_128;
+      Primes : constant array (1 .. 5) of U64 := [2, 3, 5, 7, 101];
+      Dens : constant array (1 .. 5) of Int := [1, 3, -4, 9, 10];
+   begin
+      for P of Primes loop
+         for N in Int range -40 .. 39 loop
+            for D of Dens loop
+               declare
+                  X : constant Padic := Value (From_Rational (P, N, D, 6));
+                  A : Int := N; B : Int := D; V : I32 := 0;
+               begin
+                  if N = 0 then
+                     Assert (X.Unit = 0 and then X.Valuation = 6, "zero precision");
+                  else
+                     while A rem Int (P) = 0 loop A := A / Int (P); V := V + 1; end loop;
+                     while B rem Int (P) = 0 loop B := B / Int (P); V := V - 1; end loop;
+                     Assert (X.Valuation = V and then
+                             (A - B * Int (X.Unit)) rem Int (P)**6 = 0,
+                             "defining relation");
+                  end if;
+               end;
+            end loop;
+         end loop;
+      end loop;
+   end Relations;
+   procedure Mahler_Identities is
+      Primes : constant array (1 .. 5) of U64 := [2, 3, 5, 7, 101];
+      Sizes : constant array (1 .. 6) of Positive := [1, 2, 5, 17, 40, 64];
+   begin
+      for P of Primes loop
+         for N of Sizes loop
+            declare
+               A, B, C : Padic_Array (3 .. N + 2);
+               R : Count_Result;
+            begin
+               for J in 0 .. N - 1 loop
+                  A (J + 3) := Value (From_Integer
+                    (P, Ricemath_Padic.Convert.Integer_128 (7 * J * J + J - 11), 8));
+               end loop;
+               Mahler_Coefficients (A, B, R); Assert (R.Kind = Ok, "coefficients");
+               if N > 3 then
+                  for K in 6 .. B'Last loop Assert (B (K).Unit = 0, "degree bound"); end loop;
+               end if;
+               Mahler_Values (B, C, R); Assert (R.Kind = Ok, "values");
+               for J in A'Range loop
+                  Assert (Ricemath_Padic.Arith.Sub (A (J), C (J)).Value.Unit = 0,
+                          "Mahler roundtrip");
+               end loop;
+            end;
+         end loop;
+      end loop;
+   end Mahler_Identities;
    --  Given small fractions and digits, when converted back, then identities hold.
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Primes : constant array (1 .. 4) of U64 := [2, 3, 7, 101];
    begin
+      Fractions; Relations; Mahler_Identities;
       for P of Primes loop
          for N in 1 .. 30 loop
             declare
