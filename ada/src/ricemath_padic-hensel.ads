@@ -12,7 +12,7 @@ is
    subtype Count_Result is Expansion.Count_Result;
    type Coefficient_Array is array (Natural range <>) of Interfaces.Integer_64;
    type Root_Array is array (Natural range <>) of Interfaces.Unsigned_64;
-   Max_Trial_Prime : constant := 2**20;
+   Max_Trial_Prime  : constant := 2**20;
    Max_Coefficients : constant := 33;
 
    procedure Roots_Mod_P

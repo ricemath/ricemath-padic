@@ -21,28 +21,30 @@ is
    function No_Val (Reason : String) return Result
    is (No_Value, 0, Reason'Length, (others => <>), "", Reason);
 
-   function Fail (Kind : Status_Kind; Name, Reason : String)
-     return Count_Result
+   function Fail
+     (Kind : Status_Kind; Name, Reason : String) return Count_Result
    is (Kind, Name'Length, Reason'Length, 0, Name, Reason);
 
-   function Residue (C : Interfaces.Integer_64; M : U64) return U64 is
-     (if C >= 0 then U64 (C) mod M
-      else (M - (U64 (-(C + 1)) + 1) mod M) mod M);
+   function Residue (C : Interfaces.Integer_64; M : U64) return U64
+   is (if C >= 0
+       then U64 (C) mod M
+       else (M - (U64 (-(C + 1)) + 1) mod M) mod M);
 
    --  Simultaneous Horner recurrences for f(x) and f'(x) modulo M.
-   function All_Zero (C : Reduced_Array; P : U64) return Boolean is
-     (for all V of C => V mod P = 0);
+   function All_Zero (C : Reduced_Array; P : U64) return Boolean
+   is (for all V of C => V mod P = 0);
 
-   function Check_Trial (P : U64) return Count_Result is
-     (if not Is_Prime (P) then Fail (Invalid_Input, "p", "must be a prime")
-      elsif P > Max_Trial_Prime
-      then Fail (Invalid_Input, "p", "must be at most 2^20")
-      else Count_Result'(Kind => Ok, others => <>));
+   function Check_Trial (P : U64) return Count_Result
+   is (if not Is_Prime (P)
+       then Fail (Invalid_Input, "p", "must be a prime")
+       elsif P > Max_Trial_Prime
+       then Fail (Invalid_Input, "p", "must be at most 2^20")
+       else Count_Result'(Kind => Ok, others => <>));
 
-   function Check_Coeffs (Coeffs : Coefficient_Array) return Count_Result is
-     (if Coeffs'Length < 1 or else Coeffs'Length > Max_Coefficients
-      then Fail (Invalid_Input, "coeffs", "must contain 1 to 33 coefficients")
-      else Count_Result'(Kind => Ok, others => <>));
+   function Check_Coeffs (Coeffs : Coefficient_Array) return Count_Result
+   is (if Coeffs'Length < 1 or else Coeffs'Length > Max_Coefficients
+       then Fail (Invalid_Input, "coeffs", "must contain 1 to 33 coefficients")
+       else Count_Result'(Kind => Ok, others => <>));
 
    Out_Text : constant String := "must have room for the degree";
 
@@ -137,8 +139,8 @@ is
    function Lift
      (P : U64; C : Reduced_Array; A0 : U64; Prec : U32; M : U64) return Result
    is
-      Start  : constant Pair := Evaluate (C, A0, P);
-      Root   : U64 := A0;
+      Start       : constant Pair := Evaluate (C, A0, P);
+      Root        : U64 := A0;
       Digits_Done : U32 := 1;
    begin
       if Start.Value /= 0 or else Start.Derivative = 0 then
@@ -153,8 +155,8 @@ is
                return No_Val ("derivative is not invertible");
             end if;
             Root := (Root + M - Mulmod (E.Value, Inv, M)) mod M;
-            Digits_Done := (if Digits_Done > U32'Last / 2 then Prec
-                            else Digits_Done * 2);
+            Digits_Done :=
+              (if Digits_Done > U32'Last / 2 then Prec else Digits_Done * 2);
          end;
       end loop;
       return Normalize (P, 0, Root, Prec);
@@ -232,8 +234,9 @@ is
       end if;
       M := Modulus (P, Prec);
       if Prec = 0 or else M = 0 then
-         Status := Fail (Invalid_Input, "prec",
-                         "must be at least 1 with p^prec <= 2^62");
+         Status :=
+           Fail
+             (Invalid_Input, "prec", "must be at least 1 with p^prec <= 2^62");
          return;
       end if;
       if Output'Length < Coeffs'Length - 1 then
