@@ -15,7 +15,6 @@ package body Expansion_Tests is
    use type Interfaces.Integer_32;
    use Ricemath_Padic.Convert;
    use Ricemath_Padic.Expansion;
-   subtype Result is Ricemath_Padic.Arith.Result;
    subtype Integer_128 is Ricemath_Padic.Convert.Integer_128;
    function Run_Expansion (Name : String; P : U64; Args : Vector) return Replay.Outcome is
       use Ada.Strings.Unbounded;
