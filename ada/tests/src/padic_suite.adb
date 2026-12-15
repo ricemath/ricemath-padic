@@ -248,6 +248,8 @@ package body Padic_Suite is
    end Run_Op;
    use Ricemath_Padic.Convert;
    use Ricemath_Padic.Expansion;
+   subtype Result is Ricemath_Padic.Arith.Result;
+   subtype Integer_128 is Ricemath_Padic.Convert.Integer_128;
    function Run_Expansion (Name : String; P : U64; Args : Vector) return Replay.Outcome is
       use Ada.Strings.Unbounded;
    begin
@@ -478,7 +480,7 @@ package body Padic_Suite is
                A, B, C : Padic_Array (3 .. N + 2); R : Count_Result;
             begin
                for J in 0 .. N - 1 loop
-                  A (J + 3) := Value_Of (From_Integer_128eger
+                  A (J + 3) := Value_Of (From_Integer
                     (P, Integer_128 (7 * J * J + J - 11), 8));
                end loop;
                Mahler_Coefficients (A, B, R); Assert (R.Kind = Ok, "coefficients");
@@ -500,7 +502,7 @@ package body Padic_Suite is
          for J in A'Range loop
             V := 1;
             for I in 0 .. M - 1 loop V := V * Integer_128 (J - I) / Integer_128 (I + 1); end loop;
-            A (J) := Value_Of (From_Integer_128eger (7, V, 9));
+            A (J) := Value_Of (From_Integer (7, V, 9));
          end loop;
          Mahler_Coefficients (A, AA, R); Assert (R.Kind = Ok, "binomial transform");
          for K in AA'Range loop
@@ -509,8 +511,8 @@ package body Padic_Suite is
          end loop;
       end loop;
       for J in A'Range loop
-         A (J) := Value_Of (From_Integer_128eger (5, Integer_128 (J * J) - 3, 9));
-         B (J) := Value_Of (From_Integer_128eger (5, Integer_128 (5 * J + 2), 9));
+         A (J) := Value_Of (From_Integer (5, Integer_128 (J * J) - 3, 9));
+         B (J) := Value_Of (From_Integer (5, Integer_128 (5 * J + 2), 9));
          C (J) := Value_Of (Ricemath_Padic.Arith.Add (A (J), B (J)));
       end loop;
       Mahler_Coefficients (A, AA, R); Mahler_Coefficients (B, BB, R);
@@ -534,7 +536,7 @@ package body Padic_Suite is
       for P of Primes loop
          for N in 1 .. 30 loop
             declare
-               X : constant Padic := Value_Of (From_Integer_128eger (P, Integer_128 (N), 6));
+               X : constant Padic := Value_Of (From_Integer (P, Integer_128 (N), 6));
                D : Digit_Array (3 .. 64) := [others => U64'Last]; R : Count_Result;
             begin
                Digits_Of (X, D, R);
