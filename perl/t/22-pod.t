@@ -35,12 +35,13 @@ for my $file (@modules) {
     is( $checker->num_warnings, 0, "$file: no POD warnings" );
 }
 
-my $main = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Padic.pm' );
-my $text = read_text($main);
+my $main     = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Padic.pm' );
+my $text     = read_text($main);
 my @required = (
-    'NAME',                        'VERSION',  'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION',
-    'EXPORTS',                     'FUNCTIONS', 'ERRORS',  'NUMBER TYPES AND ACCURACY',
-    'SEE ALSO',                    'SUPPORT',  'AUTHOR',   'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @found = $text =~ m{^=head1[ ]+(.+?)[ ]*$}gmsx;
 is( \@found, \@required, 'the 13 required head1 sections are present in order' );
@@ -54,19 +55,23 @@ for my $name (@Math::RiceMath::Padic::EXPORT_OK) {
 }
 
 my ($synopsis) = $pod =~ m{^=head1[ ]SYNOPSIS\n(.*?)^=head1[ ]}msx;
-my $code = join q{}, map { s/\A[ ]{4}//msxr } grep { m{\A[ ]{4}\S}msx } split /(?<=\n)/msx,
+my $code       = join q{}, map {s/\A[ ]{4}//msxr} grep {m{\A[ ]{4}\S}msx} split /(?<=\n)/msx,
     ( $synopsis // q{} ) =~ s{\nThis[ ]program[ ]prints:.*}{}msxr;
 ok( length $code, 'synopsis has code' );
-unlike( $code, qr{\A\s*print\s+"\$Math::RiceMath::Padic::VERSION}msx, 'synopsis is not only the version' );
+unlike(
+    $code,
+    qr{\A\s*print\s+"\$Math::RiceMath::Padic::VERSION}msx,
+    'synopsis is not only the version'
+);
 my ( $fh, $file ) = tempfile( 'synopsis-XXXXXX', TMPDIR => 1, UNLINK => 1 );
 print {$fh} $code or croak "write $file: $!";
 close $fh         or croak "close $file: $!";
 open my $run, '-|', $^X, "-I$lib", $file or croak "run synopsis: $!";
 my $out = do { local $/ = undef; <$run> };
-ok( close($run), 'synopsis exits 0' );
+ok( close($run),           'synopsis exits 0' );
 ok( length( $out // q{} ), 'synopsis prints output' );
 my ($printed) = $synopsis =~ m{This[ ]program[ ]prints:\n\n(.*)}msx;
-my $expect = join q{}, map { s/\A[ ]{4}//msxr } split /(?<=\n)/msx, $printed // q{};
+my $expect    = join q{}, map {s/\A[ ]{4}//msxr} split /(?<=\n)/msx, $printed // q{};
 $expect =~ s/\n+\z/\n/msx;
 is( $out, $expect, 'synopsis prints the documented text' );
 
