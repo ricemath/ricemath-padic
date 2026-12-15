@@ -1,7 +1,11 @@
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ada.Strings.Fixed;
+with Ada.Exceptions;
+with Ada.Strings.Unbounded;
 with Ada.Text_IO;
+with Fixture_Reader;
+with Replay;
 with Interfaces;
 with Ricemath_Padic;
 with Ricemath_Padic.Generic_Real;
@@ -91,10 +95,119 @@ package body Padic_Suite is
       Assert (Long_Float_Ops.Digits_Of_Real = Long_Float'Digits, "Long_Float digits");
    end Test_Real;
 
+   Fixture_Path : constant String := "tests/fixtures/exact.tsv";
+   HT : constant Character := Character'Val (9);
+   LF : constant Character := Character'Val (10);
+
+   --  Counts the lines that are not comments, with no use of the reader.
+   function Plain_Line_Count return Natural is
+      File  : Ada.Text_IO.File_Type;
+      Count : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Fixture_Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            Count := Count + Boolean'Pos (Line = "" or else Line (1) /= '#');
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Count;
+   end Plain_Line_Count;
+
+   procedure Test_Row_Count (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture_Path);
+   begin
+      --  The Go reader gives the data lines: all plain lines but the header.
+      Assert (Natural (Tab.Rows.Length) = Plain_Line_Count - 1, "row count");
+      Assert (Fixture_Reader.Col (Tab, "function") = 0, "column function");
+      Assert (Fixture_Reader.Col (Tab, "nope") = -1, "absent column");
+   end Test_Row_Count;
+
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Bad  : constant Fixture_Reader.Table :=
+        Fixture_Reader.Parse
+          ("# c" & LF & "a" & HT & "b" & LF & "1" & HT & "2" & LF & "3" & LF,
+           "t.tsv");
+   begin
+      Assert (False, "bad row accepted" & Bad.Rows.Length'Image);
+   exception
+      when E : Fixture_Reader.Fixture_Error =>
+         Assert
+           (Ada.Exceptions.Exception_Message (E)
+            = "fixture t.tsv line 4: got 1 fields, want 2",
+            "error text: " & Ada.Exceptions.Exception_Message (E));
+   end Test_Bad_Row;
+
+   procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      Caught : Boolean := False;
+   begin
+      Assert (Number_Field ("-").Kind = Absent, "absent");
+      Assert (Number_Field ("NaN").Kind = Not_A_Number, "nan");
+      Assert (Number_Field ("inf").Kind = Pos_Infinity, "inf");
+      Assert (Number_Field ("-Inf").Kind = Neg_Infinity, "-inf");
+      Assert (Number_Field ("2.5").Value = 2.5, "finite");
+      begin
+         Caught := Number_Field ("").Kind = Absent;
+      exception
+         when Fixture_Error =>
+            Caught := True;
+      end;
+      Assert (Caught, "empty field is an error");
+   end Test_Numbers;
+
+   function Echo
+     (P : Interfaces.Unsigned_64; Args : Fixture_Reader.String_Vectors.Vector)
+      return Replay.Outcome
+   is
+      pragma Unreferenced (P);
+   begin
+      if Args.Is_Empty then
+         return (Failed => True, Error_Value => Ricemath_Padic.No_Value,
+                 Error_Name => Ada.Strings.Unbounded.Null_Unbounded_String);
+      end if;
+      return (Failed => False, Fields => Args);
+   end Echo;
+
+   --  A table of two rows of function f: a value row and an error row.
+   function Two_Rows (O, X, Err : String) return Fixture_Reader.Table
+   is (Fixture_Reader.Parse
+         ("function" & HT & "case" & HT & "p" & HT & "args" & HT & "error"
+          & HT & "o" & HT & "x" & LF
+          & "f" & HT & "a" & HT & "3" & HT & "1;2" & HT & "-" & HT & O & HT
+          & X & LF
+          & "f" & HT & "b" & HT & "3" & HT & "-" & HT & Err & HT & "-" & HT
+          & "-" & LF,
+          "g"));
+
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Good : constant Fixture_Reader.Table := Two_Rows ("1;2", "1;2", "NoValue");
+      Bad  : constant Fixture_Reader.Table :=
+        Two_Rows ("1;3", "-", "InvalidInput:p");
+      R1   : constant Replay.Report := Replay.Run (Good, "f", Echo'Access);
+      R2   : constant Replay.Report := Replay.Run (Bad, "f", Echo'Access);
+      R3   : constant Replay.Report := Replay.Run (Good, "h", Echo'Access);
+   begin
+      Assert (R1.Rows = 2 and R1.Error_Rows = 1 and R1.X_Rows = 1, "counts");
+      Assert (R1.Failures.Is_Empty, "good rows pass");
+      Assert (Natural (R2.Failures.Length) = 2, "wrong results are found");
+      Assert (Natural (R3.Failures.Length) = 1, "no rows is a failure");
+   end Test_Replay;
+
    overriding
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Row_Count'Access, "Fixture row count equals the line count");
+      Register_Routine (T, Test_Bad_Row'Access, "A bad row names its line");
+      Register_Routine (T, Test_Numbers'Access, "Number fields");
+      Register_Routine (T, Test_Replay'Access, "Replay rules");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Text'Access, "Error texts equal the Rust text");
       Register_Routine (T, Test_Constants'Access, "Public constants equal the Rust values");
