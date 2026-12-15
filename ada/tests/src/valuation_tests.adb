@@ -21,7 +21,7 @@ package body Valuation_Tests is
           else (False, Replay.Fields (Replay.Trim (R.Value'Image))));
    begin
       if Name = "valuation" then
-         return Outcome (Valuation (P, Integer_128'Value (Args (0))));
+         return Outcome (Ricemath_Padic.Valuation.Valuation (P, Integer_128'Value (Args (0))));
       elsif Name = "rational_valuation" then
          return Outcome (Rational_Valuation
            (P, Integer_128'Value (Args (0)), Integer_128'Value (Args (1))));
@@ -74,11 +74,11 @@ package body Valuation_Tests is
          for A in Integer_128 range 1 .. 59 loop
             for B of Factors loop
                declare
-                  VA : constant Integer_128 := Valuation (P, A).Value;
-                  VB : constant Integer_128 := Valuation (P, B).Value;
-                  VS : constant Result := Valuation (P, A + B);
+                  VA : constant Integer_128 := Ricemath_Padic.Valuation.Valuation (P, A).Value;
+                  VB : constant Integer_128 := Ricemath_Padic.Valuation.Valuation (P, B).Value;
+                  VS : constant Result := Ricemath_Padic.Valuation.Valuation (P, A + B);
                begin
-                  Assert (Valuation (P, A * B).Value = VA + VB, "product valuation");
+                  Assert (Ricemath_Padic.Valuation.Valuation (P, A * B).Value = VA + VB, "product valuation");
                   Assert (VS.Kind = Ok and then VS.Value >= Integer_128'Min (VA, VB), "sum");
                   if VA /= VB then
                      Assert (VS.Value = Integer_128'Min (VA, VB), "unequal valuations");
@@ -123,9 +123,9 @@ package body Valuation_Tests is
       pragma Unreferenced (T);
       R : constant Fraction_Result := Padic_Abs (2, Integer_128'First, 1);
    begin
-      Assert (Valuation (2, Integer_128'First).Value = 127, "i128 min magnitude");
+      Assert (Ricemath_Padic.Valuation.Valuation (2, Integer_128'First).Value = 127, "i128 min magnitude");
       Assert (R.Kind = Ok and then R.Num = 1 and then R.Den = 2**127, "exact norm");
-      Assert (Valuation (0, 0).Name = "p", "prime before zero");
+      Assert (Ricemath_Padic.Valuation.Valuation (0, 0).Name = "p", "prime before zero");
       Assert (Rational_Valuation (4, 0, 0).Name = "p", "prime before denominator");
       Assert (Rational_Valuation (2, 0, 0).Name = "den", "denominator before numerator");
       Assert (Rational_Valuation (2, 0, 1).Kind = No_Value, "zero valuation");
@@ -136,12 +136,41 @@ package body Valuation_Tests is
               "prime above maximum modulus");
    end Boundaries;
 
+   --  Given small fractions, when exact norms are multiplied, then the
+   --  product formula holds with the ordinary absolute value.
+   procedure Norms (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Primes : constant array (1 .. 4) of U64 := [2, 3, 5, 7];
+      type Fraction is record
+         Num, Den : Integer_128;
+      end record;
+      Inputs : constant array (1 .. 3) of Fraction := [(360, 7), (-2, 1225), (49, 30)];
+   begin
+      for X of Inputs loop
+         declare
+            N, D : Unsigned_128 := 1;
+         begin
+            for P of Primes loop
+               declare
+                  R : constant Fraction_Result := Padic_Abs (P, X.Num, X.Den);
+               begin
+                  Assert (R.Kind = Ok, "norm exists");
+                  N := N * R.Num;
+                  D := D * R.Den;
+               end;
+            end loop;
+            Assert (N * Unsigned_128 (abs X.Num) = D * Unsigned_128 (X.Den), "norm product");
+         end;
+      end loop;
+   end Norms;
+
    procedure Register (T : in out AUnit.Test_Cases.Test_Case'Class) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Replay_All'Access, "Valuation exact fixture replay");
       Register_Routine (T, Identities'Access, "Valuation product and sum laws");
       Register_Routine (T, Factorials'Access, "Valuation factorial and binomial laws");
+      Register_Routine (T, Norms'Access, "Valuation norm product formula");
       Register_Routine (T, Boundaries'Access, "Valuation boundaries and error order");
    end Register;
 end Valuation_Tests;
