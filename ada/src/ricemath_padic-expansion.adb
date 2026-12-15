@@ -122,7 +122,7 @@ is
    end Sqrt;
 
    function To_Rational (X : Padic) return Rational_Result is
-      M                                      : U64 := 1;
+      M                                        : U64 := 1;
       Bound, Old_R, R, Old_T, T, Q, Next, A, B : Integer_128;
    begin
       if X.Unit = 0 then

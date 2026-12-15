@@ -20,3 +20,5 @@ Validation continues: focused AUnit tests pass; waiting for the active project g
 Validation continues: focused AUnit tests pass; waiting for the active project gate and Ada proof checks.
 Validation continues: focused AUnit tests pass; waiting for the active project gate and Ada proof checks.
 Validation continues: focused AUnit tests pass; waiting for the active project gate and Ada proof checks.
+Validation continues: focused AUnit tests pass; waiting for the active project gate and Ada proof checks.
+The full gate stopped at Ada formatting after my spacing-only edit. I restored the original alignment. The focused 17-case suite passed; I will verify formatting and rerun the full gate.
