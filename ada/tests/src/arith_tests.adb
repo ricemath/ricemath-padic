@@ -71,30 +71,37 @@ package body Arith_Tests is
       return R.Value;
    end Value_Of;
 
-   function Run_Add (P : U64; Args : Vector) return Replay.Outcome
-   is (Outcome_Of (Add (Parse (P, Args (0)), Parse (P, Args (1)))));
-
-   function Run_Div (P : U64; Args : Vector) return Replay.Outcome
-   is (Outcome_Of (Div (Parse (P, Args (0)), Parse (P, Args (1)))));
-
-   function Run_Inverse (P : U64; Args : Vector) return Replay.Outcome
-   is (Outcome_Of (Inverse (Parse (P, Args (0)))));
-
-   function Run_Mul (P : U64; Args : Vector) return Replay.Outcome
-   is (Outcome_Of (Mul (Parse (P, Args (0)), Parse (P, Args (1)))));
-
-   function Run_Neg (P : U64; Args : Vector) return Replay.Outcome is
+   function Run_Op (Op : String; P : U64; Args : Vector) return Replay.Outcome is
+      A : constant Padic := Parse (P, Args (0));
+      B : constant Padic :=
+        (if Args.Length > 1 and then Op /= "pow" then Parse (P, Args (1)) else A);
       Fields : Vector;
    begin
-      Fields.Append (Show (Neg (Parse (P, Args (0)))));
-      return (Failed => False, Fields => Fields);
-   end Run_Neg;
+      if Op = "neg" then
+         Fields.Append (Show (Neg (A)));
+         return (Failed => False, Fields => Fields);
+      end if;
+      return Outcome_Of
+        (if Op = "add" then Add (A, B) elsif Op = "sub" then Sub (A, B)
+         elsif Op = "mul" then Mul (A, B) elsif Op = "div" then Div (A, B)
+         elsif Op = "pow" then Pow (A, I64'Value (Args (1)))
+         else Inverse (A));
+   end Run_Op;
 
-   function Run_Pow (P : U64; Args : Vector) return Replay.Outcome
-   is (Outcome_Of (Pow (Parse (P, Args (0)), I64'Value (Args (1)))));
-
+   function Run_Add (P : U64; Args : Vector) return Replay.Outcome
+   is (Run_Op ("add", P, Args));
    function Run_Sub (P : U64; Args : Vector) return Replay.Outcome
-   is (Outcome_Of (Sub (Parse (P, Args (0)), Parse (P, Args (1)))));
+   is (Run_Op ("sub", P, Args));
+   function Run_Neg (P : U64; Args : Vector) return Replay.Outcome
+   is (Run_Op ("neg", P, Args));
+   function Run_Mul (P : U64; Args : Vector) return Replay.Outcome
+   is (Run_Op ("mul", P, Args));
+   function Run_Div (P : U64; Args : Vector) return Replay.Outcome
+   is (Run_Op ("div", P, Args));
+   function Run_Inverse (P : U64; Args : Vector) return Replay.Outcome
+   is (Run_Op ("inverse", P, Args));
+   function Run_Pow (P : U64; Args : Vector) return Replay.Outcome
+   is (Run_Op ("pow", P, Args));
 
    procedure Replay_Rows
      (Name : String; F : Replay.Function_Under_Test; Rows, Errors : Natural)
