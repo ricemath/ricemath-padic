@@ -25,8 +25,6 @@ is
    with Pre => P >= 2, Post => Prime_Power'Result <= Max_Modulus;
    function Fail (Reason : String) return Result
    with Pre => Reason'First = 1;
-   function Success (V : Padic) return Result;
-   function Absolute (X : Padic) return I64;
    function Add_Mod (A, B, M : U64) return U64
    with Pre => M >= 1 and then M <= Max_Modulus and then A < M and then B < M;
    function Bad_Prime return Result;
@@ -34,11 +32,11 @@ is
    function Product (A, B : Padic; Quotient : Boolean) return Result;
    function Unit_Power (X : Padic; V : I64; E : I64) return Result;
 
-   function Absolute (X : Padic) return I64
-   is (I64 (X.Valuation) + I64 (X.Precision));
-
    function Add (A, B : Padic) return Result is
-      Absolute_Min : constant I64 := I64'Min (Absolute (A), Absolute (B));
+      Absolute_Min : constant I64 :=
+        I64'Min
+          (I64 (A.Valuation) + I64 (A.Precision),
+           I64 (B.Valuation) + I64 (B.Precision));
       W            : constant I64 :=
         I64 (Interfaces.Integer_32'Min (A.Valuation, B.Valuation));
    begin
@@ -114,13 +112,10 @@ is
       Inv := (if Found then T0 else 0);
    end Inv_Mod;
 
-   function Inverse (X : Padic) return Result is
-   begin
-      if Is_Zero (X) then
-         return Fail ("inverse of zero");
-      end if;
-      return Unit_Power (X, -I64 (X.Valuation), -1);
-   end Inverse;
+   function Inverse (X : Padic) return Result
+   is (if Is_Zero (X)
+       then Fail ("inverse of zero")
+       else Unit_Power (X, -I64 (X.Valuation), -1));
 
    function Is_Zero (X : Padic) return Boolean
    is (X.Unit = 0);
@@ -156,30 +151,26 @@ is
      (P : U64; Val : I64; Residue : U64; Prec : U32) return Result
    is
       M : constant U64 := Prime_Power (P, Prec);
+      V : I64 := Val;
+      U : U64 := (if M = 0 then 0 else Residue mod M);
+      R : U32 := Prec;
    begin
       if M = 0 then
          return Fail ("p^prec is above 2^62");
+      elsif U = 0 then
+         V := V + I64 (R);
+         R := 0;
+      else
+         while U mod P = 0 loop
+            U := U / P;
+            V := V + 1;
+            R := R - 1;
+         end loop;
       end if;
-      declare
-         V : I64 := Val;
-         U : U64 := Residue mod M;
-         R : U32 := Prec;
-      begin
-         if U = 0 then
-            V := V + I64 (R);
-            R := 0;
-         else
-            while U mod P = 0 loop
-               U := U / P;
-               V := V + 1;
-               R := R - 1;
-            end loop;
-         end if;
-         if abs V > I64 (Max_Valuation) then
-            return Fail (Bound_Text);
-         end if;
-         return Success ((P, Interfaces.Integer_32 (V), U, R));
-      end;
+      if abs V > I64 (Max_Valuation) then
+         return Fail (Bound_Text);
+      end if;
+      return (Ok, 0, 0, (P, Interfaces.Integer_32 (V), U, R), "", "");
    end Normalized;
 
    function Pow (X : Padic; E : Interfaces.Integer_64) return Result is
@@ -189,8 +180,7 @@ is
    begin
       if Is_Zero (X) and then E <= 0 then
          return Fail ("zero requires a positive exponent");
-      end if;
-      if Magnitude /= 0 and then (E < -Limit or else E > Limit) then
+      elsif Magnitude /= 0 and then (E < -Limit or else E > Limit) then
          return Fail (Bound_Text);
       end if;
       declare
@@ -267,16 +257,8 @@ is
       return Normalized (A.Prime, V, Mul_Mod (A.Unit, Unit, M), R);
    end Product;
 
-   function Sub (A, B : Padic) return Result is
-   begin
-      if A.Prime /= B.Prime then
-         return Bad_Prime;
-      end if;
-      return Add (A, Neg (B));
-   end Sub;
-
-   function Success (V : Padic) return Result
-   is (Ok, 0, 0, V, "", "");
+   function Sub (A, B : Padic) return Result
+   is (Add (A, Neg (B)));
 
    function Unit_Power (X : Padic; V : I64; E : I64) return Result is
       M        : constant U64 := Prime_Power (X.Prime, X.Precision);

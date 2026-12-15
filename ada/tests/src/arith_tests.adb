@@ -31,9 +31,6 @@ package body Arith_Tests is
    overriding
    procedure Register_Tests (T : in out Case_Type);
 
-   function Trim (Text : String) return String
-   is (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
-
    function Parse (P : U64; Text : String) return Padic is
       At_Sign : constant Natural := Ada.Strings.Fixed.Index (Text, "@");
       Body_Text : constant String :=
@@ -47,6 +44,9 @@ package body Arith_Tests is
          Unit      => U64'Value (Parts (1)),
          Precision => Interfaces.Unsigned_32'Value (Parts (2)));
    end Parse;
+
+   function Trim (Text : String) return String
+   is (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
 
    function Show (X : Padic) return String
    is (Trim (X.Valuation'Image) & ":" & Trim (X.Unit'Image) & ":"
@@ -88,20 +88,20 @@ package body Arith_Tests is
          else Inverse (A));
    end Run_Op;
 
-   function Run_Add (P : U64; Args : Vector) return Replay.Outcome
-   is (Run_Op ("add", P, Args));
-   function Run_Sub (P : U64; Args : Vector) return Replay.Outcome
-   is (Run_Op ("sub", P, Args));
-   function Run_Neg (P : U64; Args : Vector) return Replay.Outcome
-   is (Run_Op ("neg", P, Args));
-   function Run_Mul (P : U64; Args : Vector) return Replay.Outcome
-   is (Run_Op ("mul", P, Args));
-   function Run_Div (P : U64; Args : Vector) return Replay.Outcome
-   is (Run_Op ("div", P, Args));
-   function Run_Inverse (P : U64; Args : Vector) return Replay.Outcome
-   is (Run_Op ("inverse", P, Args));
-   function Run_Pow (P : U64; Args : Vector) return Replay.Outcome
-   is (Run_Op ("pow", P, Args));
+   function Run_Add (P : U64; A : Vector) return Replay.Outcome
+   is (Run_Op ("add", P, A));
+   function Run_Sub (P : U64; A : Vector) return Replay.Outcome
+   is (Run_Op ("sub", P, A));
+   function Run_Neg (P : U64; A : Vector) return Replay.Outcome
+   is (Run_Op ("neg", P, A));
+   function Run_Mul (P : U64; A : Vector) return Replay.Outcome
+   is (Run_Op ("mul", P, A));
+   function Run_Div (P : U64; A : Vector) return Replay.Outcome
+   is (Run_Op ("div", P, A));
+   function Run_Inverse (P : U64; A : Vector) return Replay.Outcome
+   is (Run_Op ("inverse", P, A));
+   function Run_Pow (P : U64; A : Vector) return Replay.Outcome
+   is (Run_Op ("pow", P, A));
 
    procedure Replay_Rows
      (Name : String; F : Replay.Function_Under_Test; Rows, Errors : Natural)
