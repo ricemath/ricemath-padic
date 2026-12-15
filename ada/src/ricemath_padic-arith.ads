@@ -10,9 +10,9 @@ package Ricemath_Padic.Arith
 is
 
    type Result
-     (Kind          : Status_Kind := Ok;
-      Name_Length   : Natural := 0;
-      Reason_Length : Natural := 0)
+     (Kind          : Status_Kind;
+      Name_Length   : Natural;
+      Reason_Length : Natural)
    is record
       Value  : Padic;
       Name   : String (1 .. Name_Length);
