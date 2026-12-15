@@ -1,3 +1,4 @@
+with Expansion_Tests;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ada.Strings.Fixed;
@@ -206,32 +207,10 @@ package body Padic_Suite is
 
    use Ricemath_Padic;
    use Ricemath_Padic.Arith;
+   use Replay;
    subtype I64 is Interfaces.Integer_64;
    subtype U64 is Interfaces.Unsigned_64;
    subtype Vector is Fixture_Reader.String_Vectors.Vector;
-   function Parse (P : U64; Text : String) return Padic is
-      Parts : constant Vector := Fixture_Reader.Split (Text, '@');
-      V : constant Vector := Fixture_Reader.Split (Parts (0), ':');
-   begin
-      return (Prime => (if Natural (Parts.Length) = 1 then P else U64'Value (Parts (1))),
-              Valuation => Interfaces.Integer_32'Value (V (0)),
-              Unit => U64'Value (V (1)),
-              Precision => Interfaces.Unsigned_32'Value (V (2)));
-   end Parse;
-   function Trim (Text : String) return String
-   is (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
-   function Show (X : Padic) return String
-   is (Trim (X.Valuation'Image) & ":" & Trim (X.Unit'Image) & ":"
-       & Trim (X.Precision'Image));
-   function Outcome_Of (R : Result) return Replay.Outcome
-   is (if R.Kind /= Ok
-       then (True, R.Kind, Ada.Strings.Unbounded.To_Unbounded_String (R.Name))
-       else (False, Replay.Fields (Show (R.Value))));
-   function Value_Of (R : Result) return Padic is
-   begin
-      Assert (R.Kind = Ok, "expected a value: " & R.Reason);
-      return R.Value;
-   end Value_Of;
    function Run_Op (Op : String; P : U64; Args : Vector) return Replay.Outcome is
       A : constant Padic := Parse (P, Args (0));
       B : constant Padic :=
@@ -333,6 +312,7 @@ package body Padic_Suite is
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
+      Expansion_Tests.Register (T);
       Register_Routine (T, Test_Arith_Replay'Access, "Arith fixture replay");
       Register_Routine (T, Test_Field_Identities'Access, "Arith field identities");
       Register_Routine (T, Test_Bounds'Access, "Arith bounds and primes");

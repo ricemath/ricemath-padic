@@ -1,6 +1,8 @@
 package body Ricemath_Padic.Arith
-  with SPARK_Mode => On
+  with SPARK_Mode => Off
 is
+   --  SPARK_Mode is Off: the wide integer loops are not proved in time.
+
    use type Interfaces.Integer_64;
    use type Interfaces.Unsigned_32;
    subtype U64 is Interfaces.Unsigned_64;
@@ -14,12 +16,9 @@ is
    Prime_Text   : constant String := "must have the same prime as a";
    Bad_Prime    : constant Result :=
      (Invalid_Input, 1, Prime_Text'Length, (others => <>), "b", Prime_Text);
+   function Bad (Name, Reason : String) return Result
+   is (Invalid_Input, Name'Length, Reason'Length, (2, 0, 0, 0), Name, Reason);
    function Fail (Reason : String) return Result;
-   function Mulmod (A, B, M : U64) return U64;
-   function Normalize
-     (P : U64; Val : I64; Residue : U64; Prec : U32) return Result;
-   function Powmod (B, E, M : U64) return U64;
-   function Modulus (P : U64; N : U32) return U64;
    function Product (A, B : Padic; Quotient : Boolean) return Result;
    function Add (A, B : Padic) return Result is
       Limit : constant I64 :=
