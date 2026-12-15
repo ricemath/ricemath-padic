@@ -15,11 +15,6 @@ is
       Name   : String (1 .. Name_Length);
       Reason : String (1 .. Reason_Length);
    end record;
-   function Error_Of (R : Result) return Error
-   is (case R.Kind is
-         when Ok            => Ok_Value,
-         when Invalid_Input => Invalid (R.Name, R.Reason),
-         when No_Value      => No_Value_Error (R.Reason));
    function Add (A, B : Padic) return Result;
    --  Sum of u_t p^(v_t-w) mod p^(min(v+r)-w), w=min(v); normalize.
    --  Keeps min(v+r) absolute digits. Errors: prime mismatch, valuation bound.

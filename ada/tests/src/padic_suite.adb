@@ -240,7 +240,7 @@ package body Padic_Suite is
    end Outcome_Of;
    function Value_Of (R : Result) return Padic is
    begin
-      Assert (R.Kind = Ok, "expected a value: " & Error_Text (Error_Of (R)));
+      Assert (R.Kind = Ok, "expected a value: " & R.Reason);
       return R.Value;
    end Value_Of;
    function Run_Op (Op : String; P : U64; Args : Vector) return Replay.Outcome is
@@ -295,7 +295,7 @@ package body Padic_Suite is
                         declare
                            B : constant Padic := (P, 1, U64 (K), 5);
                         begin
-                           Assert (Value_Of (Add (A, B)) = Value_Of (Add (B, A)), "commute");
+                           Assert (Value_Of (Add (A, B)) = Value_Of (Add (A => B, B => A)), "commute");
                            Assert (Value_Of (Mul (Value_Of (Div (A, B)), B)) = Want,
                                    "quotient precision");
                         end;
@@ -322,42 +322,28 @@ package body Padic_Suite is
       A : constant Padic := (3, 2**30 - 1, 1, 2);
       B : constant Padic := (5, 0, 0, 0);
       R : constant Result := Mul (A, A);
+      One : constant Padic := (2, 0, 1, 62);
+      X : constant Padic := (3, -2, 2, 4);
+      Zero : constant Padic := (3, -1, 0, 0);
+      procedure Prime_Error (E : Result) is
+      begin
+         Assert (E.Kind = Invalid_Input and then E.Name = "b", "prime check order");
+      end Prime_Error;
    begin
       Assert (R.Kind = No_Value, "valuation bound");
-      Assert (Error_Text (Error_Of (R))
-              = "no value: the valuation is outside +-MAX_VALUATION", "text");
-      for Op in 1 .. 4 loop
-         declare
-            E : constant Result :=
-              (case Op is when 1 => Add (A, B), when 2 => Sub (A, B),
-               when 3 => Mul (A, B), when others => Div (A, B));
-         begin
-            Assert (E.Kind = Invalid_Input and then E.Name = "b",
-                    "prime mismatch names b");
-         end;
-      end loop;
-      --  Given a mismatched prime, check it before inspecting B's fields.
-      declare
-         E : constant Result := Sub (A, (1, 0, 1, 1));
-      begin
-         Assert (E.Kind = Invalid_Input and then E.Name = "b",
-                 "sub checks primes before negating b");
-      end;
-   end Test_Bounds;
-   --  Port of extreme_powers_and_precision.
-   procedure Test_Extreme (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      One  : constant Padic := (2, 0, 1, 62);
-      X    : constant Padic := (3, -2, 2, 4);
-      Zero : constant Padic := (3, -1, 0, 0);
-   begin
+      Assert (R.Reason = "the valuation is outside +-MAX_VALUATION", "error text");
+      Prime_Error (Add (A, B));
+      Prime_Error (Sub (A, B));
+      Prime_Error (Mul (A, B));
+      Prime_Error (Div (A, B));
+      Prime_Error (Sub (A, (1, 0, 1, 1)));
       Assert (Value_Of (Pow (One, I64'First)) = One, "min exponent");
       Assert (Value_Of (Pow (One, 1_000_000_000_000)) = One, "large exponent");
       Assert (Value_Of (Add (X, Zero)) = Padic'(3, -2, 2, 1), "add zero");
       Assert (Value_Of (Add (X, Neg (X))) = Padic'(3, 2, 0, 0), "cancel");
       Assert (Pow (Zero, 0).Kind = No_Value, "zero^0");
       Assert (Pow (X, I64'First).Kind = No_Value, "bound of min exponent");
-   end Test_Extreme;
+   end Test_Bounds;
    overriding
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
@@ -365,7 +351,6 @@ package body Padic_Suite is
       Register_Routine (T, Test_Arith_Replay'Access, "Arith fixture replay");
       Register_Routine (T, Test_Field_Identities'Access, "Arith field identities");
       Register_Routine (T, Test_Bounds'Access, "Arith bounds and primes");
-      Register_Routine (T, Test_Extreme'Access, "Arith extreme powers");
       Register_Routine (T, Test_Row_Count'Access, "Fixture row count equals the line count");
       Register_Routine (T, Test_Bad_Row'Access, "A bad row names its line");
       Register_Routine (T, Test_Numbers'Access, "Number fields");
