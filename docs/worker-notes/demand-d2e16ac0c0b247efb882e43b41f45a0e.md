@@ -3,3 +3,4 @@ I will add tests before any missing implementation and preserve Rust behavior.
 I will edit only Ada task files and this required progress note.
 I will run the focused Ada tests and the declared project gate.
 The merged work contains both packages and fixture/identity tests. I am running the Ada gate to expose compiler or test failures before changing implementation.
+The Ada library compiles. SPARK proof is still running. Added signed i128 boundary tests for conversion and reconstruction; next I will run AUnit and fill the remaining Rust identity-test gaps.
