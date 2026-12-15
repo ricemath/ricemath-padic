@@ -18,17 +18,14 @@ package body Convert_Expansion_Tests is
    subtype U32 is Interfaces.Unsigned_32;
    subtype I32 is Interfaces.Integer_32;
    subtype Vector is Fixture_Reader.String_Vectors.Vector;
-   function Trim (S : String) return String
-   is (Ada.Strings.Fixed.Trim (S, Ada.Strings.Both));
-   function Show (X : Padic) return String
-   is (Trim (X.Valuation'Image) & ":" & Trim (X.Unit'Image) & ":"
+   function Trim (S : String) return String is (Ada.Strings.Fixed.Trim (S, Ada.Strings.Both));
+   function Show (X : Padic) return String is (Trim (X.Valuation'Image) & ":" & Trim (X.Unit'Image) & ":"
        & Trim (X.Precision'Image));
    function Parse (P : U64; S : String) return Padic is
       Parts : constant Vector := Fixture_Reader.Split (S, '@');
       A : constant Vector := Fixture_Reader.Split (Parts (0), ':');
    begin
-      return (Prime => (if Natural (Parts.Length) = 1 then P else U64'Value (Parts (1))),
-              Valuation =>
+      return (Prime => (if Natural (Parts.Length) = 1 then P else U64'Value (Parts (1))), Valuation =>
               I32'Value (A (0)), Unit => U64'Value (A (1)), Precision => U32'Value (A (2)));
    end Parse;
    function Outcome_Of (R : Ricemath_Padic.Convert.Result) return Replay.Outcome
@@ -45,8 +42,7 @@ package body Convert_Expansion_Tests is
       if Name = "from_integer" then
          return Outcome_Of (From_Integer (P, Int'Value (Args (0)), U32'Value (Args (1))));
       elsif Name = "from_rational" then
-         return Outcome_Of (From_Rational (P, Int'Value (Args (0)),
-                            Int'Value (Args (1)), U32'Value (Args (2))));
+         return Outcome_Of (From_Rational (P, Int'Value (Args (0)), Int'Value (Args (1)), U32'Value (Args (2))));
       elsif Name = "from_digits" then
          declare
             D : Digit_Array (1 .. Natural (Args.Length) - 1);
@@ -145,8 +141,7 @@ package body Convert_Expansion_Tests is
                        (P, A, B, (if P = 101 then 4 else 10)));
                      R : constant Rational_Result := To_Rational (X);
                   begin
-                     Assert (R.Kind = Ok and then R.Num = A and then R.Den = B,
-                             "reduced fraction roundtrip");
+                     Assert (R.Kind = Ok and then R.Num = A and then R.Den = B, "reduced fraction roundtrip");
                      if X.Unit /= 0 then
                         Assert (Value (From_Rational (P, R.Num, R.Den, X.Precision)) = X,
                                 "reconstruction roundtrip"); end if; end; end if; end loop;
@@ -169,8 +164,7 @@ package body Convert_Expansion_Tests is
                      while A rem Int (P) = 0 loop A := A / Int (P); V := V + 1; end loop;
                      while B rem Int (P) = 0 loop B := B / Int (P); V := V - 1; end loop;
                      Assert (X.Valuation = V and then
-                             (A - B * Int (X.Unit)) rem Int (P)**6 = 0,
-                             "defining relation");
+                             (A - B * Int (X.Unit)) rem Int (P)**6 = 0, "defining relation");
                   end if;
                end;
             end loop;
@@ -196,8 +190,7 @@ package body Convert_Expansion_Tests is
                end if;
                Mahler_Values (B, C, R); Assert (R.Kind = Ok, "values");
                for J in A'Range loop
-                  Assert (Ricemath_Padic.Arith.Sub (A (J), C (J)).Value.Unit = 0,
-                          "Mahler roundtrip");
+                  Assert (Ricemath_Padic.Arith.Sub (A (J), C (J)).Value.Unit = 0, "Mahler roundtrip");
                end loop;
             end;
          end loop;
