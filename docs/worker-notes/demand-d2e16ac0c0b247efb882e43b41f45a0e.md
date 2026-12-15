@@ -23,3 +23,4 @@ Validation continues: focused AUnit tests pass; waiting for the active project g
 Validation continues: focused AUnit tests pass; waiting for the active project gate and Ada proof checks.
 The full gate stopped at Ada formatting after my spacing-only edit. I restored the original alignment. The focused 17-case suite passed; I will verify formatting and rerun the full gate.
 The restored source passes gnatformat --check and all 17 AUnit cases. Restarted the full gate with the compiled artifacts cached. SPARK proof diagnostics remain unproved; no proof exception or gate weakening was added.
+The corrected Ada formatting and focused suite pass. Waiting for the full gate and the remaining SPARK checks.
