@@ -15,11 +15,6 @@ is
    Bad_Prime    : constant Result :=
      (Invalid_Input, 1, Prime_Text'Length, (others => <>), "b", Prime_Text);
    function Fail (Reason : String) return Result;
-   function Mulmod (A, B, M : U64) return U64;
-   function Normalize
-     (P : U64; Val : I64; Residue : U64; Prec : U32) return Result;
-   function Powmod (B, E, M : U64) return U64;
-   function Modulus (P : U64; N : U32) return U64;
    function Product (A, B : Padic; Quotient : Boolean) return Result;
    function Add (A, B : Padic) return Result is
       Limit : constant I64 :=

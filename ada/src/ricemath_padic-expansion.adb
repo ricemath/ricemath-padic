@@ -73,37 +73,7 @@ is
       for K in reverse D'Range loop
          U := U * P + D (K);
       end loop;
-      declare
-         R : constant Result :=
-           Convert.From_Integer
-             (P, Integer_128 (U), Interfaces.Unsigned_32 (D'Length));
-         V : constant I64 := I64 (Val) + I64 (R.Value.Valuation);
-      begin
-         if abs V > I64 (Max_Valuation) then
-            return
-              (No_Value,
-               0,
-               40,
-               (others => <>),
-               "",
-               "the valuation is outside +-MAX_VALUATION");
-         end if;
-         return
-           (Ok,
-            0,
-            0,
-            (R.Value
-             with delta
-               Valuation => Interfaces.Integer_32 (V),
-               Precision =>
-                 (if U = 0
-                  then 0
-                  else
-                    Interfaces.Unsigned_32 (D'Length)
-                    - Interfaces.Unsigned_32 (R.Value.Valuation))),
-            "",
-            "");
-      end;
+      return Arith.Normalize (P, I64 (Val), U, Interfaces.Unsigned_32 (D'Length));
    end From_Digits;
 
    procedure Mahler_Coefficients
@@ -174,12 +144,10 @@ is
       if X.Unit = 0 then
          return (Ok, 0, 0, 0, 1, "", "");
       end if;
-      for K in 1 .. X.Precision loop
-         if X.Prime > Max_Modulus / M then
-            return Fail ("modulus exceeds the supported range");
-         end if;
-         M := M * X.Prime;
-      end loop;
+      M := Arith.Modulus (X.Prime, X.Precision);
+      if M = 0 then
+         return Fail ("modulus exceeds the supported range");
+      end if;
       Bound := Integer_128 (Sqrt ((M - 1) / 2));
       Old_R := Integer_128 (M);
       R := Integer_128 (X.Unit);

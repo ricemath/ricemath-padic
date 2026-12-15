@@ -2,13 +2,12 @@ package body Ricemath_Padic.Convert
   with SPARK_Mode => On
 is
    use type Interfaces.Unsigned_32;
+   use Arith;
    subtype U64 is Interfaces.Unsigned_64;
    subtype U32 is Interfaces.Unsigned_32;
    subtype I32 is Interfaces.Integer_32;
    type U128 is mod 2**128;
    function Bad (Name, Reason : String) return Result;
-   function Mulmod (A, B, M : U64) return U64;
-   function Powmod (B, E, M : U64) return U64;
    function Is_Prime (N : U64) return Boolean;
    procedure Split
      (P : U64; N : Integer_128; M : U64; V : out I32; U : out U64);
@@ -35,13 +34,7 @@ is
       elsif Den = 0 then
          return Bad ("den", "must not be 0");
       end if;
-      for K in 1 .. Prec loop
-         if P > Max_Modulus / M then
-            M := 0;
-            exit;
-         end if;
-         M := M * P;
-      end loop;
+      M := Modulus (P, Prec);
       if Prec = 0 or else M = 0 then
          return Bad ("prec", "must be at least 1 with p^prec <= 2^62");
       elsif Num = 0 then
@@ -52,13 +45,8 @@ is
       declare
          Inv : constant Result := Arith.Inverse ((P, 0, UD, Prec));
       begin
-         return
-           (Ok,
-            0,
-            0,
-            (P, A - B, Mulmod (UN, Inv.Value.Unit, M), Prec),
-            "",
-            "");
+         return Normalize
+           (P, Interfaces.Integer_64 (A - B), Mulmod (UN, Inv.Value.Unit, M), Prec);
       end;
    end From_Rational;
 
@@ -95,24 +83,6 @@ is
       end loop;
       return True;
    end Is_Prime;
-
-   function Mulmod (A, B, M : U64) return U64
-   is (U64 ((U128 (A) * U128 (B)) mod U128 (M)));
-
-   function Powmod (B, E, M : U64) return U64 is
-      Base : U64 := B mod M;
-      Exp  : U64 := E;
-      Acc  : U64 := 1;
-   begin
-      while Exp > 0 loop
-         if Exp mod 2 = 1 then
-            Acc := Mulmod (Acc, Base, M);
-         end if;
-         Base := Mulmod (Base, Base, M);
-         Exp := Exp / 2;
-      end loop;
-      return Acc;
-   end Powmod;
 
    procedure Split
      (P : U64; N : Integer_128; M : U64; V : out I32; U : out U64)
