@@ -4,22 +4,34 @@ package body Ricemath_Padic.Expansion with SPARK_Mode => On is
    subtype U64 is Interfaces.Unsigned_64;
    subtype I64 is Interfaces.Integer_64;
    use type I64;
+   function Bad (Name, Reason : String) return Result;
+   function Fail (Reason : String) return Rational_Result;
+   function Sqrt (N : U64) return U64;
+   function Scale (X : Padic; R, T : Integer_128) return Rational_Result;
+   procedure Transform
+     (Input : Padic_Array; Output : in out Padic_Array; Inverse : Boolean;
+      Name : String; Status : out Count_Result);
    function Bad (Name, Reason : String) return Result
-   is (Invalid_Input, Name'Length, Reason'Length, (others => <>), Name, Reason);
+   is (Invalid_Input, Name'Length, Reason'Length, (others => <>), Name,
+        Reason);
    function Fail (Reason : String) return Rational_Result
    is (No_Value, 0, Reason'Length, 0, 1, "", Reason);
-   function Digits_Of (X : Padic; Output : in out Digit_Array) return Count_Result is
+   procedure Digits_Of (X : Padic; Output : in out Digit_Array; Status : out
+        Count_Result) is
       Count : constant Natural := Natural (X.Precision);
       U : U64 := X.Unit;
    begin
       if Output'Length < Count then
-         return (Invalid_Input, 3, 26, 0, "out", "must hold all known digits");
+         Status := (Invalid_Input, 3, 26, 0, "out",
+        "must hold all known digits");
+         return;
       end if;
       for K in 1 .. Count loop
          Output (Output'First + K - 1) := U mod X.Prime;
          U := U / X.Prime;
       end loop;
-      return (Ok, 0, 0, Count, "", "");
+      Status := (Ok, 0, 0, Count, "", "");
+         return;
    end Digits_Of;
    function From_Digits
      (P : U64; Val : Interfaces.Integer_32; D : Digit_Array) return Result
@@ -27,7 +39,8 @@ package body Ricemath_Padic.Expansion with SPARK_Mode => On is
       Check : constant Result := Convert.From_Integer (P, 0, 1);
       M : U64 := 1;
       U : U64 := 0;
-      Reason : constant String := "must be nonempty, below p, with p^len <= 2^62";
+      Reason : constant String :=
+        "must be nonempty, below p, with p^len <= 2^62";
    begin
       if Check.Kind = Invalid_Input and then Check.Name = "p" then
          return Check;
@@ -51,10 +64,11 @@ package body Ricemath_Padic.Expansion with SPARK_Mode => On is
          V : constant I64 := I64 (Val) + I64 (R.Value.Valuation);
       begin
          if abs V > I64 (Max_Valuation) then
-            return (No_Value, 0, 44, (others => <>), "",
+            return (No_Value, 0, 40, (others => <>), "",
                     "the valuation is outside +-MAX_VALUATION");
          end if;
-         return (Ok, 0, 0, (R.Value with delta Valuation => Interfaces.Integer_32 (V)), "", "");
+         return (Ok, 0, 0, (R.Value with delta Valuation =>
+        Interfaces.Integer_32 (V)), "", "");
       end;
    end From_Digits;
    function Sqrt (N : U64) return U64 is
@@ -135,52 +149,69 @@ package body Ricemath_Padic.Expansion with SPARK_Mode => On is
       end if;
       return Scale (X, R, T);
    end To_Rational;
-   function Transform
+   procedure Transform
      (Input : Padic_Array; Output : in out Padic_Array; Inverse : Boolean;
-      Name : String) return Count_Result
+      Name : String; Status : out Count_Result
    is
       N : constant Natural := Input'Length;
       Reason : constant String := "needs 1 to 64 values of one prime";
       J : Natural;
    begin
       if N = 0 then
-         return (Invalid_Input, Name'Length, 23, 0, Name, "needs 1 to 64 values");
+         Status := (Invalid_Input, Name'Length, 20, 0, Name,
+        "needs 1 to 64 values");
+         return;
       elsif N > 64 then
-         return (Invalid_Input, Name'Length, Reason'Length, 0, Name, Reason);
+         Status := (Invalid_Input, Name'Length, Reason'Length, 0, Name,
+        Reason);
+         return;
       end if;
       for X of Input loop
          if X.Prime /= Input (Input'First).Prime then
-            return (Invalid_Input, Name'Length, Reason'Length, 0, Name, Reason);
+            Status := (Invalid_Input, Name'Length, Reason'Length, 0, Name,
+        Reason);
+         return;
          end if;
       end loop;
       if Output'Length < N then
-         return (Invalid_Input, 3, 35, 0, "out", "must hold one entry per input value");
+         Status := (Invalid_Input, 3, 35, 0, "out",
+        "must hold one entry per input value");
+         return;
       end if;
       for K in 0 .. N - 1 loop
          Output (Output'First + K) := Input (Input'First + K);
       end loop;
       for Step in 1 .. N - 1 loop
-         for Offset in 0 .. N - Step - 1 loop
-            J := Output'First + (if Inverse then N - Step + Offset else N - 1 - Offset);
-            exit when Inverse and then Offset >= Step;
+         for Offset in 0 .. (if Inverse then Step - 1 else N - Step - 1) loop
+            J := Output'First + (if Inverse then N - Step + Offset else N - 1
+        - Offset);
             declare
                R : constant Result :=
                  (if Inverse then Arith.Add (Output (J), Output (J - 1))
                   else Arith.Sub (Output (J), Output (J - 1)));
             begin
                if R.Kind /= Ok then
-                  return (R.Kind, R.Name_Length, R.Reason_Length, 0, R.Name, R.Reason);
+                  Status := (R.Kind, R.Name_Length, R.Reason_Length, 0,
+        R.Name, R.Reason);
+         return;
                end if;
                Output (J) := R.Value;
             end;
          end loop;
       end loop;
-      return (Ok, 0, 0, N, "", "");
+      Status := (Ok, 0, 0, N, "", "");
+         return;
    end Transform;
-   function Mahler_Coefficients
-     (Values : Padic_Array; Output : in out Padic_Array) return Count_Result
-   is (Transform (Values, Output, False, "values"));
-   function Mahler_Values
-     (Coeffs : Padic_Array; Output : in out Padic_Array) return Count_Result
-   is (Transform (Coeffs, Output, True, "coeffs"));
+   procedure Mahler_Coefficients
+     (Values : Padic_Array; Output : in out Padic_Array;
+      Status : out Count_Result) is
+   begin
+      Transform (Values, Output, False, "values", Status);
+   end Mahler_Coefficients;
+   procedure Mahler_Values
+     (Coeffs : Padic_Array; Output : in out Padic_Array;
+      Status : out Count_Result) is
+   begin
+      Transform (Coeffs, Output, True, "coeffs", Status);
+   end Mahler_Values;
 end Ricemath_Padic.Expansion;

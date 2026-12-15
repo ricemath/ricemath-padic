@@ -38,10 +38,10 @@ package body Convert_Expansion_Tests is
       use Ada.Strings.Unbounded;
    begin
       if Name = "from_integer" then
-         return Outcome_Of (From_Integer (P, Integer_128'Value (Args (0)), U32'Value (Args (1))));
+         return Outcome_Of (From_Integer (P, Ricemath_Padic.Convert.Integer_128'Value (Args (0)), U32'Value (Args (1))));
       elsif Name = "from_rational" then
-         return Outcome_Of (From_Rational (P, Integer_128'Value (Args (0)),
-                            Integer_128'Value (Args (1)), U32'Value (Args (2))));
+         return Outcome_Of (From_Rational (P, Ricemath_Padic.Convert.Integer_128'Value (Args (0)),
+                            Ricemath_Padic.Convert.Integer_128'Value (Args (1)), U32'Value (Args (2))));
       elsif Name = "from_digits" then
          declare
             D : Digit_Array (1 .. Natural (Args.Length) - 1);
@@ -54,9 +54,10 @@ package body Convert_Expansion_Tests is
       elsif Name = "digits" then
          declare
             D : Digit_Array (1 .. Natural'Value (Args (1)));
-            R : constant Count_Result := Digits_Of (Parse (P, Args (0)), D);
+            R : Count_Result;
             F : Vector;
          begin
+            Digits_Of (Parse (P, Args (0)), D, R);
             if R.Kind /= Ok then
                return (True, R.Kind, To_Unbounded_String (R.Name));
             end if;
@@ -85,10 +86,13 @@ package body Convert_Expansion_Tests is
                A (K) := Parse (P, Args (K));
             end loop;
             declare
-               R : constant Count_Result :=
-                 (if Name = "mahler_coefficients" then Mahler_Coefficients (A, B)
-                  else Mahler_Values (A, B));
+               R : Count_Result;
             begin
+               if Name = "mahler_coefficients" then
+                  Mahler_Coefficients (A, B, R);
+               else
+                  Mahler_Values (A, B, R);
+               end if;
                if R.Kind /= Ok then
                   return (True, R.Kind, To_Unbounded_String (R.Name));
                end if;
@@ -128,10 +132,11 @@ package body Convert_Expansion_Tests is
       for P of Primes loop
          for N in 1 .. 30 loop
             declare
-               X : constant Padic := Value (From_Integer (P, Integer_128 (N), 6));
+               X : constant Padic := Value (From_Integer (P, Ricemath_Padic.Convert.Integer_128 (N), 6));
                D : Digit_Array (3 .. 64) := [others => U64'Last];
-               R : constant Count_Result := Digits_Of (X, D);
+               R : Count_Result;
             begin
+               Digits_Of (X, D, R);
                Assert (R.Kind = Ok and then R.Count = 6, "digit count");
                Assert (Value (From_Digits (P, X.Valuation, D (3 .. 8))) = X, "digits roundtrip");
                Assert (D (9) = U64'Last, "tail unchanged");

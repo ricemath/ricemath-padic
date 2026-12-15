@@ -6,20 +6,21 @@ package Ricemath_Padic.Expansion with SPARK_Mode => On is
    type Digit_Array is array (Natural range <>) of Interfaces.Unsigned_64;
    type Padic_Array is array (Natural range <>) of Padic;
    type Count_Result
-     (Kind : Status_Kind; Name_Length, Reason_Length : Natural)
+     (Kind : Status_Kind := Ok; Name_Length, Reason_Length : Natural := 0)
    is record
       Count  : Natural := 0;
       Name   : String (1 .. Name_Length);
       Reason : String (1 .. Reason_Length);
    end record;
    type Rational_Result
-     (Kind : Status_Kind; Name_Length, Reason_Length : Natural)
+     (Kind : Status_Kind := Ok; Name_Length, Reason_Length : Natural := 0)
    is record
       Num, Den : Integer_128;
       Name     : String (1 .. Name_Length);
       Reason   : String (1 .. Reason_Length);
    end record;
-   function Digits_Of (X : Padic; Output : in out Digit_Array) return Count_Result;
+   procedure Digits_Of (X : Padic; Output : in out Digit_Array; Status : out
+        Count_Result);
    --  u=sum d_i*p^i, lowest first; returns r base-p digits, zero writes none.
    --  Invalid_Input out if too short. Unused output entries do not change.
    --  Ada reserves the word digits, so the Rust digits function is Digits_Of.
@@ -27,16 +28,20 @@ package Ricemath_Padic.Expansion with SPARK_Mode => On is
      (P : Interfaces.Unsigned_64; Val : Interfaces.Integer_32;
       D : Digit_Array) return Result;
    --  p^val*sum d_i*p^i, known modulo p^(val+length), in base-p digits.
-   --  Invalid_Input in order p, val, digits; No_Value for normalized val bound.
+   --  Invalid_Input in order p, val, digits; No_Value for normalized val
+   --  bound.
    function To_Rational (X : Padic) return Rational_Result;
    --  Reconstruct a/b=u mod p^r, |a|,b<=floor(sqrt((p^r-1)/2)), scale by p^v.
-   --  Units: exact fraction. No_Value for no reduced fraction or i128 overflow.
-   function Mahler_Coefficients
-     (Values : Padic_Array; Output : in out Padic_Array) return Count_Result;
+   --  Units: exact fraction. No_Value for no reduced fraction or i128
+   --  overflow.
+   procedure Mahler_Coefficients
+     (Values : Padic_Array; Output : in out Padic_Array; Status : out
+        Count_Result);
    --  a_k=Delta^k f(0); differences keep min absolute base-p precision.
    --  Invalid_Input values then out; arithmetic No_Value is passed through.
-   function Mahler_Values
-     (Coeffs : Padic_Array; Output : in out Padic_Array) return Count_Result;
+   procedure Mahler_Values
+     (Coeffs : Padic_Array; Output : in out Padic_Array; Status : out
+        Count_Result);
    --  f(j)=sum C(j,k)*a_k; sums keep min absolute base-p precision.
    --  Invalid_Input coeffs then out; arithmetic No_Value is passed through.
 end Ricemath_Padic.Expansion;
