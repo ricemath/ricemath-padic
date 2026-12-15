@@ -4,6 +4,7 @@ package body Ricemath_Padic.Expansion
   with SPARK_Mode => On
 is
    use type Convert.Integer_128;
+   use type Interfaces.Unsigned_32;
    subtype U64 is Interfaces.Unsigned_64;
    subtype I64 is Interfaces.Integer_64;
    use type I64;
@@ -91,7 +92,15 @@ is
            (Ok,
             0,
             0,
-            (R.Value with delta Valuation => Interfaces.Integer_32 (V)),
+            (R.Value
+             with delta
+               Valuation => Interfaces.Integer_32 (V),
+               Precision =>
+                 (if U = 0
+                  then 0
+                  else
+                    Interfaces.Unsigned_32 (D'Length)
+                    - Interfaces.Unsigned_32 (R.Value.Valuation))),
             "",
             "");
       end;
