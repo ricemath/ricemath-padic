@@ -11,7 +11,7 @@ use overload
 use Scalar::Util ();
 use Carp         ();
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 sub new {
     my ( $class, %field ) = @_;
@@ -109,6 +109,10 @@ The argument name of an C<InvalidInput> error.
 =head2 reason
 
 What is wrong.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

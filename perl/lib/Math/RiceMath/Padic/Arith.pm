@@ -8,7 +8,7 @@ use Math::BigInt ();
 use Math::RiceMath::Padic::Error;
 use Math::RiceMath::Padic::Padic;
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(add sub_ neg mul div inverse pow);
 
 my $PADIC = 'Math::RiceMath::Padic::Padic';
@@ -200,6 +200,10 @@ C<inverse( $x )>: the multiplicative inverse. Throws C<NoValue> for a zero.
 =head2 pow
 
 C<pow( $x, $e )>: the integer power for any 64-bit exponent.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

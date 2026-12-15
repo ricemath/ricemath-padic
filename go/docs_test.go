@@ -124,11 +124,14 @@ func firstMarkedExample(t *testing.T) (code, output []string) {
 
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readModuleFile(t, "README.md")
-	if !strings.HasPrefix(readme, "# padic\n\n[![Go Reference](https://pkg.go.dev/badge/ricemath.com/padic.svg)](https://pkg.go.dev/ricemath.com/padic)\n") {
-		t.Error("README.md: missing title or badge")
+	if !strings.HasPrefix(readme, "# padic, for Go\n\n**Languages:**") {
+		t.Error("README.md: missing title or Languages line")
+	}
+	if !strings.HasSuffix(readme, "\n<!-- user-page -->\n") {
+		t.Error("README.md: the page must end with the user-page line")
 	}
 	pos := 0
-	for _, name := range []string{"Install", "Example", "Functions", "Errors", "Accuracy", "Versions", "Documentation", "Licence"} {
+	for _, name := range []string{"Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy", "Release notes", "Help", "Technical notes"} {
 		i := strings.Index(readme[pos:], "\n## "+name+"\n")
 		if i < 0 {
 			t.Fatalf("README.md: section %s missing or out of order", name)
@@ -196,7 +199,7 @@ func TestDocLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	log := readModuleFile(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Errorf("CHANGELOG.md: top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(log, "`go/v") {
@@ -210,7 +213,11 @@ func TestNoReplaceText(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = root.Close() }()
+	defer func() {
+		if cerr := root.Close(); cerr != nil {
+			t.Error(cerr)
+		}
+	}()
 	err = fs.WalkDir(root.FS(), ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err

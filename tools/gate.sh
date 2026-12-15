@@ -7,6 +7,10 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${0%/*}/.."
+# Keep tool caches in the build tree for restricted hosts.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/cache}"
+export STATICCHECK_CACHE="${STATICCHECK_CACHE:-$PWD/target/cache/staticcheck}"
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/cache/golangci-lint}"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -212,6 +216,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: function sections, plain words, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "each public function has its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -315,11 +323,16 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
   && test "$(go list -m)" = ricemath.com/padic \
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
+
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
+bash ada/gate.sh
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 step "Perl: perl -c and podchecker (perl/)"
@@ -339,6 +352,16 @@ step "Perl: perltidy -st shows no change"
 for f in $(perl_files); do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball (distcheck, dist, unpack outside the repository, make test)"
+tmp_src=$(mktemp -d)
+tmp_out=$(mktemp -d)
+cp -R perl/. "$tmp_src/"
+(cd "$tmp_src" && perl Makefile.PL && make distcheck && make dist)
+test -f "$tmp_src/Math-RiceMath-Padic-v0.1.2.tar.gz"
+tar -xzf "$tmp_src/Math-RiceMath-Padic-v0.1.2.tar.gz" -C "$tmp_out"
+(cd "$tmp_out/Math-RiceMath-Padic-v0.1.2" && perl Makefile.PL && make test)
+rm -rf "$tmp_src" "$tmp_out"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-padic-wasm
@@ -375,7 +398,7 @@ step "Python: wheel build, install and replay"
 if command -v maturin >/dev/null 2>&1; then
   find target/wheels -name 'pyrmathpadic-*.whl' -delete 2>/dev/null || true
   (cd python && maturin build --quiet --release --locked --offline -o ../target/wheels)
-  wheels=$(find target/wheels -name 'pyrmathpadic-0.1.1-cp311-abi3-*.whl')
+  wheels=$(find target/wheels -name 'pyrmathpadic-0.1.2-cp311-abi3-*.whl')
   [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one abi3 pyrmathpadic wheel, found: $wheels"
   # The listing is read in full first: grep -q in a pipe would close it early and zipfile would die of SIGPIPE.
   wheel_listing=$(python3 -m zipfile -l "$wheels")

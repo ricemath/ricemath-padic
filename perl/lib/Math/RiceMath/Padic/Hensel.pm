@@ -6,7 +6,7 @@ use Exporter 'import';
 use Math::BigInt ();
 use Math::RiceMath::Padic::Padic;
 use Math::RiceMath::Padic::Error;
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(roots_mod_p hensel_lift hensel_lift_general simple_roots
     newton_polygon root_valuations roots_in_zp);
 my $P = 'Math::RiceMath::Padic::Padic';
@@ -241,6 +241,18 @@ __END__
 
 Math::RiceMath::Padic::Hensel - exact polynomial roots and Newton polygons
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Padic::Hensel qw(hensel_lift);
+    my $root = hensel_lift( 5, [ -1, 0, 1 ], 1, 4 );
+    print $root->precision, "\n";
+
+=head1 DESCRIPTION
+
+The functions of this module find polynomial roots by Hensel lifting and find Newton polygons. See L<Math::RiceMath::Padic> for the full guide.
+
 =head1 FUNCTIONS
 
 Constant-first coefficients: 1 to 33 entries. Array-reference buffers hold at
@@ -258,5 +270,13 @@ C<[numerator,denominator,multiplicity]> triples, omitting zero roots.
 C<roots_in_zp($p,\@coeffs,$prec,\@out)> includes nonunit derivatives, ordered
 by successive digits. Repeated roots are unresolved. Trial functions require
 C<p E<lt>= 2^20>. Single lifts return normalized p-adic values.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
 
 =cut

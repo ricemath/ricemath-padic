@@ -1,30 +1,28 @@
-# Changelog
+# Release notes
 
-## Unreleased
+## 0.1.2 (2026-12-14)
 
-- Local Python ctypes package, exact fixture replay, thread tests, documentation and checked example (not published, no wheel).
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
-- WebAssembly module and private JavaScript wrapper, build and usage documentation, and a gate-checked Node example (not published).
+## 0.1.1 (2026-12-08)
 
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_padic.h`, every function, error details, not published).
+- Rust crate `ricemath-padic` 0.1.1 on crates.io. The functions are the same as in 0.1.0.
+- Python package `pyrmathpadic` 0.1.1 (released 2026-12-10).
+- JavaScript and TypeScript package `@ricemath/padic` 0.1.1 (released 2026-12-11).
+- The C library, the Go package, the Perl module, the MATLAB and Octave code and the Excel add-in are in this repository. They are in no package registry. Build them from a checkout.
 
-## 0.1.0
+## 0.1.0 (2026-12-08)
 
-Prepared for release; not yet published (see `docs/release-checklist-0.1.md`).
-
-- Shared API: the `Padic` type in normal form (`MAX_MODULUS = 2^62`, `MAX_VALUATION = 2^30`),
-  `Error`, the crate-internal modular helpers (deterministic Miller-Rabin, `u128` products).
-- Functions by module (26), each also re-exported at the crate root:
-  - `valuation`: `valuation`, `rational_valuation`, `factorial_valuation`,
-    `binomial_valuation`, `padic_abs`.
-  - `convert`: `from_integer`, `from_rational`.
-  - `arith`: `add`, `sub`, `neg`, `mul`, `div`, `inverse`, `pow`.
-  - `expansion`: `digits`, `from_digits`, `to_rational`.
-  - `hensel`: `roots_mod_p`, `hensel_lift`, `simple_roots`.
-  - `roots`: `sqrt`, `is_square`, `teichmuller`.
-  - `logexp`: `log`, `exp`.
-  - `gamma`: `morita_gamma`.
-- The `VERSION` constant.
-- Exact fixtures for all 26 functions and the validation report `docs/validation-report.json`
-  (made by `examples/validation_report.rs`).
-- Gate, rules, licences, lint standard v1; fixture, spec, lint and report checks in the gate.
+- First release of the Rust crate `ricemath-padic` on crates.io.
+- The `Padic` type: a p-adic number with an exact count of known digits. The valuation limit is 2^30 and the modulus limit is 2^62.
+- Valuations: `valuation`, `rational_valuation`, `factorial_valuation`, `binomial_valuation`, `padic_abs`.
+- Making numbers: `from_integer`, `from_rational`, `from_digits`, `teichmuller`.
+- Arithmetic: `add`, `sub`, `neg`, `mul`, `div`, `inverse`, `pow`.
+- Digits and fractions: `digits`, `to_rational`, `mahler_coefficients`, `mahler_values`.
+- Special functions: `morita_gamma`, `factorial_unit`, `factorial_padic`, `binomial_padic`.
+- Polynomial roots: `roots_mod_p`, `hensel_lift`, `hensel_lift_general`, `simple_roots`, `newton_polygon`, `root_valuations`, `roots_in_zp`.
+- Squares and quadratic forms: `sqrt`, `is_square`, `hilbert_symbol`, `square_class`, `form_discriminant`, `hasse_invariant`, `is_isotropic`.
+- Logarithm, exponential and n-th roots: `log`, `exp`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`.
+- Every function has a plain-words page: `docs/pages/functions.md`.
+- Every result is exact. The tests compare each result with values from independent routes.

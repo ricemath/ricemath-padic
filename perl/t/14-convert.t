@@ -2,7 +2,8 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use FindBin ();
+use FindBin    ();
+use File::Spec ();
 use lib "$FindBin::Bin/lib";
 use Fixture ();
 use Math::RiceMath::Padic::Padic;
@@ -69,7 +70,7 @@ sub run_rows {
     return ( \%count, \%bad );
 }
 
-my $rows = Fixture::read_rows("$FindBin::Bin/../../tests/fixtures/exact.tsv");
+my $rows = Fixture::read_rows( File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' ) );
 my ( $count, $bad ) = run_rows( $rows, \%op );
 my $total = 0;
 for my $name ( sort keys %want ) {
@@ -93,7 +94,7 @@ my %mahler = (
     mahler_coefficients => mahler_op( \&mahler_coefficients ),
     mahler_values       => mahler_op( \&mahler_values )
 );
-my $mrows = Fixture::read_rows("$FindBin::Bin/../../tests/data/mahler.tsv");
+my $mrows = Fixture::read_rows( File::Spec->catfile( $FindBin::Bin, 'fixtures', 'mahler.tsv' ) );
 my %mcount;
 for my $row ( @{$mrows} ) {
     my $f = $mahler{ $row->{function} } or next;

@@ -2,8 +2,9 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp    qw(croak);
-use FindBin ();
+use Carp       qw(croak);
+use FindBin    ();
+use File::Spec ();
 use lib "$FindBin::Bin/lib";
 use Fixture                      ();
 use Math::RiceMath::Padic::Roots qw(sqrt is_square teichmuller hilbert_symbol
@@ -45,13 +46,16 @@ sub check_row {
     }
     return;
 }
-for my $file (qw(fixtures/exact data/hilbert)) {
-    for my $r ( @{ Fixture::read_rows("$FindBin::Bin/../../tests/$file.tsv") } ) {
+for my $file (qw(exact hilbert)) {
+    for my $r (
+        @{ Fixture::read_rows( File::Spec->catfile( $FindBin::Bin, 'fixtures', "$file.tsv" ) ) } )
+    {
         next if !grep { $_ eq $r->{function} } @functions;
         check_row( @{$r}{qw(function p args error o)} );
     }
 }
-open my $fh, '<', "$FindBin::Bin/../../tests/data/quadratic_form.tsv" or croak "$!";
+open my $fh, '<', File::Spec->catfile( $FindBin::Bin, 'fixtures', 'quadratic_form.tsv' )
+    or croak "$!";
 while ( my $line = <$fh> ) {
     next if $line =~ m{\A\#}msx;
     chomp $line;

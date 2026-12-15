@@ -8,7 +8,7 @@ use Math::RiceMath::Padic::Padic;
 use Math::RiceMath::Padic::Error;
 use Math::RiceMath::Padic::Arith   ();
 use Math::RiceMath::Padic::Convert ();
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(sqrt is_square teichmuller hilbert_symbol square_class
     form_discriminant hasse_invariant is_isotropic);
 my $P = 'Math::RiceMath::Padic::Padic';
@@ -209,6 +209,18 @@ __END__
 
 Math::RiceMath::Padic::Roots - square roots, square classes and quadratic forms
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Padic::Convert qw(from_integer);
+    use Math::RiceMath::Padic::Roots qw(is_square);
+    print is_square( from_integer( 5, 4, 4 ) ), "\n";
+
+=head1 DESCRIPTION
+
+The functions of this module find square roots, square classes and Hilbert symbols. See L<Math::RiceMath::Padic> for the full guide.
+
 =head1 FUNCTIONS
 
 C<sqrt($x)> returns the chosen root: the smaller residue modulo an odd prime,
@@ -239,5 +251,13 @@ All three require 1 to 8 nonzero entries of one prime, with at least three
 binary digits. Length and prime errors throw C<InvalidInput> naming C<diag>;
 zeros, insufficient binary precision and determinant valuation overflow
 throw C<NoValue>. Hasse invariants do not multiply valuations.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
 
 =cut
