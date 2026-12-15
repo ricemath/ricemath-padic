@@ -18,7 +18,7 @@ package Replay is
       end case;
    end record;
    type Function_Under_Test is access function
-     (P : Interfaces.Unsigned_64; Args : String_Vectors.Vector) return Outcome;
+     (Name : String; P : Interfaces.Unsigned_64; Args : String_Vectors.Vector) return Outcome;
    type Report is record
       Rows       : Natural := 0;
       Error_Rows : Natural := 0;

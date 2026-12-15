@@ -1,0 +1,206 @@
+package body Ricemath_Padic.Arith
+  with SPARK_Mode => On
+is
+   use type Interfaces.Integer_64;
+   use type Interfaces.Unsigned_32;
+   subtype U64 is Interfaces.Unsigned_64;
+   subtype I64 is Interfaces.Integer_64;
+   subtype U32 is Interfaces.Unsigned_32;
+   Bound_Text   : constant String :=
+     "the valuation is outside +-MAX_VALUATION";
+   Modulus_Text : constant String := "precision exceeds the modulus bound";
+   type U128 is mod 2**128;
+   type I128 is range -2**127 .. 2**127 - 1;
+   Prime_Text   : constant String := "must have the same prime as a";
+   Bad_Prime    : constant Result :=
+     (Invalid_Input, 1, Prime_Text'Length, (others => <>), "b", Prime_Text);
+   function Fail (Reason : String) return Result;
+   function Mulmod (A, B, M : U64) return U64;
+   function Normalize
+     (P : U64; Val : I64; Residue : U64; Prec : U32) return Result;
+   function Powmod (B, E, M : U64) return U64;
+   function Modulus (P : U64; N : U32) return U64;
+   function Product (A, B : Padic; Quotient : Boolean) return Result;
+   function Add (A, B : Padic) return Result is
+      Limit : constant I64 :=
+        I64'Min
+          (I64 (A.Valuation) + I64 (A.Precision),
+           I64 (B.Valuation) + I64 (B.Precision));
+      W     : constant I64 :=
+        I64 (Interfaces.Integer_32'Min (A.Valuation, B.Valuation));
+   begin
+      if A.Prime /= B.Prime then
+         return Bad_Prime;
+      elsif W >= Limit then
+         return Normalize (A.Prime, Limit, 0, 0);
+      end if;
+      declare
+         R        : constant U32 := U32 (Limit - W);
+         M        : constant U64 := Modulus (A.Prime, R);
+         Sum      : U64 := 0;
+         Shift    : U64;
+         Operands : constant array (1 .. 2) of Padic := [A, B];
+      begin
+         if M = 0 then
+            return Fail (Modulus_Text);
+         end if;
+         for T of Operands loop
+            if T.Unit /= 0 and then I64 (T.Valuation) < Limit then
+               Shift := Powmod (A.Prime, U64 (I64 (T.Valuation) - W), M);
+               Sum := (Sum + Mulmod (T.Unit, Shift, M)) mod M;
+            end if;
+         end loop;
+         return Normalize (A.Prime, W, Sum, R);
+      end;
+   end Add;
+   function Div (A, B : Padic) return Result
+   is (Product (A, B, True));
+   function Fail (Reason : String) return Result
+   is (No_Value, 0, Reason'Length, (others => <>), "", Reason);
+   function Inv_Mod (A, M : U64) return U64 is
+      R0 : U64 := M;
+      R1 : U64 := A mod M;
+      T0 : U64 := 0;
+      T1 : U64 := 1 mod M;
+   begin
+      while R1 /= 0 loop
+         declare
+            Next : constant U64 := (T0 + M - Mulmod (R0 / R1, T1, M)) mod M;
+            R2   : constant U64 := R0 mod R1;
+         begin
+            R0 := R1;
+            R1 := R2;
+            T0 := T1;
+            T1 := Next;
+         end;
+      end loop;
+      return (if R0 = 1 then T0 else 0);
+   end Inv_Mod;
+   function Inverse (X : Padic) return Result
+   is (if X.Unit = 0
+       then Fail ("inverse of zero")
+       else Div ((X.Prime, 0, 1, X.Precision), X));
+   function Modulus (P : U64; N : U32) return U64 is
+      Acc : U64 := 1;
+   begin
+      for K in 1 .. N loop
+         pragma Loop_Invariant (Acc >= 1 and then Acc <= Max_Modulus);
+         if P > Max_Modulus / Acc then
+            return 0;
+         end if;
+         Acc := Acc * P;
+      end loop;
+      return Acc;
+   end Modulus;
+   function Mul (A, B : Padic) return Result
+   is (Product (A, B, False));
+   function Mulmod (A, B, M : U64) return U64
+   is (U64 ((U128 (A) * U128 (B)) mod U128 (M)));
+   function Neg (X : Padic) return Padic
+   is (if X.Unit = 0
+       then X
+       else (X with delta Unit => Modulus (X.Prime, X.Precision) - X.Unit));
+   function Normalize
+     (P : U64; Val : I64; Residue : U64; Prec : U32) return Result
+   is
+      M : constant U64 := Modulus (P, Prec);
+      V : I64 := Val;
+      U : U64 := (if M = 0 then 0 else Residue mod M);
+      R : U32 := Prec;
+   begin
+      if M = 0 then
+         return Fail ("p^prec is above 2^62");
+      elsif U = 0 then
+         V := V + I64 (R);
+         R := 0;
+      else
+         while U mod P = 0 loop
+            U := U / P;
+            V := V + 1;
+            R := R - 1;
+         end loop;
+      end if;
+      if abs V > I64 (Max_Valuation) then
+         return Fail (Bound_Text);
+      end if;
+      return (Ok, 0, 0, (P, Interfaces.Integer_32 (V), U, R), "", "");
+   end Normalize;
+   function Pow (X : Padic; E : Interfaces.Integer_64) return Result is
+      V        : constant I128 := I128 (E) * I128 (X.Valuation);
+      Exponent : constant U64 :=
+        (if E < 0 then U64 (-(E + 1)) + 1 else U64 (E));
+   begin
+      if X.Unit = 0 and then E <= 0 then
+         return Fail ("zero requires a positive exponent");
+      elsif abs V > I128 (Max_Valuation) then
+         return Fail (Bound_Text);
+      elsif X.Unit = 0 then
+         return Normalize (X.Prime, I64 (V), 0, 0);
+      end if;
+      declare
+         Base : constant Result :=
+           (if E < 0 then Inverse (X) else (Ok, 0, 0, X, "", ""));
+         M    : constant U64 := Modulus (X.Prime, X.Precision);
+         U    : U64;
+      begin
+         if Base.Kind /= Ok then
+            return Base;
+         elsif M = 0 then
+            return Fail (Modulus_Text);
+         end if;
+         U := Powmod (Base.Value.Unit, Exponent, M);
+         return Normalize (X.Prime, I64 (V), U, X.Precision);
+      end;
+   end Pow;
+   function Powmod (B, E, M : U64) return U64 is
+      Base : U64 := B mod M;
+      Acc  : U64 := 1 mod M;
+      Exp  : U64 := E;
+   begin
+      while Exp > 0 loop
+         if Exp mod 2 = 1 then
+            Acc := Mulmod (Acc, Base, M);
+         end if;
+         Base := Mulmod (Base, Base, M);
+         Exp := Exp / 2;
+      end loop;
+      return Acc;
+   end Powmod;
+   function Product (A, B : Padic; Quotient : Boolean) return Result is
+      BV   : constant I64 :=
+        (if Quotient then -I64 (B.Valuation) else I64 (B.Valuation));
+      V    : constant I64 := I64 (A.Valuation) + BV;
+      R    : constant U32 := U32'Min (A.Precision, B.Precision);
+      M    : U64;
+      Unit : U64;
+   begin
+      if A.Prime /= B.Prime then
+         return Bad_Prime;
+      elsif Quotient and then B.Unit = 0 then
+         return Fail ("division by zero");
+      elsif abs V > I64 (Max_Valuation) then
+         return Fail (Bound_Text);
+      elsif A.Unit = 0 or else B.Unit = 0 then
+         return Normalize (A.Prime, V, 0, 0);
+      end if;
+      M := Modulus (A.Prime, R);
+      if M = 0 then
+         return Fail (Modulus_Text);
+      end if;
+      Unit := B.Unit;
+      if Quotient then
+         Unit := Inv_Mod (Unit, M);
+         if Unit = 0 then
+            return Fail ("unit has no inverse");
+         end if;
+      end if;
+      return Normalize (A.Prime, V, Mulmod (A.Unit, Unit, M), R);
+   end Product;
+   function Sub (A, B : Padic) return Result is
+   begin
+      if A.Prime /= B.Prime then
+         return Bad_Prime;
+      end if;
+      return Add (A, Neg (B));
+   end Sub;
+end Ricemath_Padic.Arith;
