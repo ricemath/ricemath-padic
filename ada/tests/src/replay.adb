@@ -42,7 +42,7 @@ package body Replay is
                At_Row : constant String :=
                  Name & " case=" & R (CC) & " p=" & R (CP) & " args=" & R (CA);
                Got    : constant Outcome :=
-                 F (Interfaces.Unsigned_64'Value (R (CP)), Fields (R (CA)));
+                 F (Name, Interfaces.Unsigned_64'Value (R (CP)), Fields (R (CA)));
                procedure Check (Route, Want : String) is
                begin
                   if not String_Vectors."=" (Got.Fields, Fields (Want)) then
