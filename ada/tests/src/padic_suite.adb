@@ -1,5 +1,6 @@
 with Hensel_Tests;
 with Roots_Tests;
+with Valuation_Tests;
 with Expansion_Tests;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
@@ -317,6 +318,7 @@ package body Padic_Suite is
       Expansion_Tests.Register (T);
       Hensel_Tests.Register (T);
       Roots_Tests.Register (T);
+      Valuation_Tests.Register (T);
       Register_Routine (T, Test_Arith_Replay'Access, "Arith fixture replay");
       Register_Routine (T, Test_Field_Identities'Access, "Arith field identities");
       Register_Routine (T, Test_Bounds'Access, "Arith bounds and primes");
