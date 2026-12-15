@@ -280,11 +280,11 @@ package body Padic_Suite is
                        + Interfaces.Integer_32 (A.Precision), "cancel precision");
                for K in 1 .. 4 loop
                   declare
-                        B : constant Padic := (P, 1, 1 + P * U64 (K), 5);
-                     begin
-                        Assert (Value_Of (Add (A, B)) = Value_Of (Add (A => B, B => A)), "commute");
-                        Assert (Value_Of (Mul (Value_Of (Div (A, B)), B)) = Want,
-                                "quotient precision");
+                     B : constant Padic := (P, 1, 1 + P * U64 (K), 5);
+                  begin
+                     Assert (Value_Of (Add (A, B)) = Value_Of (Add (A => B, B => A)), "commute");
+                     Assert (Value_Of (Mul (Value_Of (Div (A, B)), B)) = Want,
+                             "quotient precision");
                   end;
                end loop;
                if N /= 0 then
