@@ -1,4 +1,6 @@
-package body Ricemath_Padic.Convert with SPARK_Mode => On is
+package body Ricemath_Padic.Convert
+  with SPARK_Mode => On
+is
    use type Interfaces.Unsigned_32;
    subtype U64 is Interfaces.Unsigned_64;
    subtype U32 is Interfaces.Unsigned_32;
@@ -11,17 +13,61 @@ package body Ricemath_Padic.Convert with SPARK_Mode => On is
    procedure Split
      (P : U64; N : Integer_128; M : U64; V : out I32; U : out U64);
    function Bad (Name, Reason : String) return Result
-   is (Invalid_Input, Name'Length, Reason'Length, (others => <>), Name,
-        Reason);
-   function Mulmod (A, B, M : U64) return U64
-   is (U64 ((U128 (A) * U128 (B)) mod U128 (M)));
+   is (Invalid_Input,
+       Name'Length,
+       Reason'Length,
+       (others => <>),
+       Name,
+       Reason);
+
+   function From_Integer (P : U64; N : Integer_128; Prec : U32) return Result
+   is (From_Rational (P, N, 1, Prec));
+
+   function From_Rational
+     (P : U64; Num, Den : Integer_128; Prec : U32) return Result
+   is
+      M      : U64 := 1;
+      A, B   : I32;
+      UN, UD : U64;
+   begin
+      if not Is_Prime (P) then
+         return Bad ("p", "must be a prime");
+      elsif Den = 0 then
+         return Bad ("den", "must not be 0");
+      end if;
+      for K in 1 .. Prec loop
+         if P > Max_Modulus / M then
+            M := 0;
+            exit;
+         end if;
+         M := M * P;
+      end loop;
+      if Prec = 0 or else M = 0 then
+         return Bad ("prec", "must be at least 1 with p^prec <= 2^62");
+      elsif Num = 0 then
+         return (Ok, 0, 0, (P, I32 (Prec), 0, 0), "", "");
+      end if;
+      Split (P, Num, M, A, UN);
+      Split (P, Den, M, B, UD);
+      declare
+         Inv : constant Result := Arith.Inverse ((P, 0, UD, Prec));
+      begin
+         return
+           (Ok,
+            0,
+            0,
+            (P, A - B, Mulmod (UN, Inv.Value.Unit, M), Prec),
+            "",
+            "");
+      end;
+   end From_Rational;
 
    function Is_Prime (N : U64) return Boolean is
       Bases : constant array (1 .. 12) of U64 :=
         [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
-      D : U64 := N - 1;
-      S : Natural := 0;
-      Y : U64;
+      D     : U64 := N - 1;
+      S     : Natural := 0;
+      Y     : U64;
    begin
       if N < 2 then
          return False;
@@ -50,41 +96,9 @@ package body Ricemath_Padic.Convert with SPARK_Mode => On is
       return True;
    end Is_Prime;
 
-   function From_Integer (P : U64; N : Integer_128; Prec : U32) return Result
-   is (From_Rational (P, N, 1, Prec));
-   function From_Rational
-     (P : U64; Num, Den : Integer_128; Prec : U32) return Result
-   is
-      M : U64 := 1;
-      A, B : I32;
-      UN, UD : U64;
-   begin
-      if not Is_Prime (P) then
-         return Bad ("p", "must be a prime");
-      elsif Den = 0 then
-         return Bad ("den", "must not be 0");
-      end if;
-      for K in 1 .. Prec loop
-         if P > Max_Modulus / M then
-            M := 0;
-            exit;
-         end if;
-         M := M * P;
-      end loop;
-      if Prec = 0 or else M = 0 then
-         return Bad ("prec", "must be at least 1 with p^prec <= 2^62");
-      elsif Num = 0 then
-         return (Ok, 0, 0, (P, I32 (Prec), 0, 0), "", "");
-      end if;
-      Split (P, Num, M, A, UN);
-      Split (P, Den, M, B, UD);
-      declare
-         Inv : constant Result := Arith.Inverse ((P, 0, UD, Prec));
-      begin
-         return (Ok, 0, 0, (P, A - B, Mulmod (UN, Inv.Value.Unit, M), Prec),
-        "", "");
-      end;
-   end From_Rational;
+   function Mulmod (A, B, M : U64) return U64
+   is (U64 ((U128 (A) * U128 (B)) mod U128 (M)));
+
    function Powmod (B, E, M : U64) return U64 is
       Base : U64 := B mod M;
       Exp  : U64 := E;
@@ -99,8 +113,10 @@ package body Ricemath_Padic.Convert with SPARK_Mode => On is
       end loop;
       return Acc;
    end Powmod;
-   procedure Split (P : U64; N : Integer_128; M : U64; V : out I32; U : out
-        U64) is
+
+   procedure Split
+     (P : U64; N : Integer_128; M : U64; V : out I32; U : out U64)
+   is
       Rest : U128 := (if N < 0 then U128 (-(N + 1)) + 1 else U128 (N));
    begin
       V := 0;
