@@ -235,6 +235,12 @@ package body Convert_Expansion_Tests is
       Primes : constant array (1 .. 4) of U64 := [2, 3, 7, 101];
    begin
       Fractions; Relations; Mahler_Identities; Basis_And_Linearity;
+      declare
+         D : Digit_Array (Natural'Last .. Natural'Last); R : Count_Result;
+      begin
+         Digits_Of ((2, 0, 1, 1), D, R);
+         Assert (R.Kind = Ok and then D (Natural'Last) = 1, "last index buffer");
+      end;
       for P of Primes loop
          for N in 1 .. 30 loop
             declare

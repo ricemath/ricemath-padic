@@ -38,7 +38,7 @@ is
          return;
       end if;
       for K in 1 .. Count loop
-         Output (Output'First + K - 1) := U mod X.Prime;
+         Output (Output'First + (K - 1)) := U mod X.Prime;
          U := U / X.Prime;
       end loop;
       Status := (Ok, 0, 0, Count, "", "");
