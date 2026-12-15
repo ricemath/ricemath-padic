@@ -14,6 +14,8 @@ is
    Prime_Text   : constant String := "must have the same prime as a";
    Bad_Prime    : constant Result :=
      (Invalid_Input, 1, Prime_Text'Length, (others => <>), "b", Prime_Text);
+   function Bad (Name, Reason : String) return Result
+   is (Invalid_Input, Name'Length, Reason'Length, (2, 0, 0, 0), Name, Reason);
    function Fail (Reason : String) return Result;
    function Product (A, B : Padic; Quotient : Boolean) return Result;
    function Add (A, B : Padic) return Result is

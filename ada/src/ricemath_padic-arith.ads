@@ -13,6 +13,7 @@ is
       Name   : String (1 .. Name_Length);
       Reason : String (1 .. Reason_Length);
    end record;
+   function Bad (Name, Reason : String) return Result;
    --  Internal exact helpers shared by conversion and expansion.
    function Mulmod
      (A, B, M : Interfaces.Unsigned_64) return Interfaces.Unsigned_64;

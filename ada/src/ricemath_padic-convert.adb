@@ -7,53 +7,6 @@ is
    subtype U32 is Interfaces.Unsigned_32;
    subtype I32 is Interfaces.Integer_32;
    type U128 is mod 2**128;
-   function Bad (Name, Reason : String) return Result;
-   function Is_Prime (N : U64) return Boolean;
-   procedure Split
-     (P : U64; N : Integer_128; M : U64; V : out I32; U : out U64);
-   function Bad (Name, Reason : String) return Result
-   is (Invalid_Input,
-       Name'Length,
-       Reason'Length,
-       (others => <>),
-       Name,
-       Reason);
-
-   function From_Integer (P : U64; N : Integer_128; Prec : U32) return Result
-   is (From_Rational (P, N, 1, Prec));
-
-   function From_Rational
-     (P : U64; Num, Den : Integer_128; Prec : U32) return Result
-   is
-      M      : U64 := 1;
-      A, B   : I32;
-      UN, UD : U64;
-   begin
-      if not Is_Prime (P) then
-         return Bad ("p", "must be a prime");
-      elsif Den = 0 then
-         return Bad ("den", "must not be 0");
-      end if;
-      M := Modulus (P, Prec);
-      if Prec = 0 or else M = 0 then
-         return Bad ("prec", "must be at least 1 with p^prec <= 2^62");
-      elsif Num = 0 then
-         return (Ok, 0, 0, (P, I32 (Prec), 0, 0), "", "");
-      end if;
-      Split (P, Num, M, A, UN);
-      Split (P, Den, M, B, UD);
-      declare
-         Inv : constant Result := Arith.Inverse ((P, 0, UD, Prec));
-      begin
-         return
-           Normalize
-             (P,
-              Interfaces.Integer_64 (A - B),
-              Mulmod (UN, Inv.Value.Unit, M),
-              Prec);
-      end;
-   end From_Rational;
-
    function Is_Prime (N : U64) return Boolean is
       Bases : constant array (1 .. 12) of U64 :=
         [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
@@ -103,4 +56,35 @@ is
          U := (M - U) mod M;
       end if;
    end Split;
+   function From_Integer (P : U64; N : Integer_128; Prec : U32) return Result
+   is (From_Rational (P, N, 1, Prec));
+
+   function From_Rational
+     (P : U64; Num, Den : Integer_128; Prec : U32) return Result
+   is
+      M      : U64;
+      A, B   : I32;
+      UN, UD : U64;
+   begin
+      if not Is_Prime (P) then
+         return Arith.Bad ("p", "must be a prime");
+      elsif Den = 0 then
+         return Arith.Bad ("den", "must not be 0");
+      end if;
+      M := Modulus (P, Prec);
+      if Prec = 0 or else M = 0 then
+         return Arith.Bad ("prec", "must be at least 1 with p^prec <= 2^62");
+      elsif Num = 0 then
+         return (Ok, 0, 0, (P, I32 (Prec), 0, 0), "", "");
+      end if;
+      Split (P, Num, M, A, UN);
+      Split (P, Den, M, B, UD);
+      declare
+         Inv : constant Result := Arith.Inverse ((P, 0, UD, Prec));
+      begin
+         UN := Mulmod (UN, Inv.Value.Unit, M);
+         return Normalize (P, Interfaces.Integer_64 (A - B), UN, Prec);
+      end;
+   end From_Rational;
+
 end Ricemath_Padic.Convert;

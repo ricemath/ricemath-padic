@@ -8,24 +8,6 @@ is
    subtype U64 is Interfaces.Unsigned_64;
    subtype I64 is Interfaces.Integer_64;
    use type I64;
-   function Bad (Name, Reason : String) return Result;
-   function Fail (Reason : String) return Rational_Result;
-   function Sqrt (N : U64) return U64;
-   function Scale (X : Padic; R, T : Integer_128) return Rational_Result;
-   procedure Transform
-     (Input   : Padic_Array;
-      Output  : in out Padic_Array;
-      Inverse : Boolean;
-      Name    : String;
-      Status  : out Count_Result);
-   function Bad (Name, Reason : String) return Result
-   is (Invalid_Input,
-       Name'Length,
-       Reason'Length,
-       (others => <>),
-       Name,
-       Reason);
-
    procedure Digits_Of
      (X : Padic; Output : in out Digit_Array; Status : out Count_Result)
    is
@@ -42,7 +24,6 @@ is
          U := U / X.Prime;
       end loop;
       Status := (Ok, 0, 0, Count, "", "");
-      return;
    end Digits_Of;
 
    function Fail (Reason : String) return Rational_Result
@@ -60,13 +41,13 @@ is
       if Check.Kind = Invalid_Input and then Check.Name = "p" then
          return Check;
       elsif Val < -Max_Valuation or else Val > Max_Valuation then
-         return Bad ("val", "must be within +-MAX_VALUATION");
+         return Arith.Bad ("val", "must be within +-MAX_VALUATION");
       elsif D'Length = 0 then
-         return Bad ("digits", Reason);
+         return Arith.Bad ("digits", Reason);
       end if;
       for Digit of D loop
          if Digit >= P or else P > Max_Modulus / M then
-            return Bad ("digits", Reason);
+            return Arith.Bad ("digits", Reason);
          end if;
          M := M * P;
       end loop;
@@ -76,22 +57,6 @@ is
       return
         Arith.Normalize (P, I64 (Val), U, Interfaces.Unsigned_32 (D'Length));
    end From_Digits;
-
-   procedure Mahler_Coefficients
-     (Values : Padic_Array;
-      Output : in out Padic_Array;
-      Status : out Count_Result) is
-   begin
-      Transform (Values, Output, False, "values", Status);
-   end Mahler_Coefficients;
-
-   procedure Mahler_Values
-     (Coeffs : Padic_Array;
-      Output : in out Padic_Array;
-      Status : out Count_Result) is
-   begin
-      Transform (Coeffs, Output, True, "coeffs", Status);
-   end Mahler_Values;
 
    function Scale (X : Padic; R, T : Integer_128) return Rational_Result is
       Factor : Integer_128 := 1;
@@ -113,14 +78,10 @@ is
               then "numerator does not fit i128"
               else "denominator does not fit i128");
       end if;
-      return
-        (Ok,
-         0,
-         0,
-         (if X.Valuation >= 0 then R * Factor else R),
-         (if X.Valuation < 0 then T * Factor else T),
-         "",
-         "");
+      if X.Valuation >= 0 then
+         return (Ok, 0, 0, R * Factor, T, "", "");
+      end if;
+      return (Ok, 0, 0, R, T * Factor, "", "");
    end Scale;
 
    function Sqrt (N : U64) return U64 is
@@ -246,6 +207,21 @@ is
          end loop;
       end loop;
       Status := (Ok, 0, 0, N, "", "");
-      return;
    end Transform;
+   procedure Mahler_Coefficients
+     (Values : Padic_Array;
+      Output : in out Padic_Array;
+      Status : out Count_Result) is
+   begin
+      Transform (Values, Output, False, "values", Status);
+   end Mahler_Coefficients;
+
+   procedure Mahler_Values
+     (Coeffs : Padic_Array;
+      Output : in out Padic_Array;
+      Status : out Count_Result) is
+   begin
+      Transform (Coeffs, Output, True, "coeffs", Status);
+   end Mahler_Values;
+
 end Ricemath_Padic.Expansion;
