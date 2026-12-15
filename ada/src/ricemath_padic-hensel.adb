@@ -1,0 +1,263 @@
+package body Ricemath_Padic.Hensel
+  with SPARK_Mode => Off
+is
+   use type Interfaces.Unsigned_32;
+   use Arith;
+   subtype U64 is Interfaces.Unsigned_64;
+   subtype U32 is Interfaces.Unsigned_32;
+   type Reduced_Array is array (0 .. Max_Coefficients - 1) of U64;
+   type Pair is record
+      Value, Derivative : U64;
+   end record;
+
+   function Fail (Kind : Status_Kind; Name, Reason : String)
+     return Count_Result
+   is (Kind, Name'Length, Reason'Length, 0, Name, Reason);
+
+   function Is_Prime (N : U64) return Boolean is
+      Bases : constant array (1 .. 12) of U64 :=
+        [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
+      D     : U64 := N - 1;
+      S     : Natural := 0;
+      Y     : U64;
+   begin
+      if N < 2 then
+         return False;
+      end if;
+      for B of Bases loop
+         if N mod B = 0 then
+            return N = B;
+         end if;
+      end loop;
+      while D mod 2 = 0 loop
+         D := D / 2;
+         S := S + 1;
+      end loop;
+      for B of Bases loop
+         Y := Powmod (B, D, N);
+         if Y /= 1 and then Y /= N - 1 then
+            for K in 1 .. S - 1 loop
+               Y := Mulmod (Y, Y, N);
+               exit when Y = N - 1;
+            end loop;
+            if Y /= N - 1 then
+               return False;
+            end if;
+         end if;
+      end loop;
+      return True;
+   end Is_Prime;
+
+   function Inv_Mod (A, M : U64) return U64 is
+      --  Extended Euclid; 0 when A has no inverse modulo M.
+      R0 : U64 := M;
+      R1 : U64 := A mod M;
+      T0 : U64 := 0;
+      T1 : U64 := 1 mod M;
+   begin
+      while R1 /= 0 loop
+         declare
+            Next : constant U64 := (T0 + M - Mulmod (R0 / R1, T1, M)) mod M;
+            R2   : constant U64 := R0 mod R1;
+         begin
+            R0 := R1;
+            R1 := R2;
+            T0 := T1;
+            T1 := Next;
+         end;
+      end loop;
+      return (if R0 = 1 then T0 else 0);
+   end Inv_Mod;
+
+   function Residue (C : Interfaces.Integer_64; M : U64) return U64 is
+     (if C >= 0 then U64 (C) mod M
+      else (M - (U64 (-(C + 1)) + 1) mod M) mod M);
+
+   function Reduce (Coeffs : Coefficient_Array; M : U64) return Reduced_Array
+   is
+      R : Reduced_Array := [others => 0];
+      K : Natural := 0;
+   begin
+      for C of Coeffs loop
+         R (K) := Residue (C, M);
+         K := K + 1;
+      end loop;
+      return R;
+   end Reduce;
+
+   --  Simultaneous Horner recurrences for f(x) and f'(x) modulo M.
+   function Evaluate (C : Reduced_Array; X, M : U64) return Pair is
+      Value, Derivative : U64 := 0;
+   begin
+      for K in reverse C'Range loop
+         Derivative := (Mulmod (Derivative, X, M) + Value) mod M;
+         Value := (Mulmod (Value, X, M) + C (K)) mod M;
+      end loop;
+      return (Value, Derivative);
+   end Evaluate;
+
+   function All_Zero (C : Reduced_Array; P : U64) return Boolean is
+     (for all V of C => V mod P = 0);
+
+   function Check_Trial (P : U64) return Count_Result is
+     (if not Is_Prime (P) then Fail (Invalid_Input, "p", "must be a prime")
+      elsif P > Max_Trial_Prime
+      then Fail (Invalid_Input, "p", "must be at most 2^20")
+      else Count_Result'(Kind => Ok, others => <>));
+
+   function Check_Coeffs (Coeffs : Coefficient_Array) return Count_Result is
+     (if Coeffs'Length < 1 or else Coeffs'Length > Max_Coefficients
+      then Fail (Invalid_Input, "coeffs", "must contain 1 to 33 coefficients")
+      else Count_Result'(Kind => Ok, others => <>));
+
+   Out_Text : constant String := "must have room for the degree";
+
+   procedure Roots_Mod_P
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      Output : in out Root_Array;
+      Status : out Count_Result)
+   is
+      Reduced : Reduced_Array;
+      Count   : Natural := 0;
+   begin
+      Status := Check_Trial (P);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Check_Coeffs (Coeffs);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      if Output'Length < Coeffs'Length - 1 then
+         Status := Fail (Invalid_Input, "out", Out_Text);
+         return;
+      end if;
+      Reduced := Reduce (Coeffs, P);
+      if All_Zero (Reduced, P) then
+         Status := Fail (No_Value, "", "every residue is a root");
+         return;
+      end if;
+      for T in 0 .. P - 1 loop
+         if Evaluate (Reduced, T, P).Value = 0 then
+            if Count >= Output'Length then
+               Status := Fail (Invalid_Input, "out", "too short");
+               return;
+            end if;
+            Output (Output'First + Count) := T;
+            Count := Count + 1;
+         end if;
+      end loop;
+      Status := (Ok, 0, 0, Count, "", "");
+   end Roots_Mod_P;
+
+   function Bad_Prec return Result
+   is (Arith.Bad ("prec", "must be at least 1 with p^prec <= 2^62"));
+
+   --  Newton lift of the simple root A0 modulo M = p^prec.
+   function Lift
+     (P : U64; C : Reduced_Array; A0 : U64; Prec : U32; M : U64) return Result
+   is
+      Start  : constant Pair := Evaluate (C, A0, P);
+      Root   : U64 := A0;
+      Digits_Done : U32 := 1;
+   begin
+      if Start.Value /= 0 or else Start.Derivative = 0 then
+         return (No_Value, 0, 33, (others => <>), "",
+                 "a0 must be a simple root modulo p");
+      end if;
+      while Digits_Done < Prec loop
+         declare
+            E   : constant Pair := Evaluate (C, Root, M);
+            Inv : constant U64 := Inv_Mod (E.Derivative, M);
+         begin
+            if Inv = 0 then
+               return (No_Value, 0, 29, (others => <>), "",
+                       "derivative is not invertible");
+            end if;
+            Root := (Root + M - Mulmod (E.Value, Inv, M)) mod M;
+            Digits_Done := (if Digits_Done > U32'Last / 2 then Prec
+                            else Digits_Done * 2);
+         end;
+      end loop;
+      return Normalize (P, 0, Root, Prec);
+   end Lift;
+
+   function Hensel_Lift
+     (P : U64; Coeffs : Coefficient_Array; A0 : U64; Prec : U32) return Result
+   is
+      M : U64;
+   begin
+      if not Is_Prime (P) then
+         return Arith.Bad ("p", "must be a prime");
+      elsif Coeffs'Length < 1 or else Coeffs'Length > Max_Coefficients then
+         return Arith.Bad ("coeffs", "must contain 1 to 33 coefficients");
+      elsif A0 >= P then
+         return Arith.Bad ("a0", "must be below p");
+      end if;
+      M := Modulus (P, Prec);
+      if Prec = 0 or else M = 0 then
+         return Bad_Prec;
+      end if;
+      return Lift (P, Reduce (Coeffs, M), A0, Prec, M);
+   end Hensel_Lift;
+
+   procedure Simple_Roots
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      Prec   : U32;
+      Output : in out Expansion.Padic_Array;
+      Status : out Count_Result)
+   is
+      Reduced : Reduced_Array;
+      Count   : Natural := 0;
+      M       : U64;
+   begin
+      Status := Check_Trial (P);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Check_Coeffs (Coeffs);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      M := Modulus (P, Prec);
+      if Prec = 0 or else M = 0 then
+         Status := Fail (Invalid_Input, "prec",
+                         "must be at least 1 with p^prec <= 2^62");
+         return;
+      end if;
+      if Output'Length < Coeffs'Length - 1 then
+         Status := Fail (Invalid_Input, "out", Out_Text);
+         return;
+      end if;
+      Reduced := Reduce (Coeffs, M);
+      if All_Zero (Reduced, P) then
+         Status := Fail (No_Value, "", "every residue is a root");
+         return;
+      end if;
+      for T in 0 .. P - 1 loop
+         declare
+            E : constant Pair := Evaluate (Reduced, T, P);
+         begin
+            if E.Value = 0 and then E.Derivative /= 0 then
+               if Count >= Output'Length then
+                  Status := Fail (Invalid_Input, "out", "too short");
+                  return;
+               end if;
+               declare
+                  L : constant Result := Lift (P, Reduced, T, Prec, M);
+               begin
+                  if L.Kind /= Ok then
+                     Status := Fail (L.Kind, L.Name, L.Reason);
+                     return;
+                  end if;
+                  Output (Output'First + Count) := L.Value;
+               end;
+               Count := Count + 1;
+            end if;
+         end;
+      end loop;
+      Status := (Ok, 0, 0, Count, "", "");
+   end Simple_Roots;
+end Ricemath_Padic.Hensel;

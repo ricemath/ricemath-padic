@@ -1,0 +1,48 @@
+with Interfaces;
+with Ricemath_Padic.Arith;
+with Ricemath_Padic.Expansion;
+--  Roots of integer polynomials modulo p and Hensel lifting (src/hensel.rs).
+--  Exact integer arithmetic only; no float operations.
+
+package Ricemath_Padic.Hensel
+  with SPARK_Mode => Off
+is
+   --  SPARK_Mode is Off: the wide integer loops are not proved in time.
+   subtype Result is Arith.Result;
+   subtype Count_Result is Expansion.Count_Result;
+   type Coefficient_Array is array (Natural range <>) of Interfaces.Integer_64;
+   type Root_Array is array (Natural range <>) of Interfaces.Unsigned_64;
+   Max_Trial_Prime : constant := 2**20;
+   Max_Coefficients : constant := 33;
+
+   procedure Roots_Mod_P
+     (P      : Interfaces.Unsigned_64;
+      Coeffs : Coefficient_Array;
+      Output : in out Root_Array;
+      Status : out Count_Result);
+   --  f(x)=sum c_i x^i, constant term first. Every t in 0..p-1 with
+   --  f(t)=0 mod p, ascending, by Horner trial; Status.Count is the count.
+   --  Errors in order: Invalid_Input p (not prime or above 2^20), coeffs
+   --  (not 1 to 33 values), out (shorter than degree); No_Value when every
+   --  coefficient is 0 mod p.
+
+   function Hensel_Lift
+     (P      : Interfaces.Unsigned_64;
+      Coeffs : Coefficient_Array;
+      A0     : Interfaces.Unsigned_64;
+      Prec   : Interfaces.Unsigned_32) return Result;
+   --  Newton t <- t - f(t)/f'(t) mod p^prec from t=a0; result is
+   --  p^0 * (t mod p^prec) + O(p^prec), normalized (units: absolute digits).
+   --  Errors in order: Invalid_Input p (not prime), coeffs, a0 (a0>=p), prec
+   --  (zero or p^prec>2^62); No_Value when a0 is not a simple root mod p.
+
+   procedure Simple_Roots
+     (P      : Interfaces.Unsigned_64;
+      Coeffs : Coefficient_Array;
+      Prec   : Interfaces.Unsigned_32;
+      Output : in out Expansion.Padic_Array;
+      Status : out Count_Result);
+   --  The lifts of every root t mod p with f'(t) /= 0 mod p, ascending by t.
+   --  Errors in order: Invalid_Input p (prime, <=2^20), coeffs, prec, out;
+   --  No_Value when every coefficient is 0 mod p.
+end Ricemath_Padic.Hensel;
