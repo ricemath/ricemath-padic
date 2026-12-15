@@ -302,21 +302,20 @@ package body Padic_Suite is
                return (False, F); end; end; end if;
    end Run_Expansion;
    function Mahler_Table return Fixture_Reader.Table is
-      use Ada.Strings.Unbounded;
-      Tab : constant Fixture_Reader.Table := Fixture_Reader.Read ("tests/data/mahler.tsv");
-      Text : Unbounded_String := To_Unbounded_String
-        ("function" & ASCII.HT & "case" & ASCII.HT & "p" & ASCII.HT & "args"
-         & ASCII.HT & "error" & ASCII.HT & "o" & ASCII.HT & "x" & ASCII.LF);
+      Tab : Fixture_Reader.Table := Fixture_Reader.Read ("tests/data/mahler.tsv");
    begin
+      Tab.Columns := Replay.Fields ("function;case;p;args;error;o;x");
       for Row of Tab.Rows loop
          declare
-            A : constant Vector := Replay.Fields (Row (4)); Args : constant String := Trim (A.Length'Image)
-              & (if A.Is_Empty then "" else ";" & Row (4)) & ";" & Row (3);
+            Args : constant String := Trim (Replay.Fields (Row (4)).Length'Image)
+              & (if Row (4) = "-" then "" else ";" & Row (4)) & ";" & Row (3);
          begin
-            Append (Text, Row (0) & ASCII.HT & Row (1) & ASCII.HT & Row (2)
-                    & ASCII.HT & Args & ASCII.HT & Row (5) & ASCII.HT & Row (6)
-                    & ASCII.HT & "-" & ASCII.LF); end; end loop;
-      return Fixture_Reader.Parse (To_String (Text), "mahler replay");
+            Row.Replace_Element (3, Args);
+            Row.Delete (4);
+            Row.Append ("-");
+         end;
+      end loop;
+      return Tab;
    end Mahler_Table;
    --  Given every fixture, when replayed in both modes, then exact values and errors agree.
    procedure Replay_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
