@@ -1,16 +1,35 @@
-package body Ricemath_Padic.Valuation with SPARK_Mode => On is
+package body Ricemath_Padic.Valuation
+  with SPARK_Mode => On
+is
    use type Integer_128;
    subtype U64 is Interfaces.Unsigned_64;
+
+   function Count (P : U64; N : Integer_128) return Integer_128;
+   function Legendre (P, N : U64) return Integer_128;
+   function Magnitude (N : Integer_128) return Unsigned_128;
 
    function Bad (E : Error) return Result
    is (E.Kind, E.Name_Length, E.Reason_Length, 0, E.Name, E.Reason);
 
-   function Magnitude (N : Integer_128) return Unsigned_128
-   is (if N < 0 then Unsigned_128 (-(N + 1)) + 1 else Unsigned_128 (N));
+   function Binomial_Valuation (P, N, K : U64) return Result is
+   begin
+      if not Convert.Is_Prime (P) then
+         return Bad (Invalid ("p", "must be a prime"));
+      elsif K > N then
+         return Bad (No_Value_Error ("C(n, k) = 0 for k > n"));
+      end if;
+      return
+        (Ok,
+         0,
+         0,
+         Legendre (P, N) - Legendre (P, K) - Legendre (P, N - K),
+         "",
+         "");
+   end Binomial_Valuation;
 
    function Count (P : U64; N : Integer_128) return Integer_128 is
       Rest : Unsigned_128 := Magnitude (N);
-      V : Integer_128 := 0;
+      V    : Integer_128 := 0;
    begin
       while Rest mod Unsigned_128 (P) = 0 loop
          Rest := Rest / Unsigned_128 (P);
@@ -19,34 +38,13 @@ package body Ricemath_Padic.Valuation with SPARK_Mode => On is
       return V;
    end Count;
 
-   function Valuation (P : U64; N : Integer_128) return Result is
+   function Factorial_Valuation (P, N : U64) return Result is
    begin
       if not Convert.Is_Prime (P) then
          return Bad (Invalid ("p", "must be a prime"));
-      elsif N = 0 then
-         return Bad (No_Value_Error ("the valuation of 0 is infinite"));
       end if;
-      return (Ok, 0, 0, Count (P, N), "", "");
-   end Valuation;
-
-   function Rational_Valuation
-     (P : U64; Num, Den : Integer_128) return Result
-   is
-   begin
-      if not Convert.Is_Prime (P) then
-         return Bad (Invalid ("p", "must be a prime"));
-      elsif Den = 0 then
-         return Bad (Invalid ("den", "must not be 0"));
-      end if;
-      declare
-         V : constant Result := Valuation (P, Num);
-      begin
-         if V.Kind /= Ok then
-            return V;
-         end if;
-         return (Ok, 0, 0, V.Value - Count (P, Den), "", "");
-      end;
-   end Rational_Valuation;
+      return (Ok, 0, 0, Legendre (P, N), "", "");
+   end Factorial_Valuation;
 
    function Legendre (P, N : U64) return Integer_128 is
       Total : Integer_128 := 0;
@@ -60,27 +58,10 @@ package body Ricemath_Padic.Valuation with SPARK_Mode => On is
       return Total;
    end Legendre;
 
-   function Factorial_Valuation (P, N : U64) return Result is
-   begin
-      if not Convert.Is_Prime (P) then
-         return Bad (Invalid ("p", "must be a prime"));
-      end if;
-      return (Ok, 0, 0, Legendre (P, N), "", "");
-   end Factorial_Valuation;
+   function Magnitude (N : Integer_128) return Unsigned_128
+   is (if N < 0 then Unsigned_128 (-(N + 1)) + 1 else Unsigned_128 (N));
 
-   function Binomial_Valuation (P, N, K : U64) return Result is
-   begin
-      if not Convert.Is_Prime (P) then
-         return Bad (Invalid ("p", "must be a prime"));
-      elsif K > N then
-         return Bad (No_Value_Error ("C(n, k) = 0 for k > n"));
-      end if;
-      return (Ok, 0, 0, Legendre (P, N) - Legendre (P, K)
-              - Legendre (P, N - K), "", "");
-   end Binomial_Valuation;
-
-   function Padic_Abs
-     (P : U64; Num, Den : Integer_128) return Fraction_Result
+   function Padic_Abs (P : U64; Num, Den : Integer_128) return Fraction_Result
    is
       function Fail (E : Error) return Fraction_Result
       is (E.Kind, E.Name_Length, E.Reason_Length, 0, 0, E.Name, E.Reason);
@@ -102,8 +83,42 @@ package body Ricemath_Padic.Valuation with SPARK_Mode => On is
             end if;
             Power := Power * Unsigned_128 (P);
          end loop;
-         return (Ok, 0, 0, (if V.Value >= 0 then 1 else Power),
-                 (if V.Value >= 0 then Power else 1), "", "");
+         return
+           (Ok,
+            0,
+            0,
+            (if V.Value >= 0 then 1 else Power),
+            (if V.Value >= 0 then Power else 1),
+            "",
+            "");
       end;
    end Padic_Abs;
+   function Rational_Valuation (P : U64; Num, Den : Integer_128) return Result
+   is
+   begin
+      if not Convert.Is_Prime (P) then
+         return Bad (Invalid ("p", "must be a prime"));
+      elsif Den = 0 then
+         return Bad (Invalid ("den", "must not be 0"));
+      end if;
+      declare
+         V : constant Result := Valuation (P, Num);
+      begin
+         if V.Kind /= Ok then
+            return V;
+         end if;
+         return (Ok, 0, 0, V.Value - Count (P, Den), "", "");
+      end;
+   end Rational_Valuation;
+
+   function Valuation (P : U64; N : Integer_128) return Result is
+   begin
+      if not Convert.Is_Prime (P) then
+         return Bad (Invalid ("p", "must be a prime"));
+      elsif N = 0 then
+         return Bad (No_Value_Error ("the valuation of 0 is infinite"));
+      end if;
+      return (Ok, 0, 0, Count (P, N), "", "");
+   end Valuation;
+
 end Ricemath_Padic.Valuation;
