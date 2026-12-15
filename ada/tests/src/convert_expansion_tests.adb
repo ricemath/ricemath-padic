@@ -13,6 +13,7 @@ package body Convert_Expansion_Tests is
    use Ricemath_Padic.Expansion;
    use type Interfaces.Unsigned_64;
    use type Interfaces.Integer_32;
+   subtype Int is Ricemath_Padic.Convert.Integer_128;
    subtype U64 is Interfaces.Unsigned_64;
    subtype U32 is Interfaces.Unsigned_32;
    subtype I32 is Interfaces.Integer_32;
@@ -42,10 +43,10 @@ package body Convert_Expansion_Tests is
       use Ada.Strings.Unbounded;
    begin
       if Name = "from_integer" then
-         return Outcome_Of (From_Integer (P, Ricemath_Padic.Convert.Integer_128'Value (Args (0)), U32'Value (Args (1))));
+         return Outcome_Of (From_Integer (P, Int'Value (Args (0)), U32'Value (Args (1))));
       elsif Name = "from_rational" then
-         return Outcome_Of (From_Rational (P, Ricemath_Padic.Convert.Integer_128'Value (Args (0)),
-                            Ricemath_Padic.Convert.Integer_128'Value (Args (1)), U32'Value (Args (2))));
+         return Outcome_Of (From_Rational (P, Int'Value (Args (0)),
+                            Int'Value (Args (1)), U32'Value (Args (2))));
       elsif Name = "from_digits" then
          declare
             D : Digit_Array (1 .. Natural (Args.Length) - 1);
@@ -55,9 +56,7 @@ package body Convert_Expansion_Tests is
             return Outcome_Of (From_Digits (P, I32'Value (Args (0)), D)); end;
       elsif Name = "digits" then
          declare
-            D : Digit_Array (1 .. Natural'Value (Args (1)));
-            R : Count_Result;
-            F : Vector;
+            D : Digit_Array (1 .. Natural'Value (Args (1))); R : Count_Result; F : Vector;
          begin
             Digits_Of (Parse (P, Args (0)), D, R);
             if R.Kind /= Ok then
@@ -74,10 +73,8 @@ package body Convert_Expansion_Tests is
             return (False, Replay.Fields (Trim (R.Num'Image) & ";" & Trim (R.Den'Image))); end;
       else
          declare
-            N : constant Natural := Natural'Value (Args (0));
-            A : Padic_Array (1 .. N);
-            B : Padic_Array (1 .. Natural'Value (Args (N + 1)));
-            F : Vector;
+            N : constant Natural := Natural'Value (Args (0)); A : Padic_Array (1 .. N);
+            B : Padic_Array (1 .. Natural'Value (Args (N + 1))); F : Vector;
          begin
             for K in A'Range loop
                A (K) := Parse (P, Args (K)); end loop;
@@ -103,8 +100,7 @@ package body Convert_Expansion_Tests is
    begin
       for Row of Tab.Rows loop
          declare
-            A : constant Vector := Replay.Fields (Row (4));
-            Args : constant String := Trim (A.Length'Image)
+            A : constant Vector := Replay.Fields (Row (4)); Args : constant String := Trim (A.Length'Image)
               & (if A.Is_Empty then "" else ";" & Row (4)) & ";" & Row (3);
          begin
             Append (Text, Row (0) & ASCII.HT & Row (1) & ASCII.HT & Row (2)
@@ -116,8 +112,7 @@ package body Convert_Expansion_Tests is
    procedure Replay_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Tab : constant Fixture_Reader.Table := Fixture_Reader.Read ("tests/fixtures/exact.tsv");
-      Mahler : constant Fixture_Reader.Table := Mahler_Table;
-      Names : constant Vector := Replay.Fields
+      Mahler : constant Fixture_Reader.Table := Mahler_Table; Names : constant Vector := Replay.Fields
         ("from_integer;from_rational;digits;from_digits;to_rational;mahler_coefficients;mahler_values");
       Rows : constant array (0 .. 6) of Natural := [286, 281, 121, 107, 128, 0, 0];
    begin
@@ -131,18 +126,14 @@ package body Convert_Expansion_Tests is
                Assert (Rows (K) = 0 or else R.Rows = Rows (K), "fixture counts"); end; end loop;
       end loop;
    end Replay_All;
-   function Gcd (A, B : Ricemath_Padic.Convert.Integer_128)
-     return Ricemath_Padic.Convert.Integer_128 is
-      X : Ricemath_Padic.Convert.Integer_128 := abs A;
-      Y : Ricemath_Padic.Convert.Integer_128 := B;
-      Z : Ricemath_Padic.Convert.Integer_128;
+   function Gcd (A, B : Int) return Int is
+      X : Int := abs A; Y : Int := B; Z : Int;
    begin
       while Y /= 0 loop
          Z := X rem Y; X := Y; Y := Z; end loop;
       return X;
    end Gcd;
    procedure Fractions is
-      subtype Int is Ricemath_Padic.Convert.Integer_128;
       Primes : constant array (1 .. 3) of U64 := [3, 7, 101];
    begin
       for P of Primes loop
@@ -162,7 +153,6 @@ package body Convert_Expansion_Tests is
          end loop; end loop;
    end Fractions;
    procedure Relations is
-      subtype Int is Ricemath_Padic.Convert.Integer_128;
       Primes : constant array (1 .. 5) of U64 := [2, 3, 5, 7, 101];
       Dens : constant array (1 .. 5) of Int := [1, 3, -4, 9, 10];
    begin
@@ -194,12 +184,11 @@ package body Convert_Expansion_Tests is
       for P of Primes loop
          for N of Sizes loop
             declare
-               A, B, C : Padic_Array (3 .. N + 2);
-               R : Count_Result;
+               A, B, C : Padic_Array (3 .. N + 2); R : Count_Result;
             begin
                for J in 0 .. N - 1 loop
                   A (J + 3) := Value (From_Integer
-                    (P, Ricemath_Padic.Convert.Integer_128 (7 * J * J + J - 11), 8));
+                    (P, Int (7 * J * J + J - 11), 8));
                end loop;
                Mahler_Coefficients (A, B, R); Assert (R.Kind = Ok, "coefficients");
                if N > 3 then
@@ -215,10 +204,7 @@ package body Convert_Expansion_Tests is
       end loop;
    end Mahler_Identities;
    procedure Basis_And_Linearity is
-      subtype Int is Ricemath_Padic.Convert.Integer_128;
-      A, B, C, AA, BB, CC : Padic_Array (0 .. 15);
-      R : Count_Result;
-      V : Int;
+      A, B, C, AA, BB, CC : Padic_Array (0 .. 15); R : Count_Result; V : Int;
    begin
       for M in 0 .. 11 loop
          for J in A'Range loop
@@ -252,9 +238,8 @@ package body Convert_Expansion_Tests is
       for P of Primes loop
          for N in 1 .. 30 loop
             declare
-               X : constant Padic := Value (From_Integer (P, Ricemath_Padic.Convert.Integer_128 (N), 6));
-               D : Digit_Array (3 .. 64) := [others => U64'Last];
-               R : Count_Result;
+               X : constant Padic := Value (From_Integer (P, Int (N), 6));
+               D : Digit_Array (3 .. 64) := [others => U64'Last]; R : Count_Result;
             begin
                Digits_Of (X, D, R);
                Assert (R.Kind = Ok and then R.Count = 6, "digit count");
