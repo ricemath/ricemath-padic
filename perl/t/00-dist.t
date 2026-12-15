@@ -79,6 +79,27 @@ if ( -d File::Spec->catdir( $source, 'fixtures' ) ) {
     }
 }
 
+my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+if ( -f $workflow ) {
+    my $yaml = slurp($workflow);
+    like( $yaml, qr{workflow_dispatch}msx,   'cpan.yml triggers on workflow_dispatch' );
+    like( $yaml, qr{'v[*]'}msx,              'cpan.yml triggers on v* tags' );
+    like( $yaml, qr{'perl-v[*]'}msx,         'cpan.yml triggers on perl-v* tags' );
+    like( $yaml, qr{environment:\s*cpan}msx, 'cpan.yml publishes in environment cpan' );
+    like( $yaml, qr{cpan-upload}msx,         'cpan.yml runs cpan-upload' );
+    like(
+        $yaml,
+        qr{github[.]event_name\s*==\s*'push'}msx,
+        'cpan.yml gates publish on a push event'
+    );
+    like( $yaml, qr{refs/tags/perl-v}msx, 'cpan.yml gates publish on a perl-v tag' );
+    like(
+        $yaml,
+        qr{fastapi[.]metacpan[.]org/v1/release}msx,
+        'cpan.yml checks MetaCPAN for an existing release'
+    );
+}
+
 done_testing;
 
 1;
