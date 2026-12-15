@@ -191,18 +191,21 @@ package body Expansion_Tests is
    end Mahler_Identities;
    procedure Basis_And_Linearity is
       A, B, C, AA, BB, CC : Padic_Array (0 .. 15); R : Count_Result; V : Integer_128;
+      Primes : constant array (1 .. 2) of U64 := [2, 7];
    begin
+      for P of Primes loop
       for M in 0 .. 11 loop
          for J in A'Range loop
             V := 1;
             for I in 0 .. M - 1 loop V := V * Integer_128 (J - I) / Integer_128 (I + 1); end loop;
-            A (J) := Value_Of (From_Integer (7, V, 9));
+            A (J) := Value_Of (From_Integer (P, V, 9));
          end loop;
          Mahler_Coefficients (A, AA, R); Assert (R.Kind = Ok, "binomial transform");
          for K in AA'Range loop
             Assert ((AA (K).Unit /= 0) = (K = M), "binomial basis");
             Assert (K /= M or else (AA (K).Valuation = 0 and then AA (K).Unit = 1), "basis unit");
          end loop;
+      end loop;
       end loop;
       for J in A'Range loop
          A (J) := Value_Of (From_Integer (5, Integer_128 (J * J) - 3, 9));
