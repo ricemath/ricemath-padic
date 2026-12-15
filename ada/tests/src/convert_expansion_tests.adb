@@ -22,14 +22,17 @@ package body Convert_Expansion_Tests is
    is (Trim (X.Valuation'Image) & ":" & Trim (X.Unit'Image) & ":"
        & Trim (X.Precision'Image));
    function Parse (P : U64; S : String) return Padic is
-      A : constant Vector := Fixture_Reader.Split (S, ':');
+      Parts : constant Vector := Fixture_Reader.Split (S, '@');
+      A : constant Vector := Fixture_Reader.Split (Parts (0), ':');
    begin
-      return (P, I32'Value (A (0)), U64'Value (A (1)), U32'Value (A (2)));
+      return (Prime => (if Natural (Parts.Length) = 1 then P else U64'Value (Parts (1))),
+              Valuation =>
+              I32'Value (A (0)), Unit => U64'Value (A (1)), Precision => U32'Value (A (2)));
    end Parse;
-   function Outcome_Of (R : Result) return Replay.Outcome
+   function Outcome_Of (R : Ricemath_Padic.Convert.Result) return Replay.Outcome
    is (if R.Kind = Ok then (False, Replay.Fields (Show (R.Value)))
        else (True, R.Kind, Ada.Strings.Unbounded.To_Unbounded_String (R.Name)));
-   function Value (R : Result) return Padic is
+   function Value (R : Ricemath_Padic.Convert.Result) return Padic is
    begin
       Assert (R.Kind = Ok, R.Reason);
       return R.Value;
@@ -104,10 +107,31 @@ package body Convert_Expansion_Tests is
          end;
       end if;
    end Run;
+   function Mahler_Table return Fixture_Reader.Table is
+      use Ada.Strings.Unbounded;
+      Tab : constant Fixture_Reader.Table := Fixture_Reader.Read ("tests/data/mahler.tsv");
+      Text : Unbounded_String := To_Unbounded_String
+        ("function" & ASCII.HT & "case" & ASCII.HT & "p" & ASCII.HT & "args"
+         & ASCII.HT & "error" & ASCII.HT & "o" & ASCII.HT & "x" & ASCII.LF);
+   begin
+      for Row of Tab.Rows loop
+         declare
+            A : constant Vector := Replay.Fields (Row (4));
+            Args : constant String := Trim (A.Length'Image)
+              & (if A.Is_Empty then "" else ";" & Row (4)) & ";" & Row (3);
+         begin
+            Append (Text, Row (0) & ASCII.HT & Row (1) & ASCII.HT & Row (2)
+                    & ASCII.HT & Args & ASCII.HT & Row (5) & ASCII.HT & Row (6)
+                    & ASCII.HT & "-" & ASCII.LF);
+         end;
+      end loop;
+      return Fixture_Reader.Parse (To_String (Text), "mahler replay");
+   end Mahler_Table;
    --  Given every fixture, when replayed in both modes, then exact values and errors agree.
    procedure Replay_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Tab : constant Fixture_Reader.Table := Fixture_Reader.Read ("tests/fixtures/exact.tsv");
+      Mahler : constant Fixture_Reader.Table := Mahler_Table;
       Names : constant Vector := Replay.Fields
         ("from_integer;from_rational;digits;from_digits;to_rational;mahler_coefficients;mahler_values");
       Rows : constant array (0 .. 6) of Natural := [286, 281, 121, 107, 128, 0, 0];
@@ -115,7 +139,7 @@ package body Convert_Expansion_Tests is
       for Mode in 1 .. 2 loop
          for K in 0 .. 6 loop
             declare
-               R : constant Replay.Report := Replay.Run (Tab, Names (K), Run'Access);
+               R : constant Replay.Report := Replay.Run ((if K < 5 then Tab else Mahler), Names (K), Run'Access);
             begin
                Assert (R.Failures.Is_Empty, Names (K) & Mode'Image &
                        (if R.Failures.Is_Empty then "" else R.Failures (0)));
