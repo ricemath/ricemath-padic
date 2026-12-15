@@ -74,7 +74,7 @@ package body Arith_Tests is
    function Run_Op (Op : String; P : U64; Args : Vector) return Replay.Outcome is
       A : constant Padic := Parse (P, Args (0));
       B : constant Padic :=
-        (if Args.Length > 1 and then Op /= "pow" then Parse (P, Args (1)) else A);
+        (if Natural (Args.Length) > 1 and then Op /= "pow" then Parse (P, Args (1)) else A);
       Fields : Vector;
    begin
       if Op = "neg" then
