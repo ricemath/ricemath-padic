@@ -8,7 +8,7 @@ is
    subtype I64 is Interfaces.Integer_64;
    subtype U32 is Interfaces.Unsigned_32;
 
-   Bound_Text : constant String :=
+   Bound_Text   : constant String :=
      "the valuation is outside +-MAX_VALUATION";
    Modulus_Text : constant String := "precision exceeds the modulus bound";
 
@@ -75,9 +75,9 @@ is
          return Normalized (A.Prime, Absolute_Min, 0, 0);
       end if;
       declare
-         R   : constant U32 := U32 (Absolute_Min - W);
-         M   : constant U64 := Prime_Power (A.Prime, R);
-         Sum : U64 := 0;
+         R        : constant U32 := U32 (Absolute_Min - W);
+         M        : constant U64 := Prime_Power (A.Prime, R);
+         Sum      : U64 := 0;
          Operands : constant array (1 .. 2) of Padic := [A, B];
       begin
          if M = 0 then
@@ -90,8 +90,7 @@ is
                    (Sum,
                     Mul_Mod
                       (T.Unit,
-                       Pow_Mod
-                         (A.Prime, U64 (I64 (T.Valuation) - W), M),
+                       Pow_Mod (A.Prime, U64 (I64 (T.Valuation) - W), M),
                        M),
                     M);
             end if;
@@ -104,7 +103,11 @@ is
    is ((A + B) mod M);
 
    function Bad_Prime return Result
-   is (Invalid_Input, 1, 29, (others => <>), "b",
+   is (Invalid_Input,
+       1,
+       29,
+       (others => <>),
+       "b",
        "must have the same prime as a");
 
    function Div (A, B : Padic) return Result
@@ -256,12 +259,12 @@ is
    end Prime_Power;
 
    function Product (A, B : Padic; Quotient : Boolean) return Result is
-      BV : constant I64 :=
+      BV    : constant I64 :=
         (if Quotient then -I64 (B.Valuation) else I64 (B.Valuation));
-      V  : constant I64 := I64 (A.Valuation) + BV;
-      R  : constant U32 := U32'Min (A.Precision, B.Precision);
-      M  : U64;
-      Unit : U64;
+      V     : constant I64 := I64 (A.Valuation) + BV;
+      R     : constant U32 := U32'Min (A.Precision, B.Precision);
+      M     : U64;
+      Unit  : U64;
       Found : Boolean;
    begin
       if A.Prime /= B.Prime then
@@ -317,8 +320,7 @@ is
             return Fail ("unit has no inverse");
          end if;
       end if;
-      return Normalized
-        (X.Prime, V, Pow_Mod (Unit, Exponent, M), X.Precision);
+      return Normalized (X.Prime, V, Pow_Mod (Unit, Exponent, M), X.Precision);
    end Unit_Power;
 
 end Ricemath_Padic.Arith;
