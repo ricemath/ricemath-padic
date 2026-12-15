@@ -151,7 +151,6 @@ package body Convert_Expansion_Tests is
    end Replay_All;
    function Gcd (A, B : Ricemath_Padic.Convert.Integer_128)
      return Ricemath_Padic.Convert.Integer_128 is
-      use type Ricemath_Padic.Convert.Integer_128;
       X : Ricemath_Padic.Convert.Integer_128 := abs A;
       Y : Ricemath_Padic.Convert.Integer_128 := B;
       Z : Ricemath_Padic.Convert.Integer_128;
@@ -162,7 +161,6 @@ package body Convert_Expansion_Tests is
       return X;
    end Gcd;
    procedure Fractions is
-      use type Ricemath_Padic.Convert.Integer_128;
       subtype Int is Ricemath_Padic.Convert.Integer_128;
       Primes : constant array (1 .. 3) of U64 := [3, 7, 101];
    begin
@@ -188,7 +186,6 @@ package body Convert_Expansion_Tests is
       end loop;
    end Fractions;
    procedure Relations is
-      use type Ricemath_Padic.Convert.Integer_128;
       subtype Int is Ricemath_Padic.Convert.Integer_128;
       Primes : constant array (1 .. 5) of U64 := [2, 3, 5, 7, 101];
       Dens : constant array (1 .. 5) of Int := [1, 3, -4, 9, 10];
@@ -241,12 +238,41 @@ package body Convert_Expansion_Tests is
          end loop;
       end loop;
    end Mahler_Identities;
+   procedure Basis_And_Linearity is
+      subtype Int is Ricemath_Padic.Convert.Integer_128;
+      A, B, C, AA, BB, CC : Padic_Array (0 .. 15);
+      R : Count_Result;
+      V : Int;
+   begin
+      for M in 0 .. 11 loop
+         for J in A'Range loop
+            V := 1;
+            for I in 0 .. M - 1 loop V := V * Int (Integer (J) - I) / Int (I + 1); end loop;
+            A (J) := Value (From_Integer (7, V, 9));
+         end loop;
+         Mahler_Coefficients (A, AA, R); Assert (R.Kind = Ok, "binomial transform");
+         for K in AA'Range loop
+            Assert ((AA (K).Unit /= 0) = (K = M), "binomial basis");
+            Assert (K /= M or else (AA (K).Valuation = 0 and then AA (K).Unit = 1), "basis unit");
+         end loop;
+      end loop;
+      for J in A'Range loop
+         A (J) := Value (From_Integer (5, Int (J * J) - 3, 9));
+         B (J) := Value (From_Integer (5, Int (5 * J + 2), 9));
+         C (J) := Value (Ricemath_Padic.Arith.Add (A (J), B (J)));
+      end loop;
+      Mahler_Coefficients (A, AA, R); Mahler_Coefficients (B, BB, R);
+      Mahler_Coefficients (C, CC, R);
+      for K in AA'Range loop
+         Assert (Value (Ricemath_Padic.Arith.Add (AA (K), BB (K))) = CC (K), "linearity");
+      end loop;
+   end Basis_And_Linearity;
    --  Given small fractions and digits, when converted back, then identities hold.
    procedure Identities (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Primes : constant array (1 .. 4) of U64 := [2, 3, 7, 101];
    begin
-      Fractions; Relations; Mahler_Identities;
+      Fractions; Relations; Mahler_Identities; Basis_And_Linearity;
       for P of Primes loop
          for N in 1 .. 30 loop
             declare
