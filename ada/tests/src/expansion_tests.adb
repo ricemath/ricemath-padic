@@ -79,8 +79,7 @@ package body Expansion_Tests is
          begin
             Row.Replace_Element (3, Args);
             Row.Delete (4);
-            Row.Append ("-");
-         end;
+            Row.Append ("-"); end;
       end loop;
       return Tab;
    end Mahler_Table;
@@ -100,8 +99,7 @@ package body Expansion_Tests is
             declare
                R : constant Replay.Report := Replay.Run ((if K < 5 then Tab else Mahler), Names (K), Run_Expansion'Access);
             begin
-               Assert (R.Failures.Is_Empty, Names (K) & Mode'Image &
-                       (if R.Failures.Is_Empty then "" else R.Failures (0)));
+               Assert (R.Failures.Is_Empty, Names (K) & Mode'Image & (if R.Failures.Is_Empty then "" else R.Failures (0)));
                if K < 5 then
                   Assert (R.Rows = Rows (K), "fixture counts");
                   Assert (R.Error_Rows = Errors (K), "error fixture counts");
@@ -110,8 +108,7 @@ package body Expansion_Tests is
                   end if;
                else
                   Assert (R.Rows >= 100, "Mahler fixture coverage");
-               end if;
-            end;
+               end if; end;
          end loop;
       end loop;
    end Replay_All;
@@ -130,14 +127,12 @@ package body Expansion_Tests is
             for B in Integer_128 range 1 .. 50 loop
                if Gcd (A, B) = 1 and then B rem Integer_128 (P) /= 0 then
                   declare
-                     X : constant Padic := Value_Of (From_Rational
-                       (P, A, B, (if P = 101 then 4 else 10)));
+                     X : constant Padic := Value_Of (From_Rational (P, A, B, (if P = 101 then 4 else 10)));
                      R : constant Rational_Result := To_Rational (X);
                   begin
                      Assert (R.Kind = Ok and then R.Num = A and then R.Den = B, "reduced fraction roundtrip");
                      if X.Unit /= 0 then
-                        Assert (Value_Of (From_Rational (P, R.Num, R.Den, X.Precision)) = X,
-                                "reconstruction roundtrip"); end if; end; end if; end loop;
+                        Assert (Value_Of (From_Rational (P, R.Num, R.Den, X.Precision)) = X, "reconstruction roundtrip"); end if; end; end if; end loop;
          end loop; end loop;
    end Fractions;
    procedure Relations is
@@ -156,10 +151,8 @@ package body Expansion_Tests is
                   else
                      while A rem Integer_128 (P) = 0 loop A := A / Integer_128 (P); V := V + 1; end loop;
                      while B rem Integer_128 (P) = 0 loop B := B / Integer_128 (P); V := V - 1; end loop;
-                     Assert (X.Valuation = V and then
-                             (A - B * Integer_128 (X.Unit)) rem Integer_128 (P)**6 = 0, "defining relation");
-                  end if;
-               end;
+                     Assert (X.Valuation = V and then (A - B * Integer_128 (X.Unit)) rem Integer_128 (P)**6 = 0, "defining relation");
+                  end if; end;
             end loop;
          end loop;
       end loop;
@@ -174,8 +167,7 @@ package body Expansion_Tests is
                A, B, C : Padic_Array (3 .. N + 2); R : Count_Result;
             begin
                for J in 0 .. N - 1 loop
-                  A (J + 3) := Value_Of (From_Integer
-                    (P, Integer_128 (7 * J * J + J - 11), 8));
+                  A (J + 3) := Value_Of (From_Integer (P, Integer_128 (7 * J * J + J - 11), 8));
                end loop;
                Mahler_Coefficients (A, B, R); Assert (R.Kind = Ok, "coefficients");
                if N > 3 then
@@ -184,8 +176,7 @@ package body Expansion_Tests is
                Mahler_Values (B, C, R); Assert (R.Kind = Ok, "values");
                for J in A'Range loop
                   Assert (Ricemath_Padic.Arith.Sub (A (J), C (J)).Value.Unit = 0, "Mahler roundtrip");
-               end loop;
-            end;
+               end loop; end;
          end loop;
       end loop;
    end Mahler_Identities;
@@ -228,8 +219,7 @@ package body Expansion_Tests is
          D : Digit_Array (Natural'Last .. Natural'Last); R : Count_Result;
       begin
          Digits_Of ((2, 0, 1, 1), D, R);
-         Assert (R.Kind = Ok and then D (Natural'Last) = 1, "last index buffer");
-      end;
+         Assert (R.Kind = Ok and then D (Natural'Last) = 1, "last index buffer"); end;
       for P of Primes loop
          for N in 1 .. 30 loop
             declare
@@ -239,8 +229,7 @@ package body Expansion_Tests is
                Digits_Of (X, D, R);
                Assert (R.Kind = Ok and then R.Count = 6, "digit count");
                Assert (Value_Of (From_Digits (P, X.Valuation, D (3 .. 8))) = X, "digits roundtrip");
-               Assert (D (9) = U64'Last, "tail unchanged");
-            end;
+               Assert (D (9) = U64'Last, "tail unchanged"); end;
          end loop;
       end loop;
       Assert (From_Rational (4, 1, 0, 0).Name = "p", "prime first");
@@ -283,8 +272,7 @@ package body Expansion_Tests is
             declare
                X : constant Padic := Value_Of (From_Integer (P, N, Prec));
             begin
-               Assert (Integer_128 (P)**Natural (X.Valuation) * Integer_128 (X.Unit) = N, "integer defining relation");
-            end;
+               Assert (Integer_128 (P)**Natural (X.Valuation) * Integer_128 (X.Unit) = N, "integer defining relation"); end;
          end loop;
       end loop;
    end Test_Integer_Relations;
@@ -311,8 +299,7 @@ package body Expansion_Tests is
       declare
          R : constant Rational_Result := To_Rational ((3, 4, 0, 0));
       begin
-         Assert (R.Kind = Ok and then R.Num = 0 and then R.Den = 1, "zero fraction");
-      end;
+         Assert (R.Kind = Ok and then R.Num = 0 and then R.Den = 1, "zero fraction"); end;
    end Test_Digit_Bounds;
    --  Given a polynomial of degree d, when differenced, then a_k=0 for k>d.
    procedure Test_Degree_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is
