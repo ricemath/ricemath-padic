@@ -28,7 +28,6 @@ package body Doc_Tests is
    function Block (Text, Marker : String) return String is
       Pos    : Natural := Ada.Strings.Fixed.Index (Text, Marker);
       Result : Unbounded_String;
-      Skip   : Boolean := True;
    begin
       Assert (Pos > 0, "docs/ada.md has no line " & Marker);
       Pos := Pos + Marker'Length;
@@ -45,8 +44,6 @@ package body Doc_Tests is
             Pos := Stop + 1;
          end;
       end loop;
-      Skip := False;
-      Assert (not Skip, "unreachable");
       return To_String (Result);
    end Block;
 
@@ -94,7 +91,7 @@ package body Doc_Tests is
         [new String'("Add"), new String'("Sub"), new String'("Neg"),
          new String'("Mul"), new String'("Div"), new String'("Inverse"),
          new String'("Pow"), new String'("From_Integer"),
-         new String'("From_Rational"), new String'("Digits_Of"),
+         new String'("From_Rational"), new String'("Digits"),
          new String'("From_Digits"), new String'("To_Rational"),
          new String'("Mahler_Coefficients"), new String'("Mahler_Values"),
          new String'("Roots_Mod_P"), new String'("Hensel_Lift"),
