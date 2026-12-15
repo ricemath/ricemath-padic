@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ada.Strings.Fixed;
+with Arith_Tests;
 with Ada.Exceptions;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
@@ -221,6 +222,7 @@ package body Padic_Suite is
         new Case_Type;
    begin
       Result.Add_Test (Test);
+      Result.Add_Test (Arith_Tests.Suite);
       return Result;
    end Suite;
 
