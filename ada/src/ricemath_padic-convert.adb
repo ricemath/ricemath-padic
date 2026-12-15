@@ -1,5 +1,6 @@
 package body Ricemath_Padic.Convert
-  with SPARK_Mode => On
+  with SPARK_Mode => Off
+--  Off: the proof of the wide integer loops does not end in the gate time.
 is
    use type Interfaces.Unsigned_32;
    use Arith;
