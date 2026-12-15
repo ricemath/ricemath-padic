@@ -1,7 +1,8 @@
---  SPARK_Mode is Off: the wide integer loops are not proved in time.
 package body Ricemath_Padic.Arith
   with SPARK_Mode => Off
 is
+   --  SPARK_Mode is Off: the wide integer loops are not proved in time.
+
    use type Interfaces.Integer_64;
    use type Interfaces.Unsigned_32;
    subtype U64 is Interfaces.Unsigned_64;
