@@ -14,16 +14,18 @@ is
       Reason : String (1 .. Reason_Length);
    end record;
    --  Internal exact helpers shared by conversion and expansion.
-   function Mulmod (A, B, M : Interfaces.Unsigned_64)
-      return Interfaces.Unsigned_64;
-   function Powmod (B, E, M : Interfaces.Unsigned_64)
-      return Interfaces.Unsigned_64;
-   function Modulus (P : Interfaces.Unsigned_64; N : Interfaces.Unsigned_32)
+   function Mulmod
+     (A, B, M : Interfaces.Unsigned_64) return Interfaces.Unsigned_64;
+   function Powmod
+     (B, E, M : Interfaces.Unsigned_64) return Interfaces.Unsigned_64;
+   function Modulus
+     (P : Interfaces.Unsigned_64; N : Interfaces.Unsigned_32)
       return Interfaces.Unsigned_64;
    function Normalize
-     (P : Interfaces.Unsigned_64; Val : Interfaces.Integer_64;
-      Residue : Interfaces.Unsigned_64; Prec : Interfaces.Unsigned_32)
-      return Result;
+     (P       : Interfaces.Unsigned_64;
+      Val     : Interfaces.Integer_64;
+      Residue : Interfaces.Unsigned_64;
+      Prec    : Interfaces.Unsigned_32) return Result;
    function Add (A, B : Padic) return Result;
    --  Sum of u_t p^(v_t-w) mod p^(min(v+r)-w), w=min(v); normalize.
    --  Keeps min(v+r) absolute digits. Errors: prime mismatch, valuation bound.

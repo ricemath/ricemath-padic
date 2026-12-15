@@ -73,7 +73,8 @@ is
       for K in reverse D'Range loop
          U := U * P + D (K);
       end loop;
-      return Arith.Normalize (P, I64 (Val), U, Interfaces.Unsigned_32 (D'Length));
+      return
+        Arith.Normalize (P, I64 (Val), U, Interfaces.Unsigned_32 (D'Length));
    end From_Digits;
 
    procedure Mahler_Coefficients

@@ -45,8 +45,12 @@ is
       declare
          Inv : constant Result := Arith.Inverse ((P, 0, UD, Prec));
       begin
-         return Normalize
-           (P, Interfaces.Integer_64 (A - B), Mulmod (UN, Inv.Value.Unit, M), Prec);
+         return
+           Normalize
+             (P,
+              Interfaces.Integer_64 (A - B),
+              Mulmod (UN, Inv.Value.Unit, M),
+              Prec);
       end;
    end From_Rational;
 
