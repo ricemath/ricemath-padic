@@ -415,7 +415,11 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn from_integer(p: u64, n: i128, prec: u32) -> Result<Padic, Error>
+  pub fn from_integer(
+      p: u64,
+      n: i128,
+      prec: u32,
+  ) -> Result<Padic, Error>
   ```
 
 - **Inputs:**
@@ -806,7 +810,11 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Result<Padic, Error>
+  pub fn factorial_unit(
+      p: u64,
+      n: u64,
+      prec: u32,
+  ) -> Result<Padic, Error>
   ```
 
 - **Inputs:**
@@ -1806,7 +1814,11 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn binomial_valuation(p: u64, n: u64, k: u64) -> Result<u64, Error>
+  pub fn binomial_valuation(
+      p: u64,
+      n: u64,
+      k: u64,
+  ) -> Result<u64, Error>
   ```
 
 - **Inputs:**
