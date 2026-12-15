@@ -1,3 +1,4 @@
+with Doc_Tests;
 with Hensel_Tests;
 with Roots_Tests;
 with Valuation_Tests;
@@ -315,6 +316,7 @@ package body Padic_Suite is
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
+      Doc_Tests.Register (T);
       Expansion_Tests.Register (T);
       Hensel_Tests.Register (T);
       Roots_Tests.Register (T);
