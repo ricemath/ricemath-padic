@@ -57,22 +57,11 @@ This document describes version v0.1.1.
     print "reconstructed: $num/$den\n";
     print 'v_5(250) = ', valuation( 5, 250 ), "\n";
 
-This program prints:
-
-    unit=417 precision=4
-    reconstructed: 1/3
-    v_5(250) = 3
-
 =head1 DESCRIPTION
 
 This library calculates with p-adic numbers. A p-adic number is
 C<p^val * unit + O(p^(val + prec))>. It is known to a fixed number of digits.
 The library gives exact results for each digit it keeps.
-
-The library has field arithmetic, conversion from integers and fractions,
-digit and Mahler expansions, Hensel lifting and roots of polynomials,
-square roots, Hilbert symbols and quadratic forms, logarithms, powers and
-roots, valuations and the Morita gamma function.
 
 The library is pure Perl. It needs Perl 5.20 or newer. It has no runtime
 dependency outside the Perl core.
@@ -83,24 +72,18 @@ Run this command:
 
     cpanm Math::RiceMath::Padic
 
-The library needs Perl 5.20 or newer. To install from an unpacked tarball, run
-C<perl Makefile.PL>, C<make>, C<make test> and C<make install>.
 
 =head1 EXPORTS
 
 This module exports nothing by default. C<@EXPORT_OK> holds the package names
 of the submodules. Each submodule has its own C<@EXPORT_OK> with its function
-names. Import the functions from the submodule:
-
-    use Math::RiceMath::Padic::Arith qw(add mul);
+names. Import the functions from the submodule.
 
 =head1 FUNCTIONS
 
 Loading C<Math::RiceMath::Padic> loads all submodules. Each C<=head2> below is
-one submodule from C<@EXPORT_OK>. Each paragraph names its functions. Values
-are C<Math::RiceMath::Padic::Padic> objects unless the text says other.
-See L</ERRORS> for the errors. See F<docs/perl.md> in the repository for an
-example with output for each function.
+one submodule from C<@EXPORT_OK>. Values are C<Math::RiceMath::Padic::Padic>
+objects unless the text says other. See L</ERRORS>.
 
 =head2 Math::RiceMath::Padic::Error
 
@@ -114,9 +97,6 @@ The methods are C<prime>, C<valuation>, C<unit>, C<precision>,
 C<absolute_precision> and C<is_zero>. C<new> throws C<InvalidInput> for the
 first bad input. C<zero( $p, $absolute_precision )> gives the zero
 C<O(p^absolute_precision)>.
-
-    my $x = Math::RiceMath::Padic::Padic->new( 5, -1, 417, 4 );
-    print $x->valuation, "\n";    # -1
 
 =head2 Math::RiceMath::Padic::Arith
 
@@ -135,11 +115,6 @@ a zero.
 C<pow( $x, $e )> returns the integer power. The exponent can be any 64-bit
 integer.
 
-    use Math::RiceMath::Padic::Convert qw(from_integer);
-    use Math::RiceMath::Padic::Arith   qw(add);
-    my $s = add( from_integer( 5, 12, 4 ), from_integer( 5, 7, 4 ) );
-    print $s->unit, "\n";    # 19
-
 =head2 Math::RiceMath::Padic::Convert
 
 Values from integers and fractions. Integers can have up to 128 bits. Give
@@ -148,9 +123,6 @@ C<from_integer( $p, $n, $prec )> returns the integer C<$n> known modulo
 C<p^$prec>. It throws C<InvalidInput> for a bad prime or precision.
 C<from_rational( $p, $num, $den, $prec )> returns the fraction C<$num/$den>
 known modulo C<p^$prec>. It throws C<InvalidInput> for bad input.
-
-    my $x = from_rational( 5, 1, 3, 4 );
-    print $x->unit, "\n";    # 417
 
 =head2 Math::RiceMath::Padic::Expansion
 
@@ -165,9 +137,6 @@ C<mahler_coefficients( \@values, \@out )> writes the Mahler coefficients and
 returns the count.
 C<mahler_values( \@coeffs, \@out )> is the inverse of C<mahler_coefficients>.
 It returns the count.
-
-    my ( $num, $den ) = to_rational( from_rational( 5, 1, 3, 4 ) );
-    print "$num/$den\n";    # 1/3
 
 =head2 Math::RiceMath::Padic::Hensel
 
@@ -191,10 +160,6 @@ C<[numerator, denominator, multiplicity]> triples. It omits zero roots.
 C<roots_in_zp( $p, \@coeffs, $prec, \@out )> finds the roots in C<Z_p>,
 ordered by successive digits. Repeated roots are unresolved.
 
-    my @out = (0) x 2;
-    my $count = roots_mod_p( 5, [ -1, 0, 1 ], \@out );
-    print "$count @out\n";    # 2 1 4
-
 =head2 Math::RiceMath::Padic::Roots
 
 Square roots, square classes and quadratic forms. The diagonal functions take
@@ -213,8 +178,6 @@ C<form_discriminant( \@diag )> returns the square class of the determinant.
 C<hasse_invariant( \@diag )> multiplies the Hilbert symbols of all pairs.
 C<is_isotropic( \@diag )> returns 1 when the form has a nonzero zero vector.
 
-    print is_square( from_integer( 5, 4, 4 ) ), "\n";    # 1
-
 =head2 Math::RiceMath::Padic::Logexp
 
 Exact logarithms, powers and roots. Integers can be decimal text.
@@ -232,8 +195,6 @@ C<nth_root( $x, $n )> returns the root with the smallest residue at an odd
 prime. It needs C<p E<lt>= 2^20>. A bad prime or C<$n> throws C<InvalidInput>.
 A zero or a non-power throws C<NoValue>.
 
-    print is_nth_power( from_integer( 5, 4, 4 ), 2 ), "\n";    # 1
-
 =head2 Math::RiceMath::Padic::Valuation
 
 Exact valuations and norms. Each function checks the prime first. A zero
@@ -247,8 +208,6 @@ greater than C<$n> throws C<NoValue>.
 C<padic_abs( $p, $num, $den )> returns an array reference
 C<[ numerator, denominator ]>. A zero gives C<[ 0, 1 ]>.
 
-    print valuation( 5, 250 ), "\n";    # 3
-
 =head2 Math::RiceMath::Padic::Gamma
 
 The Morita gamma function and factorial units. The prime must not exceed
@@ -260,9 +219,6 @@ removed.
 C<factorial_padic( $p, $n, $prec )> restores the valuation.
 C<binomial_padic( $p, $n, $k, $prec )> divides factorial units. C<$k> greater
 than C<$n> throws C<InvalidInput>.
-
-    my $f = factorial_unit( 5, 10, 2 );
-    print $f->unit, "\n";    # 2
 
 =head1 ERRORS
 
@@ -285,9 +241,6 @@ Thrown when no value exists, for example a zero where a unit is needed. The
 field is C<reason>. C<kind> is C<NoValue>.
 
 =back
-
-    my $ok = eval { Math::RiceMath::Padic::Valuation::valuation( 5, 0 ); 1 };
-    print $@->kind, "\n" if !$ok;    # NoValue
 
 =head1 NUMBER TYPES AND ACCURACY
 
