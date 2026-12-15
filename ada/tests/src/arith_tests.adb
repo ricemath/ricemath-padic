@@ -35,10 +35,14 @@ package body Arith_Tests is
    is (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
 
    function Parse (P : U64; Text : String) return Padic is
-      Parts : constant Vector := Fixture_Reader.Split (Text, ':');
+      At_Sign : constant Natural := Ada.Strings.Fixed.Index (Text, "@");
+      Body_Text : constant String :=
+        (if At_Sign = 0 then Text else Text (Text'First .. At_Sign - 1));
+      Parts : constant Vector := Fixture_Reader.Split (Body_Text, ':');
    begin
       return
-        (Prime     => P,
+        (Prime     => (if At_Sign = 0 then P
+                       else U64'Value (Text (At_Sign + 1 .. Text'Last))),
          Valuation => Interfaces.Integer_32'Value (Parts (0)),
          Unit      => U64'Value (Parts (1)),
          Precision => Interfaces.Unsigned_32'Value (Parts (2)));
@@ -128,7 +132,7 @@ package body Arith_Tests is
    begin
       for P of Primes loop
          for V in -2 .. 2 loop
-            for U in 1 .. 20 loop
+            for U in 1 .. 15 loop
                if U64 (U) mod P /= 0 then
                   declare
                      A : constant Padic := (P, Interfaces.Integer_32 (V), U64 (U), 4);

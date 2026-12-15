@@ -129,12 +129,15 @@ package body Padic_Suite is
 
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Bad  : constant Fixture_Reader.Table :=
-        Fixture_Reader.Parse
-          ("# c" & LF & "a" & HT & "b" & LF & "1" & HT & "2" & LF & "3" & LF,
-           "t.tsv");
    begin
-      Assert (False, "bad row accepted" & Bad.Rows.Length'Image);
+      declare
+         Bad : constant Fixture_Reader.Table :=
+           Fixture_Reader.Parse
+             ("# c" & LF & "a" & HT & "b" & LF & "1" & HT & "2" & LF & "3" & LF,
+              "t.tsv");
+      begin
+         Assert (False, "bad row accepted" & Bad.Rows.Length'Image);
+      end;
    exception
       when E : Fixture_Reader.Fixture_Error =>
          Assert
