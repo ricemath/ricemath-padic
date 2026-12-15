@@ -152,10 +152,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `&Padic` | none (p-adic number) | p-adic numbers with the same prime | any value of the type |
-  | `b` | `&Padic` | none (p-adic number) | p-adic numbers with the same prime | any value of the type |
+  - `a` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
+  - `b` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The sum. It keeps the smaller absolute precision.
 - **Errors:**
@@ -193,10 +191,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `&Padic` | none (p-adic number) | p-adic numbers with the same prime | `b` may not be a zero |
-  | `b` | `&Padic` | none (p-adic number) | p-adic numbers with the same prime | `b` may not be a zero |
+  - `a` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: `b` may not be a zero.
+  - `b` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: `b` may not be a zero.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The quotient. It keeps the smaller relative precision.
 - **Errors:**
@@ -235,9 +231,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number that is not zero | any value of the type |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number that is not zero. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The inverse, with the same relative precision.
 - **Errors:**
@@ -273,10 +267,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `&Padic` | none (p-adic number) | p-adic numbers with the same prime | any value of the type |
-  | `b` | `&Padic` | none (p-adic number) | p-adic numbers with the same prime | any value of the type |
+  - `a` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
+  - `b` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The product. It keeps the smaller relative precision (number of good digits).
 - **Errors:**
@@ -314,9 +306,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number | any value of the type |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number. Limits: any value of the type.
 
 - **Result:** type `Padic`. Unit: none. The negative of `x`, with the same precision.
 - **Errors:**
@@ -352,10 +342,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number | any value of the type |
-  | `e` | `i64` | none | a whole number (64 bits) | positive, zero or negative |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number. Limits: any value of the type.
+  - `e` (`i64`, no unit): a whole number (64 bits). Limits: positive, zero or negative.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. `x` to the power `e`, with the same relative precision.
 - **Errors:**
@@ -393,10 +381,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `&Padic` | none (p-adic number) | p-adic numbers with the same prime | any value of the type |
-  | `b` | `&Padic` | none (p-adic number) | p-adic numbers with the same prime | any value of the type |
+  - `a` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
+  - `b` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The difference. It keeps the smaller absolute precision.
 - **Errors:**
@@ -434,11 +420,9 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `n` | `i128` | none | a whole number (128 bits) | any value of the type |
-  | `prec` | `u32` | base-p digits | how many base-`p` digits to keep | at least 1, and `p^prec` at most 2^62 |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `n` (`i128`, no unit): a whole number (128 bits). Limits: any value of the type.
+  - `prec` (`u32`, unit base-p digits): how many base-`p` digits to keep. Limits: at least 1, and `p^prec` at most 2^62.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number. The number 0 gives a zero with the stated precision.
 
@@ -479,17 +463,20 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn from_rational(p: u64, num: i128, den: i128, prec: u32) -> Result<Padic, Error>
+  pub fn from_rational(
+      p: u64,
+      num: i128,
+      den: i128,
+      prec: u32,
+  ) -> Result<Padic, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `num` | `i128` | none | whole numbers, the top and bottom | `den` may not be 0 |
-  | `den` | `i128` | none | whole numbers, the top and bottom | `den` may not be 0 |
-  | `prec` | `u32` | base-p digits | digits to keep | at least 1, `p^prec` at most 2^62 |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `num` (`i128`, no unit): whole numbers, the top and bottom. Limits: `den` may not be 0.
+  - `den` (`i128`, no unit): whole numbers, the top and bottom. Limits: `den` may not be 0.
+  - `prec` (`u32`, unit base-p digits): digits to keep. Limits: at least 1, `p^prec` at most 2^62.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number.
 - **Errors:**
@@ -527,10 +514,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number | any value of the type |
-  | `out` | `&mut [u64]` | none (output list) | a list with room for at least `x.precision()` digits (at most 62) | any value of the type |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number. Limits: any value of the type.
+  - `out` (`&mut [u64]`, unit none (output list)): a list with room for at least `x.precision()` digits (at most 62). Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of digits written. A zero writes none.
 - **Errors:**
@@ -560,16 +545,18 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn from_digits(p: u64, val: i32, digits: &[u64]) -> Result<Padic, Error>
+  pub fn from_digits(
+      p: u64,
+      val: i32,
+      digits: &[u64],
+  ) -> Result<Padic, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `val` | `i32` | exponent of p | the power of `p` of the first digit | from -2^30 to 2^30 |
-  | `digits` | `&[u64]` | none | a list of 1 or more digits | each below `p`, with `p^length` at most 2^62 |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `val` (`i32`, unit exponent of p): the power of `p` of the first digit. Limits: from -2^30 to 2^30.
+  - `digits` (`&[u64]`, no unit): a list of 1 or more digits. Limits: each below `p`, with `p^length` at most 2^62.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number.
 - **Errors:**
@@ -604,15 +591,16 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn mahler_coefficients(values: &[Padic], out: &mut [Padic]) -> Result<usize, Error>
+  pub fn mahler_coefficients(
+      values: &[Padic],
+      out: &mut [Padic],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `values` | `&[Padic]` | none (p-adic number) | 1 to 64 p-adic numbers with one prime | any value of the type |
-  | `out` | `&mut [Padic]` | none (p-adic number) | a list at least as long | any value of the type |
+  - `values` (`&[Padic]`, unit none (p-adic number)): 1 to 64 p-adic numbers with one prime. Limits: any value of the type.
+  - `out` (`&mut [Padic]`, unit none (p-adic number)): a list at least as long. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count written (same as the input length).
 - **Errors:**
@@ -649,15 +637,16 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn mahler_values(coeffs: &[Padic], out: &mut [Padic]) -> Result<usize, Error>
+  pub fn mahler_values(
+      coeffs: &[Padic],
+      out: &mut [Padic],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `coeffs` | `&[Padic]` | none (p-adic number) | 1 to 64 p-adic numbers with one prime | any value of the type |
-  | `out` | `&mut [Padic]` | none (p-adic number) | a list at least as long | any value of the type |
+  - `coeffs` (`&[Padic]`, unit none (p-adic number)): 1 to 64 p-adic numbers with one prime. Limits: any value of the type.
+  - `out` (`&mut [Padic]`, unit none (p-adic number)): a list at least as long. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count written.
 - **Errors:**
@@ -699,9 +688,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number with enough digits to hold the fraction | any value of the type |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number with enough digits to hold the fraction. Limits: any value of the type.
 
 - **Result:** type `Result<(i128, i128), Error>`. Unit: none. A pair `(top, bottom)` with the bottom above 0.
 - **Errors:**
@@ -730,17 +717,20 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn binomial_padic(p: u64, n: u64, k: u64, prec: u32) -> Result<Padic, Error>
+  pub fn binomial_padic(
+      p: u64,
+      n: u64,
+      k: u64,
+      prec: u32,
+  ) -> Result<Padic, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime up to 2^20 | any value of the type |
-  | `n` | `u64` | none | whole numbers with `k` not above `n` | any value of the type |
-  | `k` | `u64` | none | whole numbers with `k` not above `n` | any value of the type |
-  | `prec` | `u32` | base-p digits | digits | at least 1, with `p^prec` at most 2^20 |
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
+  - `n` (`u64`, no unit): whole numbers with `k` not above `n`. Limits: any value of the type.
+  - `k` (`u64`, no unit): whole numbers with `k` not above `n`. Limits: any value of the type.
+  - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1, with `p^prec` at most 2^20.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number with precision `prec`.
 - **Errors:**
@@ -773,16 +763,18 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn factorial_padic(p: u64, n: u64, prec: u32) -> Result<Padic, Error>
+  pub fn factorial_padic(
+      p: u64,
+      n: u64,
+      prec: u32,
+  ) -> Result<Padic, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime up to 2^20 | any value of the type |
-  | `n` | `u64` | none | a whole number | any value of the type |
-  | `prec` | `u32` | base-p digits | digits | at least 1, with `p^prec` at most 2^20 |
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
+  - `n` (`u64`, no unit): a whole number. Limits: any value of the type.
+  - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1, with `p^prec` at most 2^20.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number with precision `prec`.
 - **Errors:**
@@ -819,11 +811,9 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime up to 2^20 | any value of the type |
-  | `n` | `u64` | none | a whole number up to 2^64 - 1 | any value of the type |
-  | `prec` | `u32` | base-p digits | digits | at least 1, with `p^prec` at most 2^20 |
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
+  - `n` (`u64`, no unit): a whole number up to 2^64 - 1. Limits: any value of the type.
+  - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1, with `p^prec` at most 2^20.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number with valuation 0 and precision `prec`.
 - **Errors:**
@@ -860,9 +850,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number with a prime up to 2^20 | a valuation of 0 or more, and an absolute precision of at least 1 |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number with a prime up to 2^20. Limits: a valuation of 0 or more, and an absolute precision of at least 1.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A unit (valuation 0). Its precision is capped near 2^20 residues.
 - **Errors:**
@@ -895,17 +883,20 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn hensel_lift(p: u64, coeffs: &[i64], a0: u64, prec: u32) -> Result<Padic, Error>
+  pub fn hensel_lift(
+      p: u64,
+      coeffs: &[i64],
+      a0: u64,
+      prec: u32,
+  ) -> Result<Padic, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `coeffs` | `&[i64]` | none | 1 to 33 whole numbers | any value of the type |
-  | `a0` | `u64` | none | the known root | below `p` |
-  | `prec` | `u32` | base-p digits | digits | at least 1, `p^prec` at most 2^62 |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: any value of the type.
+  - `a0` (`u64`, no unit): the known root. Limits: below `p`.
+  - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1, `p^prec` at most 2^62.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number with absolute precision `prec`.
 - **Errors:**
@@ -940,18 +931,22 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn hensel_lift_general(p: u64, coeffs: &[i64], a0: u64, k: u32, prec: u32) -> Result<Padic, Error>
+  pub fn hensel_lift_general(
+      p: u64,
+      coeffs: &[i64],
+      a0: u64,
+      k: u32,
+      prec: u32,
+  ) -> Result<Padic, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `coeffs` | `&[i64]` | none | 1 to 33 whole numbers | any value of the type |
-  | `a0` | `u64` | none | a start below `p^k` | any value of the type |
-  | `k` | `u32` | none | the digits of `a0` | with `p^k` at most 2^62 |
-  | `prec` | `u32` | base-p digits | digits | at least 1 |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: any value of the type.
+  - `a0` (`u64`, no unit): a start below `p^k`. Limits: any value of the type.
+  - `k` (`u32`, no unit): the digits of `a0`. Limits: with `p^k` at most 2^62.
+  - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number with absolute precision `prec`.
 - **Errors:**
@@ -984,16 +979,18 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn newton_polygon(p: u64, coeffs: &[i64], out: &mut [(u32, u32)]) -> Result<usize, Error>
+  pub fn newton_polygon(
+      p: u64,
+      coeffs: &[i64],
+      out: &mut [(u32, u32)],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `coeffs` | `&[i64]` | none | 1 to 33 whole numbers | not all 0 |
-  | `out` | `&mut [(u32, u32)]` | none (output list) | room for `coeffs.len()` corner points | any value of the type |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: not all 0.
+  - `out` (`&mut [(u32, u32)]`, unit none (output list)): room for `coeffs.len()` corner points. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of corner points written. Each is a pair (index, valuation).
 - **Errors:**
@@ -1026,16 +1023,18 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn root_valuations(p: u64, coeffs: &[i64], out: &mut [(i64, u64, u32)]) -> Result<usize, Error>
+  pub fn root_valuations(
+      p: u64,
+      coeffs: &[i64],
+      out: &mut [(i64, u64, u32)],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `coeffs` | `&[i64]` | none | 1 to 33 whole numbers | not all 0 |
-  | `out` | `&mut [(i64, u64, u32)]` | none (output list) | room for `coeffs.len()` triples | any value of the type |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: not all 0.
+  - `out` (`&mut [(i64, u64, u32)]`, unit none (output list)): room for `coeffs.len()` triples. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of triples (top, bottom, count): a size as a fraction and how many roots have it.
 - **Errors:**
@@ -1068,17 +1067,20 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn roots_in_zp(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error>
+  pub fn roots_in_zp(
+      p: u64,
+      coeffs: &[i64],
+      prec: u32,
+      out: &mut [Padic],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime up to 2^20 | any value of the type |
-  | `coeffs` | `&[i64]` | none | 1 to 33 whole numbers | degree at most 32 |
-  | `prec` | `u32` | base-p digits | digits | at least 1 |
-  | `out` | `&mut [Padic]` | none (p-adic number) | room for the degree many roots | any value of the type |
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
+  - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: degree at most 32.
+  - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1.
+  - `out` (`&mut [Padic]`, unit none (p-adic number)): room for the degree many roots. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of roots found.
 - **Errors:**
@@ -1113,16 +1115,18 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Error>
+  pub fn roots_mod_p(
+      p: u64,
+      coeffs: &[i64],
+      out: &mut [u64],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime up to 2^20 | any value of the type |
-  | `coeffs` | `&[i64]` | none | 1 to 33 whole numbers (64 bits) | any value of the type |
-  | `out` | `&mut [u64]` | none (output list) | room for at least `coeffs.len() - 1` roots | any value of the type |
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
+  - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers (64 bits). Limits: any value of the type.
+  - `out` (`&mut [u64]`, unit none (output list)): room for at least `coeffs.len() - 1` roots. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of roots, listed once each in rising order.
 - **Errors:**
@@ -1155,17 +1159,20 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error>
+  pub fn simple_roots(
+      p: u64,
+      coeffs: &[i64],
+      prec: u32,
+      out: &mut [Padic],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime up to 2^20 | any value of the type |
-  | `coeffs` | `&[i64]` | none | 1 to 33 whole numbers | any value of the type |
-  | `prec` | `u32` | base-p digits | digits | at least 1, `p^prec` at most 2^62 |
-  | `out` | `&mut [Padic]` | none (p-adic number) | room for `coeffs.len() - 1` roots | any value of the type |
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
+  - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: any value of the type.
+  - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1, `p^prec` at most 2^62.
+  - `out` (`&mut [Padic]`, unit none (p-adic number)): room for `coeffs.len() - 1` roots. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of roots, in order modulo `p`. Double roots are skipped.
 - **Errors:**
@@ -1203,9 +1210,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number with valuation at least 1 (at least 2 for prime 2) | A zero needs the same bound |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number with valuation at least 1 (at least 2 for prime 2). Limits: A zero needs the same bound.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A unit. Its precision is the smaller of the input precision and the most that fits in 2^62.
 - **Errors:**
@@ -1241,10 +1246,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number that is not zero | The prime is at most 2^20 |
-  | `n` | `u64` | none | a whole number from 1 up | not divisible by the prime |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number that is not zero. Limits: The prime is at most 2^20.
+  - `n` (`u64`, no unit): a whole number from 1 up. Limits: not divisible by the prime.
 
 - **Result:** type `Result<bool, Error>`. Unit: none. `true` or `false`.
 - **Errors:**
@@ -1280,9 +1283,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number that is not zero | any value of the type |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number that is not zero. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number known to the relative precision of `x`.
 - **Errors:**
@@ -1318,10 +1319,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number that is not zero, with a valuation that `n` divides | The prime is at most 2^20 |
-  | `n` | `u64` | none | a whole number from 1 up | not divisible by the prime |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number that is not zero, with a valuation that `n` divides. Limits: The prime is at most 2^20.
+  - `n` (`u64`, no unit): a whole number from 1 up. Limits: not divisible by the prime.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A root with the relative precision of `x`.
 - **Errors:**
@@ -1361,10 +1360,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime up to 2^20 | any value of the type |
-  | `n` | `u64` | none | a whole number from 1 up | not divisible by `p` |
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
+  - `n` (`u64`, no unit): a whole number from 1 up. Limits: not divisible by `p`.
 
 - **Result:** type `Result<u64, Error>`. Unit: none. A count. It is the greatest common divisor of `n` and `p - 1` (1 for prime 2).
 - **Errors:**
@@ -1399,10 +1396,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a unit that is 1 modulo `p` (modulo 4 for prime 2) | any value of the type |
-  | `n` | `u64` | none | a whole number from 1 up | not divisible by `p` |
+  - `x` (`&Padic`, unit none (p-adic number)): a unit that is 1 modulo `p` (modulo 4 for prime 2). Limits: any value of the type.
+  - `n` (`u64`, no unit): a whole number from 1 up. Limits: not divisible by `p`.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The one root that is also close to 1.
 - **Errors:**
@@ -1441,9 +1436,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number that is not zero | any value of the type |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number that is not zero. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A number that is 1 modulo `p` (modulo 4 for prime 2).
 - **Errors:**
@@ -1479,10 +1472,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a unit that is 1 modulo `p` (modulo 4 for prime 2) | any value of the type |
-  | `a` | `&Padic` | none (p-adic number) | a p-adic number with the same prime and valuation 0 or more | any value of the type |
+  - `x` (`&Padic`, unit none (p-adic number)): a unit that is 1 modulo `p` (modulo 4 for prime 2). Limits: any value of the type.
+  - `a` (`&Padic`, unit none (p-adic number)): a p-adic number with the same prime and valuation 0 or more. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number.
 - **Errors:**
@@ -1521,9 +1512,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diag` | `&[Padic]` | none (p-adic number) | 1 to 8 nonzero p-adic numbers with the same prime | For prime 2, each needs 3 good digits |
+  - `diag` (`&[Padic]`, unit none (p-adic number)): 1 to 8 nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs 3 good digits.
 
 - **Result:** type `Result<i128, Error>`. Unit: none. A small whole number (the class).
 - **Errors:**
@@ -1562,9 +1551,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diag` | `&[Padic]` | none (p-adic number) | 1 to 8 nonzero p-adic numbers with the same prime | For prime 2, each needs 3 good digits |
+  - `diag` (`&[Padic]`, unit none (p-adic number)): 1 to 8 nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs 3 good digits.
 
 - **Result:** type `Result<i8, Error>`. Unit: none. `1` or `-1`.
 - **Errors:**
@@ -1602,10 +1589,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `&Padic` | none (p-adic number) | nonzero p-adic numbers with the same prime | For prime 2, each needs at least 3 good digits |
-  | `b` | `&Padic` | none (p-adic number) | nonzero p-adic numbers with the same prime | For prime 2, each needs at least 3 good digits |
+  - `a` (`&Padic`, unit none (p-adic number)): nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs at least 3 good digits.
+  - `b` (`&Padic`, unit none (p-adic number)): nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs at least 3 good digits.
 
 - **Result:** type `Result<i8, Error>`. Unit: none. `1` or `-1`.
 - **Errors:**
@@ -1641,9 +1626,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diag` | `&[Padic]` | none (p-adic number) | 1 to 8 nonzero p-adic numbers with the same prime | For prime 2, each needs 3 good digits |
+  - `diag` (`&[Padic]`, unit none (p-adic number)): 1 to 8 nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs 3 good digits.
 
 - **Result:** type `Result<bool, Error>`. Unit: none. `true` or `false`.
 - **Errors:**
@@ -1682,9 +1665,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number | For prime 2, it needs at least 3 good digits |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number. Limits: For prime 2, it needs at least 3 good digits.
 
 - **Result:** type `Result<bool, Error>`. Unit: none. `true` or `false`. A zero gives `true`.
 - **Errors:**
@@ -1717,9 +1698,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a p-adic number | For prime 2, it needs at least 3 good digits |
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number. Limits: For prime 2, it needs at least 3 good digits.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A root. For odd primes it keeps the precision. For prime 2 it loses one digit.
 - **Errors:**
@@ -1757,9 +1736,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `&Padic` | none (p-adic number) | a nonzero p-adic number | For prime 2, it needs at least 3 good digits |
+  - `x` (`&Padic`, unit none (p-adic number)): a nonzero p-adic number. Limits: For prime 2, it needs at least 3 good digits.
 
 - **Result:** type `Result<i128, Error>`. Unit: none. A small whole number that stands for the class.
 - **Errors:**
@@ -1793,11 +1770,9 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `a` | `u64` | none | a whole number from 0 to `p - 1` | any value of the type |
-  | `prec` | `u32` | base-p digits | digits to keep | at least 1, `p^prec` at most 2^62 |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `a` (`u64`, no unit): a whole number from 0 to `p - 1`. Limits: any value of the type.
+  - `prec` (`u32`, unit base-p digits): digits to keep. Limits: at least 1, `p^prec` at most 2^62.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number. Input 0 gives a zero.
 - **Errors:**
@@ -1836,11 +1811,9 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `n` | `u64` | none | whole numbers with `k` not larger than `n` | any value of the type |
-  | `k` | `u64` | none | whole numbers with `k` not larger than `n` | any value of the type |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `n` (`u64`, no unit): whole numbers with `k` not larger than `n`. Limits: any value of the type.
+  - `k` (`u64`, no unit): whole numbers with `k` not larger than `n`. Limits: any value of the type.
 
 - **Result:** type `Result<u64, Error>`. Unit: none. A count of factors, 0 or more.
 - **Errors:**
@@ -1873,10 +1846,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `n` | `u64` | none | a whole number from 0 up to 2^64 - 1 | any value of the type |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `n` (`u64`, no unit): a whole number from 0 up to 2^64 - 1. Limits: any value of the type.
 
 - **Result:** type `Result<u64, Error>`. Unit: none. A count of factors, 0 or more.
 - **Errors:**
@@ -1903,16 +1874,18 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn padic_abs(p: u64, num: i128, den: i128) -> Result<(u128, u128), Error>
+  pub fn padic_abs(
+      p: u64,
+      num: i128,
+      den: i128,
+  ) -> Result<(u128, u128), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `num` | `i128` | none | whole numbers, the top and bottom of the fraction | `den` may not be 0 |
-  | `den` | `i128` | none | whole numbers, the top and bottom of the fraction | `den` may not be 0 |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `num` (`i128`, no unit): whole numbers, the top and bottom of the fraction. Limits: `den` may not be 0.
+  - `den` (`i128`, no unit): whole numbers, the top and bottom of the fraction. Limits: `den` may not be 0.
 
 - **Result:** type `Result<(u128, u128), Error>`. Unit: none. An exact fraction `(top, bottom)`. Zero gives `(0, 1)`.
 - **Errors:**
@@ -1941,16 +1914,18 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 - **Call:**
 
   ```rust
-  pub fn rational_valuation(p: u64, num: i128, den: i128) -> Result<i32, Error>
+  pub fn rational_valuation(
+      p: u64,
+      num: i128,
+      den: i128,
+  ) -> Result<i32, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | a prime | any value of the type |
-  | `num` | `i128` | none | whole numbers, the top and the bottom of the fraction | Neither may be 0 |
-  | `den` | `i128` | none | whole numbers, the top and the bottom of the fraction | Neither may be 0 |
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
+  - `num` (`i128`, no unit): whole numbers, the top and the bottom of the fraction. Limits: Neither may be 0.
+  - `den` (`i128`, no unit): whole numbers, the top and the bottom of the fraction. Limits: Neither may be 0.
 
 - **Result:** type `Result<i32, Error>`. Unit: none. A whole number, positive, zero or negative.
 - **Errors:**
@@ -1984,10 +1959,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u64` | none (a prime) | see the plain words | any value of the type |
-  | `n` | `i128` | none | see the plain words | any value of the type |
+  - `p` (`u64`, unit none (a prime)): see the plain words. Limits: any value of the type.
+  - `n` (`i128`, no unit): see the plain words. Limits: any value of the type.
 
 - **Result:** type `Result<u32, Error>`. Unit: none. A whole number.
 - **Errors:**
