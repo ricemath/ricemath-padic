@@ -9,7 +9,6 @@ is
    subtype U32 is Interfaces.Unsigned_32;
    subtype I32 is Interfaces.Integer_32;
    type U128 is mod 2**128;
-   function Is_Prime (N : U64) return Boolean;
    procedure Split
      (P : U64; N : Integer_128; M : U64; V : out I32; U : out U64);
    function From_Integer (P : U64; N : Integer_128; Prec : U32) return Result
