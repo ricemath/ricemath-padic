@@ -101,11 +101,10 @@ is
    end Add;
 
    function Add_Mod (A, B, M : U64) return U64
-   is ((A + B) mod M)
-   with Pre => M >= 1 and then M <= Max_Modulus and then A < M and then B < M;
+   is ((A + B) mod M);
 
    function Bad_Prime return Result
-   is (Invalid_Input, 1, 31, (others => <>), "b",
+   is (Invalid_Input, 1, 29, (others => <>), "b",
        "must have the same prime as a");
 
    function Div (A, B : Padic) return Result
