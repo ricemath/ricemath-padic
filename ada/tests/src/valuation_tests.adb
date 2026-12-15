@@ -9,7 +9,6 @@ with Ricemath_Padic.Valuation; use Ricemath_Padic.Valuation;
 package body Valuation_Tests is
    use type Interfaces.Unsigned_64;
    use type Integer_128;
-   use type Unsigned_128;
    subtype U64 is Interfaces.Unsigned_64;
    subtype Vector is Fixture_Reader.String_Vectors.Vector;
 
