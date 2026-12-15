@@ -30,10 +30,13 @@ is
    type Status_Kind is (Ok, Invalid_Input, No_Value);
    --  Ok is no error. The other kinds are the variants of the Rust Error.
 
+   subtype Text_Length is Natural range 0 .. 1_000;
+   --  A bound for the texts of an error. It keeps the text sums in range.
+
    type Error
      (Kind          : Status_Kind;
-      Name_Length   : Natural;
-      Reason_Length : Natural)
+      Name_Length   : Text_Length;
+      Reason_Length : Text_Length)
    is record
       Name   : String (1 .. Name_Length);
       Reason : String (1 .. Reason_Length);
@@ -44,12 +47,17 @@ is
 
    function Invalid (Name : String; Reason : String) return Error
    is (Invalid_Input, Name'Length, Reason'Length, Name, Reason)
-   with Pre => Name'First = 1 and then Reason'First = 1;
+   with
+     Pre =>
+       Name'First = 1
+       and then Reason'First = 1
+       and then Name'Last <= 1_000
+       and then Reason'Last <= 1_000;
    --  The error Invalid_Input of the argument Name.
 
    function No_Value_Error (Reason : String) return Error
    is (No_Value, 0, Reason'Length, "", Reason)
-   with Pre => Reason'First = 1;
+   with Pre => Reason'First = 1 and then Reason'Last <= 1_000;
    --  The error No_Value.
 
    function Error_Text (E : Error) return String
