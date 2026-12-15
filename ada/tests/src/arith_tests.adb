@@ -130,7 +130,34 @@ package body Arith_Tests is
       Replay_Rows ("pow", Run_Pow'Access, 672, 264);
    end Test_Replay;
 
-   --  Port of field_identities: sums, inverses and powers of small values.
+   --  Independent small-fraction construction for the Rust identity grid.
+   --  Search the inverse residue instead of using the arithmetic package.
+   function Fraction (P : U64; N, D : Integer; R : Positive) return Padic is
+      Num : Integer := N;
+      Den : Integer := D;
+      V   : Interfaces.Integer_32 := 0;
+      M   : constant Integer := Integer (P)**R;
+   begin
+      if Num = 0 then
+         return (P, Interfaces.Integer_32 (R), 0, 0);
+      end if;
+      while Num mod Integer (P) = 0 loop
+         Num := Num / Integer (P);
+         V := V + 1;
+      end loop;
+      while Den mod Integer (P) = 0 loop
+         Den := Den / Integer (P);
+         V := V - 1;
+      end loop;
+      for U in 1 .. M - 1 loop
+         if (U * Den - Num) mod M = 0 then
+            return (P, V, U64 (U), Interfaces.Unsigned_32 (R));
+         end if;
+      end loop;
+      raise Program_Error with "small fraction has no unit";
+   end Fraction;
+
+   --  Port of field_identities, including zero and unequal precisions.
    procedure Test_Field_Identities
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
@@ -138,31 +165,42 @@ package body Arith_Tests is
       Primes : constant array (1 .. 3) of U64 := [2, 3, 5];
    begin
       for P of Primes loop
-         for V in -2 .. 2 loop
-            for U in 1 .. 15 loop
-               if U64 (U) mod P /= 0 then
+         for N in -10 .. 9 loop
+            declare
+               A : constant Padic := Fraction (P, N, 6, 7);
+               Z : constant Padic := Value_Of (Add (A, Neg (A)));
+            begin
+               Assert (Z.Unit = 0, "a + (-a) is zero");
+               Assert (Z.Valuation = A.Valuation
+                       + Interfaces.Integer_32 (A.Precision),
+                       "zero keeps absolute precision");
+               for K in 1 .. 4 loop
                   declare
-                     A : constant Padic := (P, Interfaces.Integer_32 (V), U64 (U), 4);
-                     Z : constant Padic := Value_Of (Add (A, Neg (A)));
+                     B : constant Padic := Fraction (P, K, 10, 5);
+                     Want : constant Padic :=
+                       (if A.Unit = 0 then A else Fraction (P, N, 6, 5));
                   begin
-                     Assert (Z.Unit = 0, "a + (-a) is zero");
-                     Assert
-                       (Z.Valuation = A.Valuation + 4, "zero keeps A");
-                     Assert (Value_Of (Inverse (Value_Of (Inverse (A)))) = A,
-                             "inverse of inverse");
-                     for M in -3 .. 3 loop
-                        for K in -3 .. 3 loop
-                           Assert
-                             (Value_Of
-                                (Mul (Value_Of (Pow (A, I64 (M))),
-                                      Value_Of (Pow (A, I64 (K)))))
-                              = Value_Of (Pow (A, I64 (M + K))),
-                              "a^m a^k = a^(m+k)");
-                        end loop;
-                     end loop;
+                     Assert (Value_Of (Add (A, B)) = Value_Of (Add (B, A)),
+                             "addition commutes");
+                     Assert (Value_Of (Mul (Value_Of (Div (A, B)), B)) = Want,
+                             "quotient round trip keeps common precision");
                   end;
+               end loop;
+               if A.Unit /= 0 then
+                  Assert (Value_Of (Inverse (Value_Of (Inverse (A)))) = A,
+                          "inverse of inverse");
+                  for M in -3 .. 3 loop
+                     for K in -3 .. 3 loop
+                        Assert
+                          (Value_Of
+                             (Mul (Value_Of (Pow (A, I64 (M))),
+                                   Value_Of (Pow (A, I64 (K)))))
+                           = Value_Of (Pow (A, I64 (M + K))),
+                           "a^m a^k = a^(m+k)");
+                     end loop;
+                  end loop;
                end if;
-            end loop;
+            end;
          end loop;
       end loop;
    end Test_Field_Identities;
