@@ -201,6 +201,10 @@ C<inverse( $x )>: the multiplicative inverse. Throws C<NoValue> for a zero.
 
 C<pow( $x, $e )>: the integer power for any 64-bit exponent.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 MIT OR Apache-2.0

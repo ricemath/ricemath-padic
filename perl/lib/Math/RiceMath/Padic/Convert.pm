@@ -72,10 +72,30 @@ __END__
 
 Math::RiceMath::Padic::Convert - p-adic values from integers and fractions
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Padic::Convert qw(from_integer);
+    my $x = from_integer( 5, 4, 4 );
+    print $x->unit, "\n";
+
+=head1 DESCRIPTION
+
+The functions of this module make p-adic values from integers and fractions. See L<Math::RiceMath::Padic> for the full guide.
+
 =head1 FUNCTIONS
 
 Port of C<src/convert.rs>; integers may reach 128 bits, as numbers or decimal text.
 C<from_integer($p,$n,$prec)> and C<from_rational($p,$num,$den,$prec)> give the
 value known modulo C<p^$prec>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
 
 =cut
