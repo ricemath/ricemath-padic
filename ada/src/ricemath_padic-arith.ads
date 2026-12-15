@@ -1,8 +1,6 @@
 with Interfaces;
---  Exact p-adic field arithmetic (src/arith.rs), shared by both float modes.
---  Inputs are valid Padic values. All precisions count base-p digits.
---  Binary operations reject different primes with Invalid_Input named "b".
---  Each result with |v| > Max_Valuation gives No_Value.
+--  Exact arithmetic (src/arith.rs), shared by both float modes.
+--  Valid Padic inputs; prime mismatch: Invalid_Input "b"; bound: No_Value.
 
 package Ricemath_Padic.Arith
   with SPARK_Mode => On

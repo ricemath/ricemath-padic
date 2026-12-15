@@ -11,13 +11,9 @@ is
    Modulus_Text : constant String := "precision exceeds the modulus bound";
    type U128 is mod 2**128;
    type I128 is range -2**127 .. 2**127 - 1;
+   Prime_Text   : constant String := "must have the same prime as a";
    Bad_Prime    : constant Result :=
-     (Invalid_Input,
-      1,
-      29,
-      (others => <>),
-      "b",
-      "must have the same prime as a");
+     (Invalid_Input, 1, Prime_Text'Length, (others => <>), "b", Prime_Text);
    function Fail (Reason : String) return Result;
    function Mulmod (A, B, M : U64) return U64;
    function Normalize

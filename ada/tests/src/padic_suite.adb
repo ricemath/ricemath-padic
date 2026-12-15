@@ -206,8 +206,6 @@ package body Padic_Suite is
 
    use Ricemath_Padic;
    use Ricemath_Padic.Arith;
-   use type Interfaces.Integer_64;
-   use type Interfaces.Unsigned_32;
    subtype I64 is Interfaces.Integer_64;
    subtype U64 is Interfaces.Unsigned_64;
    subtype Vector is Fixture_Reader.String_Vectors.Vector;
@@ -271,39 +269,35 @@ package body Padic_Suite is
    begin
       for P of Primes loop
          for N in 0 .. 19 loop
-            if N = 0 or else U64 (N) mod P /= 0 then
-               declare
-                  A : constant Padic :=
-                    (if N = 0 then (P, 7, 0, 0) else (P, -1, U64 (N), 7));
-                  Z : constant Padic := Value_Of (Add (A, Neg (A)));
-                  Want : constant Padic :=
-                    (if N = 0 then A else (P, -1, U64 (N) mod P**5, 5));
-               begin
-                  Assert (Z.Unit = 0 and then Z.Valuation = A.Valuation
-                          + Interfaces.Integer_32 (A.Precision), "cancel precision");
-                  for K in 1 .. 4 loop
-                     if U64 (K) mod P /= 0 then
-                        declare
-                           B : constant Padic := (P, 1, U64 (K), 5);
-                        begin
-                           Assert (Value_Of (Add (A, B)) = Value_Of (Add (A => B, B => A)), "commute");
-                           Assert (Value_Of (Mul (Value_Of (Div (A, B)), B)) = Want,
-                                   "quotient precision");
-                        end;
-                     end if;
-                  end loop;
-                  if N /= 0 then
-                     Assert (Value_Of (Inverse (Value_Of (Inverse (A)))) = A, "inverse");
-                     for M in -3 .. 3 loop
-                        for K in -3 .. 3 loop
-                           Assert (Value_Of (Mul (Value_Of (Pow (A, I64 (M))),
-                                                 Value_Of (Pow (A, I64 (K)))))
-                                   = Value_Of (Pow (A, I64 (M + K))), "power law");
-                        end loop;
+            declare
+               A : constant Padic :=
+                 (if N = 0 then (P, 7, 0, 0) else (P, -1, 1 + P * U64 (N), 7));
+               Z : constant Padic := Value_Of (Add (A, Neg (A)));
+               Want : constant Padic :=
+                 (if N = 0 then A else (P, -1, (1 + P * U64 (N)) mod P**5, 5));
+            begin
+               Assert (Z.Unit = 0 and then Z.Valuation = A.Valuation
+                       + Interfaces.Integer_32 (A.Precision), "cancel precision");
+               for K in 1 .. 4 loop
+                  declare
+                        B : constant Padic := (P, 1, 1 + P * U64 (K), 5);
+                     begin
+                        Assert (Value_Of (Add (A, B)) = Value_Of (Add (A => B, B => A)), "commute");
+                        Assert (Value_Of (Mul (Value_Of (Div (A, B)), B)) = Want,
+                                "quotient precision");
+                  end;
+               end loop;
+               if N /= 0 then
+                  Assert (Value_Of (Inverse (Value_Of (Inverse (A)))) = A, "inverse");
+                  for M in -3 .. 3 loop
+                     for K in -3 .. 3 loop
+                        Assert (Value_Of (Mul (Value_Of (Pow (A, I64 (M))),
+                                              Value_Of (Pow (A, I64 (K)))))
+                                = Value_Of (Pow (A, I64 (M + K))), "power law");
                      end loop;
-                  end if;
-               end;
-            end if;
+                  end loop;
+               end if;
+            end;
          end loop;
       end loop;
    end Test_Field_Identities;
