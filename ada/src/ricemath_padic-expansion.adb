@@ -8,6 +8,12 @@ is
    subtype U64 is Interfaces.Unsigned_64;
    subtype I64 is Interfaces.Integer_64;
    use type I64;
+   procedure Transform
+     (Input   : Padic_Array;
+      Output  : in out Padic_Array;
+      Inverse : Boolean;
+      Name    : String;
+      Status  : out Count_Result);
    procedure Digits_Of
      (X : Padic; Output : in out Digit_Array; Status : out Count_Result)
    is
@@ -58,48 +64,64 @@ is
         Arith.Normalize (P, I64 (Val), U, Interfaces.Unsigned_32 (D'Length));
    end From_Digits;
 
-   function Scale (X : Padic; R, T : Integer_128) return Rational_Result is
-      Factor : Integer_128 := 1;
-      P      : constant Integer_128 := Integer_128 (X.Prime);
-      Target : constant Integer_128 := (if X.Valuation >= 0 then R else T);
+   procedure Mahler_Coefficients
+     (Values : Padic_Array;
+      Output : in out Padic_Array;
+      Status : out Count_Result) is
    begin
-      for K in 1 .. abs I64 (X.Valuation) loop
-         if Factor > Integer_128'Last / P then
-            return Fail ("prime power does not fit i128");
-         end if;
-         Factor := Factor * P;
-      end loop;
-      if (Target > 0 and then Target > Integer_128'Last / Factor)
-        or else (Target < 0 and then Target < Integer_128'First / Factor)
-      then
-         return
-           Fail
-             (if X.Valuation >= 0
-              then "numerator does not fit i128"
-              else "denominator does not fit i128");
-      end if;
-      if X.Valuation >= 0 then
-         return (Ok, 0, 0, R * Factor, T, "", "");
-      end if;
-      return (Ok, 0, 0, R, T * Factor, "", "");
-   end Scale;
+      Transform (Values, Output, False, "values", Status);
+   end Mahler_Coefficients;
 
-   function Sqrt (N : U64) return U64 is
-      Root : U64 := N;
-      Next : U64;
+   procedure Mahler_Values
+     (Coeffs : Padic_Array;
+      Output : in out Padic_Array;
+      Status : out Count_Result) is
    begin
-      if N = 0 then
-         return 0;
-      end if;
-      loop
-         Next := (Root + N / Root) / 2;
-         exit when Next >= Root;
-         Root := Next;
-      end loop;
-      return Root;
-   end Sqrt;
+      Transform (Coeffs, Output, True, "coeffs", Status);
+   end Mahler_Values;
 
    function To_Rational (X : Padic) return Rational_Result is
+      function Scale (X : Padic; R, T : Integer_128) return Rational_Result is
+         Factor : Integer_128 := 1;
+         P      : constant Integer_128 := Integer_128 (X.Prime);
+         Target : constant Integer_128 := (if X.Valuation >= 0 then R else T);
+      begin
+         for K in 1 .. abs I64 (X.Valuation) loop
+            if Factor > Integer_128'Last / P then
+               return Fail ("prime power does not fit i128");
+            end if;
+            Factor := Factor * P;
+         end loop;
+         if (Target > 0 and then Target > Integer_128'Last / Factor)
+           or else (Target < 0 and then Target < Integer_128'First / Factor)
+         then
+            return
+              Fail
+                (if X.Valuation >= 0
+                 then "numerator does not fit i128"
+                 else "denominator does not fit i128");
+         end if;
+         if X.Valuation >= 0 then
+            return (Ok, 0, 0, R * Factor, T, "", "");
+         end if;
+         return (Ok, 0, 0, R, T * Factor, "", "");
+      end Scale;
+
+      function Sqrt (N : U64) return U64 is
+         Root : U64 := N;
+         Next : U64;
+      begin
+         if N = 0 then
+            return 0;
+         end if;
+         loop
+            Next := (Root + N / Root) / 2;
+            exit when Next >= Root;
+            Root := Next;
+         end loop;
+         return Root;
+      end Sqrt;
+
       M                                        : U64 := 1;
       Bound, Old_R, R, Old_T, T, Q, Next, A, B : Integer_128;
    begin
@@ -208,20 +230,4 @@ is
       end loop;
       Status := (Ok, 0, 0, N, "", "");
    end Transform;
-   procedure Mahler_Coefficients
-     (Values : Padic_Array;
-      Output : in out Padic_Array;
-      Status : out Count_Result) is
-   begin
-      Transform (Values, Output, False, "values", Status);
-   end Mahler_Coefficients;
-
-   procedure Mahler_Values
-     (Coeffs : Padic_Array;
-      Output : in out Padic_Array;
-      Status : out Count_Result) is
-   begin
-      Transform (Coeffs, Output, True, "coeffs", Status);
-   end Mahler_Values;
-
 end Ricemath_Padic.Expansion;
