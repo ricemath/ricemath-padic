@@ -40,3 +40,4 @@ The restarted full gate passed the Ada build and formatting checks. It is waitin
 - 2026-12-15T05:10:05Z launcher: no commit for 60 s; 2054 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, ada/src/ricemath_padic-expansion.ads, ada/tests/src/expansion_tests.adb, docs/worker-notes/demand-d2e16ac0c0b247efb882e43b41f45a0e.md, perl/MANIFEST, perl/lib/Math/RiceMath/Padic.pm, perl/lib/Math/RiceMath/Padic/Arith.pm, perl/lib/Math/RiceMath/Padic/Convert.pm, perl/lib/Math/RiceMath/Padic/Error.pm, perl/lib/Math/RiceMath/Padic/Expansion.pm, perl/lib/Math/RiceMath/Padic/Gamma.pm.
 About five minutes remain. Code, formatting and all 17 AUnit cases are complete. The full gate is still running its SPARK proof step; GATE GREEN is not yet confirmed.
 SPARK proof is still active. No source changes remain; focused Ada validation passes.
+SPARK proof is still active. No source changes remain; focused Ada validation passes.
