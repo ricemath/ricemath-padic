@@ -8,7 +8,7 @@ BASE = "https://github.com/ricemath/ricemath-padic/blob/main/"
 UC = BASE + "docs/pages/under-construction.md#"
 LANGS = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
          ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-         ("R (under construction)", UC + "r"), ("Perl", "docs/perl.md"),
+         ("R", "r/README.md"), ("Perl", "docs/perl.md"),
          ("Java (under construction)", UC + "java"), ("Ada", "docs/ada.md"),
          ("Kotlin (under construction)", UC + "kotlin"),
          ("Fortran", "fortran/README.md"),
@@ -149,7 +149,7 @@ def main() -> int:
     fn_text = read("docs/pages/functions.md")
     faults = check_functions(fn_text, names)
     plain = {k: v for k, v in sections(fn_text).items() if k in {norm(n) for n in names}}
-    pages = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
+    pages = ["README.md", "python/README.md", "r/README.md", "wasm/js/README.md", "go/README.md",
              "fortran/README.md"]
     pages += sorted(str(q) for q in (*Path("docs").glob("*.md"), *Path("docs/pages").glob("*.md")))
     for p in pages:

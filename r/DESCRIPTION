@@ -1,0 +1,10 @@
+Package: ricemathpadic
+Type: Package
+Title: Exact p-adic Arithmetic
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "noreply@example.com")
+Description: Exact arithmetic on p-adic numbers at a stated precision. The package calls the C library of ricemath-padic.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3

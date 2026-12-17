@@ -1,0 +1,4 @@
+RICEMATH_PADIC_INCLUDE ?= ../../capi/include
+RICEMATH_PADIC_LIBDIR ?= ../../target/release
+PKG_CPPFLAGS = -I$(RICEMATH_PADIC_INCLUDE)
+PKG_LIBS = $(RICEMATH_PADIC_LIBDIR)/libricemath_padic_capi.a -ldl -lpthread -lm

@@ -16,7 +16,7 @@ const TOOLS = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt',
   'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile',
   'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc',
+  'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc',
 ];
 const TARGETS = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 const PINNED_SHA = '0123456789abcdef0123456789abcdef01234567';
@@ -519,6 +519,7 @@ function setupErrors(calls) {
     'libperl-critic-perl': ['perlcritic'], perltidy: ['perltidy'],
     octave: ['octave'], 'liboctave-dev': ['mkoctfile'],
     'gcc-mingw-w64-x86-64': ['x86_64-w64-mingw32-gcc'], wine: ['wine'],
+    'r-base-core': ['R', 'Rscript'],
   };
   const pipTools = { ruff: ['ruff'], maturin: ['maturin'], 'miss-hit': ['mh_lint'],
     'miss-hit-core': ['mh_style', 'mh_metric'] };
@@ -603,7 +604,7 @@ test('runner setup covers every gate prerequisite with fixed package versions', 
 
 for (const [entry, diagnostic] of [
   ['miss-hit==0.9.44', 'mh_lint'], ['miss-hit-core==0.9.44', 'mh_style'],
-  ['octave', 'octave'], ['liboctave-dev', 'mkoctfile'],
+  ['octave', 'octave'], ['liboctave-dev', 'mkoctfile'], ['r-base-core', 'Rscript'],
   ['gcc-mingw-w64-x86-64', 'x86_64-w64-mingw32-gcc'], ['wine', 'wine'],
   ['maturin==1.16.0', 'maturin'], ['eslint@9.39.5', 'eslint'],
   ['prettier@3.10.2', 'prettier'], ['typescript-eslint@8.74.0', 'typescript-eslint'],

@@ -1,0 +1,4 @@
+# Build outputs of R CMD INSTALL.
+*.o
+*.so
+*.dll
