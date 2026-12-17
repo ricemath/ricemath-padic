@@ -28,6 +28,7 @@
        01 K-UNIT                   USAGE UNSIGNED-LONG.
        01 K-PREC                   USAGE BINARY-LONG UNSIGNED.
        01 K-N                      USAGE UNSIGNED-LONG.
+       01 WIDE                     PIC S9(21).
        01 NULL-PTR                 USAGE POINTER.
        01 EXP-N                    USAGE BINARY-DOUBLE SIGNED.
        01 PRIME                    USAGE UNSIGNED-LONG.
@@ -108,9 +109,9 @@
            MOVE 3 TO K-UNIT
            MOVE 4 TO K-PREC
            CALL "rm_padic_new" USING BY VALUE K-P K-VAL K-UNIT K-PREC
-               BY REFERENCE O-VALUE NULL-PTR RETURNING RC
+               BY REFERENCE O-VALUE BY VALUE NULL-PTR RETURNING RC
            IF RC NOT = 0 OR O-P NOT = 5 OR O-UNIT NOT = 3
-               DISPLAY "FAIL: rm_padic_new"
+               DISPLAY "FAIL: rm_padic_new " RC
                ADD 1 TO FAILED
            END-IF
            CALL "rm_padic_version" RETURNING NULL-PTR
@@ -126,7 +127,8 @@
            CALL "rm_padic_factorial_valuation" USING BY VALUE K-P K-N
                BY REFERENCE EXP-N RMD-DETAIL RETURNING RC
            IF RC NOT = 0 OR EXP-N NOT = 24
-               DISPLAY "FAIL: factorial_valuation " EXP-N
+               DISPLAY "FAIL: factorial_valuation " RC " " EXP-N
+                   " " RMD-REASON(1:60)
                ADD 1 TO FAILED
            END-IF.
 
@@ -283,12 +285,7 @@
            COMPUTE EXP-N = FUNCTION NUMVAL(ARG1)
            COMPUTE PREC32 = FUNCTION NUMVAL(ARG2)
       *    Sign-extend a 64-bit integer to two 64-bit halves.
-           MOVE EXP-N TO RMI-LO
-           IF EXP-N < 0
-               MOVE 18446744073709551615 TO RMI-HI
-           ELSE
-               MOVE 0 TO RMI-HI
-           END-IF
+           PERFORM SPLIT-N
            MOVE ZERO TO O-UNIT O-VAL O-PREC
            CALL "rm_padic_from_integer" USING BY VALUE PRIME
                BY REFERENCE RMI-INT128 BY VALUE PREC32
@@ -324,12 +321,7 @@
                EXIT PARAGRAPH
            END-IF
            COMPUTE EXP-N = FUNCTION NUMVAL(ARG1)
-           MOVE EXP-N TO RMI-LO
-           IF EXP-N < 0
-               MOVE 18446744073709551615 TO RMI-HI
-           ELSE
-               MOVE 0 TO RMI-HI
-           END-IF
+           PERFORM SPLIT-N
            MOVE 0 TO OUT-UINT
            CALL "rm_padic_valuation" USING BY VALUE PRIME
                BY REFERENCE RMI-INT128 OUT-UINT RMD-DETAIL
@@ -344,6 +336,17 @@
                PERFORM CHECK-ERROR-KIND
            END-IF
            PERFORM REPORT-RESULT.
+
+      * Sign-extend the 64-bit integer EXP-N to two 64-bit halves.
+       SPLIT-N.
+           IF EXP-N < 0
+               COMPUTE WIDE = 18446744073709551616 + EXP-N
+               MOVE WIDE TO RMI-LO
+               MOVE 18446744073709551615 TO RMI-HI
+           ELSE
+               MOVE EXP-N TO RMI-LO
+               MOVE 0 TO RMI-HI
+           END-IF.
 
        CHECK-ERROR-KIND.
            IF RC = 0
