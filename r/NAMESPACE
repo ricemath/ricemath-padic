@@ -1,0 +1,8 @@
+useDynLib(ricemathpadic, .registration = TRUE, .fixes = "C_")
+export(padic_new, padic_zero, padic_add, padic_sub, padic_mul, padic_div, padic_neg,
+       padic_inverse, padic_pow, padic_log, padic_exp, padic_morita_gamma, padic_sqrt,
+       padic_is_square, padic_teichmuller, padic_from_integer, padic_from_rational,
+       padic_valuation, padic_rational_valuation, padic_factorial_valuation,
+       padic_binomial_valuation, padic_abs, padic_digits, padic_from_digits,
+       padic_to_rational, padic_roots_mod_p, padic_hensel_lift, padic_simple_roots,
+       padic_version, padic_error_kind, padic_error_kind_name)
