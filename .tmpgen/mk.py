@@ -1,20 +1,25 @@
+"""Write python/README.md from the function page and the Python stub."""
+
 import ast
 import re
 import sys
+import tempfile
+from pathlib import Path
 
-sys.path.insert(0, "/tmp/gen")
+sys.path.insert(0, str(Path(tempfile.gettempdir()) / "gen"))
 sys.path.insert(0, "tools")
 from check_pages import FOOTER, LANGUAGES, MARK
-from examples import EX
 from run import run
 
+from examples import EX
+
 BASE = "https://github.com/ricemath/ricemath-padic/blob/main/"
-fn = open("docs/pages/functions.md", encoding="utf-8").read()
+fn = Path("docs/pages/functions.md").read_text(encoding="utf-8")
 full = fn
 fn = fn.split("## Methods of the `Padic` type")[0]
 intro = re.search(r"## In plain words\n\n(.+?)\n\n", fn, re.DOTALL).group(1)
 
-stub = ast.parse(open("python/pyrmathpadic/__init__.pyi", encoding="utf-8").read())
+stub = ast.parse(Path("python/pyrmathpadic/__init__.pyi").read_text(encoding="utf-8"))
 SIG = {}
 for node in stub.body:
     if isinstance(node, ast.FunctionDef) and not node.name.startswith("_"):
@@ -35,15 +40,19 @@ for part in re.split(r"^## ", fn, flags=re.MULTILINE)[1:]:
     cats.append((head.strip(), pre.strip(), funcs))
 
 
-def field(text, label):
-    m = re.search(r"\*\*" + re.escape(label) + r"\*\*\s*(.+?)(?:\n\s*\n|\n---|\Z)", text, re.DOTALL)
+def field(text: str, label: str) -> str:
+    """Return the text of one labelled field, on one line."""
+    pattern = r"\*\*" + re.escape(label) + r"\*\*\s*(.+?)(?:\n\s*\n|\n---|\Z)"
+    m = re.search(pattern, text, re.DOTALL)
     return " ".join(m.group(1).split()) if m else ""
 
 
-METHOD_VAL = field(full.split("## Methods of the `Padic` type")[1].split("### valuation")[1], "In plain words:")
+METHODS = full.split("## Methods of the `Padic` type")[1]
+METHOD_VAL = field(METHODS.split("### valuation")[1], "In plain words:")
 
 
-def py(text):
+def py(text: str) -> str:
+    """Rewrite the Rust spellings in a text as Python spellings."""
     text = text.replace("`x.precision()`", "`x.prec`").replace("`true`", "`True`")
     return text.replace("`false`", "`False`")
 
@@ -52,7 +61,8 @@ UNIT = {"prec": "digits", "out": "list that the call fills", "val": "power of `p
 missing = []
 
 
-def inputs_table(name, inputs, args):
+def inputs_table(name: str, inputs: str, args: list[tuple[str, str]]) -> str:
+    """Return the table of the inputs of one function."""
     chunks = re.split(r"(?<=\.) (?=`\w+`(?: and `\w+`)?: )", py(inputs))
     meaning = {}
     for ch in chunks:
@@ -76,16 +86,18 @@ out = []
 out.append("# pyrmathpadic\n")
 out.append(LANGUAGES + "\n")
 out.append(intro + "\n")
-out.append("`pyrmathpadic` brings this library to Python. Every result is exact, at a stated precision. "
+out.append("`pyrmathpadic` brings this library to Python. "
+           "Every result is exact, at a stated precision. "
            "You need no knowledge of Rust.\n")
-out.append("""## Install
+out.append(f"""## Install
 
 ```sh
 pip install pyrmathpadic
 ```
 
 - Python 3.11 or later is required.
-- The wheel is one file for each platform: Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64).
+- The wheel is one file for each platform: Linux (x86_64 and aarch64), \
+macOS (x86_64 and arm64) and Windows (x64).
 - The wheel has no runtime dependency.
 - Import the package with this line:
 
@@ -93,10 +105,11 @@ pip install pyrmathpadic
 import pyrmathpadic as padic
 ```
 
-Read the [install guide](%sdocs/python-install.md), the [wheel notes](%sdocs/python-wheels.md) and the [Python notes](%sdocs/python-notes.md).
-""" % (BASE, BASE, BASE))
+Read the [install guide]({BASE}docs/python-install.md), the [wheel notes]({BASE}docs/python-wheels.md) \
+and the [Python notes]({BASE}docs/python-notes.md).
+""")
 
-QS1 = '''import pyrmathpadic as padic
+QS1 = """import pyrmathpadic as padic
 
 print(f"valuation of 250 at 5: {padic.valuation(5, 250)}")
 x = padic.from_rational(5, 1, 3, 4)
@@ -105,41 +118,44 @@ digits = [0] * 8
 count = padic.digits(x, digits)
 print(f"digits: {digits[:count]}")
 print(f"fraction: {padic.to_rational(x)}")
-'''
-QS2 = '''import pyrmathpadic as padic
+"""
+QS2 = """import pyrmathpadic as padic
 
 try:
     padic.valuation(5, 0)
 except padic.NoValueError as error:
     print(f"error: {error.reason}")
-'''
-ER1 = '''import pyrmathpadic as padic
+"""
+ER1 = """import pyrmathpadic as padic
 
 try:
     padic.valuation(5, 0)
 except padic.PadicError as error:
     print(type(error).__name__, error.kind_name, error.reason)
     print(error.status, error.kind, error.name, error.position)
-'''
-ER2 = '''import pyrmathpadic as padic
+"""
+ER2 = """import pyrmathpadic as padic
 
 try:
     padic.valuation(4, 12)
 except ValueError as error:
     print(type(error).__name__, error.reason)
-'''
+"""
 
 
-def block(code):
+def block(code: str) -> str:
+    """Run a program and return it with its output, as two fenced blocks."""
     rc, o, e = run(code)
     assert rc == 0, (code, e)
     return f"```python\n{code.rstrip()}\n```\n\n```text\n{o.rstrip()}\n```\n"
 
 
 out.append("## Quick start\n")
-out.append("This program finds a valuation, expands the fraction 1/3 in base 5 and rebuilds the fraction.\n")
+out.append("This program finds a valuation, expands the fraction 1/3 in base 5 "
+           "and rebuilds the fraction.\n")
 out.append(block(QS1))
-out.append("This program shows an error. The valuation of 0 does not exist, so the call raises `NoValueError`.\n")
+out.append("This program shows an error. The valuation of 0 does not exist, "
+           "so the call raises `NoValueError`.\n")
 out.append(block(QS2))
 
 out.append("## Functions\n")
@@ -240,5 +256,5 @@ Newest first. The [full change log](%sCHANGELOG.md) has all notes.
 out.append("## Help\n")
 out.append("Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-padic/issues).\n")
 out.append("---\n" + FOOTER + "\n\n" + MARK + "\n")
-open("python/README.md", "w", encoding="utf-8").write("\n".join(out))
+Path("python/README.md").write_text("\n".join(out), encoding="utf-8")
 print("missing:", missing)
