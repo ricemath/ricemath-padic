@@ -10,3 +10,4 @@ Gate prerequisite test: R/Rscript were missing from its TOOLS list and from gate
 - 2026-12-17T15:32:53Z launcher: no commit for 60 s; 535 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-e3ca78ddc6994ec78a18fe12c656afb5.md, tools/gate.sh.
 - 2026-12-17T15:34:03Z launcher: no commit for 62 s; 606 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-e3ca78ddc6994ec78a18fe12c656afb5.md, tools/gate.sh.
 - 2026-12-17T15:35:07Z launcher: no commit for 61 s; 669 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-e3ca78ddc6994ec78a18fe12c656afb5.md, tools/gate.sh.
+10-min foreground gate timed out while building (cold cache); rerunning in background.
