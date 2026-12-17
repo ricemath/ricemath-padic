@@ -118,6 +118,28 @@ contains
     text = trim(buffer)
   end function
 
+  ! Decimal text of bits that C reads as unsigned.
+  function unum(n) result(text)
+    integer(c_int64_t), intent(in) :: n
+    character(:), allocatable :: text
+    text = num128(rm_padic_int128_from_u64(n))
+  end function
+
+  function unum128(n) result(text)
+    type(rm_padic_int128), intent(in) :: n
+    character(:), allocatable :: text
+    integer(i16) :: v, tenth
+    character(48) :: buffer
+    v = transfer(n, 0_i16)
+    if (v >= 0) then
+      text = num128(n)
+      return
+    end if
+    tenth = shiftr(v, 1) / 5_i16
+    write (buffer, '(i0,i0)') tenth, v - tenth * 10_i16
+    text = trim(buffer)
+  end function
+
   type(rm_padic_value) function value_of(p, text) result(x)
     integer(c_int64_t), intent(in) :: p
     character(*), intent(in) :: text
@@ -322,15 +344,15 @@ contains
     case ('factorial_valuation')
       names = 'p n out'
       code = rm_padic_factorial_valuation(p, i8(a(1)%s), big, d)
-      got = num(big)
+      got = unum(big)
     case ('binomial_valuation')
       names = 'p n k out'
       code = rm_padic_binomial_valuation(p, i8(a(1)%s), i8(a(2)%s), big, d)
-      got = num(big)
+      got = unum(big)
     case ('padic_abs')
       names = 'p num den out_num out_den'
       code = rm_padic_padic_abs(p, i128(a(1)%s), i128(a(2)%s), top, bottom, d)
-      got = num128(top) // ';' // num128(bottom)
+      got = unum128(top) // ';' // unum128(bottom)
     case ('to_rational')
       names = 'x out_num out_den'
       code = rm_padic_to_rational(value_of(p, a(1)%s), top, bottom, d)
