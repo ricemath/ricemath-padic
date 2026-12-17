@@ -2,3 +2,4 @@ Plan: resolve review finding "required R package testthat is missing" in tools/g
 Gate appends rlang/bin after PATH, so a system Rscript without testthat hides the rlang one that has it.
 Fix: the R check and step fall back to $HOME/.local/rlang/bin when PATH R lacks testthat; then run the gate.
 Gate prerequisite test: R/Rscript were missing from its TOOLS list and from gate-setup.sh; added both. Next: full gate.
+- 2026-12-17T15:27:29Z launcher: no commit for 61 s; 212 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-e3ca78ddc6994ec78a18fe12c656afb5.md, tools/gate.sh.
