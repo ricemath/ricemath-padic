@@ -57,11 +57,15 @@ show <- function(fn, r) {
 
 test_that("every replayable fixture row agrees with the C library", {
   done <- 0L
-  skipped <- c("padic_abs")
+  replayed <- c("valuation", "rational_valuation", "padic_abs", "factorial_valuation",
+                "binomial_valuation", "from_integer", "from_rational", "add", "sub", "mul", "div",
+                "neg", "inverse", "pow", "digits", "from_digits", "to_rational", "roots_mod_p",
+                "simple_roots", "hensel_lift", "sqrt", "is_square", "teichmuller", "log", "exp",
+                "morita_gamma")
   bad <- character(0)
   for (i in seq_len(nrow(rows))) {
     fn <- rows$function.[i]
-    if (is.null(call_row(fn, "2", c("1", "1", "1")[0]))) next
+    if (!(fn %in% replayed)) next
     p <- rows$p[i]
     a <- split_args(rows$args[i])
     err <- rows$error[i]
