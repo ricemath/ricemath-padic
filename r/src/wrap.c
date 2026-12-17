@@ -355,16 +355,13 @@ SEXP rm_to_rational(SEXP x)
 
 SEXP rm_roots_mod_p(SEXP p, SEXP coeffs)
 {
-    size_t n;
+    size_t n, count = 0;
     int64_t *c = coeffs_in(coeffs, &n);
-    size_t cap = 64, count = 0;
+    /* the library asks for room for the degree; there is no more than that many roots */
+    size_t cap = n + 1;
     uint64_t *buf = (uint64_t *)R_alloc(cap, sizeof(uint64_t));
     rm_padic_error_detail d;
-    uint64_t pp = u64(p);
-    /* the library reports a too small output; the buffer holds at most p roots */
-    cap = pp < 4096 ? (size_t)pp + 1 : 4096;
-    buf = (uint64_t *)R_alloc(cap, sizeof(uint64_t));
-    check(rm_padic_roots_mod_p(pp, c, n, buf, cap, &count, &d), &d);
+    check(rm_padic_roots_mod_p(u64(p), c, n, buf, cap, &count, &d), &d);
     return u64_vector(buf, count);
 }
 
