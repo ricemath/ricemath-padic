@@ -1,8 +1,10 @@
 # ricemath-padic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-padic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-padic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-padic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-padic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-padic/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-padic/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-padic/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-padic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-padic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-padic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-padic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-padic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-padic/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-padic/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-padic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-padic/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-padic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/under-construction.md#vb)
 
 **Perl install:** run `cpanm Math::RiceMath::Padic`. See [docs/perl.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/perl.md) for details.
+
+**Ada install:** run `alr with ricemath_padic`. See [docs/ada.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/ada.md) for details.
 
 `ricemath-padic` is a library for a kind of number called a p-adic number. A p-adic number is a way to look at whole numbers and fractions through one prime number `p`. Two numbers are "close" when their difference is divisible by many factors of `p`. The library keeps an exact count of the digits that you know, so the answer never claims more than the data supports. People use it in number theory and computer algebra. Example: you want a square root of 2 that works modulo 7, then modulo 49, then modulo 343. The library finds the root 3 modulo 7 and improves it to as many digits as you ask for. All results are exact.
 
@@ -58,7 +60,8 @@ This program finds a p-adic valuation and expands a rational number. It prints a
 use ricemath_padic::{digits, from_rational, to_rational, valuation};
 
 assert_eq!(valuation(5, 250), Ok(3)); // 250 = 2 * 5^3
-let x = from_rational(5, 1, 3, 4).unwrap(); // 1/3 in Z_5, known modulo 5^4
+// 1/3 in Z_5, known modulo 5^4
+let x = from_rational(5, 1, 3, 4).unwrap();
 assert_eq!((x.valuation(), x.unit(), x.precision()), (0, 417, 4));
 let mut out = [0; 62];
 let n = digits(&x, &mut out).unwrap(); // base-5 digits, lowest first
@@ -72,7 +75,10 @@ This program shows an error. A call with a wrong input gives an `Error`. It does
 use ricemath_padic::{Error, from_rational, valuation};
 
 assert!(matches!(valuation(5, 0), Err(Error::NoValue { .. })));
-assert!(matches!(valuation(4, 8), Err(Error::InvalidInput { name: "p", .. })));
+assert!(matches!(
+    valuation(4, 8),
+    Err(Error::InvalidInput { name: "p", .. })
+));
 let bad = from_rational(5, 1, 0, 4);
 assert!(matches!(bad, Err(Error::InvalidInput { name: "den", .. })));
 ```
@@ -92,54 +98,52 @@ To choose a function by task, read one of these guides:
 
 All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digits. The crate root also has the constants `MAX_MODULUS` (2^62), `MAX_VALUATION` (2^30) and `VERSION`.
 
-| Function | Group | What it does |
-|---|---|---|
-| [`add`](#add) | Doing arithmetic | Adds two p-adic numbers. |
-| [`div`](#div) | Doing arithmetic | Divides one p-adic number by another. |
-| [`inverse`](#inverse) | Doing arithmetic | Gives `1 / x`. |
-| [`mul`](#mul) | Doing arithmetic | Multiplies two p-adic numbers. |
-| [`neg`](#neg) | Doing arithmetic | Flips the sign of a p-adic number. |
-| [`pow`](#pow) | Doing arithmetic | Raises a p-adic number to a whole power. |
-| [`sub`](#sub) | Doing arithmetic | Subtracts one p-adic number from another. |
-| [`from_integer`](#from_integer) | Making p-adic numbers | Turns a whole number into a p-adic number. |
-| [`from_rational`](#from_rational) | Making p-adic numbers | Turns a fraction into a p-adic number. |
-| [`digits`](#digits) | Digits and fractions | Writes the digits of a p-adic number into your list, lowest digit first. |
-| [`from_digits`](#from_digits) | Making p-adic numbers | Builds a p-adic number from its digits, lowest digit first. |
-| [`mahler_coefficients`](#mahler_coefficients) | Digits and fractions | Turns a list of sample values `f(0), f(1), ...` into the Mahler coefficients, which describe a function on whole numbers. |
-| [`mahler_values`](#mahler_values) | Digits and fractions | Does the reverse of `mahler_coefficients`: it turns the coefficients back into the sample values. |
-| [`to_rational`](#to_rational) | Digits and fractions | Finds the small fraction that a p-adic number stands for. |
-| [`binomial_padic`](#binomial_padic) | Special functions | Gives "n choose k" as a p-adic number. |
-| [`factorial_padic`](#factorial_padic) | Special functions | Gives `n!` as a p-adic number, with both the power of `p` and the digits. |
-| [`factorial_unit`](#factorial_unit) | Special functions | Gives `n!` with all factors of `p` removed. |
-| [`morita_gamma`](#morita_gamma) | Special functions | Gives Morita's p-adic gamma function, a smooth stand-in for the factorial on p-adic numbers. |
-| [`hensel_lift`](#hensel_lift) | Polynomial roots | Improves one known root modulo `p` to many digits. |
-| [`hensel_lift_general`](#hensel_lift_general) | Polynomial roots | Improves a root even when the polynomial is flat at the starting point, if the start is close enough. |
-| [`newton_polygon`](#newton_polygon) | Polynomial roots | Draws the "Newton polygon" of a polynomial: a lower outline that shows how big the roots are. |
-| [`root_valuations`](#root_valuations) | Polynomial roots | Tells you the sizes of the roots of a polynomial without finding them. |
-| [`roots_in_zp`](#roots_in_zp) | Polynomial roots | Finds every root in the p-adic whole numbers, even double roots. |
-| [`roots_mod_p`](#roots_mod_p) | Polynomial roots | Finds every whole number from 0 to `p - 1` that makes the polynomial divisible by `p`. |
-| [`simple_roots`](#simple_roots) | Polynomial roots | Finds every simple root in the p-adic whole numbers, with many digits. |
-| [`exp`](#exp) | Logarithm, exponential and roots of order n | Gives the p-adic exponential of a number that is small enough to converge. |
-| [`is_nth_power`](#is_nth_power) | Logarithm, exponential and roots of order n | Tells you whether a number is an n-th power. |
-| [`log`](#log) | Logarithm, exponential and roots of order n | Gives the p-adic logarithm of a number. |
-| [`nth_root`](#nth_root) | Logarithm, exponential and roots of order n | Finds an n-th root of a number, when one exists. |
-| [`nth_root_count`](#nth_root_count) | Logarithm, exponential and roots of order n | Counts how many n-th roots of 1 exist in the p-adic numbers. |
-| [`principal_root`](#principal_root) | Logarithm, exponential and roots of order n | Finds the n-th root of a number that is close to 1. |
-| [`principal_unit`](#principal_unit) | Logarithm, exponential and roots of order n | Strips the power of `p` and the root-of-1 factor from a number, and leaves the part that is close to 1. |
-| [`unit_power`](#unit_power) | Logarithm, exponential and roots of order n | Raises a number that is close to 1 to a p-adic power, not just a whole power. |
-| [`form_discriminant`](#form_discriminant) | Square roots and quadratic forms | Gives the square class of the product of the numbers on the diagonal of a quadratic form. |
-| [`hasse_invariant`](#hasse_invariant) | Square roots and quadratic forms | Gives a sign that, with the discriminant, tells quadratic forms apart. |
-| [`hilbert_symbol`](#hilbert_symbol) | Square roots and quadratic forms | Gives the Hilbert symbol of two numbers: `1` if `a x^2 + b y^2 = 1` can be solved, `-1` if not. |
-| [`is_isotropic`](#is_isotropic) | Square roots and quadratic forms | Tells you whether a quadratic form can be zero for some input that is not all zeros. |
-| [`is_square`](#is_square) | Square roots and quadratic forms | Tells you whether a p-adic number has a square root. |
-| [`sqrt`](#sqrt) | Square roots and quadratic forms | Finds a square root of a p-adic number, if one exists. |
-| [`square_class`](#square_class) | Square roots and quadratic forms | Sorts a number into its "square class": two numbers share a class when one is the other times a square. |
-| [`teichmuller`](#teichmuller) | Making p-adic numbers | Gives the "cleanest" p-adic number that has the same last digit as `a`. |
-| [`binomial_valuation`](#binomial_valuation) | Size of a number (valuation) | Tells you how many times your prime divides "n choose k", the number of ways to pick `k` items from `n`. |
-| [`factorial_valuation`](#factorial_valuation) | Size of a number (valuation) | Tells you how many times your prime divides `n!` (1 x 2 x . |
-| [`padic_abs`](#padic_abs) | Size of a number (valuation) | Tells you how "big" a fraction is when you look at it through your prime. |
-| [`rational_valuation`](#rational_valuation) | Size of a number (valuation) | Tells you how many times your prime divides a fraction. |
-| [`valuation`](#valuation) | Methods of the `Padic` type | Reads the power of `p` that stands in front of the digits. |
+- [`add`](#add): Doing arithmetic. Adds two p-adic numbers.
+- [`div`](#div): Doing arithmetic. Divides one p-adic number by another.
+- [`inverse`](#inverse): Doing arithmetic. Gives `1 / x`.
+- [`mul`](#mul): Doing arithmetic. Multiplies two p-adic numbers.
+- [`neg`](#neg): Doing arithmetic. Flips the sign of a p-adic number.
+- [`pow`](#pow): Doing arithmetic. Raises a p-adic number to a whole power.
+- [`sub`](#sub): Doing arithmetic. Subtracts one p-adic number from another.
+- [`from_integer`](#from_integer): Making p-adic numbers. Turns a whole number into a p-adic number.
+- [`from_rational`](#from_rational): Making p-adic numbers. Turns a fraction into a p-adic number.
+- [`digits`](#digits): Digits and fractions. Writes the digits of a p-adic number into your list, lowest digit first.
+- [`from_digits`](#from_digits): Making p-adic numbers. Builds a p-adic number from its digits, lowest digit first.
+- [`mahler_coefficients`](#mahler_coefficients): Digits and fractions. Turns a list of sample values `f(0), f(1), ...` into the Mahler coefficients, which describe a function on whole numbers.
+- [`mahler_values`](#mahler_values): Digits and fractions. Does the reverse of `mahler_coefficients`: it turns the coefficients back into the sample values.
+- [`to_rational`](#to_rational): Digits and fractions. Finds the small fraction that a p-adic number stands for.
+- [`binomial_padic`](#binomial_padic): Special functions. Gives "n choose k" as a p-adic number.
+- [`factorial_padic`](#factorial_padic): Special functions. Gives `n!` as a p-adic number, with both the power of `p` and the digits.
+- [`factorial_unit`](#factorial_unit): Special functions. Gives `n!` with all factors of `p` removed.
+- [`morita_gamma`](#morita_gamma): Special functions. Gives Morita's p-adic gamma function, a smooth stand-in for the factorial on p-adic numbers.
+- [`hensel_lift`](#hensel_lift): Polynomial roots. Improves one known root modulo `p` to many digits.
+- [`hensel_lift_general`](#hensel_lift_general): Polynomial roots. Improves a root even when the polynomial is flat at the starting point, if the start is close enough.
+- [`newton_polygon`](#newton_polygon): Polynomial roots. Draws the "Newton polygon" of a polynomial: a lower outline that shows how big the roots are.
+- [`root_valuations`](#root_valuations): Polynomial roots. Tells you the sizes of the roots of a polynomial without finding them.
+- [`roots_in_zp`](#roots_in_zp): Polynomial roots. Finds every root in the p-adic whole numbers, even double roots.
+- [`roots_mod_p`](#roots_mod_p): Polynomial roots. Finds every whole number from 0 to `p - 1` that makes the polynomial divisible by `p`.
+- [`simple_roots`](#simple_roots): Polynomial roots. Finds every simple root in the p-adic whole numbers, with many digits.
+- [`exp`](#exp): Logarithm, exponential and roots of order n. Gives the p-adic exponential of a number that is small enough to converge.
+- [`is_nth_power`](#is_nth_power): Logarithm, exponential and roots of order n. Tells you whether a number is an n-th power.
+- [`log`](#log): Logarithm, exponential and roots of order n. Gives the p-adic logarithm of a number.
+- [`nth_root`](#nth_root): Logarithm, exponential and roots of order n. Finds an n-th root of a number, when one exists.
+- [`nth_root_count`](#nth_root_count): Logarithm, exponential and roots of order n. Counts how many n-th roots of 1 exist in the p-adic numbers.
+- [`principal_root`](#principal_root): Logarithm, exponential and roots of order n. Finds the n-th root of a number that is close to 1.
+- [`principal_unit`](#principal_unit): Logarithm, exponential and roots of order n. Strips the power of `p` and the root-of-1 factor from a number, and leaves the part that is close to 1.
+- [`unit_power`](#unit_power): Logarithm, exponential and roots of order n. Raises a number that is close to 1 to a p-adic power, not just a whole power.
+- [`form_discriminant`](#form_discriminant): Square roots and quadratic forms. Gives the square class of the product of the numbers on the diagonal of a quadratic form.
+- [`hasse_invariant`](#hasse_invariant): Square roots and quadratic forms. Gives a sign that, with the discriminant, tells quadratic forms apart.
+- [`hilbert_symbol`](#hilbert_symbol): Square roots and quadratic forms. Gives the Hilbert symbol of two numbers: `1` if `a x^2 + b y^2 = 1` can be solved, `-1` if not.
+- [`is_isotropic`](#is_isotropic): Square roots and quadratic forms. Tells you whether a quadratic form can be zero for some input that is not all zeros.
+- [`is_square`](#is_square): Square roots and quadratic forms. Tells you whether a p-adic number has a square root.
+- [`sqrt`](#sqrt): Square roots and quadratic forms. Finds a square root of a p-adic number, if one exists.
+- [`square_class`](#square_class): Square roots and quadratic forms. Sorts a number into its "square class": two numbers share a class when one is the other times a square.
+- [`teichmuller`](#teichmuller): Making p-adic numbers. Gives the "cleanest" p-adic number that has the same last digit as `a`.
+- [`binomial_valuation`](#binomial_valuation): Size of a number (valuation). Tells you how many times your prime divides "n choose k", the number of ways to pick `k` items from `n`.
+- [`factorial_valuation`](#factorial_valuation): Size of a number (valuation). Tells you how many times your prime divides `n!` (1 x 2 x .
+- [`padic_abs`](#padic_abs): Size of a number (valuation). Tells you how "big" a fraction is when you look at it through your prime.
+- [`rational_valuation`](#rational_valuation): Size of a number (valuation). Tells you how many times your prime divides a fraction.
+- [`valuation`](#valuation): Methods of the `Padic` type. Reads the power of `p` that stands in front of the digits.
 
 ### `add`
 
@@ -152,8 +156,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `a` (`&Padic`, no unit): p-adic numbers with the same prime. Limits: any value of the type.
-  - `b` (`&Padic`, no unit): p-adic numbers with the same prime. Limits: any value of the type.
+  - `a` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
+  - `b` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The sum. It keeps the smaller absolute precision.
 - **Errors:**
@@ -191,8 +195,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `a` (`&Padic`, no unit): p-adic numbers with the same prime. Limits: `b` may not be a zero.
-  - `b` (`&Padic`, no unit): p-adic numbers with the same prime. Limits: `b` may not be a zero.
+  - `a` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: `b` may not be a zero.
+  - `b` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: `b` may not be a zero.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The quotient. It keeps the smaller relative precision.
 - **Errors:**
@@ -231,7 +235,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number that is not zero. Limits: any value of the type.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number that is not zero. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The inverse, with the same relative precision.
 - **Errors:**
@@ -267,8 +271,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `a` (`&Padic`, no unit): p-adic numbers with the same prime. Limits: any value of the type.
-  - `b` (`&Padic`, no unit): p-adic numbers with the same prime. Limits: any value of the type.
+  - `a` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
+  - `b` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The product. It keeps the smaller relative precision (number of good digits).
 - **Errors:**
@@ -306,7 +310,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number. Limits: any value of the type.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number. Limits: any value of the type.
 
 - **Result:** type `Padic`. Unit: none. The negative of `x`, with the same precision.
 - **Errors:**
@@ -342,7 +346,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number. Limits: any value of the type.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number. Limits: any value of the type.
   - `e` (`i64`, no unit): a whole number (64 bits). Limits: positive, zero or negative.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. `x` to the power `e`, with the same relative precision.
@@ -381,8 +385,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `a` (`&Padic`, no unit): p-adic numbers with the same prime. Limits: any value of the type.
-  - `b` (`&Padic`, no unit): p-adic numbers with the same prime. Limits: any value of the type.
+  - `a` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
+  - `b` (`&Padic`, unit none (p-adic number)): p-adic numbers with the same prime. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The difference. It keeps the smaller absolute precision.
 - **Errors:**
@@ -424,7 +428,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `n` (`i128`, no unit): a whole number (128 bits). Limits: any value of the type.
   - `prec` (`u32`, unit base-p digits): how many base-`p` digits to keep. Limits: at least 1, and `p^prec` at most 2^62.
 
@@ -477,7 +481,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `num` (`i128`, no unit): whole numbers, the top and bottom. Limits: `den` may not be 0.
   - `den` (`i128`, no unit): whole numbers, the top and bottom. Limits: `den` may not be 0.
   - `prec` (`u32`, unit base-p digits): digits to keep. Limits: at least 1, `p^prec` at most 2^62.
@@ -518,8 +522,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number. Limits: any value of the type.
-  - `out` (`&mut [u64]`, no unit): a list with room for at least `x.precision()` digits (at most 62). Limits: any value of the type.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number. Limits: any value of the type.
+  - `out` (`&mut [u64]`, unit none (output list)): a list with room for at least `x.precision()` digits (at most 62). Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of digits written. A zero writes none.
 - **Errors:**
@@ -558,7 +562,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `val` (`i32`, unit exponent of p): the power of `p` of the first digit. Limits: from -2^30 to 2^30.
   - `digits` (`&[u64]`, no unit): a list of 1 or more digits. Limits: each below `p`, with `p^length` at most 2^62.
 
@@ -603,8 +607,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `values` (`&[Padic]`, no unit): 1 to 64 p-adic numbers with one prime. Limits: any value of the type.
-  - `out` (`&mut [Padic]`, no unit): a list at least as long. Limits: any value of the type.
+  - `values` (`&[Padic]`, unit none (p-adic number)): 1 to 64 p-adic numbers with one prime. Limits: any value of the type.
+  - `out` (`&mut [Padic]`, unit none (p-adic number)): a list at least as long. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count written (same as the input length).
 - **Errors:**
@@ -649,8 +653,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `coeffs` (`&[Padic]`, no unit): 1 to 64 p-adic numbers with one prime. Limits: any value of the type.
-  - `out` (`&mut [Padic]`, no unit): a list at least as long. Limits: any value of the type.
+  - `coeffs` (`&[Padic]`, unit none (p-adic number)): 1 to 64 p-adic numbers with one prime. Limits: any value of the type.
+  - `out` (`&mut [Padic]`, unit none (p-adic number)): a list at least as long. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count written.
 - **Errors:**
@@ -692,7 +696,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number with enough digits to hold the fraction. Limits: any value of the type.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number with enough digits to hold the fraction. Limits: any value of the type.
 
 - **Result:** type `Result<(i128, i128), Error>`. Unit: none. A pair `(top, bottom)` with the bottom above 0.
 - **Errors:**
@@ -731,7 +735,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime up to 2^20. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
   - `n` (`u64`, no unit): whole numbers with `k` not above `n`. Limits: any value of the type.
   - `k` (`u64`, no unit): whole numbers with `k` not above `n`. Limits: any value of the type.
   - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1, with `p^prec` at most 2^20.
@@ -776,7 +780,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime up to 2^20. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
   - `n` (`u64`, no unit): a whole number. Limits: any value of the type.
   - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1, with `p^prec` at most 2^20.
 
@@ -819,7 +823,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime up to 2^20. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
   - `n` (`u64`, no unit): a whole number up to 2^64 - 1. Limits: any value of the type.
   - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1, with `p^prec` at most 2^20.
 
@@ -858,7 +862,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number with a prime up to 2^20. Limits: a valuation of 0 or more, and an absolute precision of at least 1.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number with a prime up to 2^20. Limits: a valuation of 0 or more, and an absolute precision of at least 1.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A unit (valuation 0). Its precision is capped near 2^20 residues.
 - **Errors:**
@@ -901,7 +905,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: any value of the type.
   - `a0` (`u64`, no unit): the known root. Limits: below `p`.
   - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1, `p^prec` at most 2^62.
@@ -950,7 +954,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: any value of the type.
   - `a0` (`u64`, no unit): a start below `p^k`. Limits: any value of the type.
   - `k` (`u32`, no unit): the digits of `a0`. Limits: with `p^k` at most 2^62.
@@ -996,9 +1000,9 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: not all 0.
-  - `out` (`&mut [(u32, u32)]`, no unit): room for `coeffs.len()` corner points. Limits: any value of the type.
+  - `out` (`&mut [(u32, u32)]`, unit none (output list)): room for `coeffs.len()` corner points. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of corner points written. Each is a pair (index, valuation).
 - **Errors:**
@@ -1040,9 +1044,9 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: not all 0.
-  - `out` (`&mut [(i64, u64, u32)]`, no unit): room for `coeffs.len()` triples. Limits: any value of the type.
+  - `out` (`&mut [(i64, u64, u32)]`, unit none (output list)): room for `coeffs.len()` triples. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of triples (top, bottom, count): a size as a fraction and how many roots have it.
 - **Errors:**
@@ -1085,10 +1089,10 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime up to 2^20. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
   - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: degree at most 32.
   - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1.
-  - `out` (`&mut [Padic]`, no unit): room for the degree many roots. Limits: any value of the type.
+  - `out` (`&mut [Padic]`, unit none (p-adic number)): room for the degree many roots. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of roots found.
 - **Errors:**
@@ -1132,9 +1136,9 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime up to 2^20. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
   - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers (64 bits). Limits: any value of the type.
-  - `out` (`&mut [u64]`, no unit): room for at least `coeffs.len() - 1` roots. Limits: any value of the type.
+  - `out` (`&mut [u64]`, unit none (output list)): room for at least `coeffs.len() - 1` roots. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of roots, listed once each in rising order.
 - **Errors:**
@@ -1177,10 +1181,10 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime up to 2^20. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
   - `coeffs` (`&[i64]`, no unit): 1 to 33 whole numbers. Limits: any value of the type.
   - `prec` (`u32`, unit base-p digits): digits. Limits: at least 1, `p^prec` at most 2^62.
-  - `out` (`&mut [Padic]`, no unit): room for `coeffs.len() - 1` roots. Limits: any value of the type.
+  - `out` (`&mut [Padic]`, unit none (p-adic number)): room for `coeffs.len() - 1` roots. Limits: any value of the type.
 
 - **Result:** type `Result<usize, Error>`. Unit: none. The count of roots, in order modulo `p`. Double roots are skipped.
 - **Errors:**
@@ -1218,7 +1222,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number with valuation at least 1 (at least 2 for prime 2). Limits: A zero needs the same bound.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number with valuation at least 1 (at least 2 for prime 2). Limits: A zero needs the same bound.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A unit. Its precision is the smaller of the input precision and the most that fits in 2^62.
 - **Errors:**
@@ -1254,7 +1258,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number that is not zero. Limits: The prime is at most 2^20.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number that is not zero. Limits: The prime is at most 2^20.
   - `n` (`u64`, no unit): a whole number from 1 up. Limits: not divisible by the prime.
 
 - **Result:** type `Result<bool, Error>`. Unit: none. `true` or `false`.
@@ -1291,7 +1295,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number that is not zero. Limits: any value of the type.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number that is not zero. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number known to the relative precision of `x`.
 - **Errors:**
@@ -1327,7 +1331,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number that is not zero, with a valuation that `n` divides. Limits: The prime is at most 2^20.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number that is not zero, with a valuation that `n` divides. Limits: The prime is at most 2^20.
   - `n` (`u64`, no unit): a whole number from 1 up. Limits: not divisible by the prime.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A root with the relative precision of `x`.
@@ -1368,7 +1372,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime up to 2^20. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime up to 2^20. Limits: any value of the type.
   - `n` (`u64`, no unit): a whole number from 1 up. Limits: not divisible by `p`.
 
 - **Result:** type `Result<u64, Error>`. Unit: none. A count. It is the greatest common divisor of `n` and `p - 1` (1 for prime 2).
@@ -1404,7 +1408,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a unit that is 1 modulo `p` (modulo 4 for prime 2). Limits: any value of the type.
+  - `x` (`&Padic`, unit none (p-adic number)): a unit that is 1 modulo `p` (modulo 4 for prime 2). Limits: any value of the type.
   - `n` (`u64`, no unit): a whole number from 1 up. Limits: not divisible by `p`.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. The one root that is also close to 1.
@@ -1444,7 +1448,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number that is not zero. Limits: any value of the type.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number that is not zero. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A number that is 1 modulo `p` (modulo 4 for prime 2).
 - **Errors:**
@@ -1480,8 +1484,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a unit that is 1 modulo `p` (modulo 4 for prime 2). Limits: any value of the type.
-  - `a` (`&Padic`, no unit): a p-adic number with the same prime and valuation 0 or more. Limits: any value of the type.
+  - `x` (`&Padic`, unit none (p-adic number)): a unit that is 1 modulo `p` (modulo 4 for prime 2). Limits: any value of the type.
+  - `a` (`&Padic`, unit none (p-adic number)): a p-adic number with the same prime and valuation 0 or more. Limits: any value of the type.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A p-adic number.
 - **Errors:**
@@ -1520,7 +1524,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `diag` (`&[Padic]`, no unit): 1 to 8 nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs 3 good digits.
+  - `diag` (`&[Padic]`, unit none (p-adic number)): 1 to 8 nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs 3 good digits.
 
 - **Result:** type `Result<i128, Error>`. Unit: none. A small whole number (the class).
 - **Errors:**
@@ -1559,7 +1563,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `diag` (`&[Padic]`, no unit): 1 to 8 nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs 3 good digits.
+  - `diag` (`&[Padic]`, unit none (p-adic number)): 1 to 8 nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs 3 good digits.
 
 - **Result:** type `Result<i8, Error>`. Unit: none. `1` or `-1`.
 - **Errors:**
@@ -1597,8 +1601,8 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `a` (`&Padic`, no unit): nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs at least 3 good digits.
-  - `b` (`&Padic`, no unit): nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs at least 3 good digits.
+  - `a` (`&Padic`, unit none (p-adic number)): nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs at least 3 good digits.
+  - `b` (`&Padic`, unit none (p-adic number)): nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs at least 3 good digits.
 
 - **Result:** type `Result<i8, Error>`. Unit: none. `1` or `-1`.
 - **Errors:**
@@ -1634,7 +1638,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `diag` (`&[Padic]`, no unit): 1 to 8 nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs 3 good digits.
+  - `diag` (`&[Padic]`, unit none (p-adic number)): 1 to 8 nonzero p-adic numbers with the same prime. Limits: For prime 2, each needs 3 good digits.
 
 - **Result:** type `Result<bool, Error>`. Unit: none. `true` or `false`.
 - **Errors:**
@@ -1673,7 +1677,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number. Limits: For prime 2, it needs at least 3 good digits.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number. Limits: For prime 2, it needs at least 3 good digits.
 
 - **Result:** type `Result<bool, Error>`. Unit: none. `true` or `false`. A zero gives `true`.
 - **Errors:**
@@ -1706,7 +1710,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a p-adic number. Limits: For prime 2, it needs at least 3 good digits.
+  - `x` (`&Padic`, unit none (p-adic number)): a p-adic number. Limits: For prime 2, it needs at least 3 good digits.
 
 - **Result:** type `Result<Padic, Error>`. Unit: none. A root. For odd primes it keeps the precision. For prime 2 it loses one digit.
 - **Errors:**
@@ -1744,7 +1748,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `x` (`&Padic`, no unit): a nonzero p-adic number. Limits: For prime 2, it needs at least 3 good digits.
+  - `x` (`&Padic`, unit none (p-adic number)): a nonzero p-adic number. Limits: For prime 2, it needs at least 3 good digits.
 
 - **Result:** type `Result<i128, Error>`. Unit: none. A small whole number that stands for the class.
 - **Errors:**
@@ -1778,7 +1782,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `a` (`u64`, no unit): a whole number from 0 to `p - 1`. Limits: any value of the type.
   - `prec` (`u32`, unit base-p digits): digits to keep. Limits: at least 1, `p^prec` at most 2^62.
 
@@ -1823,7 +1827,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `n` (`u64`, no unit): whole numbers with `k` not larger than `n`. Limits: any value of the type.
   - `k` (`u64`, no unit): whole numbers with `k` not larger than `n`. Limits: any value of the type.
 
@@ -1858,7 +1862,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `n` (`u64`, no unit): a whole number from 0 up to 2^64 - 1. Limits: any value of the type.
 
 - **Result:** type `Result<u64, Error>`. Unit: none. A count of factors, 0 or more.
@@ -1895,7 +1899,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `num` (`i128`, no unit): whole numbers, the top and bottom of the fraction. Limits: `den` may not be 0.
   - `den` (`i128`, no unit): whole numbers, the top and bottom of the fraction. Limits: `den` may not be 0.
 
@@ -1935,7 +1939,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): a prime. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): a prime. Limits: any value of the type.
   - `num` (`i128`, no unit): whole numbers, the top and the bottom of the fraction. Limits: Neither may be 0.
   - `den` (`i128`, no unit): whole numbers, the top and the bottom of the fraction. Limits: Neither may be 0.
 
@@ -1971,7 +1975,7 @@ All numbers are dimensionless. `p` is a prime. `prec` is a number of base-p digi
 
 - **Inputs:**
 
-  - `p` (`u64`, no unit): see the plain words. Limits: any value of the type.
+  - `p` (`u64`, unit none (a prime)): see the plain words. Limits: any value of the type.
   - `n` (`i128`, no unit): see the plain words. Limits: any value of the type.
 
 - **Result:** type `Result<u32, Error>`. Unit: none. A whole number.

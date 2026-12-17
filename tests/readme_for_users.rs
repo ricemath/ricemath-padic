@@ -143,7 +143,7 @@ fn readme_has_a_section_for_each_public_function() {
         ] {
             assert!(section.contains(key), "{name} has no {key}");
         }
-        let link = format!("| [`{name}`](#{name}) |");
+        let link = format!("- [`{name}`](#{name}):");
         assert!(README.contains(&link), "no index link for {name}");
     }
 }
