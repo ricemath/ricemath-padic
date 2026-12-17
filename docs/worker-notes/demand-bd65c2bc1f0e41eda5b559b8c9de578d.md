@@ -5,3 +5,4 @@ Clear 2 `dead_code` lint-standard v1 findings in `tests/lint_standard.rs` only. 
 Will run clippy on this test, name the two sites, remove the unused items or reference them so the lint goes away, then drop any matching `#[expect]` and lower `tools/lint/baseline.txt` if this file is listed.
 
 Next: clippy `--test lint_standard` and read the warning spans.
+- 2026-12-17T04:21:23Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-bd65c2bc1f0e41eda5b559b8c9de578d.md.
