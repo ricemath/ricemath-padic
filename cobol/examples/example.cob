@@ -37,5 +37,6 @@
            CALL "rm_padic_div" USING BY REFERENCE X-VALUE Y-VALUE
                Z-VALUE RMD-DETAIL RETURNING RC
            DISPLAY "dividing by zero: status " RC
-           DISPLAY "reason: " RMD-REASON(1:40)
+           INSPECT RMD-REASON REPLACING ALL X"00" BY SPACE
+           DISPLAY "reason: " FUNCTION TRIM(RMD-REASON TRAILING)
            STOP RUN.
