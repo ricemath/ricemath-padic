@@ -1,0 +1,6 @@
+      * rm_padic_value (24 bytes). COPY ... REPLACING LEADING ==RMV-== BY ==X-==.
+       01 RMV-VALUE.
+          05 RMV-P     USAGE UNSIGNED-LONG.
+          05 RMV-UNIT  USAGE UNSIGNED-LONG.
+          05 RMV-VAL   USAGE BINARY-LONG SIGNED.
+          05 RMV-PREC  USAGE BINARY-LONG UNSIGNED.
