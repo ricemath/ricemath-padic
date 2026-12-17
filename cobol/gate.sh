@@ -10,14 +10,14 @@ version=$(cobc --version | head -n 1 | sed -n 's/.* \([0-9][0-9]*\)\.[0-9][0-9]*
 test -n "$version" && test "$version" -ge 3 || fail "cobc must be GnuCOBOL 3 or later"
 step "COBOL: build the C library and the replay program (cobol/)"
 cargo build --offline --locked -j 2 --release -p ricemath-padic-capi
-lib="$PWD/target/release"
+lib="$PWD/target/release/libricemath_padic_capi.a"
 mkdir -p target/cobol
-cobc -x -fixed -Wall -I cobol/copy -o target/cobol/replay cobol/test/replay.cob \
-  -L "$lib" -lricemath_padic_capi
+cobc -x -fixed -fstatic-call -I cobol/copy -o target/cobol/replay cobol/test/replay.cob \
+  "$lib" -lm -ldl -lpthread
 step "COBOL: replay the fixtures"
-LD_LIBRARY_PATH="$lib" target/cobol/replay | tee target/cobol/replay.out
+target/cobol/replay | tee target/cobol/replay.out
 tail -n 1 target/cobol/replay.out | grep -q '^replay: all rows agree$'
 step "COBOL: the example of cobol/README.md"
-cobc -x -fixed -Wall -I cobol/copy -o target/cobol/example cobol/examples/example.cob \
-  -L "$lib" -lricemath_padic_capi
-LD_LIBRARY_PATH="$lib" target/cobol/example | diff -u cobol/examples/example.expected -
+cobc -x -fixed -fstatic-call -I cobol/copy -o target/cobol/example cobol/examples/example.cob \
+  "$lib" -lm -ldl -lpthread
+target/cobol/example | diff -u cobol/examples/example.expected -
