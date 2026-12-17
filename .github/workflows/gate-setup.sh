@@ -5,7 +5,8 @@ cd "${0%/*}/../.."
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends \
   build-essential clang-tidy cppcheck libperl-critic-perl libtest2-suite-perl perltidy \
-  python3-pip python3-venv octave liboctave-dev gcc-mingw-w64-x86-64 wine
+  python3-pip python3-venv octave liboctave-dev gcc-mingw-w64-x86-64 wine \
+  r-base-core r-cran-testthat
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 # This prefix is also used by the gate and the Excel ESLint configuration.
 npm install --prefix "$HOME/.local/share/ricemath-js-tools" --no-audit --no-fund \
