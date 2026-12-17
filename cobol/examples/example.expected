@@ -1,1 +1,4 @@
-x
+status +0000000000
+7/3 in the 5-adic numbers: valuation          0 unit 00000000000000010419 precision 0000000006
+dividing by zero: status +0000000002
+reason: division by zero
