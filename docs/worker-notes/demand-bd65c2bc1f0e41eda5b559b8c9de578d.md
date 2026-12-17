@@ -6,6 +6,8 @@ Will run clippy on this test, name the two sites, remove the unused items or ref
 
 Next: clippy `--test lint_standard` and read the warning spans.
 Clippy `--test lint_standard -- -D warnings` is clean. `check_lints.py` is ok (1 baseline exception, not this file). `common::common_helpers_are_used` is compiled in. Next: workspace `--all-targets` clippy, filter `dead_code` and `lint_standard`.
+Workspace `cargo clippy --all-targets -- -D warnings` finished clean (49 targets). `attributes()` on this file returns 0. Baseline has no `tests/lint_standard.rs` line (only `excel-xll/tests/harness.c 1`). The two `dead_code` sites are already gone; step 3 says skip sites the base fixed. The `#[expect(dead_code` texts are Python samples inside a raw string, which the checker masks.
+Next: lock that with a test in `tests/lint_standard.rs`, then run that test and the gate.
 - 2026-12-17T04:21:23Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-bd65c2bc1f0e41eda5b559b8c9de578d.md.
 - 2026-12-17T04:22:26Z launcher: no commit for 62 s; 214 s elapsed. Files changed so far: docs/worker-notes/demand-bd65c2bc1f0e41eda5b559b8c9de578d.md.
 - 2026-12-17T04:24:35Z launcher: no commit for 60 s; 343 s elapsed. Files changed so far: docs/worker-notes/demand-bd65c2bc1f0e41eda5b559b8c9de578d.md.
