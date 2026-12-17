@@ -340,6 +340,8 @@ step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
 bash ada/gate.sh
 
+bash fortran/gate.sh
+
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 step "Perl: perl -c and podchecker (perl/)"
 for f in $(perl_files); do
