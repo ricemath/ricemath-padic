@@ -11,7 +11,7 @@ LANGS = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/READM
          ("R", "r/README.md"), ("Perl", "docs/perl.md"),
          ("Java (under construction)", UC + "java"), ("Ada", "docs/ada.md"),
          ("Kotlin (under construction)", UC + "kotlin"),
-         ("Fortran", "fortran/README.md"),
+         ("Fortran", "fortran/README.md"), ("COBOL", "cobol/README.md"),
          ("MATLAB and Octave", "docs/matlab.md"),
          ("C# and .NET (under construction)", UC + "csharp"),
          ("Excel", "docs/excel.md"), ("PHP (under construction)", UC + "php"),
@@ -150,7 +150,7 @@ def main() -> int:
     faults = check_functions(fn_text, names)
     plain = {k: v for k, v in sections(fn_text).items() if k in {norm(n) for n in names}}
     pages = ["README.md", "python/README.md", "r/README.md", "wasm/js/README.md", "go/README.md",
-             "fortran/README.md"]
+             "fortran/README.md", "cobol/README.md"]
     pages += sorted(str(q) for q in (*Path("docs").glob("*.md"), *Path("docs/pages").glob("*.md")))
     for p in pages:
         if Path(p).exists():
