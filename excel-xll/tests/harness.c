@@ -101,7 +101,8 @@ static void large_result(UNARY_FN call) {
 }
 #define EDGE_BINARY(call) invalid_cases(call)
 #define EDGE_UNARY(call) large_result(call)
-#include "replay.c" // NOLINT(bugprone-suspicious-include)
+// replay.c is a test fragment that shares the static helpers of this unit; it is not built alone, so the include is intended.
+#include "replay.c" // NOLINT(bugprone-suspicious-include): replay.c is part of this one test unit and uses its static helpers
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
