@@ -2,6 +2,7 @@ with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Interfaces;
 with Ricemath_Padic;
+with Ricemath_Padic.Arith;
 
 --  The replay rules of tests/common/mod.rs: an error row checks the error
 --  kind and name; a value row checks the text of column o (and x if set).
@@ -18,7 +19,7 @@ package Replay is
       end case;
    end record;
    type Function_Under_Test is access function
-     (P : Interfaces.Unsigned_64; Args : String_Vectors.Vector) return Outcome;
+     (Name : String; P : Interfaces.Unsigned_64; Args : String_Vectors.Vector) return Outcome;
    type Report is record
       Rows       : Natural := 0;
       Error_Rows : Natural := 0;
@@ -27,6 +28,12 @@ package Replay is
    end record;
    function Fields (Text : String) return String_Vectors.Vector;
    --  The fields of a ';' list. "-" is the empty list.
+
+   function Parse (P : Interfaces.Unsigned_64; Text : String) return Ricemath_Padic.Padic;
+   function Trim (Text : String) return String;
+   function Show (X : Ricemath_Padic.Padic) return String;
+   function Outcome_Of (R : Ricemath_Padic.Arith.Result) return Outcome;
+   function Value_Of (R : Ricemath_Padic.Arith.Result) return Ricemath_Padic.Padic;
 
    function Run
      (T : Table; Name : String; F : Function_Under_Test) return Report;

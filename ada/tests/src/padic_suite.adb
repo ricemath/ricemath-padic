@@ -1,6 +1,12 @@
+with Doc_Tests;
+with Hensel_Tests;
+with Roots_Tests;
+with Valuation_Tests;
+with Expansion_Tests;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ada.Strings.Fixed;
+with Ricemath_Padic.Arith;
 with Ada.Exceptions;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
@@ -128,12 +134,15 @@ package body Padic_Suite is
 
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Bad  : constant Fixture_Reader.Table :=
-        Fixture_Reader.Parse
-          ("# c" & LF & "a" & HT & "b" & LF & "1" & HT & "2" & LF & "3" & LF,
-           "t.tsv");
    begin
-      Assert (False, "bad row accepted" & Bad.Rows.Length'Image);
+      declare
+         Bad : constant Fixture_Reader.Table :=
+           Fixture_Reader.Parse
+             ("# c" & LF & "a" & HT & "b" & LF & "1" & HT & "2" & LF & "3" & LF,
+              "t.tsv");
+      begin
+         Assert (False, "bad row accepted" & Bad.Rows.Length'Image);
+      end;
    exception
       when E : Fixture_Reader.Fixture_Error =>
          Assert
@@ -162,10 +171,10 @@ package body Padic_Suite is
    end Test_Numbers;
 
    function Echo
-     (P : Interfaces.Unsigned_64; Args : Fixture_Reader.String_Vectors.Vector)
+     (Name : String; P : Interfaces.Unsigned_64; Args : Fixture_Reader.String_Vectors.Vector)
       return Replay.Outcome
    is
-      pragma Unreferenced (P);
+      pragma Unreferenced (Name, P);
    begin
       if Args.Is_Empty then
          return (Failed => True, Error_Value => Ricemath_Padic.No_Value,
@@ -200,10 +209,121 @@ package body Padic_Suite is
       Assert (Natural (R3.Failures.Length) = 1, "no rows is a failure");
    end Test_Replay;
 
+   use Ricemath_Padic;
+   use Ricemath_Padic.Arith;
+   use Replay;
+   subtype I64 is Interfaces.Integer_64;
+   subtype U64 is Interfaces.Unsigned_64;
+   subtype Vector is Fixture_Reader.String_Vectors.Vector;
+   function Run_Op (Op : String; P : U64; Args : Vector) return Replay.Outcome is
+      A : constant Padic := Parse (P, Args (0));
+      B : constant Padic :=
+        (if Natural (Args.Length) > 1 and then Op /= "pow" then Parse (P, Args (1)) else A);
+   begin
+      return Outcome_Of
+        (if Op = "neg" then (Ok, 0, 0, Neg (A), "", "")
+         elsif Op = "add" then Add (A, B) elsif Op = "sub" then Sub (A, B)
+         elsif Op = "mul" then Mul (A, B) elsif Op = "div" then Div (A, B)
+         elsif Op = "pow" then Pow (A, I64'Value (Args (1)))
+         else Inverse (A));
+   end Run_Op;
+   --  Given all arithmetic fixtures, replay each result and error kind/name.
+   procedure Test_Arith_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture_Path);
+      Names : constant Vector := Replay.Fields ("add;sub;neg;mul;div;inverse;pow");
+      Rows : constant array (0 .. 6) of Natural := [140, 140, 112, 140, 140, 112, 672];
+      Errors : constant array (0 .. 6) of Natural := [1, 1, 0, 3, 16, 16, 264];
+   begin
+      for K in 0 .. 6 loop
+         declare
+            R : constant Replay.Report := Replay.Run (Tab, Names (K), Run_Op'Access);
+         begin
+            Assert (R.Failures.Is_Empty,
+                    Names (K) & (if R.Failures.Is_Empty then "" else R.Failures (0)));
+            Assert (R.Rows = Rows (K) and then R.Error_Rows = Errors (K), "row counts");
+         end;
+      end loop;
+   end Test_Arith_Replay;
+   --  Port of field_identities on exact residues, including zero and unequal r.
+   procedure Test_Field_Identities (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Primes : constant array (1 .. 3) of U64 := [2, 3, 5];
+   begin
+      for P of Primes loop
+         for N in 0 .. 19 loop
+            declare
+               A : constant Padic :=
+                 (if N = 0 then (P, 7, 0, 0) else (P, -1, 1 + P * U64 (N), 7));
+               Z : constant Padic := Value_Of (Add (A, Neg (A)));
+               Want : constant Padic :=
+                 (if N = 0 then A else (P, -1, (1 + P * U64 (N)) mod P**5, 5));
+            begin
+               Assert (Z.Unit = 0 and then Z.Valuation = A.Valuation
+                       + Interfaces.Integer_32 (A.Precision), "cancel precision");
+               for K in 1 .. 4 loop
+                  declare
+                     B : constant Padic := (P, 1, 1 + P * U64 (K), 5);
+                  begin
+                     Assert (Value_Of (Add (A, B)) = Value_Of (Add (A => B, B => A)), "commute");
+                     Assert (Value_Of (Mul (Value_Of (Div (A, B)), B)) = Want,
+                             "quotient precision");
+                  end;
+               end loop;
+               if N /= 0 then
+                  Assert (Value_Of (Inverse (Value_Of (Inverse (A)))) = A, "inverse");
+                  for M in -3 .. 3 loop
+                     for K in -3 .. 3 loop
+                        Assert (Value_Of (Mul (Value_Of (Pow (A, I64 (M))),
+                                              Value_Of (Pow (A, I64 (K)))))
+                                = Value_Of (Pow (A, I64 (M + K))), "power law");
+                     end loop;
+                  end loop;
+               end if;
+            end;
+         end loop;
+      end loop;
+   end Test_Field_Identities;
+   --  Port of bounds_and_prime_checks.
+   procedure Test_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      A : constant Padic := (3, 2**30 - 1, 1, 2);
+      B : constant Padic := (5, 0, 0, 0);
+      R : constant Result := Mul (A, A);
+      One : constant Padic := (2, 0, 1, 62);
+      X : constant Padic := (3, -2, 2, 4);
+      Zero : constant Padic := (3, -1, 0, 0);
+      procedure Prime_Error (E : Result) is
+      begin
+         Assert (E.Kind = Invalid_Input and then E.Name = "b", "prime check order");
+      end Prime_Error;
+   begin
+      Assert (R.Kind = No_Value, "valuation bound");
+      Assert (R.Reason = "the valuation is outside +-MAX_VALUATION", "error text");
+      Prime_Error (Add (A, B));
+      Prime_Error (Sub (A, B));
+      Prime_Error (Mul (A, B));
+      Prime_Error (Div (A, B));
+      Prime_Error (Sub (A, (1, 0, 1, 1)));
+      Assert (Value_Of (Pow (One, I64'First)) = One, "min exponent");
+      Assert (Value_Of (Pow (One, 1_000_000_000_000)) = One, "large exponent");
+      Assert (Value_Of (Add (X, Zero)) = Padic'(3, -2, 2, 1), "add zero");
+      Assert (Value_Of (Add (X, Neg (X))) = Padic'(3, 2, 0, 0), "cancel");
+      Assert (Pow (Zero, 0).Kind = No_Value, "zero^0");
+      Assert (Pow (X, I64'First).Kind = No_Value, "bound of min exponent");
+   end Test_Bounds;
    overriding
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
+      Doc_Tests.Register (T);
+      Expansion_Tests.Register (T);
+      Hensel_Tests.Register (T);
+      Roots_Tests.Register (T);
+      Valuation_Tests.Register (T);
+      Register_Routine (T, Test_Arith_Replay'Access, "Arith fixture replay");
+      Register_Routine (T, Test_Field_Identities'Access, "Arith field identities");
+      Register_Routine (T, Test_Bounds'Access, "Arith bounds and primes");
       Register_Routine (T, Test_Row_Count'Access, "Fixture row count equals the line count");
       Register_Routine (T, Test_Bad_Row'Access, "A bad row names its line");
       Register_Routine (T, Test_Numbers'Access, "Number fields");

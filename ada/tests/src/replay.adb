@@ -1,7 +1,36 @@
+with AUnit.Assertions; use AUnit.Assertions;
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 package body Replay is
-   use type Ricemath_Padic.Status_Kind;
+   use Ricemath_Padic;
+   use Ricemath_Padic.Arith;
+   subtype U64 is Interfaces.Unsigned_64;
+   subtype Vector is Fixture_Reader.String_Vectors.Vector;
+   function Parse (P : U64; Text : String) return Padic is
+      Parts : constant Vector := Fixture_Reader.Split (Text, '@');
+      V : constant Vector := Fixture_Reader.Split (Parts (0), ':');
+   begin
+      return (Prime => (if Natural (Parts.Length) = 1 then P else U64'Value (Parts (1))),
+              Valuation => Interfaces.Integer_32'Value (V (0)),
+              Unit => U64'Value (V (1)),
+              Precision => Interfaces.Unsigned_32'Value (V (2)));
+   end Parse;
+   function Trim (Text : String) return String
+   is (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
+   function Show (X : Padic) return String
+   is (Trim (X.Valuation'Image) & ":" & Trim (X.Unit'Image) & ":"
+       & Trim (X.Precision'Image));
+   function Outcome_Of (R : Result) return Replay.Outcome
+   is (if R.Kind /= Ok
+       then (True, R.Kind, Ada.Strings.Unbounded.To_Unbounded_String (R.Name))
+       else (False, Replay.Fields (Show (R.Value))));
+   function Value_Of (R : Result) return Padic is
+   begin
+      Assert (R.Kind = Ok, "expected a value: " & R.Reason);
+      return R.Value;
+   end Value_Of;
+
    function Fields (Text : String) return String_Vectors.Vector
    is (if Text = "-" then String_Vectors.Empty_Vector else Split (Text, ';'));
 
@@ -42,7 +71,7 @@ package body Replay is
                At_Row : constant String :=
                  Name & " case=" & R (CC) & " p=" & R (CP) & " args=" & R (CA);
                Got    : constant Outcome :=
-                 F (Interfaces.Unsigned_64'Value (R (CP)), Fields (R (CA)));
+                 F (Name, Interfaces.Unsigned_64'Value (R (CP)), Fields (R (CA)));
                procedure Check (Route, Want : String) is
                begin
                   if not String_Vectors."=" (Got.Fields, Fields (Want)) then
