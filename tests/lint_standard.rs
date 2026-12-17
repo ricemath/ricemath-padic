@@ -46,3 +46,39 @@ with tempfile.TemporaryDirectory() as temporary:
     assert counts == {'src/lib.rs': 1}, counts
     assert faults == ['src/lib.rs: holds an allow lint attribute'], faults
 "###;
+
+/// Given this file and the lint baseline, when the checker reads them, then no
+/// `dead_code` expect is counted and this file is absent from the baseline.
+#[test]
+fn this_file_has_no_counted_dead_code_expect() {
+    let output = Command::new("python3")
+        .args(["-I", "-c", NO_DEAD_CODE])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("run dead_code baseline check");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+const NO_DEAD_CODE: &str = r"
+import pathlib
+import runpy
+checker = runpy.run_path('tools/lint/check_lints.py')
+root = pathlib.Path('.')
+text = (root / 'tests/lint_standard.rs').read_text(encoding='utf-8')
+dead = [
+    body
+    for kind, body in checker['attributes'](text)
+    if kind == 'expect' and 'dead_code' in body.split('reason', 1)[0]
+]
+assert dead == [], dead
+faults = []
+baseline = checker['read_baseline'](root, faults)
+assert faults == [], faults
+assert 'tests/lint_standard.rs' not in baseline
+full, _total = checker['check'](root)
+assert full == [], full
+";
