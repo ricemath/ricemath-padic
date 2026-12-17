@@ -38,7 +38,12 @@ for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golang
 done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+# A system R without testthat must not hide the one in $HOME/.local/rlang/bin.
+R_BIN=""
+if ! Rscript -e 'library(testthat)' >/dev/null 2>&1; then
+  R_BIN="$HOME/.local/rlang/bin/"
+  "${R_BIN}Rscript" -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+fi
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
@@ -518,7 +523,7 @@ printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_start))"
 step "R: build the package, run the testthat replay (r/)"
 cargo build --offline --locked $J --release -p ricemath-padic-capi
 mkdir -p target/rlib
-R CMD INSTALL --no-docs -l "$PWD/target/rlib" r
-R_LIBS="$PWD/target/rlib" RICEMATH_PADIC_FIXTURES="$PWD/tests/fixtures/exact.tsv" Rscript -e 'library(testthat); library(ricemathpadic); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
+"${R_BIN}R" CMD INSTALL --preclean --no-docs -l "$PWD/target/rlib" r
+R_LIBS="$PWD/target/rlib" RICEMATH_PADIC_FIXTURES="$PWD/tests/fixtures/exact.tsv" "${R_BIN}Rscript" -e 'library(testthat); library(ricemathpadic); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
 
 printf '\nGATE GREEN\n'
