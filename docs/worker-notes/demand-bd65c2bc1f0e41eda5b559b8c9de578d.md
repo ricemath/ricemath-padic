@@ -10,6 +10,7 @@ Workspace `cargo clippy --all-targets -- -D warnings` finished clean (49 targets
 Next: lock that with a test in `tests/lint_standard.rs`, then run that test and the gate.
 Added `this_file_has_no_counted_dead_code_expect`. `cargo fmt --check` passed. `cargo test --test lint_standard` passed 3 tests in 0.43s. Clippy `--test lint_standard -- -D warnings` is clean.
 `tools/gate.sh` passed through validation report, no_std tests, fmt, clippy, lint standard v1, and `cargo test` (lint_standard 3 ok). The run was killed during `cargo doc`. Next: continue the gate from cargo doc.
+Continuation passed cargo doc, no_std thumb build, C smoke (125 checks), and Go tests. It stopped at `gnatprove` with `failed to create semaphore: Permission denied` (sandbox, not this test file). About 5 minutes left: record that and stop. No product code, no baseline edit, no arithmetic change.
 - 2026-12-17T04:21:23Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-bd65c2bc1f0e41eda5b559b8c9de578d.md.
 - 2026-12-17T04:22:26Z launcher: no commit for 62 s; 214 s elapsed. Files changed so far: docs/worker-notes/demand-bd65c2bc1f0e41eda5b559b8c9de578d.md.
 - 2026-12-17T04:24:35Z launcher: no commit for 60 s; 343 s elapsed. Files changed so far: docs/worker-notes/demand-bd65c2bc1f0e41eda5b559b8c9de578d.md.
@@ -24,3 +25,4 @@ Added `this_file_has_no_counted_dead_code_expect`. `cargo fmt --check` passed. `
 - 2026-12-17T04:37:37Z launcher: no commit for 61 s; 1124 s elapsed. Files changed so far: docs/worker-notes/demand-bd65c2bc1f0e41eda5b559b8c9de578d.md, tests/lint_standard.rs.
 - 2026-12-17T04:38:41Z launcher: no commit for 61 s; 1189 s elapsed. Files changed so far: docs/worker-notes/demand-bd65c2bc1f0e41eda5b559b8c9de578d.md, tests/lint_standard.rs.
 - 2026-12-17T04:39:43Z launcher: no commit for 60 s; 1250 s elapsed. Files changed so far: docs/worker-notes/demand-bd65c2bc1f0e41eda5b559b8c9de578d.md, tests/lint_standard.rs.
+Stopped. `dead_code` sites were already clear; the new test locks that. Gate did not print GATE GREEN: `gnatprove` cannot create a semaphore here. Steps after that (Ada tests, Perl, WebAssembly, Python, MATLAB, Excel, XLL) were not run.
