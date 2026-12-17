@@ -66,6 +66,8 @@ test_that("every replayable fixture row agrees with the C library", {
   for (i in seq_len(nrow(rows))) {
     fn <- rows$function.[i]
     if (!(fn %in% replayed)) next
+    # "out" rows pass a too short C output buffer; R sizes its buffers itself.
+    if (rows$error[i] == "InvalidInput:out") next
     p <- rows$p[i]
     a <- split_args(rows$args[i])
     err <- rows$error[i]
