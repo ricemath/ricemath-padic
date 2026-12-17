@@ -23,11 +23,11 @@ jobs:
             shared: libricemath_padic_capi.so
             static: libricemath_padic_capi.a
           - target: x86_64-apple-darwin
-            runner: macos-14
+            runner: macos-15
             shared: libricemath_padic_capi.dylib
             static: libricemath_padic_capi.a
           - target: aarch64-apple-darwin
-            runner: macos-14
+            runner: macos-15
             shared: libricemath_padic_capi.dylib
             static: libricemath_padic_capi.a
           - target: x86_64-pc-windows-msvc
@@ -86,8 +86,8 @@ jobs:
           else
             native_libs=(-ldl -lpthread -lm)
           fi
-          cc -std=c99 -Wall -Wextra -Werror "${arch[@]}" -I "$package/include" stage/smoke.c "$package/lib/$STATIC" "${native_libs[@]}" -o stage/smoke-static
-          cc -std=c99 -Wall -Wextra -Werror "${arch[@]}" -I "$package/include" stage/smoke.c -L "$package/lib" -lricemath_padic_capi -Wl,-rpath,"$package/lib" -o stage/smoke-shared
+          cc -std=c99 -Wall -Wextra -Werror ${arch[@]+"${arch[@]}"} -I "$package/include" stage/smoke.c "$package/lib/$STATIC" ${native_libs[@]+"${native_libs[@]}"} -o stage/smoke-static
+          cc -std=c99 -Wall -Wextra -Werror ${arch[@]+"${arch[@]}"} -I "$package/include" stage/smoke.c -L "$package/lib" -lricemath_padic_capi -Wl,-rpath,"$package/lib" -o stage/smoke-shared
           if [ "$(rustc -vV | sed -n 's/^host: //p')" = "$TARGET" ]; then
             stage/smoke-static
             LD_LIBRARY_PATH="$package/lib" DYLD_LIBRARY_PATH="$package/lib" stage/smoke-shared
