@@ -612,6 +612,16 @@ Each function has the prefix `rm_padic_` in Fortran.
 
 **Result:** A zero with that precision.
 
+### prime
+
+In Fortran this is not a call. Read `x%p`.
+
+**In plain words:** Reads the prime of a p-adic number.
+
+**Inputs:** None (called on a value).
+
+**Result:** The prime `p`.
+
 ### valuation
 
 `code = rm_padic_valuation(p, n, out, detail)`
@@ -622,7 +632,87 @@ Each function has the prefix `rm_padic_` in Fortran.
 
 **Result:** A whole number.
 
-Not in this language: prime, unit, precision, absolute_precision, is_zero
+### unit
+
+In Fortran this is not a call. Read `x%unit`.
+
+**In plain words:** Reads the digits of the number as one whole number, with no factor of `p`.
+
+**Inputs:** None (called on a value).
+
+**Result:** A whole number, or 0 for a zero.
+
+### precision
+
+In Fortran this is not a call. Read `x%prec`.
+
+**In plain words:** Tells you how many digits are known. It is 0 for a zero.
+
+**Inputs:** None (called on a value).
+
+**Result:** A count of digits.
+
+### absolute_precision
+
+In Fortran this is not a call. Read `x%val + x%prec`.
+
+**In plain words:** Tells you the power of `p` at which the number stops being known.
+
+**Inputs:** None (called on a value).
+
+**Result:** A whole number: the valuation plus the precision.
+
+### is_zero
+
+In Fortran this is not a call. Read `x%unit == 0`.
+
+**In plain words:** Tells you whether the number is a zero (only known to be small).
+
+**Inputs:** None (called on a value).
+
+**Result:** `true` or `false`.
+
+## Status and helpers
+
+### error_kind
+
+`kind = rm_padic_error_kind(code)`
+
+**Inputs:** `code`: a code from any call.
+
+**Result:** The kind of the code, a number from 0 to 5.
+
+### error_kind_name
+
+`address = rm_padic_error_kind_name(code)`
+
+**Inputs:** `code`: a code from any call.
+
+**Result:** The address of the name of the kind. Read it with `rm_padic_string(address)`.
+
+### version
+
+`address = rm_padic_version()`
+
+**Inputs:** none.
+
+**Result:** The address of the version text. Read it with `rm_padic_string(address)`.
+
+### int128_from_i64 and int128_from_u64
+
+`n = rm_padic_int128_from_i64(v)`
+
+**Inputs:** `v`: a whole number of kind `c_int64_t`. The `u64` form reads its bits as unsigned.
+
+**Result:** The same number as a `type(rm_padic_int128)`.
+
+### string and text
+
+`s = rm_padic_string(address)` and `s = rm_padic_text(chars)`
+
+**Inputs:** an address of C text, or a character array such as `detail%field`.
+
+**Result:** A Fortran string.
 
 ## Release notes
 
