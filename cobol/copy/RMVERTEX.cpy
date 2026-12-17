@@ -1,0 +1,9 @@
+      * rm_padic_vertex (8 bytes) and rm_padic_root_valuation (24 bytes).
+       01 RMX-VERTEX.
+          05 RMX-DEGREE       USAGE BINARY-LONG UNSIGNED.
+          05 RMX-VALUATION    USAGE BINARY-LONG UNSIGNED.
+       01 RMX-ROOT-VALUATION.
+          05 RMX-NUMERATOR    USAGE BINARY-DOUBLE SIGNED.
+          05 RMX-DENOMINATOR  USAGE UNSIGNED-LONG.
+          05 RMX-MULTIPLICITY USAGE BINARY-LONG UNSIGNED.
+          05 FILLER           PIC X(4).
