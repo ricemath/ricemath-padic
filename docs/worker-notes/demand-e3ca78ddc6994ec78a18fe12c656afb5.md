@@ -13,3 +13,4 @@ Gate prerequisite test: R/Rscript were missing from its TOOLS list and from gate
 10-min foreground gate timed out while building (cold cache); rerunning in background.
 - 2026-12-17T15:37:49Z launcher: no commit for 61 s; 832 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-e3ca78ddc6994ec78a18fe12c656afb5.md, r/src/ricemathpadic.so, r/src/wrap.o, tools/gate.sh.
 R replay failed on InvalidInput:out rows (C buffer capacity, no R argument for it): skip them in the test.
+Fixed r/src/wrap.c roots_mod_p buffer (was sized by p, needs degree). Next: full gate.
