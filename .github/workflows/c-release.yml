@@ -23,11 +23,11 @@ jobs:
             shared: libricemath_padic_capi.so
             static: libricemath_padic_capi.a
           - target: x86_64-apple-darwin
-            runner: macos-14
+            runner: macos-15-intel
             shared: libricemath_padic_capi.dylib
             static: libricemath_padic_capi.a
           - target: aarch64-apple-darwin
-            runner: macos-14
+            runner: macos-15
             shared: libricemath_padic_capi.dylib
             static: libricemath_padic_capi.a
           - target: x86_64-pc-windows-msvc
