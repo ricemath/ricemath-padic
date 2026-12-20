@@ -1,3 +1,5 @@
+pragma Ada_2022;
+
 with Ricemath_Padic.Arith;
 
 package body Ricemath_Padic.Expansion

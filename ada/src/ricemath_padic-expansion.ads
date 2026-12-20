@@ -1,3 +1,5 @@
+pragma Ada_2022;
+
 with Ricemath_Padic.Convert;
 --  Exact base-p digits, rational reconstruction and Mahler transforms.
 

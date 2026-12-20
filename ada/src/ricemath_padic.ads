@@ -1,3 +1,5 @@
+pragma Ada_2022;
+
 with Interfaces;
 
 --  p-adic arithmetic with exact results.

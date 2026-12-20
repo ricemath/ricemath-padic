@@ -1,3 +1,5 @@
+pragma Ada_2022;
+
 --  Base of the float units. A constant that Rust builds from an f64
 --  is built here as Real (C64) from a Long_Float constant.
 

@@ -1,3 +1,5 @@
+pragma Ada_2022;
+
 with Interfaces;
 with Ricemath_Padic.Arith;
 with Ricemath_Padic.Expansion;
