@@ -368,9 +368,9 @@ tmp_src=$(mktemp -d)
 tmp_out=$(mktemp -d)
 cp -R perl/. "$tmp_src/"
 (cd "$tmp_src" && perl Makefile.PL && make distcheck && make dist)
-test -f "$tmp_src/Math-RiceMath-Padic-v0.1.1.tar.gz"
-tar -xzf "$tmp_src/Math-RiceMath-Padic-v0.1.1.tar.gz" -C "$tmp_out"
-(cd "$tmp_out/Math-RiceMath-Padic-v0.1.1" && perl Makefile.PL && make test)
+test -f "$tmp_src/Math-RiceMath-Padic-v0.1.2.tar.gz"
+tar -xzf "$tmp_src/Math-RiceMath-Padic-v0.1.2.tar.gz" -C "$tmp_out"
+(cd "$tmp_out/Math-RiceMath-Padic-v0.1.2" && perl Makefile.PL && make test)
 rm -rf "$tmp_src" "$tmp_out"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
@@ -408,7 +408,7 @@ step "Python: wheel build, install and replay"
 if command -v maturin >/dev/null 2>&1; then
   find target/wheels -name 'pyrmathpadic-*.whl' -delete 2>/dev/null || true
   (cd python && maturin build --quiet --release --locked --offline -o ../target/wheels)
-  wheels=$(find target/wheels -name 'pyrmathpadic-0.1.1-cp311-abi3-*.whl')
+  wheels=$(find target/wheels -name 'pyrmathpadic-0.1.2-cp311-abi3-*.whl')
   [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one abi3 pyrmathpadic wheel, found: $wheels"
   # The listing is read in full first: grep -q in a pipe would close it early and zipfile would die of SIGPIPE.
   wheel_listing=$(python3 -m zipfile -l "$wheels")

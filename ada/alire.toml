@@ -7,7 +7,7 @@ Use it for number theory work: exact sums, products and quotients, square roots,
 Main functions: Add, Sub, Mul, Div, Inverse, Pow, From_Integer, From_Rational, Sqrt, Hensel_Lift, Valuation and Hilbert_Symbol.
 
 Read more at https://ricemath.com/padic"""
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/padic"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]

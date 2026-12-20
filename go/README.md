@@ -1984,7 +1984,7 @@ An overflow gives an error. It never gives a wrapped answer. The Quick start sho
 - **Polynomial coefficients:** `[]int64`, lowest power first, 1 to 33 values.
 - **`Vertex`:** a corner point of a Newton polygon, with `Index` and `Valuation` (`uint32`).
 - **`RootValuation`:** a root size, with `Numerator` (`int64`), `Denominator` (`uint64`) and `Count` (`uint32`).
-- **`Version`:** the constant that holds the library version, `"0.1.1"`. It is the version of the Rust crate.
+- **`Version`:** the constant that holds the library version, `"0.1.2"`. It is the version of the Rust crate.
 - **Output lists:** a function that fills a list takes a slice that you made, and returns the count it wrote. An output slice that is too short gives an error.
 
 ## Accuracy

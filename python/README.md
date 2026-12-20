@@ -1462,7 +1462,7 @@ Read the [validation report](https://github.com/ricemath/ricemath-padic/blob/mai
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-padic/blob/main/CHANGELOG.md) has all notes.
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - No user-visible change after 0.1.1 yet.
 

@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 0.1.2 (2026-12-14)
 
 - No user-visible change after 0.1.1 yet.
 
