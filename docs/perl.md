@@ -14,7 +14,7 @@ cpanm Math::RiceMath::Padic
 
 The module page is at <https://metacpan.org/pod/Math::RiceMath::Padic>.
 
-To build version 0.1.1 from a checkout instead, read the steps below.
+To build version 0.1.2 from a checkout instead, read the steps below.
 
 - **Perl:** version 5.20 or newer.
 - **Platforms:** any platform where Perl runs. The module is plain Perl. It needs no compiler and no other library, only the Perl core modules.
@@ -2020,7 +2020,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Technical notes
 
-Version 0.1.1 is not on CPAN. Nothing in the build or gate uploads it. The port needs no compiler. It does not load the Rust crate or the C library. Its tests replay the shared reference values and check identities.
+Version 0.1.2 is not on CPAN. Nothing in the build or gate uploads it. The port needs no compiler. It does not load the Rust crate or the C library. Its tests replay the shared reference values and check identities.
 
 ### API tables
 

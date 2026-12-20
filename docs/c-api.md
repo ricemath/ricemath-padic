@@ -1744,7 +1744,7 @@ name=no_value position=1
 ```
 
 ```text
-version=0.1.1
+version=0.1.2
 ```
 
 - **Method:** Return the version text of the crate.

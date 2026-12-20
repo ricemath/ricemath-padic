@@ -46,7 +46,7 @@ Or add this line to the `[dependencies]` section of your `Cargo.toml`:
 ricemath-padic = "0.1"
 ```
 
-- Releases: 0.1.0 and 0.1.1 on crates.io, both from 2026-12-08.
+- Releases on crates.io: 0.1.0 and 0.1.1 (both 2026-12-08) and 0.1.2 (2026-12-14).
 - Rust version: 1.85 or later.
 - Platforms: every platform that Rust supports. The crate has no platform code.
 - Feature `std`: on by default. For `no_std`, set `default-features = false` on the dependency.
@@ -2034,6 +2034,7 @@ For the full table, see [PROVENANCE.md](https://github.com/ricemath/ricemath-pad
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-padic/blob/main/CHANGELOG.md).
 
+- 0.1.2 (2026-12-14): New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - 0.1.1 (2026-12-08): the functions are the same as in 0.1.0. The package on crates.io is `ricemath-padic` 0.1.1.
 - 0.1.0 (2026-12-08): first release. It has the `Padic` type, valuations, conversions, arithmetic, digits and rational reconstruction, Mahler coefficients, Morita gamma, Hensel lifting, roots, square roots, quadratic forms, logarithm, exponential and n-th roots.
 
