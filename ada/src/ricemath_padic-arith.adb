@@ -1,3 +1,5 @@
+pragma Ada_2022;
+
 package body Ricemath_Padic.Arith
   with SPARK_Mode => Off
 is

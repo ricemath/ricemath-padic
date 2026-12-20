@@ -1,3 +1,5 @@
+pragma Ada_2022;
+
 with Interfaces;
 
 --  p-adic arithmetic with exact results.
@@ -10,7 +12,7 @@ is
    use type Interfaces.Unsigned_64;
    use type Interfaces.Integer_32;
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
    --  The version of Cargo.toml.
 
    Max_Modulus : constant Interfaces.Unsigned_64 := 2**62;

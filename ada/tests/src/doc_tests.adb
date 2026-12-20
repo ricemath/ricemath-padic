@@ -62,6 +62,7 @@ package body Doc_Tests is
    end First_Difference;
 
    procedure Example_Equals_Page (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
       Text   : constant String := To_String (Read (Page));
       Code   : constant String :=
         Block (Text, "<!-- code of ada/examples/padic_example.adb -->");
@@ -78,6 +79,7 @@ package body Doc_Tests is
    end Example_Equals_Page;
 
    procedure Changed_Line_Is_Named (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
    begin
       Assert (First_Difference ("a" & LF & "b" & LF, "a" & LF & "c" & LF) = 2, "line 2");
       Assert (First_Difference ("a" & LF, "a" & LF) = 0, "equal");
@@ -86,27 +88,44 @@ package body Doc_Tests is
 
    --  Every public Ada function and procedure has a heading in the page.
    procedure Page_Names_Every_Function (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
       Text  : constant String := To_String (Read (Page));
-      Names : constant array (Positive range <>) of access constant String :=
-        [new String'("Add"), new String'("Sub"), new String'("Neg"),
-         new String'("Mul"), new String'("Div"), new String'("Inverse"),
-         new String'("Pow"), new String'("From_Integer"),
-         new String'("From_Rational"), new String'("Digits"),
-         new String'("From_Digits"), new String'("To_Rational"),
-         new String'("Mahler_Coefficients"), new String'("Mahler_Values"),
-         new String'("Roots_Mod_P"), new String'("Hensel_Lift"),
-         new String'("Simple_Roots"), new String'("Sqrt"),
-         new String'("Is_Square"), new String'("Teichmuller"),
-         new String'("Hilbert_Symbol"), new String'("Square_Class"),
-         new String'("Form_Discriminant"), new String'("Hasse_Invariant"),
-         new String'("Is_Isotropic"), new String'("Valuation"),
-         new String'("Rational_Valuation"), new String'("Factorial_Valuation"),
-         new String'("Binomial_Valuation"), new String'("Padic_Abs")];
+      Names : constant array (Positive range <>) of Unbounded_String :=
+        [To_Unbounded_String ("Add"),
+         To_Unbounded_String ("Sub"),
+         To_Unbounded_String ("Neg"),
+         To_Unbounded_String ("Mul"),
+         To_Unbounded_String ("Div"),
+         To_Unbounded_String ("Inverse"),
+         To_Unbounded_String ("Pow"),
+         To_Unbounded_String ("From_Integer"),
+         To_Unbounded_String ("From_Rational"),
+         To_Unbounded_String ("Digits"),
+         To_Unbounded_String ("From_Digits"),
+         To_Unbounded_String ("To_Rational"),
+         To_Unbounded_String ("Mahler_Coefficients"),
+         To_Unbounded_String ("Mahler_Values"),
+         To_Unbounded_String ("Roots_Mod_P"),
+         To_Unbounded_String ("Hensel_Lift"),
+         To_Unbounded_String ("Simple_Roots"),
+         To_Unbounded_String ("Sqrt"),
+         To_Unbounded_String ("Is_Square"),
+         To_Unbounded_String ("Teichmuller"),
+         To_Unbounded_String ("Hilbert_Symbol"),
+         To_Unbounded_String ("Square_Class"),
+         To_Unbounded_String ("Form_Discriminant"),
+         To_Unbounded_String ("Hasse_Invariant"),
+         To_Unbounded_String ("Is_Isotropic"),
+         To_Unbounded_String ("Valuation"),
+         To_Unbounded_String ("Rational_Valuation"),
+         To_Unbounded_String ("Factorial_Valuation"),
+         To_Unbounded_String ("Binomial_Valuation"),
+         To_Unbounded_String ("Padic_Abs")];
    begin
       for N of Names loop
          Assert
-           (Ada.Strings.Fixed.Index (Text, LF & "### " & N.all & LF) > 0,
-            "docs/ada.md has no section " & N.all);
+           (Ada.Strings.Fixed.Index (Text, LF & "### " & To_String (N) & LF) > 0,
+            "docs/ada.md has no section " & To_String (N));
       end loop;
    end Page_Names_Every_Function;
 
