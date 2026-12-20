@@ -1,3 +1,5 @@
+pragma Ada_2022;
+
 with Interfaces;
 --  Exact arithmetic (src/arith.rs), shared by both float modes.
 --  Valid Padic inputs; prime mismatch: Invalid_Input "b"; bound: No_Value.

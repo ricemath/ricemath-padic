@@ -24,6 +24,8 @@ gprbuild -P ada/ricemath_padic.gpr
 
 Then add `with "ricemath_padic.gpr";` to your project file, and `with Ricemath_Padic;` to your unit.
 
+The compiler must know Ada 2022: GNAT 14.3 or newer. Your own project can use any Ada version.
+
 ## Types and limits
 
 - `Padic` is a record with `Prime`, `Valuation`, `Unit` and `Precision`.

@@ -13,5 +13,11 @@ authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]
 maintainers-logins = ["justanyone"]
 licenses = "MIT OR Apache-2.0"
-tags = ["math", "number-theory", "p-adic", "arithmetic", "spark"]
+tags = ["math", "number-theory", "p-adic", "arithmetic"]
 project-files = ["ricemath_padic.gpr"]
+
+[configuration]
+disabled = true
+
+[[depends-on]]
+gnat = ">=14.3"

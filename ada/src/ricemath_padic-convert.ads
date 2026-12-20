@@ -1,3 +1,5 @@
+pragma Ada_2022;
+
 with Ricemath_Padic.Arith;
 --  Exact integer and rational conversion; no float operations.
 
@@ -6,7 +8,8 @@ package Ricemath_Padic.Convert
 is
    type Integer_128 is range -2**127 .. 2**127 - 1;
    subtype Result is Arith.Result;
-   function Is_Prime (N : Interfaces.Unsigned_64) return Boolean;
+   function Is_Prime (N : Interfaces.Unsigned_64) return Boolean
+   with Post => (if Is_Prime'Result then N >= 2);
    --  Deterministic primality test for all u64 inputs, shared by valuation.
    function From_Integer
      (P    : Interfaces.Unsigned_64;

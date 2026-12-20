@@ -1,11 +1,16 @@
+pragma Ada_2022;
+
 package body Ricemath_Padic.Valuation
   with SPARK_Mode => On
 is
-   use type Integer_128;
    subtype U64 is Interfaces.Unsigned_64;
 
-   function Count (P : U64; N : Integer_128) return Integer_128;
-   function Legendre (P, N : U64) return Integer_128;
+   --  A value of 128 bits holds at most 127 factors of a number above 1.
+   function Count (P : U64; N : Integer_128) return Integer_128
+   with Pre => P >= 2, Post => Count'Result in 0 .. 128;
+   --  Each of the at most 64 terms is at most 2**64 - 1.
+   function Legendre (P, N : U64) return Integer_128
+   with Pre => P >= 2, Post => Legendre'Result in 0 .. 2**70;
    function Magnitude (N : Integer_128) return Unsigned_128;
 
    function Bad (E : Error) return Result
@@ -29,13 +34,14 @@ is
 
    function Count (P : U64; N : Integer_128) return Integer_128 is
       Rest : Unsigned_128 := Magnitude (N);
-      V    : Integer_128 := 0;
    begin
-      while Rest mod Unsigned_128 (P) = 0 loop
+      for V in Integer_128 range 0 .. 127 loop
+         if Rest mod Unsigned_128 (P) /= 0 then
+            return V;
+         end if;
          Rest := Rest / Unsigned_128 (P);
-         V := V + 1;
       end loop;
-      return V;
+      return 128;
    end Count;
 
    function Factorial_Valuation (P, N : U64) return Result is
@@ -48,12 +54,14 @@ is
 
    function Legendre (P, N : U64) return Integer_128 is
       Total : Integer_128 := 0;
-      Power : U64 := P;
+      Rest  : U64 := N;
    begin
-      while Power <= N loop
-         Total := Total + Integer_128 (N / Power);
-         exit when Power > U64'Last / P;
-         Power := Power * P;
+      --  floor (floor (n / p) / p) is floor (n / p**2), so no power is needed.
+      for Term in Integer_128 range 1 .. 64 loop
+         pragma Loop_Invariant (Total in 0 .. (Term - 1) * 2**64);
+         Rest := Rest / P;
+         exit when Rest = 0;
+         Total := Total + Integer_128 (Rest);
       end loop;
       return Total;
    end Legendre;
