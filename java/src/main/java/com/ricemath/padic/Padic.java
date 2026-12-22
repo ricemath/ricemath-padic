@@ -417,7 +417,7 @@ public final class Padic {
      * @return copied exact result
      * @throws PadicException if the C library rejects the input or has no result
      */
-    public static Value new_(long p, int val, long unit, int prec) {
+    private static Value new_(long p, int val, long unit, int prec) {
         try (Call c = new Call()) {
             MemorySegment out = c.alloc(24);
             c.run("new", p, val, unit, prec, out);
