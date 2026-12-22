@@ -63,6 +63,8 @@ public final class Padic {
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private static final SymbolLookup LIBRARY = load();
 
+    // Required FFM boundary; descriptors and static string lifetimes follow the C header.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_padic_capi");
         String configured = System.getProperty("ricemath.padic.lib");
@@ -100,6 +102,8 @@ public final class Padic {
         return error;
     }
 
+    // Required FFM boundary; descriptors and static string lifetimes follow the C header.
+    @SuppressWarnings("restricted")
     private static MethodHandle handle(String name, MemoryLayout result, Object[] args) {
         return HANDLES.computeIfAbsent(name, key -> {
             MemoryLayout[] layouts = new MemoryLayout[args.length];
@@ -1000,11 +1004,15 @@ public final class Padic {
      * @param code encoded error code
      * @return copied static name
      */
+    // Required FFM boundary; descriptors and static string lifetimes follow the C header.
+    @SuppressWarnings("restricted")
     public static String errorKindName(int code) {
         MemorySegment s = (MemorySegment) invoke("error_kind_name", ValueLayout.ADDRESS, code);
         return s.reinterpret(128).getString(0);
     }
     /** Returns the native library version. @return version */
+    // Required FFM boundary; descriptors and static string lifetimes follow the C header.
+    @SuppressWarnings("restricted")
     public static String version() {
         MemorySegment s = (MemorySegment) invoke("version", ValueLayout.ADDRESS);
         return s.reinterpret(128).getString(0);
