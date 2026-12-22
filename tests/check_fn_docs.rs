@@ -5,7 +5,7 @@ use std::process::{Command, Output};
 use std::{fs, io};
 
 /// Runs the script on the crate root `root`. Returns `None` after a SKIP line when python3 cannot start.
-fn check(root: &Path) -> io::Result<Option<Output>> {
+fn check(root: &Path) -> Option<Output> {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py");
     match Command::new("python3")
         .arg("-I")
@@ -13,10 +13,10 @@ fn check(root: &Path) -> io::Result<Option<Output>> {
         .arg(root)
         .output()
     {
-        Ok(output) => Ok(Some(output)),
+        Ok(output) => Some(output),
         Err(error) => {
             eprintln!("SKIP: python3 cannot start: {error}");
-            Ok(None)
+            None
         }
     }
 }
@@ -31,7 +31,7 @@ fn scratch(name: &str, source: &str) -> io::Result<PathBuf> {
 
 #[test]
 fn the_crate_passes() -> io::Result<()> {
-    let Some(out) = check(Path::new(env!("CARGO_MANIFEST_DIR")))? else {
+    let Some(out) = check(Path::new(env!("CARGO_MANIFEST_DIR"))) else {
         return Ok(());
     };
     assert!(
@@ -66,7 +66,7 @@ pub fn b(
     Err(())
 }
 ";
-    let Some(out) = check(&scratch("fn_docs_bad", source)?)? else {
+    let Some(out) = check(&scratch("fn_docs_bad", source)?) else {
         return Ok(());
     };
     let err = String::from_utf8_lossy(&out.stderr);
@@ -100,7 +100,7 @@ pub fn a(f: fn() -> Result<u8, ()>) -> u8 {
 
 pub(crate) fn private() {}
 ";
-    let Some(out) = check(&scratch("fn_docs_good", source)?)? else {
+    let Some(out) = check(&scratch("fn_docs_good", source)?) else {
         return Ok(());
     };
     assert!(
