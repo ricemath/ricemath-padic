@@ -4,14 +4,21 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::{fs, io};
 
-/// Runs the script on the crate root `root`.
-fn check(root: &Path) -> io::Result<Output> {
+/// Runs the script on the crate root `root`. Returns `None` after a SKIP line when python3 cannot start.
+fn check(root: &Path) -> io::Result<Option<Output>> {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py");
-    Command::new("python3")
+    match Command::new("python3")
         .arg("-I")
         .arg(script)
         .arg(root)
         .output()
+    {
+        Ok(output) => Ok(Some(output)),
+        Err(error) => {
+            eprintln!("SKIP: python3 cannot start: {error}");
+            Ok(None)
+        }
+    }
 }
 
 /// Writes `source` as `src/deep/a.rs` of a scratch crate root and returns the root.
@@ -24,7 +31,9 @@ fn scratch(name: &str, source: &str) -> io::Result<PathBuf> {
 
 #[test]
 fn the_crate_passes() -> io::Result<()> {
-    let out = check(Path::new(env!("CARGO_MANIFEST_DIR")))?;
+    let Some(out) = check(Path::new(env!("CARGO_MANIFEST_DIR")))? else {
+        return Ok(());
+    };
     assert!(
         out.status.success(),
         "{}",
@@ -57,7 +66,9 @@ pub fn b(
     Err(())
 }
 ";
-    let out = check(&scratch("fn_docs_bad", source)?)?;
+    let Some(out) = check(&scratch("fn_docs_bad", source)?)? else {
+        return Ok(());
+    };
     let err = String::from_utf8_lossy(&out.stderr);
     assert_eq!(out.status.code(), Some(1), "{err}");
     assert!(
@@ -89,7 +100,9 @@ pub fn a(f: fn() -> Result<u8, ()>) -> u8 {
 
 pub(crate) fn private() {}
 ";
-    let out = check(&scratch("fn_docs_good", source)?)?;
+    let Some(out) = check(&scratch("fn_docs_good", source)?)? else {
+        return Ok(());
+    };
     assert!(
         out.status.success(),
         "{}",
