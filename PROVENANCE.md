@@ -44,3 +44,4 @@ The specs in `spec/` cite these works. The "Read" column tells what text was rea
 | Morita, Y., *A p-adic analogue of the Gamma function* (1975) | the p-adic gamma function | none |
 | Wang, P. S., *A p-adic algorithm for univariate partial fractions* (1981) | rational reconstruction | none |
 | Mahler (1958); Granville, *Binomial coefficients modulo prime powers* | Mahler series; binomial and factorial residues | none |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
