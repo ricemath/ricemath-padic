@@ -22,7 +22,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 COMPILED = "pyrmathpadic._native_pyo3"
 WHEEL = os.environ.get("RICEMATH_PADIC_EXPECT_PYO3") == "1"
-PLATFORMS = ["linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-x64", "windows-arm64"]
+PLATFORMS = [
+    "linux-x86_64",
+    "linux-aarch64",
+    "macos-x86_64",
+    "macos-arm64",
+    "windows-x64",
+    "windows-arm64",
+]
 
 
 def _shape(value: object) -> list:
