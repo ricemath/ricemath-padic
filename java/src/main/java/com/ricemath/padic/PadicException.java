@@ -27,7 +27,9 @@ public final class PadicException extends RuntimeException {
     public record Detail(int code, int set, long expected, long found, long index,
                          double expectedValue, double foundValue, String field, String reason) implements java.io.Serializable { }
 
+    /** Copied native category. */
     private final Kind kind;
+    /** Serializable snapshot of native detail. */
     private final Detail detail;
 
     PadicException(Detail detail) {
@@ -47,8 +49,10 @@ public final class PadicException extends RuntimeException {
         };
     }
 
-    /** Returns the error category. @return category */
+    /** Returns the error category.
+     * @return category */
     public Kind kind() { return kind; }
-    /** Returns all copied C detail fields. @return error detail */
+    /** Returns all copied C detail fields.
+     * @return error detail */
     public Detail detail() { return detail; }
 }

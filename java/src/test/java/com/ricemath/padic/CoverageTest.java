@@ -11,7 +11,8 @@ import java.util.regex.Pattern;
 public final class CoverageTest {
     private CoverageTest() { }
 
-    /** Runs header coverage. @param args unused */
+    /** Runs header coverage.
+     * @param args unused */
     public static void main(String[] args) throws Exception {
         Set<String> methods = Arrays.stream(Padic.class.getMethods())
             .map(m -> m.getName()).collect(Collectors.toSet());
@@ -26,7 +27,9 @@ public final class CoverageTest {
                 if (ch == '_') { upper = true; }
                 else { java.append(upper ? Character.toUpperCase(ch) : ch); upper = false; }
             }
-            if (!methods.contains(java.toString())) {
+            if (!methods.contains(java.toString()) && !(c.equals("new")
+                && methods.contains("newValue")
+                && Files.readString(Path.of("java/README.md")).contains("rm_padic_new: Java reserves `new`"))) {
                 throw new AssertionError("Missing Java method for " + matcher.group(1));
             }
             count++;

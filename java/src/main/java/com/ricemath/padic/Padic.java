@@ -33,11 +33,13 @@ public final class Padic {
      * @param hi high 64 bits
      */
     public record Int128(long lo, long hi) {
-        /** Signed mathematical value. @return signed integer */
+        /** Signed mathematical value.
+     * @return signed integer */
         public BigInteger signed() {
             return BigInteger.valueOf(hi).shiftLeft(64).add(Padic.unsigned(lo));
         }
-        /** Unsigned mathematical value. @return unsigned integer */
+        /** Unsigned mathematical value.
+     * @return unsigned integer */
         public BigInteger unsigned() {
             return Padic.unsigned(hi).shiftLeft(64).add(Padic.unsigned(lo));
         }
@@ -1010,7 +1012,8 @@ public final class Padic {
         MemorySegment s = (MemorySegment) invoke("error_kind_name", ValueLayout.ADDRESS, code);
         return s.reinterpret(128).getString(0);
     }
-    /** Returns the native library version. @return version */
+    /** Returns the native library version.
+     * @return version */
     // Required FFM boundary; descriptors and static string lifetimes follow the C header.
     @SuppressWarnings("restricted")
     public static String version() {
