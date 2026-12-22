@@ -30,16 +30,15 @@ fn scratch(name: &str, source: &str) -> io::Result<PathBuf> {
 }
 
 #[test]
-fn the_crate_passes() -> io::Result<()> {
+fn the_crate_passes() {
     let Some(out) = check(Path::new(env!("CARGO_MANIFEST_DIR"))) else {
-        return Ok(());
+        return;
     };
     assert!(
         out.status.success(),
         "{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    Ok(())
 }
 
 #[test]
