@@ -64,7 +64,12 @@ public final class BehaviorTest {
         } catch (IllegalArgumentException expected) {
             require(expected.getMessage().contains("capacity"), "Capacity message");
         }
-        require(Padic.fromDigits(5, 0, new long[0]).equals(Padic.zero(5, 0)), "Empty digits");
+        try {
+            Padic.fromDigits(5, 0, new long[0]);
+            throw new AssertionError("Empty digits accepted");
+        } catch (PadicException expected) {
+            require(expected.detail().field().equals("digits"), "Empty input field");
+        }
         try {
             Padic.digits(x, 0);
             throw new AssertionError("Small output accepted");
