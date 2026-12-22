@@ -22,7 +22,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 COMPILED = "pyrmathpadic._native_pyo3"
 WHEEL = os.environ.get("RICEMATH_PADIC_EXPECT_PYO3") == "1"
-PLATFORMS = ["linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-amd64"]
+PLATFORMS = ["linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-x64", "windows-arm64"]
 
 
 def _shape(value: object) -> list:
@@ -116,12 +116,12 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
     expect(any(f.endswith("abi3-py311") for f in maturin["features"]), maturin)
 
 
-def test_wheels_workflow_uses_maturin_action_and_publishes_only_on_py_tag() -> None:
+def test_wheels_workflow_builds_with_maturin_and_publishes_only_on_py_tag() -> None:
     """Given wheels.yml, when read, then maturin builds every platform and only py-v publishes."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text()
-    expect("PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b" in text)
+    expect("maturin build --release --locked" in text)
     for platform in PLATFORMS:
-        expect(f"name: {platform}\n" in text, platform)
+        expect(f"name: {platform}," in text, platform)
     lowered = text.lower()
     for word in ("twine", "secrets.", "upload --"):
         expect(word not in lowered, word)
