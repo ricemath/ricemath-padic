@@ -33,7 +33,7 @@ require_target() {
   fi
 }
 
-for tool in java javac javadoc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -48,6 +48,9 @@ perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is 
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
+require_tool java
+require_tool javac
+require_tool javadoc
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
