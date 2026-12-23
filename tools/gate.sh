@@ -419,7 +419,7 @@ bash csharp/pack.sh target/release/libricemath_padic_capi.so
 cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 test -s "target/nuget/RiceMath.Padic.$cargo_version.nupkg"
 nuspec=$(unzip -p "target/nuget/RiceMath.Padic.$cargo_version.nupkg" RiceMath.Padic.nuspec)
-for field in "<id>RiceMath.Padic</id>" "<version>$cargo_version</version>" '<license type="expression">MIT OR Apache-2.0</license>' "<readme>README.md</readme>" "<repository type=\"git\" url=\"https://github.com/ricemath/ricemath-padic\"" "<projectUrl>https://ricemath.com</projectUrl>"; do
+for field in "<id>RiceMath.Padic</id>" "<version>$cargo_version</version>" '<license type="expression">MIT OR Apache-2.0</license>' "<readme>README.md</readme>" "<repository type=\"git\" url=\"https://github.com/ricemath/ricemath-padic\"" "<projectUrl>https://ricemath.com"; do
   grep -qF -- "$field" <<<"$nuspec" || { echo "nuspec lacks $field" >&2; exit 1; }
 done
 ! grep -q '<dependency ' <<<"$nuspec"
