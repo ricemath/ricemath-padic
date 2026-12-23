@@ -61,9 +61,9 @@ public final class Padic {
      */
     public record RootValuation(long numerator, long denominator, int multiplicity) { }
 
-    private static final Linker LINKER = Linker.nativeLinker();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private static final SymbolLookup LIBRARY = load();
+    private static final Linker LINKER = Linker.nativeLinker();
 
     // Required FFM boundary; descriptors and static string lifetimes follow the C header.
     @SuppressWarnings("restricted")

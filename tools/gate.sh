@@ -51,6 +51,7 @@ cargo clippy --version >/dev/null || fail "required Rust component clippy is not
 require_tool java
 require_tool javac
 require_tool javadoc
+require_tool jar
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -388,10 +389,20 @@ step "Java: release 22 FFM, exact replay, coverage, errors, threads, loader and 
 mkdir -p target/java target/java-doc
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/padic/*.java java/src/test/java/com/ricemath/padic/*.java
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc java/src/main/java/com/ricemath/padic/*.java
-for test in CoverageTest BehaviorTest LoaderTest PageTest; do
+for test in CoverageTest BehaviorTest LoaderTest PageTest PackagingTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.padic.lib="$PWD/target/release/libricemath_padic_capi.so" -cp target/java "com.ricemath.padic.$test"
 done
 java --enable-native-access=ALL-UNNAMED -Dricemath.padic.lib="$PWD/target/release/libricemath_padic_capi.so" -cp target/java com.ricemath.padic.ReplayTest target/wasm/fixture_results.tsv
+
+step "Java: jar with this platform native library, replay without loader overrides"
+node --test java/workflow.test.mjs
+bash java/build-jar.sh target/release target/ricemath-padic.jar
+# Keep the replay harness separate: the product classes must come only from the jar.
+mkdir -p target/java-replay
+javac --release 22 -Xlint:all -Werror -cp target/ricemath-padic.jar -d target/java-replay java/src/test/java/com/ricemath/padic/ReplayTest.java
+env -u RICEMATH_PADIC_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/ricemath-padic.jar:target/java-replay com.ricemath.padic.ReplayTest target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/padic.wasm > target/wasm/example.actual
