@@ -395,7 +395,7 @@ done
 java --enable-native-access=ALL-UNNAMED -Dricemath.padic.lib="$PWD/target/release/libricemath_padic_capi.so" -cp target/java com.ricemath.padic.ReplayTest target/wasm/fixture_results.tsv
 
 step "Java: jar with this platform native library, replay without loader overrides"
-node --test java/workflow.test.mjs
+node --test java/workflow.test.mjs java/publish.test.mjs
 bash java/build-jar.sh target/release target/ricemath-padic.jar
 # Keep the replay harness separate: the product classes must come only from the jar.
 mkdir -p target/java-replay

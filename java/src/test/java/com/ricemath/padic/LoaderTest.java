@@ -69,8 +69,14 @@ public final class LoaderTest {
             Files.copy(path, jar);
             jar.closeEntry();
         }
-        run(List.of("-Djava.library.path=" + missing), null,
+        Path temporary = Files.createTempDirectory(Path.of("target/java"), "private-loader-").toAbsolutePath();
+        run(List.of("-Djava.library.path=" + missing, "-Djava.io.tmpdir=" + temporary), null,
             java.io.File.pathSeparator + packed.toAbsolutePath(), true);
+        try (var entries = Files.list(temporary)) {
+            if (entries.findAny().isPresent()) { throw new AssertionError("Extracted library survived JVM exit"); }
+        }
+        Files.delete(temporary);
+        Files.delete(packed);
         run(List.of("-Dos.arch=missing-arch", "-Djava.library.path=" + missing), null, "", false);
         System.out.println("Java loader priority, jar resource, system path and diagnostics: PASS");
     }
