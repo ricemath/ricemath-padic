@@ -26,3 +26,4 @@ The project gate continues without a reported failure; last observed step: Pytho
 The project gate continues without a reported failure; last observed step: Python: pyo3 module pyrmathpadic._native_pyo3 (python/pyo3): fmt, clippy, build, tests under pytest.
 The project gate continues without a reported failure; last observed step: Python: wheel build, install and replay.
 The project gate continues without a reported failure; last observed step: MATLAB: mkoctfile --mex build and Octave tests.
+The project gate continues without a reported failure; last observed step: Excel: eslint (typescript-eslint strict) and prettier --check.
