@@ -48,6 +48,9 @@ perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is 
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
+require_tool java
+require_tool javac
+require_tool javadoc
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -380,6 +383,15 @@ cp target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm target/wasm/pa
 node wasm/tests/check-types.mjs target/wasm/padic.wasm
 cargo run --offline --locked $J --quiet -p ricemath-padic-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/padic.wasm target/wasm/fixture_results.tsv
+
+step "Java: release 22 FFM, exact replay, coverage, errors, threads, loader and user page"
+mkdir -p target/java target/java-doc
+javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/padic/*.java java/src/test/java/com/ricemath/padic/*.java
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc java/src/main/java/com/ricemath/padic/*.java
+for test in CoverageTest BehaviorTest LoaderTest PageTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.padic.lib="$PWD/target/release/libricemath_padic_capi.so" -cp target/java "com.ricemath.padic.$test"
+done
+java --enable-native-access=ALL-UNNAMED -Dricemath.padic.lib="$PWD/target/release/libricemath_padic_capi.so" -cp target/java com.ricemath.padic.ReplayTest target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/padic.wasm > target/wasm/example.actual
