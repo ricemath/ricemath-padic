@@ -282,7 +282,7 @@ mod tests {
         use std::hint::black_box;
         use std::time::Instant;
         let m = u64::MAX - 58;
-        let n = 20_000_u64;
+        let n = 200_000_u64;
         let t = Instant::now();
         let mut x = 0_u64;
         for i in 0..n {
@@ -296,7 +296,7 @@ mod tests {
         }
         let new = t.elapsed();
         assert_eq!(x, y);
-        println!("old {:?} new {:?} factor {:.2}", old / 20_000, new / 20_000,
+        println!("old {:?} new {:?} factor {:.2}", old / 200_000, new / 200_000,
             old.as_secs_f64() / new.as_secs_f64());
     }
 
