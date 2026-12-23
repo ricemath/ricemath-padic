@@ -2,3 +2,4 @@ Plan: add ignored benchmark test in src/modular.rs, measure old vs Montgomery po
 benchmark measured ~2x; docs, changelog written; running gate
 - 2026-12-23T12:22:34Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: CHANGELOG.md, docs/benchmarks.md, docs/worker-notes/demand-5359a770c3b94cfd8b9ae38346dcecae.md, src/modular.rs.
 - 2026-12-23T12:23:39Z launcher: no commit for 61 s; 278 s elapsed. Files changed so far: CHANGELOG.md, docs/benchmarks.md, docs/worker-notes/demand-5359a770c3b94cfd8b9ae38346dcecae.md, src/modular.rs.
+- 2026-12-23T12:24:45Z launcher: no commit for 60 s; 344 s elapsed. Files changed so far: CHANGELOG.md, docs/benchmarks.md, docs/worker-notes/demand-5359a770c3b94cfd8b9ae38346dcecae.md, src/modular.rs.
