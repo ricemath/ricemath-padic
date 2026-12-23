@@ -6,3 +6,4 @@ The new jar-resource probe failed on the old loader. Implemented platform paths 
 Added the five-platform build/assembly/replay workflow and offline jar builder. The metadata and loader checks pass; publication helper and its offline tests are next.
 Completed publication helper with mocked registry/secret tests and README dependency examples. Running focused Java checks and the complete offline gate next.
 The gate passed workflow pins, metadata consistency, fixture integrity, Rust lint checks, and its prerequisite suite. It is continuing through the language checks; no unrelated files were edited.
+Maven validation initially hit the sandbox default cache path; reran with the cache under target/. The full gate continues, with Rust tests passing so far.
