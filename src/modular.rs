@@ -14,12 +14,7 @@ fn low(x: u128) -> u64 {
 
 /// `a * b mod m` (`m >= 1`).
 pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {
-    if m > 1 && m & 1 == 1 {
-        let mont = Montgomery::new(m);
-        mont.decode(mont.multiply(mont.encode(a), mont.encode(b)))
-    } else {
-        low(u128::from(a) * u128::from(b) % u128::from(m))
-    }
+    low(u128::from(a) * u128::from(b) % u128::from(m))
 }
 
 /// Reusable Montgomery arithmetic for a fixed odd modulus.
