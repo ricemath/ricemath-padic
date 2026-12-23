@@ -9,7 +9,7 @@ use crate::padic::MAX_MODULUS;
 
 /// The low 64 bits of a value that is known to be below `2^64` (a remainder modulo a `u64`).
 fn low(x: u128) -> u64 {
-    u64::try_from(x).unwrap_or(u64::MAX)
+    u64::try_from(x & u128::from(u64::MAX)).unwrap_or(u64::MAX)
 }
 
 /// `a * b mod m` (`m >= 1`).
@@ -17,8 +17,72 @@ pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {
     low(u128::from(a) * u128::from(b) % u128::from(m))
 }
 
+/// Reusable Montgomery arithmetic for a fixed odd modulus.
+struct Montgomery {
+    modulus: u64,
+    negative_inverse: u64,
+    r_squared: u64,
+}
+
+impl Montgomery {
+    fn new(modulus: u64) -> Self {
+        let mut inverse = 1_u64;
+        for _ in 0..6 {
+            inverse = inverse.wrapping_mul(2_u64.wrapping_sub(modulus.wrapping_mul(inverse)));
+        }
+        let mut r_squared = 1_u64;
+        for _ in 0..128 {
+            r_squared = low(u128::from(r_squared) * 2 % u128::from(modulus));
+        }
+        Self {
+            modulus,
+            negative_inverse: inverse.wrapping_neg(),
+            r_squared,
+        }
+    }
+
+    fn reduce(&self, value: u128) -> u64 {
+        let low_word = low(value);
+        let correction = low_word.wrapping_mul(self.negative_inverse);
+        let (sum, carry) = value.overflowing_add(u128::from(correction) * u128::from(self.modulus));
+        let quotient = (sum >> 64) + if carry { 1_u128 << 64 } else { 0 };
+        let reduced = if quotient >= u128::from(self.modulus) {
+            quotient - u128::from(self.modulus)
+        } else {
+            quotient
+        };
+        low(reduced)
+    }
+
+    fn multiply(&self, a: u64, b: u64) -> u64 {
+        self.reduce(u128::from(a) * u128::from(b))
+    }
+
+    fn encode(&self, value: u64) -> u64 {
+        self.multiply(value % self.modulus, self.r_squared)
+    }
+
+    fn decode(&self, value: u64) -> u64 {
+        self.reduce(u128::from(value))
+    }
+}
+
 /// `b^e mod m` (`m >= 1`; `b^0 = 1 mod m`).
 pub(crate) fn pow_mod(b: u64, e: u64, m: u64) -> u64 {
+    if m > 1 && m & 1 == 1 {
+        let mont = Montgomery::new(m);
+        let mut base = mont.encode(b % m);
+        let mut e = e;
+        let mut acc = mont.encode(1);
+        while e > 0 {
+            if e & 1 == 1 {
+                acc = mont.multiply(acc, base);
+            }
+            base = mont.multiply(base, base);
+            e >>= 1;
+        }
+        return mont.decode(acc);
+    }
     let mut base = b % m;
     let mut e = e;
     let mut acc = 1 % m;
@@ -114,7 +178,8 @@ pub(crate) fn split_valuation(p: u64, n: u128) -> (u32, u128) {
 #[cfg(test)]
 mod tests {
     use super::{
-        check_prime, inv_mod, is_prime, mul_mod, pow_mod, prime_power, residue, split_valuation,
+        check_prime, inv_mod, is_prime, low, mul_mod, pow_mod, prime_power, residue,
+        split_valuation,
     };
 
     #[test]
@@ -135,6 +200,41 @@ mod tests {
         assert!(!is_prime(3_215_031_751));
         assert!(!is_prime(3_825_123_056_546_413_051));
         assert!(check_prime("p", 4).is_err() && check_prime("p", 7).is_ok());
+    }
+
+    #[test]
+    fn montgomery_matches_remainder_for_odd_moduli() {
+        let moduli = [
+            3_u64,
+            5,
+            17,
+            (1_u64 << 31) - 1,
+            (1_u64 << 61) - 1,
+            u64::MAX - 58,
+        ];
+        for modulus in moduli {
+            let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+            for _ in 0..512 {
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1);
+                let a = state;
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1);
+                let b = state;
+                let expected =
+                    low(u128::from(a % modulus) * u128::from(b % modulus) % u128::from(modulus));
+                assert_eq!(mul_mod(a, b, modulus), expected);
+            }
+            for exponent in [0_u64, 1, 2, 17, 40] {
+                let mut expected = 1 % modulus;
+                for _ in 0..exponent {
+                    expected = low(u128::from(expected) * 7 % u128::from(modulus));
+                }
+                assert_eq!(pow_mod(7, exponent, modulus), expected);
+            }
+        }
     }
 
     #[test]
