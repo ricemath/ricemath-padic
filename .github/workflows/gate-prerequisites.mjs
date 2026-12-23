@@ -446,6 +446,19 @@ async function checkWheelsPublish(change = () => {}) {
   }
 }
 
+test('wheels.yml: wheel import checks read the package name from env', () => {
+  // Given both replay steps, when read, then each imports the package set in env.
+  const text = fs.readFileSync(path.join(repoRoot, '.github', 'workflows', 'wheels.yml'), 'utf8');
+  const checks = text.split('\n').filter((line) => line.includes(' -c ') && line.includes('_COMPILED'));
+  assert.equal(checks.length, 2, 'image and native builds both check the compiled module');
+  for (const line of checks) {
+    assert.ok(line.includes('os.environ["LIB_PYTHON_PACKAGE"]'), line);
+    assert.ok(line.includes('importlib.import_module(name)'), line);
+    assert.ok(line.includes('== name + "._native_pyo3"'), line);
+    assert.ok(!line.includes('pyrmathpadic'), line);
+  }
+});
+
 test('wheels.yml: the real workflow passes the publish check', async () => {
   const result = await checkWheelsPublish();
   assert.equal(result.status, 0, result.out);
