@@ -64,6 +64,7 @@ use crate::modular::{mul_mod, prime_power};
 /// # See also
 /// - [`factorial_valuation`](crate::factorial_valuation): the power of `p` in `n!`.
 /// - [`teichmuller`](crate::teichmuller): another function of a p-adic argument.
+/// - Reading: [P-adic gamma function](https://en.wikipedia.org/wiki/P-adic_gamma_function) on English Wikipedia.
 pub fn morita_gamma(x: &Padic) -> Result<Padic, Error> {
     let p = x.prime();
     if p > 1 << 20 {
@@ -121,6 +122,7 @@ pub fn morita_gamma(x: &Padic) -> Result<Padic, Error> {
 ///
 /// # See also
 /// [`factorial_padic`] includes the removed power of p.
+/// - Reading: [Factorial](https://en.wikipedia.org/wiki/Factorial) on English Wikipedia.
 pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
     crate::modular::check_prime("p", p)?;
     if p > 1 << 20 {
@@ -173,6 +175,7 @@ pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
 ///
 /// # See also
 /// [`binomial_padic`] computes factorial quotients even with large factorial valuations.
+/// - Reading: [Factorial](https://en.wikipedia.org/wiki/Factorial) on English Wikipedia.
 pub fn factorial_padic(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
     let unit = factorial_unit(p, n, prec)?.unit();
     let val = crate::valuation::factorial_valuation(p, n)?;
@@ -202,6 +205,7 @@ pub fn factorial_padic(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
 ///
 /// # See also
 /// [`factorial_unit`] and [`factorial_padic`] compute the constituent factorials.
+/// - Reading: [Binomial coefficient](https://en.wikipedia.org/wiki/Binomial_coefficient) on English Wikipedia.
 pub fn binomial_padic(p: u64, n: u64, k: u64, prec: u32) -> Result<Padic, Error> {
     let numerator = factorial_unit(p, n, prec)?.unit();
     let m = p.pow(prec);

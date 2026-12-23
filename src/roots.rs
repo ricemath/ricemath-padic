@@ -72,6 +72,7 @@ use crate::modular::{check_prime, inv_mod, mul_mod, pow_mod, prime_power};
 ///
 /// [`is_square`] tests existence without constructing a root;
 /// [`crate::hensel_lift`] lifts a simple root of an integer polynomial.
+/// - Reading: [Square root](https://en.wikipedia.org/wiki/Square_root) on English Wikipedia.
 pub fn sqrt(x: &Padic) -> Result<Padic, Error> {
     let p = x.prime();
     if x.is_zero() {
@@ -165,6 +166,7 @@ fn tonelli(u: u64, p: u64) -> u64 {
 ///
 /// [`sqrt`] constructs the chosen root when it exists;
 /// [`crate::Padic::valuation`] reads the exponent whose parity is tested.
+/// - Reading: [Square number](https://en.wikipedia.org/wiki/Square_number) on English Wikipedia.
 pub fn is_square(x: &Padic) -> Result<bool, Error> {
     if x.is_zero() {
         return Ok(true);
@@ -209,6 +211,7 @@ pub fn is_square(x: &Padic) -> Result<bool, Error> {
 ///
 /// [`crate::from_integer`] embeds an integer without choosing a root of unity;
 /// [`crate::pow`] raises the representative to an integer power.
+/// - Reading: [Teichmüller character](https://en.wikipedia.org/wiki/Teichm%C3%BCller_character) on English Wikipedia.
 pub fn teichmuller(p: u64, a: u64, prec: u32) -> Result<Padic, Error> {
     check_prime("p", p)?;
     if a >= p {
@@ -262,6 +265,7 @@ fn is_non_residue(t: u64, p: u64) -> bool {
 /// let b = ricemath_padic::Padic::new(3, 1, 1, 1).unwrap();
 /// assert_eq!(ricemath_padic::roots::hilbert_symbol(&a, &b), Ok(-1));
 /// ```
+/// - Reading: [Hilbert symbol](https://en.wikipedia.org/wiki/Hilbert_symbol) on English Wikipedia.
 pub fn hilbert_symbol(a: &Padic, b: &Padic) -> Result<i8, Error> {
     let p = a.prime();
     if b.prime() != p {
@@ -313,6 +317,7 @@ pub fn hilbert_symbol(a: &Padic, b: &Padic) -> Result<i8, Error> {
 /// let x = ricemath_padic::Padic::new(7, 1, 3, 2).unwrap();
 /// assert_eq!(ricemath_padic::roots::square_class(&x), Ok(21));
 /// ```
+/// - Reading: [Quadratic form](https://en.wikipedia.org/wiki/Quadratic_form) on English Wikipedia.
 pub fn square_class(x: &Padic) -> Result<i128, Error> {
     if x.is_zero() {
         return Err(no_value("a zero has no square class"));
@@ -374,6 +379,7 @@ fn check_form(diag: &[Padic]) -> Result<&Padic, Error> {
 /// ```
 /// # See also
 /// [`hasse_invariant`], [`square_class`].
+/// - Reading: [Discriminant](https://en.wikipedia.org/wiki/Discriminant) on English Wikipedia.
 pub fn form_discriminant(diag: &[Padic]) -> Result<i128, Error> {
     let mut determinant = *check_form(diag)?;
     for a in diag.iter().skip(1) {
@@ -396,6 +402,7 @@ pub fn form_discriminant(diag: &[Padic]) -> Result<i128, Error> {
 /// ```
 /// # See also
 /// [`form_discriminant`], [`hilbert_symbol`].
+/// - Reading: [Hasse invariant of a quadratic form](https://en.wikipedia.org/wiki/Hasse_invariant_of_a_quadratic_form) on English Wikipedia.
 pub fn hasse_invariant(diag: &[Padic]) -> Result<i8, Error> {
     check_form(diag)?;
     let mut invariant = 1;
@@ -422,6 +429,7 @@ pub fn hasse_invariant(diag: &[Padic]) -> Result<i8, Error> {
 /// ```
 /// # See also
 /// [`form_discriminant`], [`hasse_invariant`].
+/// - Reading: [Isotropic quadratic form](https://en.wikipedia.org/wiki/Isotropic_quadratic_form) on English Wikipedia.
 pub fn is_isotropic(diag: &[Padic]) -> Result<bool, Error> {
     let first = check_form(diag)?;
     if diag.len() == 1 || diag.len() >= 5 {

@@ -60,6 +60,7 @@ impl Padic {
     /// [`Self::zero`] constructs a zero with an absolute precision;
     /// [`crate::from_rational`] normalizes a fraction;
     /// [`Self::absolute_precision`] reports the exponent of the error term.
+    /// - Reading: [P-adic number](https://en.wikipedia.org/wiki/P-adic_number) on English Wikipedia.
     pub fn new(p: u64, val: i32, unit: u64, prec: u32) -> Result<Self, Error> {
         check_prime("p", p)?;
         if val.unsigned_abs() > MAX_VALUATION.unsigned_abs() {
@@ -117,6 +118,7 @@ impl Padic {
     /// [`Self::new`] constructs a normalized nonzero value or zero;
     /// [`Self::absolute_precision`] reads the error exponent;
     /// [`Self::is_zero`] tests the stored zero representation.
+    /// - Reading: [P-adic number](https://en.wikipedia.org/wiki/P-adic_number) on English Wikipedia.
     pub fn zero(p: u64, absolute_precision: i32) -> Result<Self, Error> {
         Self::new(p, absolute_precision, 0, 0).map_err(|e| match e {
             Error::InvalidInput {
@@ -265,6 +267,7 @@ impl Padic {
     /// [`Self::precision`] reads relative precision;
     /// [`Self::valuation`] reads the valuation or zero exponent;
     /// [`Self::zero`] constructs a zero at a chosen absolute precision.
+    /// - Reading: [Significant figures](https://en.wikipedia.org/wiki/Significant_figures) on English Wikipedia.
     #[must_use]
     pub fn absolute_precision(&self) -> i64 {
         i64::from(self.val) + i64::from(self.prec)
