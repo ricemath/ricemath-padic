@@ -29,3 +29,5 @@ The project gate continues without a reported failure; last observed step: MATLA
 The project gate continues without a reported failure; last observed step: Excel: eslint (typescript-eslint strict) and prettier --check.
 The project gate continues without a reported failure; last observed step: XLL: clang-tidy and cppcheck.
 The project gate continues without a reported failure; last observed step: XLL: UDF harness under wine.
+The project gate continues without a reported failure; last observed step: R: build the package, run the testthat replay (r/).
+The project gate exited 0; last observed step: R: build the package, run the testthat replay (r/).
