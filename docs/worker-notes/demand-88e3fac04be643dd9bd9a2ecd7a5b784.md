@@ -27,3 +27,4 @@ The project gate continues without a reported failure; last observed step: Pytho
 The project gate continues without a reported failure; last observed step: Python: wheel build, install and replay.
 The project gate continues without a reported failure; last observed step: MATLAB: mkoctfile --mex build and Octave tests.
 The project gate continues without a reported failure; last observed step: Excel: eslint (typescript-eslint strict) and prettier --check.
+The project gate continues without a reported failure; last observed step: XLL: clang-tidy and cppcheck.
