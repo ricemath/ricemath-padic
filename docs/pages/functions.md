@@ -56,6 +56,20 @@ You want a square root of 2 that works <abbr title="Keep only the remainder afte
 - **[Teichmuller representative](https://en.wikipedia.org/wiki/Teichm%C3%BCller_character):** the root of 1 that has a given last digit.
 - **[Mahler coefficients](https://en.wikipedia.org/wiki/Mahler%27s_theorem):** numbers that describe a function on the whole numbers, built from differences of its values.
 - **[Morita gamma](https://en.wikipedia.org/wiki/P-adic_gamma_function):** a p-adic version of the factorial function.
+- **[Legendre's formula](https://en.wikipedia.org/wiki/Legendre%27s_formula):** a rule that counts the factors of `p` in `n!` by adding `n/p`, `n/p^2` and so on, each rounded down.
+- **[Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method):** a way to improve a guess for a root again and again, using the slope of the polynomial.
+- **[Binomial coefficient](https://en.wikipedia.org/wiki/Binomial_coefficient):** "n choose k", the number of ways to pick `k` items from `n`.
+- **[Legendre symbol](https://en.wikipedia.org/wiki/Legendre_symbol):** a sign, 1 or -1, that tells whether a number is a square modulo an odd prime.
+- **[Discriminant](https://en.wikipedia.org/wiki/Discriminant):** a number made from the entries of a form or polynomial that tells some forms apart.
+- **[Hasse invariant](https://en.wikipedia.org/wiki/Hasse_invariant_of_a_quadratic_form):** a sign that, with the discriminant, tells quadratic forms over the p-adic numbers apart.
+- **[Isotropic form](https://en.wikipedia.org/wiki/Isotropic_quadratic_form):** a quadratic form that is zero for some input that is not all zeros.
+- **[Modular inverse](https://en.wikipedia.org/wiki/Modular_multiplicative_inverse):** for `a` modulo `m`, the number that multiplies with `a` to leave remainder 1.
+- **[Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring):** a fast way to compute a power by squaring again and again.
+- **[Rational reconstruction](https://en.wikipedia.org/wiki/Rational_reconstruction_(mathematics)):** a way to recover a small fraction from its remainder modulo a large number.
+- **[Finite difference](https://en.wikipedia.org/wiki/Finite_difference):** the change between neighbouring values of a list.
+- **[Convex hull](https://en.wikipedia.org/wiki/Convex_hull):** the smallest outline that holds a set of points without dents.
+- **[Greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor):** the largest whole number that divides two numbers.
+- **[Additive inverse](https://en.wikipedia.org/wiki/Additive_inverse):** the number that adds to `x` to give 0.
 
 ## How the parts fit together
 
@@ -76,6 +90,10 @@ These functions tell you how divisible a number is by your prime.
 
 **In plain words:** Tells you how many times your prime divides a whole number. Use it when you want to know how "p-heavy" a number is.
 
+**More detail:** It returns the exponent of `p` in `n`, so 40 with `p` = 2 gives 3 because 40 = 8 x 5. The idea is repeated division: while `p` still divides what is left, count one more. This is the basic size measure of the library, a [p-adic valuation](https://en.wikipedia.org/wiki/P-adic_valuation). The answer is exact for any `n` that fits in 128 bits.
+
+**How it fits:** Call it first to see how divisible your data is. Use [rational_valuation](#rational_valuation) when you have a fraction, or [padic_abs](#padic_abs) when you want a size instead of a count.
+
 **Inputs:** `p`: a prime number, up to 2^64. `n`: a whole number, not zero (up to 128 bits).
 
 **Result:** A count of factors, 0 or more.
@@ -87,6 +105,10 @@ These functions tell you how divisible a number is by your prime.
 ### rational_valuation
 
 **In plain words:** Tells you how many times your prime divides a fraction. A negative answer means the prime divides the bottom part more often.
+
+**More detail:** The result is the valuation of the top minus the valuation of the bottom. A fraction such as 1/8 with `p` = 2 gives -3, because the bottom holds three factors of 2. This works because dividing by a number removes its factors of `p`. The answer is exact.
+
+**How it fits:** Use it instead of [valuation](#valuation) when the number is a fraction. Its answer feeds [padic_abs](#padic_abs).
 
 **Inputs:** `p`: a prime. `num` and `den`: whole numbers, the top and the bottom of the fraction. Neither may be 0.
 
@@ -100,6 +122,10 @@ These functions tell you how divisible a number is by your prime.
 
 **In plain words:** Tells you how many times your prime divides `n!` (1 x 2 x ... x n). You get the answer without building the huge product.
 
+**More detail:** The result counts the multiples of `p` up to `n`, then the multiples of `p^2`, then `p^3`, and so on, because each multiple adds one more factor. This counting rule is called [Legendre's formula](https://en.wikipedia.org/wiki/Legendre%27s_formula). It never builds `n!`, so even `n` near 2^64 is fast. The answer is exact.
+
+**How it fits:** Use it instead of [valuation](#valuation) when the number is a factorial, which would be too big to build. It is also the first step of [binomial_valuation](#binomial_valuation) and [factorial_padic](#factorial_padic).
+
 **Inputs:** `p`: a prime. `n`: a whole number from 0 up to 2^64 - 1.
 
 **Result:** A count of factors, 0 or more.
@@ -112,6 +138,10 @@ These functions tell you how divisible a number is by your prime.
 
 **In plain words:** Tells you how many times your prime divides "n choose k", the number of ways to pick `k` items from `n`.
 
+**More detail:** A [binomial coefficient](https://en.wikipedia.org/wiki/Binomial_coefficient) equals `n! / (k! (n-k)!)`, so the count of `p` in it is the count in the top minus the counts in the two bottom factorials. Each of the three counts comes from [Legendre's formula](https://en.wikipedia.org/wiki/Legendre%27s_formula). The answer is exact and never builds the huge numbers.
+
+**How it fits:** It calls [factorial_valuation](#factorial_valuation) three times. Use it before [binomial_padic](#binomial_padic) to learn how many factors of `p` that result carries.
+
 **Inputs:** `p`: a prime. `n` and `k`: whole numbers with `k` not larger than `n`.
 
 **Result:** A count of factors, 0 or more.
@@ -123,6 +153,10 @@ These functions tell you how divisible a number is by your prime.
 ### padic_abs
 
 **In plain words:** Tells you how "big" a fraction is when you look at it through your prime. A number with many factors of `p` counts as small.
+
+**More detail:** The [p-adic absolute value](https://en.wikipedia.org/wiki/P-adic_number) of a number with valuation `v` is `p^-v`. Many factors of `p` make `v` large and the size small. The result is an exact fraction, so nothing is rounded. It fails only when that fraction needs more than 128 bits.
+
+**How it fits:** It builds on [rational_valuation](#rational_valuation). Use it when you want to compare sizes. Use [valuation](#valuation) when a count is enough.
 
 **Inputs:** `p`: a prime. `num` and `den`: whole numbers, the top and bottom of the fraction. `den` may not be 0.
 
@@ -140,6 +174,10 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 
 **In plain words:** Turns a whole number into a p-adic number. Use it to enter your data.
 
+**More detail:** A p-adic number keeps only the last `prec` digits in base `p`, so the function takes `n` [modulo](https://en.wikipedia.org/wiki/Modular_arithmetic) `p^prec`. The high digits of a big `n` are dropped, and the factors of `p` become the valuation. The limit on the accuracy is the `prec` you give.
+
+**How it fits:** This is an entry point: call it before any arithmetic such as [add](#add) or [mul](#mul). Use [from_rational](#from_rational) when your data is a fraction.
+
 **Inputs:** `p`: a prime. `n`: a whole number (128 bits). `prec`: how many base-`p` digits to keep, at least 1, and `p^prec` at most 2^62.
 
 **Result:** A p-adic number. The number 0 gives a zero with the stated precision.
@@ -151,6 +189,10 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 ### from_rational
 
 **In plain words:** Turns a fraction into a p-adic number. Use it when your data is a fraction such as 3/7.
+
+**More detail:** A fraction `num/den` is a whole number times the inverse of another. The function reduces both parts modulo `p^prec` and uses the [modular inverse](https://en.wikipedia.org/wiki/Modular_multiplicative_inverse) of the unit of `den`. Factors of `p` in the top and the bottom set the valuation. The result is exact to `prec` digits.
+
+**How it fits:** This is an entry point, like [from_integer](#from_integer). Read the fraction back later with [to_rational](#to_rational).
 
 **Inputs:** `p`: a prime. `num` and `den`: whole numbers, the top and bottom. `den` may not be 0. `prec`: digits to keep, at least 1, `p^prec` at most 2^62.
 
@@ -164,6 +206,10 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 
 **In plain words:** Gives the "cleanest" p-adic number that has the same last digit as `a`. Use it when you need a root of 1 that matches a residue.
 
+**More detail:** The [Teichmuller representative](https://en.wikipedia.org/wiki/Teichm%C3%BCller_character) of `a` is the one root of 1 with the same last digit as `a`. Raising a number to the power `p` keeps its last digit and, repeated, makes the other digits settle. When they stop changing, you have the representative. It is exact to the working precision.
+
+**How it fits:** Call it to get a root of 1 from a residue. It is the same factor that [principal_unit](#principal_unit) divides out.
+
 **Inputs:** `p`: a prime. `a`: a whole number from 0 to `p - 1`. `prec`: digits to keep, at least 1, `p^prec` at most 2^62.
 
 **Result:** A p-adic number. Input 0 gives a zero.
@@ -175,6 +221,10 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 ### from_digits
 
 **In plain words:** Builds a p-adic number from its digits, lowest digit first.
+
+**More detail:** Digits in base `p` are the usual way to write a number, and the function sums each digit times its power of `p`. The `val` input shifts the whole number by that power of `p`. The result is stored in normal form, so the unit has no factor of `p`.
+
+**How it fits:** This is an entry point for data that you already hold as digits. Use [digits](#digits) to read them back.
 
 **Inputs:** `p`: a prime. `val`: the power of `p` of the first digit, from -2^30 to 2^30. `digits`: a list of 1 or more digits, each below `p`, with `p^length` at most 2^62.
 
@@ -192,6 +242,10 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **In plain words:** Adds two p-adic numbers. The answer is only as exact as the less exact input.
 
+**More detail:** Digits are added as on paper, once both numbers are written with the same power of `p`. Where one input is less exact, the sum cannot be better, so the result is cut to the smaller absolute precision. Carries move to the left, as usual.
+
+**How it fits:** Make the inputs with [from_integer](#from_integer) or [from_rational](#from_rational) first. Use [sub](#sub) to take away instead.
+
 **Inputs:** `a` and `b`: p-adic numbers with the same prime.
 
 **Result:** The sum. It keeps the smaller absolute precision.
@@ -203,6 +257,10 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 ### sub
 
 **In plain words:** Subtracts one p-adic number from another. A zero answer means only that the two agree to their precision.
+
+**More detail:** Subtraction is addition of the negative. The result keeps the smaller absolute precision, as for the sum. A zero result means only that both numbers agree as far as their digits are known.
+
+**How it fits:** It combines [neg](#neg) and [add](#add). Use [is_zero](#is_zero) afterwards to test for equality.
 
 **Inputs:** `a` and `b`: p-adic numbers with the same prime.
 
@@ -216,6 +274,10 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **In plain words:** Flips the sign of a p-adic number.
 
+**More detail:** The negative of a p-adic number is its unit subtracted from `p^precision`, which is the [additive inverse](https://en.wikipedia.org/wiki/Additive_inverse) modulo `p^precision`. The valuation does not change. The precision is the same as in the input.
+
+**How it fits:** Use it instead of [sub](#sub) when you have only one number. Use [add](#add) afterwards to combine it with another.
+
 **Inputs:** `x`: a p-adic number.
 
 **Result:** The negative of `x`, with the same precision.
@@ -227,6 +289,10 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 ### mul
 
 **In plain words:** Multiplies two p-adic numbers.
+
+**More detail:** Multiplication multiplies the units modulo `p^precision` and adds the valuations, because `p^a x p^b = p^(a+b)`. The result is only as exact as the less exact factor, so the smaller relative precision is kept. A zero input gives a zero.
+
+**How it fits:** Make the inputs first, for example with [from_integer](#from_integer). Use [div](#div) to undo a multiplication, or [pow](#pow) for repeated multiplication.
 
 **Inputs:** `a` and `b`: p-adic numbers with the same prime.
 
@@ -240,6 +306,10 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **In plain words:** Divides one p-adic number by another.
 
+**More detail:** Division multiplies by the [modular inverse](https://en.wikipedia.org/wiki/Modular_multiplicative_inverse) of the unit of the divisor and subtracts its valuation. This works for every divisor that is not zero, because a unit has an inverse. The smaller relative precision is kept.
+
+**How it fits:** It is [mul](#mul) with the result of [inverse](#inverse). Call it instead of [inverse](#inverse) when you want a quotient, not a reciprocal.
+
 **Inputs:** `a` and `b`: p-adic numbers with the same prime. `b` may not be a zero.
 
 **Result:** The quotient. It keeps the smaller relative precision.
@@ -252,6 +322,10 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **In plain words:** Gives `1 / x`. Use it when you need to divide by `x` later.
 
+**More detail:** The inverse of a unit modulo `p^precision` is the number that multiplies with it to give 1. The valuation changes sign, so a number with valuation 2 gets an inverse with valuation -2. The relative precision stays the same.
+
+**How it fits:** Use it before [mul](#mul) to divide in two steps. Use [div](#div) when one call is enough.
+
 **Inputs:** `x`: a p-adic number that is not zero.
 
 **Result:** The inverse, with the same relative precision.
@@ -263,6 +337,10 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 ### pow
 
 **In plain words:** Raises a p-adic number to a whole power. A negative power divides.
+
+**More detail:** The function uses [exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring): it squares the number and multiplies only when a bit of the power is set, which needs few steps. A negative power inverts first. The valuation is multiplied by the power and the relative precision stays the same.
+
+**How it fits:** It repeats [mul](#mul) in a fast way. Use [unit_power](#unit_power) when the power is itself a p-adic number.
 
 **Inputs:** `x`: a p-adic number. `e`: a whole number (64 bits), positive, zero or negative.
 
@@ -280,6 +358,10 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 
 **In plain words:** Writes the digits of a p-adic number into your list, lowest digit first.
 
+**More detail:** The unit is a whole number below `p^precision`, and the function writes it in base `p`, the lowest digit first. The valuation is not part of the digits. A zero has no digits.
+
+**How it fits:** Call it last, to read a result of [mul](#mul), [sqrt](#sqrt) or another function. [from_digits](#from_digits) does the reverse.
+
 **Inputs:** `x`: a p-adic number. `out`: a list with room for at least `x.precision()` digits (at most 62).
 
 **Result:** The count of digits written. A zero writes none.
@@ -291,6 +373,10 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 ### to_rational
 
 **In plain words:** Finds the small fraction that a p-adic number stands for. Use it to get a readable answer back.
+
+**More detail:** A p-adic number with `n` digits is a whole number modulo `m = p^n`. [Rational reconstruction](https://en.wikipedia.org/wiki/Rational_reconstruction_(mathematics)) looks for the one fraction whose top and bottom are both at most the square root of `m / 2` and that matches it modulo `m`. If the true fraction is small enough, you get it back. If not, the fraction you get is not the one you started with.
+
+**How it fits:** It reverses [from_rational](#from_rational). Use [digits](#digits) when you want the raw digits.
 
 **Inputs:** `x`: a p-adic number with enough digits to hold the fraction.
 
@@ -304,6 +390,10 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 
 **In plain words:** Turns a list of sample values `f(0), f(1), ...` into the Mahler coefficients, which describe a function on whole numbers.
 
+**More detail:** [Mahler's theorem](https://en.wikipedia.org/wiki/Mahler%27s_theorem) says a continuous function on the p-adic whole numbers is a sum of coefficients times binomial functions. The coefficients are the [finite differences](https://en.wikipedia.org/wiki/Finite_difference) of the values at 0, 1, 2, and so on. The function takes the differences repeatedly, in place.
+
+**How it fits:** Call [mahler_values](#mahler_values) to go back. Use [binomial_padic](#binomial_padic) for the binomial weights themselves.
+
 **Inputs:** `values`: 1 to 64 p-adic numbers with one prime. `out`: a list at least as long.
 
 **Result:** The count written (same as the input length).
@@ -315,6 +405,10 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 ### mahler_values
 
 **In plain words:** Does the reverse of `mahler_coefficients`: it turns the coefficients back into the sample values.
+
+**More detail:** The function applies the sum rule of Mahler's theorem: each value is the sum of the coefficients times the binomial weights. It works in place, so no extra list is needed. This undoes the differences exactly.
+
+**How it fits:** It is the inverse of [mahler_coefficients](#mahler_coefficients).
 
 **Inputs:** `coeffs`: 1 to 64 p-adic numbers with one prime. `out`: a list at least as long.
 
@@ -332,6 +426,10 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 
 **In plain words:** Gives Morita's p-adic gamma function, a smooth stand-in for the factorial on p-adic numbers. It is not the usual gamma function.
 
+**More detail:** The [p-adic gamma function](https://en.wikipedia.org/wiki/P-adic_gamma_function) takes the product of the integers below `n` that `p` does not divide, with a sign, and this product is continuous in `n`. That lets the function accept any p-adic number, not only whole numbers. The result is a unit, and its precision is capped near 2^20 residues.
+
+**How it fits:** Compare it with [factorial_unit](#factorial_unit), which gives the same kind of product for a whole number `n`. Use [factorial_padic](#factorial_padic) when you need the power of `p` too.
+
 **Inputs:** `x`: a p-adic number with a prime up to 2^20, a valuation of 0 or more, and an absolute precision of at least 1.
 
 **Result:** A unit (valuation 0). Its precision is capped near 2^20 residues.
@@ -343,6 +441,10 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 ### factorial_unit
 
 **In plain words:** Gives `n!` with all factors of `p` removed. Use it when only the part that `p` does not divide matters.
+
+**More detail:** The value of `n!` after all factors of `p` are removed is a unit. Complete blocks of `p` consecutive residues multiply to the same value modulo `p^prec`, so the function counts the blocks and then handles `n/p` in the same way. The result is exact modulo `p^prec`.
+
+**How it fits:** It supplies the digits for [factorial_padic](#factorial_padic). See [morita_gamma](#morita_gamma) for the continuous version.
 
 **Inputs:** `p`: a prime up to 2^20. `n`: a whole number up to 2^64 - 1. `prec`: digits, at least 1, with `p^prec` at most 2^20.
 
@@ -356,6 +458,10 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 
 **In plain words:** Gives `n!` as a p-adic number, with both the power of `p` and the digits.
 
+**More detail:** The factorial is split into a power of `p` and a unit. The power comes from [Legendre's formula](https://en.wikipedia.org/wiki/Legendre%27s_formula) and the unit comes from [factorial_unit](#factorial_unit). The result has `prec` digits.
+
+**How it fits:** Use [factorial_valuation](#factorial_valuation) when only the count matters. Use [binomial_padic](#binomial_padic) for the ratio of factorials.
+
 **Inputs:** `p`: a prime up to 2^20. `n`: a whole number. `prec`: digits, at least 1, with `p^prec` at most 2^20.
 
 **Result:** A p-adic number with precision `prec`.
@@ -367,6 +473,10 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 ### binomial_padic
 
 **In plain words:** Gives "n choose k" as a p-adic number.
+
+**More detail:** The function divides the factorial units of `n`, `k` and `n-k`, and sets the valuation with [binomial_valuation](#binomial_valuation). Division of units is safe because a unit has an inverse. The result is exact to `prec` digits.
+
+**How it fits:** It builds on [factorial_unit](#factorial_unit). Use [binomial_valuation](#binomial_valuation) when you need only the count of `p`.
 
 **Inputs:** `p`: a prime up to 2^20. `n` and `k`: whole numbers with `k` not above `n`. `prec`: digits, at least 1, with `p^prec` at most 2^20.
 
@@ -384,6 +494,10 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **In plain words:** Finds every whole number from 0 to `p - 1` that makes the polynomial divisible by `p`. These are the starting points for exact roots.
 
+**More detail:** A root modulo `p` is a residue that makes the polynomial leave remainder 0 when divided by `p`. The function tries each residue from 0 to `p - 1`, so it takes about `p` steps and suits only a small prime. The list is exact and sorted.
+
+**How it fits:** Call it first. Its roots feed [hensel_lift](#hensel_lift). Use [roots_in_zp](#roots_in_zp) or [simple_roots](#simple_roots) to skip the manual step.
+
 **Inputs:** `p`: a prime up to 2^20. `coeffs`: 1 to 33 whole numbers (64 bits). `out`: room for at least `coeffs.len() - 1` roots.
 
 **Result:** The count of roots, listed once each in rising order.
@@ -395,6 +509,10 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 ### hensel_lift
 
 **In plain words:** Improves one known root modulo `p` to many digits. Use it when the root is simple (the polynomial is not flat there).
+
+**More detail:** [Hensel lifting](https://en.wikipedia.org/wiki/Hensel%27s_lemma) starts from a root modulo `p` and uses [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) to double the number of correct digits at each step. It needs the slope of the polynomial at the root to be a unit, which is what simple means. The result is exact to `prec` digits.
+
+**How it fits:** Make the start with [roots_mod_p](#roots_mod_p). Use [hensel_lift_general](#hensel_lift_general) when the slope is divisible by `p`.
 
 **Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers. `a0`: the known root, below `p`. `prec`: digits, at least 1, `p^prec` at most 2^62.
 
@@ -408,6 +526,10 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **In plain words:** Improves a root even when the polynomial is flat at the starting point, if the start is close enough.
 
+**More detail:** This is [Hensel lifting](https://en.wikipedia.org/wiki/Hensel%27s_lemma) for a start where the slope is divisible by `p`. The function divides out that power of `p` and then uses [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method). It works only when the start is close enough to a real root.
+
+**How it fits:** It is the wider form of [hensel_lift](#hensel_lift). Use [roots_in_zp](#roots_in_zp) when you do not know good starts.
+
 **Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers. `a0`: a start below `p^k`. `k`: the digits of `a0`, with `p^k` at most 2^62. `prec`: digits, at least 1.
 
 **Result:** A p-adic number with absolute precision `prec`.
@@ -419,6 +541,10 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 ### simple_roots
 
 **In plain words:** Finds every simple root in the p-adic whole numbers, with many digits.
+
+**More detail:** The function finds the roots modulo `p` and lifts each one with [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method). A root where the slope is divisible by `p` is skipped. All the roots that remain are exact to the stated precision.
+
+**How it fits:** It joins [roots_mod_p](#roots_mod_p) and [hensel_lift](#hensel_lift) in one call. Use [roots_in_zp](#roots_in_zp) when double roots matter.
 
 **Inputs:** `p`: a prime up to 2^20. `coeffs`: 1 to 33 whole numbers. `prec`: digits, at least 1, `p^prec` at most 2^62. `out`: room for `coeffs.len() - 1` roots.
 
@@ -432,6 +558,10 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **In plain words:** Draws the "Newton polygon" of a polynomial: a lower outline that shows how big the roots are.
 
+**More detail:** The polygon is the [lower convex hull](https://en.wikipedia.org/wiki/Convex_hull) of the points (index, valuation of the coefficient). Its corners show where the sizes of the roots change. Zero coefficients are left out.
+
+**How it fits:** Use [root_valuations](#root_valuations) to read the sizes of the roots from it.
+
 **Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers, not all 0. `out`: room for `coeffs.len()` corner points.
 
 **Result:** The count of corner points written. Each is a pair (index, valuation).
@@ -444,6 +574,10 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **In plain words:** Tells you the sizes of the roots of a polynomial without finding them.
 
+**More detail:** Each straight piece of the Newton polygon gives a size for the roots: the negative of its slope. The width of the piece is the number of roots of that size. The sizes come out as exact fractions.
+
+**How it fits:** It is built on [newton_polygon](#newton_polygon). Use [roots_in_zp](#roots_in_zp) when you want the roots themselves.
+
 **Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers, not all 0. `out`: room for `coeffs.len()` triples.
 
 **Result:** The count of triples (top, bottom, count): a size as a fraction and how many roots have it.
@@ -455,6 +589,10 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 ### roots_in_zp
 
 **In plain words:** Finds every root in the p-adic whole numbers, even double roots.
+
+**More detail:** The function builds each root one digit at a time. At each step it keeps every digit that keeps the polynomial divisible by a higher power of `p`, and it lifts those branches. This also reaches double roots, which [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) alone cannot handle.
+
+**How it fits:** Use it instead of [simple_roots](#simple_roots) when double roots matter. Use [root_valuations](#root_valuations) to learn their sizes first.
 
 **Inputs:** `p`: a prime up to 2^20. `coeffs`: 1 to 33 whole numbers, degree at most 32. `prec`: digits, at least 1. `out`: room for the degree many roots.
 
@@ -472,6 +610,10 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **In plain words:** Finds a square root of a p-adic number, if one exists.
 
+**More detail:** For an odd prime, the unit is a square exactly when its residue is a square, and [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) then improves the root. The valuation must be even, and it is halved. Prime 2 needs a check modulo 8, and one digit of precision is lost.
+
+**How it fits:** Call [is_square](#is_square) first when you are not sure a root exists. It is the quick form of [roots_in_zp](#roots_in_zp) for `x^2 - a`.
+
 **Inputs:** `x`: a p-adic number. For prime 2, it needs at least 3 good digits.
 
 **Result:** A root. For odd primes it keeps the precision. For prime 2 it loses one digit.
@@ -483,6 +625,10 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 ### is_square
 
 **In plain words:** Tells you whether a p-adic number has a square root. Use it when you do not need the root itself.
+
+**More detail:** A p-adic number is a square when its valuation is even and its unit is a square. For an odd prime, the unit test looks at the residue. For prime 2, it looks at the unit modulo 8.
+
+**How it fits:** Call it before [sqrt](#sqrt) to avoid an error. Use [is_nth_power](#is_nth_power) for other powers.
 
 **Inputs:** `x`: a p-adic number. For prime 2, it needs at least 3 good digits.
 
@@ -496,6 +642,10 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **In plain words:** Gives the Hilbert symbol of two numbers: `1` if `a x^2 + b y^2 = 1` can be solved, `-1` if not.
 
+**More detail:** The [Hilbert symbol](https://en.wikipedia.org/wiki/Hilbert_symbol) tells whether `a x^2 + b y^2 = 1` has a solution in p-adic numbers. The formula uses the [Legendre symbol](https://en.wikipedia.org/wiki/Legendre_symbol) of the units and the valuations, with a special rule for prime 2. The answer is exactly 1 or -1.
+
+**How it fits:** It is the building block of [hasse_invariant](#hasse_invariant) and [is_isotropic](#is_isotropic). See [square_class](#square_class) for a related test.
+
 **Inputs:** `a` and `b`: nonzero p-adic numbers with the same prime. For prime 2, each needs at least 3 good digits.
 
 **Result:** `1` or `-1`.
@@ -507,6 +657,10 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 ### square_class
 
 **In plain words:** Sorts a number into its "square class": two numbers share a class when one is the other times a square.
+
+**More detail:** The square class of a number depends only on its valuation (odd or even) and its unit. For an odd prime the unit matters through its residue. For prime 2 it matters modulo 8. The result is a code for the class.
+
+**How it fits:** It is used by [form_discriminant](#form_discriminant). See [is_square](#is_square) for the yes or no test.
 
 **Inputs:** `x`: a nonzero p-adic number. For prime 2, it needs at least 3 good digits.
 
@@ -520,6 +674,10 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **In plain words:** Gives the square class of the product of the numbers on the diagonal of a quadratic form.
 
+**More detail:** The [discriminant](https://en.wikipedia.org/wiki/Discriminant) of a diagonal form is the product of its entries, taken up to squares. The function multiplies the entries and reduces the product to its square class. Two forms with different discriminants are not the same.
+
+**How it fits:** It uses [square_class](#square_class). Combine it with [hasse_invariant](#hasse_invariant) to tell forms apart.
+
 **Inputs:** `diag`: 1 to 8 nonzero p-adic numbers with the same prime. For prime 2, each needs 3 good digits.
 
 **Result:** A small whole number (the class).
@@ -532,6 +690,10 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **In plain words:** Gives a sign that, with the discriminant, tells quadratic forms apart.
 
+**More detail:** The [Hasse invariant](https://en.wikipedia.org/wiki/Hasse_invariant_of_a_quadratic_form) multiplies the Hilbert symbols of every pair of entries in order. The result is 1 or -1. Together with the discriminant, it classifies a form over the p-adic numbers.
+
+**How it fits:** It builds on [hilbert_symbol](#hilbert_symbol). Use [is_isotropic](#is_isotropic) for the final yes or no.
+
 **Inputs:** `diag`: 1 to 8 nonzero p-adic numbers with the same prime. For prime 2, each needs 3 good digits.
 
 **Result:** `1` or `-1`.
@@ -543,6 +705,10 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 ### is_isotropic
 
 **In plain words:** Tells you whether a quadratic form can be zero for some input that is not all zeros.
+
+**More detail:** A form is [isotropic](https://en.wikipedia.org/wiki/Isotropic_quadratic_form) when some input that is not all zeros makes it zero. Over the p-adic numbers, the answer depends only on the number of entries, the discriminant and the Hasse invariant. The function applies this rule for each size of form.
+
+**How it fits:** It uses [form_discriminant](#form_discriminant) and [hasse_invariant](#hasse_invariant). Use [hilbert_symbol](#hilbert_symbol) for two entries.
 
 **Inputs:** `diag`: 1 to 8 nonzero p-adic numbers with the same prime. For prime 2, each needs 3 good digits.
 
@@ -560,6 +726,10 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **In plain words:** Gives the p-adic logarithm of a number. Use it to turn products into sums.
 
+**More detail:** The [p-adic logarithm](https://en.wikipedia.org/wiki/P-adic_exponential_function) is a power series in `x - 1`, which converges when `x` is close to 1. The function first splits off the power of `p` and the root of 1, which do not change the logarithm, then sums the series on the rest. The result keeps the relative precision of `x`.
+
+**How it fits:** Use [principal_unit](#principal_unit) to see the part that matters. [exp](#exp) undoes it.
+
 **Inputs:** `x`: a p-adic number that is not zero.
 
 **Result:** A p-adic number known to the relative precision of `x`.
@@ -571,6 +741,10 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 ### exp
 
 **In plain words:** Gives the p-adic exponential of a number that is small enough to converge.
+
+**More detail:** The [exponential series](https://en.wikipedia.org/wiki/Exponential_function) `x^0/0! + x^1/1! + ...` converges in the p-adic numbers only when `x` is small enough, divisible by `p` (by 4 for prime 2). The function sums terms until they vanish at the working precision. The precision is capped at 2^62.
+
+**How it fits:** It reverses [log](#log).
 
 **Inputs:** `x`: a p-adic number with valuation at least 1 (at least 2 for prime 2). A zero needs the same bound.
 
@@ -584,6 +758,10 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **In plain words:** Strips the power of `p` and the root-of-1 factor from a number, and leaves the part that is close to 1.
 
+**More detail:** Every unit is a root of 1 times a number close to 1. The function divides the unit by its [teichmuller](#teichmuller) factor, which leaves the close-to-1 part. This part is what the series of [log](#log) needs.
+
+**How it fits:** Call it before [log](#log) or [principal_root](#principal_root). It divides by the output of [teichmuller](#teichmuller).
+
 **Inputs:** `x`: a p-adic number that is not zero.
 
 **Result:** A number that is 1 modulo `p` (modulo 4 for prime 2).
@@ -595,6 +773,10 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 ### unit_power
 
 **In plain words:** Raises a number that is close to 1 to a p-adic power, not just a whole power.
+
+**More detail:** For a number `x` close to 1, `x^a` makes sense for a p-adic `a`, because `x^k` varies smoothly with `k`. The function replaces `a` by a whole number that agrees with it to the needed digits, then uses fast powering. The result is exact to the stated precision.
+
+**How it fits:** Use [pow](#pow) for a whole power. Make `x` with [principal_unit](#principal_unit).
 
 **Inputs:** `x`: a unit that is 1 modulo `p` (modulo 4 for prime 2). `a`: a p-adic number with the same prime and valuation 0 or more.
 
@@ -608,6 +790,10 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **In plain words:** Finds the n-th root of a number that is close to 1.
 
+**More detail:** Taking the n-th root of a number `x` close to 1 is the same as raising it to `1/n`. The function finds the inverse of `n` modulo `p^precision` and raises `x` to it. This needs `n` to be a unit.
+
+**How it fits:** Make `x` with [principal_unit](#principal_unit). Use [nth_root](#nth_root) for any number.
+
 **Inputs:** `x`: a unit that is 1 modulo `p` (modulo 4 for prime 2). `n`: a whole number from 1 up, not divisible by `p`.
 
 **Result:** The one root that is also close to 1.
@@ -619,6 +805,10 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 ### nth_root_count
 
 **In plain words:** Counts how many n-th roots of 1 exist in the p-adic numbers.
+
+**More detail:** The n-th roots of 1 form a cyclic group inside the p-adic numbers, and its size is the [greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor) of `n` and `p - 1`. For prime 2, the count is 1. The answer is exact.
+
+**How it fits:** It tells how many answers [nth_root](#nth_root) could choose from. [teichmuller](#teichmuller) gives one of these roots of 1.
 
 **Inputs:** `p`: a prime up to 2^20. `n`: a whole number from 1 up, not divisible by `p`.
 
@@ -632,6 +822,10 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **In plain words:** Tells you whether a number is an n-th power.
 
+**More detail:** A number is an n-th power when `n` divides its valuation and the residue of its unit is an n-th power modulo `p`. The test is exact. It does not build the root.
+
+**How it fits:** Call it before [nth_root](#nth_root). It is the general form of [is_square](#is_square).
+
 **Inputs:** `x`: a p-adic number that is not zero. The prime is at most 2^20. `n`: a whole number from 1 up, not divisible by the prime.
 
 **Result:** `true` or `false`.
@@ -643,6 +837,10 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 ### nth_root
 
 **In plain words:** Finds an n-th root of a number, when one exists.
+
+**More detail:** The function takes the n-th root of the residue modulo `p` and lifts it with [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method). The valuation is divided by `n`. The result keeps the relative precision of `x`.
+
+**How it fits:** Use [is_nth_power](#is_nth_power) first. Use [principal_root](#principal_root) when `x` is close to 1, or [sqrt](#sqrt) when `n` is 2.
 
 **Inputs:** `x`: a p-adic number that is not zero, with a valuation that `n` divides. The prime is at most 2^20. `n`: a whole number from 1 up, not divisible by the prime.
 
@@ -660,6 +858,10 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **In plain words:** Builds a p-adic number when you already know its valuation, its unit and its precision.
 
+**More detail:** The function checks that the unit has no factor of `p` and is below `p^precision`, then stores the three parts. It does no arithmetic.
+
+**How it fits:** Use it when you already have the parts. Use [from_integer](#from_integer) for plain data.
+
 **Inputs:** `p`: a prime. `val`: the power of `p`, from -2^30 to 2^30. `unit`: a whole number below `p^prec` that `p` does not divide (or 0 for a zero). `prec`: the digit count, `p^prec` at most 2^62.
 
 **Result:** A p-adic number.
@@ -671,6 +873,10 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 ### zero
 
 **In plain words:** Builds a zero that is known only up to a power of `p`, written `O(p^a)`.
+
+**More detail:** A zero with precision is a number known only to be divisible by a power of `p`. Nothing else about it is known. The function stores it with no digits.
+
+**How it fits:** Test for it with [is_zero](#is_zero). Use [from_integer](#from_integer) for an exact start.
 
 **Inputs:** `p`: a prime. `absolute_precision`: a whole number from -2^30 to 2^30.
 
@@ -684,6 +890,10 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **In plain words:** Reads the prime of a p-adic number.
 
+**More detail:** The prime is part of the type, so every number carries it. All arithmetic needs both inputs to have the same prime. The function only reads it.
+
+**How it fits:** Check it before [add](#add) or [mul](#mul) on numbers from different sources.
+
 **Inputs:** None (called on a value).
 
 **Result:** The prime `p`.
@@ -695,6 +905,10 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 ### valuation
 
 **In plain words:** Reads the power of `p` that stands in front of the digits. For a zero it gives the power of the error term.
+
+**More detail:** The valuation is stored in normal form, so the unit has no factor of `p`. For a zero it is the power of the error term. The function only reads it.
+
+**How it fits:** Use the function [valuation](#valuation) when you have a plain whole number. Use [unit](#unit) for the other part.
 
 **Inputs:** None (called on a value).
 
@@ -708,6 +922,10 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **In plain words:** Reads the digits of the number as one whole number, with no factor of `p`.
 
+**More detail:** A p-adic number is stored as `p^valuation` times a unit. This method returns the unit. The function only reads it.
+
+**How it fits:** Use [precision](#precision) and [absolute_precision](#absolute_precision) for the sizes. [digits](#digits) writes the unit in base `p`.
+
 **Inputs:** None (called on a value).
 
 **Result:** A whole number, or 0 for a zero.
@@ -719,6 +937,10 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 ### precision
 
 **In plain words:** Tells you how many digits are known. It is 0 for a zero.
+
+**More detail:** The precision is the number of base-`p` digits of the unit that are known. It is also called the relative precision. A zero has none.
+
+**How it fits:** Use [absolute_precision](#absolute_precision) for the position where the error starts. [mul](#mul) keeps the smaller one of two.
 
 **Inputs:** None (called on a value).
 
@@ -732,6 +954,10 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **In plain words:** Tells you the power of `p` at which the number stops being known.
 
+**More detail:** The number is known up to an error of `p^(valuation + precision)`, and this method gives that exponent. It is the value that [add](#add) compares. The function only adds two stored numbers.
+
+**How it fits:** It is the sum of the stored valuation and [precision](#precision). [add](#add) keeps the smaller one.
+
 **Inputs:** None (called on a value).
 
 **Result:** A whole number: the valuation plus the precision.
@@ -743,6 +969,10 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 ### is_zero
 
 **In plain words:** Tells you whether the number is a zero (only known to be small).
+
+**More detail:** The unit of a zero is stored as 0. The function checks that. A true answer does not mean the number is exactly 0, only that it is not known to be larger than its error.
+
+**How it fits:** Use it after [sub](#sub) to test two numbers for equality. [zero](#zero) makes such a number.
 
 **Inputs:** None (called on a value).
 
