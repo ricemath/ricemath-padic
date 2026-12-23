@@ -40,15 +40,16 @@ impl Montgomery {
     fn reduce(&self, value: u128) -> u64 {
         let low = u64::try_from(value).unwrap_or(0);
         let correction = u128::from(low.wrapping_mul(self.n_prime)) * u128::from(self.modulus);
-        let (sum, carry) = value.overflowing_add(correction);
-        let high = u64::try_from(sum >> 64).unwrap_or(u64::MAX);
-        if carry {
-            high.wrapping_sub(self.modulus)
-        } else if high >= self.modulus {
-            high - self.modulus
-        } else {
-            high
-        }
+        let correction_low = u64::try_from(correction).unwrap_or(0);
+        let (_, carry) = low.overflowing_add(correction_low);
+        let high_a = u64::try_from(value >> 64).unwrap_or(0);
+        let high_b = u64::try_from(correction >> 64).unwrap_or(0);
+        let (high, carry_a) = high_a.overflowing_add(high_b);
+        let (high, carry_b) = high.overflowing_add(u64::from(carry));
+        let overflow = carry_a || carry_b;
+        if overflow { high.wrapping_sub(self.modulus) }
+        else if high >= self.modulus { high - self.modulus }
+        else { high }
     }
 
     fn encode(&self, value: u64) -> u64 {
