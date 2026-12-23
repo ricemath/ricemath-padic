@@ -20,7 +20,8 @@ pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {
 /// Reusable Montgomery arithmetic for a fixed odd modulus.
 struct Montgomery {
     modulus: u64,
-    negative_inverse: u64,
+    inverse: u64,
+    r_mod: u64,
     r_squared: u64,
 }
 
@@ -30,28 +31,24 @@ impl Montgomery {
         for _ in 0..6 {
             inverse = inverse.wrapping_mul(2_u64.wrapping_sub(modulus.wrapping_mul(inverse)));
         }
-        let mut r_squared = 1_u64;
-        for _ in 0..128 {
-            r_squared = low(u128::from(r_squared) * 2 % u128::from(modulus));
-        }
+        // 2^64 mod m, from 2^64 - m (m is odd and above 1, so the value is exact).
+        let r_mod = 0_u64.wrapping_sub(modulus) % modulus;
+        let r_squared = mul_mod(r_mod, r_mod, modulus);
         Self {
             modulus,
-            negative_inverse: inverse.wrapping_neg(),
+            inverse,
+            r_mod,
             r_squared,
         }
     }
 
+    /// `value / 2^64 mod m` for `value < m * 2^64`.
     fn reduce(&self, value: u128) -> u64 {
-        let low_word = low(value);
-        let correction = low_word.wrapping_mul(self.negative_inverse);
-        let (sum, carry) = value.overflowing_add(u128::from(correction) * u128::from(self.modulus));
-        let quotient = (sum >> 64) + if carry { 1_u128 << 64 } else { 0 };
-        let reduced = if quotient >= u128::from(self.modulus) {
-            quotient - u128::from(self.modulus)
-        } else {
-            quotient
-        };
-        low(reduced)
+        let high = low(value >> 64);
+        let q = low(value).wrapping_mul(self.inverse);
+        let sub = low((u128::from(q) * u128::from(self.modulus)) >> 64);
+        let (diff, borrow) = high.overflowing_sub(sub);
+        diff.wrapping_add(self.modulus & 0_u64.wrapping_sub(u64::from(borrow)))
     }
 
     fn multiply(&self, a: u64, b: u64) -> u64 {
@@ -73,13 +70,14 @@ pub(crate) fn pow_mod(b: u64, e: u64, m: u64) -> u64 {
         let mont = Montgomery::new(m);
         let mut base = mont.encode(b % m);
         let mut e = e;
-        let mut acc = mont.encode(1);
+        let mut acc = mont.r_mod;
         while e > 0 {
-            if e & 1 == 1 {
-                acc = mont.multiply(acc, base);
-            }
-            base = mont.multiply(base, base);
+            let product = mont.multiply(acc, base);
+            acc = if e & 1 == 1 { product } else { acc };
             e >>= 1;
+            if e > 0 {
+                base = mont.multiply(base, base);
+            }
         }
         return mont.decode(acc);
     }
@@ -235,6 +233,82 @@ mod tests {
                 assert_eq!(pow_mod(7, exponent, modulus), expected);
             }
         }
+    }
+
+    /// The old code: plain `u128` remainder at each step.
+    fn pow_mod_remainder(b: u64, e: u64, m: u64) -> u64 {
+        let mut base = b % m;
+        let mut e = e;
+        let mut acc = 1 % m;
+        while e > 0 {
+            if e & 1 == 1 {
+                acc = mul_mod(acc, base, m);
+            }
+            base = mul_mod(base, base, m);
+            e >>= 1;
+        }
+        acc
+    }
+
+    #[test]
+    fn pow_mod_equals_old_code_for_odd_moduli_of_each_bit_length() {
+        let mut state = 0x1234_5678_9abc_def1_u64;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            state
+        };
+        for bits in 2..=64_u32 {
+            for _ in 0..8 {
+                let m = (next() >> (64 - bits)) | 1 | (1_u64 << (bits - 1));
+                for _ in 0..8 {
+                    let (b, e) = (next(), next());
+                    assert_eq!(pow_mod(b, e, m), pow_mod_remainder(b, e, m));
+                }
+            }
+        }
+        for m in [u64::MAX, u64::MAX - 2, (1_u64 << 62) - 1, (1_u64 << 62) + 1] {
+            for (b, e) in [
+                (0, 0),
+                (0, 5),
+                (1, u64::MAX),
+                (m - 1, u64::MAX),
+                (u64::MAX, 12_345),
+            ] {
+                assert_eq!(pow_mod(b, e, m), pow_mod_remainder(b, e, m));
+            }
+        }
+    }
+
+    /// Kept benchmark. Run: `cargo test --release bench_pow_mod -- --ignored --nocapture`.
+    #[test]
+    #[cfg(feature = "std")]
+    #[ignore = "benchmark: run in release mode"]
+    fn bench_pow_mod() {
+        use core::hint::black_box;
+        use std::time::Instant;
+        let m = u64::MAX - 58;
+        let n = 200_000_u64;
+        let t = Instant::now();
+        let mut x = 0_u64;
+        for i in 0..n {
+            x ^= pow_mod_remainder(black_box(i + 3), black_box(u64::MAX - i), m);
+        }
+        let old = t.elapsed();
+        let t = Instant::now();
+        let mut y = 0_u64;
+        for i in 0..n {
+            y ^= pow_mod(black_box(i + 3), black_box(u64::MAX - i), m);
+        }
+        let new = t.elapsed();
+        assert_eq!(x, y);
+        println!(
+            "old {:?} new {:?} factor {:.2}",
+            old / 200_000,
+            new / 200_000,
+            old.as_secs_f64() / new.as_secs_f64()
+        );
     }
 
     #[test]

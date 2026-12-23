@@ -2,7 +2,7 @@
 
 ## 0.1.2 (2026-12-14)
 
-- No user-visible change after 0.1.1 yet.
+- Modular power with an odd modulus is about 2 times faster. The results are the same.
 
 ## 0.1.1 (2026-12-08)
 
