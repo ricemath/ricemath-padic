@@ -9,7 +9,7 @@ use crate::padic::MAX_MODULUS;
 
 /// The low 64 bits of a value that is known to be below `2^64` (a remainder modulo a `u64`).
 fn low(x: u128) -> u64 {
-    u64::try_from(x).unwrap_or(u64::MAX)
+    u64::try_from(x & u128::from(u64::MAX)).unwrap_or(u64::MAX)
 }
 
 /// `a * b mod m` (`m >= 1`).
@@ -183,7 +183,8 @@ pub(crate) fn split_valuation(p: u64, n: u128) -> (u32, u128) {
 #[cfg(test)]
 mod tests {
     use super::{
-        check_prime, inv_mod, is_prime, low, mul_mod, pow_mod, prime_power, residue, split_valuation,
+        check_prime, inv_mod, is_prime, low, mul_mod, pow_mod, prime_power, residue,
+        split_valuation,
     };
 
     #[test]
@@ -208,16 +209,27 @@ mod tests {
 
     #[test]
     fn montgomery_matches_remainder_for_odd_moduli() {
-        let moduli = [3_u64, 5, 17, (1_u64 << 31) - 1, (1_u64 << 61) - 1, u64::MAX - 58];
+        let moduli = [
+            3_u64,
+            5,
+            17,
+            (1_u64 << 31) - 1,
+            (1_u64 << 61) - 1,
+            u64::MAX - 58,
+        ];
         for modulus in moduli {
             let mut state = 0x9e37_79b9_7f4a_7c15_u64;
             for _ in 0..512 {
-                state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1);
                 let a = state;
-                state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1);
                 let b = state;
-                let expected = low(u128::from(a % modulus) * u128::from(b % modulus)
-                    % u128::from(modulus));
+                let expected =
+                    low(u128::from(a % modulus) * u128::from(b % modulus) % u128::from(modulus));
                 assert_eq!(mul_mod(a, b, modulus), expected);
             }
             for exponent in [0_u64, 1, 2, 17, 40] {
