@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- NuGet package `RiceMath.Padic` for .NET, with the C library for Linux, macOS and Windows x64 and for Linux and macOS arm64. It is built by `.github/workflows/nuget.yml` and published from a `v*` tag.
+
 ## 0.1.2 (2026-12-14)
 
 - Modular power with an odd modulus is about 2 times faster. The results are the same.

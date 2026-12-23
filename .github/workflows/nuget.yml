@@ -1,0 +1,168 @@
+name: NuGet
+# A v* tag builds, tests and publishes. A manual start builds and tests only.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: '2'
+  RUSTUP_TOOLCHAIN: 1.100.1
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+concurrency:
+  group: nuget-${{ github.ref }}
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            rid: linux-x64
+            file: libricemath_padic_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            rid: linux-arm64
+            file: libricemath_padic_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            rid: osx-x64
+            file: libricemath_padic_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            rid: osx-arm64
+            file: libricemath_padic_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            rid: win-x64
+            file: ricemath_padic_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - run: cargo fetch --locked --target '${{ matrix.target }}'
+      - run: cargo build --offline --locked --release -j 2 --target '${{ matrix.target }}' -p ricemath-padic-capi
+      - name: Stage the library and the replay oracle
+        run: |
+          mkdir -p 'stage/runtimes/${{ matrix.rid }}/native' target/replay
+          cp 'target/${{ matrix.target }}/release/${{ matrix.file }}' 'stage/runtimes/${{ matrix.rid }}/native/'
+          cargo run --offline --locked --quiet -j 2 -p ricemath-padic-wasm --example fixture_results > target/replay/results.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-native-${{ matrix.rid }}
+          path: stage/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-replay-${{ matrix.rid }}
+          path: target/replay/results.tsv
+          if-no-files-found: error
+
+  assemble:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nuget-native-*
+          merge-multiple: true
+          path: target/nuget-native
+      - name: Check the library set, then pack
+        run: |
+          test "$(find target/nuget-native/runtimes -type f | wc -l)" -eq 5
+          for file in linux-x64/libricemath_padic_capi.so linux-arm64/libricemath_padic_capi.so osx-x64/libricemath_padic_capi.dylib osx-arm64/libricemath_padic_capi.dylib win-x64/ricemath_padic_capi.dll; do
+            test -s "target/nuget-native/runtimes/${file%%/*}/native/${file#*/}"
+          done
+          KEEP_STAGE=1 bash csharp/pack.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-package
+          path: target/nuget/*.nupkg
+          if-no-files-found: error
+
+  replay:
+    needs: assemble
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            rid: linux-x64
+          - os: ubuntu-24.04-arm
+            rid: linux-arm64
+          - os: macos-15-intel
+            rid: osx-x64
+          - os: macos-15
+            rid: osx-arm64
+          - os: windows-2025
+            rid: win-x64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-package
+          path: target/nuget
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-replay-${{ matrix.rid }}
+          path: target/replay
+      - name: Replay the package with no library variable
+        run: bash csharp/replay/run.sh target/replay/results.tsv
+
+  publish:
+    needs: [assemble, replay]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: nuget
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-package
+          path: target/nuget
+      - name: Check the tag and skip a version already on NuGet
+        id: nuget
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "The tag $GITHUB_REF_NAME is not v$version, the version of Cargo.toml. Nothing is published." >&2
+            exit 1
+          fi
+          test -s "target/nuget/RiceMath.Padic.$version.nupkg"
+          status=$(curl -s -o /dev/null -w '%{http_code}' -I "https://api.nuget.org/v3-flatcontainer/ricemath.padic/$version/ricemath.padic.$version.nupkg")
+          case "$status" in
+            200) echo "RiceMath.Padic $version is already on NuGet. Nothing is published."; echo "exists=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "NuGet lookup failed (HTTP $status). Publication stopped." >&2; exit 1 ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Push the package to NuGet
+        if: steps.nuget.outputs.exists == 'false'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          VERSION: ${{ steps.nuget.outputs.version }}
+        run: |
+          if [[ -z "${NUGET_API_KEY// /}" ]]; then
+            echo "The secret NUGET_API_KEY is not set in the environment nuget. Nothing is published." >&2
+            exit 1
+          fi
+          dotnet nuget push "target/nuget/RiceMath.Padic.$VERSION.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"

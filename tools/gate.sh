@@ -425,6 +425,12 @@ done
 ! grep -q '<dependency ' <<<"$nuspec"
 unzip -l "target/nuget/RiceMath.Padic.$cargo_version.nupkg" | grep -q 'runtimes/linux-x64/native/libricemath_padic_capi.so'
 bash csharp/replay/run.sh target/wasm/fixture_results.tsv
+# nuget.yml: only a v* tag publishes, every action has a full commit id, no workflow of another repository.
+! grep -E '^\s*-?\s*uses:' .github/workflows/nuget.yml | grep -vE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}( |$)'
+! grep -qE 'uses:\s*ricemath/' .github/workflows/nuget.yml
+grep -qF "tags: ['v*']" .github/workflows/nuget.yml
+grep -qF "startsWith(github.ref, 'refs/tags/v')" .github/workflows/nuget.yml
+grep -qF 'environment: nuget' .github/workflows/nuget.yml
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/padic.wasm > target/wasm/example.actual
