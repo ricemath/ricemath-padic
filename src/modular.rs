@@ -283,6 +283,7 @@ mod tests {
 
     /// Kept benchmark. Run: `cargo test --release bench_pow_mod -- --ignored --nocapture`.
     #[test]
+    #[cfg(feature = "std")]
     #[ignore = "benchmark: run in release mode"]
     fn bench_pow_mod() {
         use core::hint::black_box;
