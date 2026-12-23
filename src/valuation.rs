@@ -32,6 +32,7 @@ use crate::modular::{check_prime, split_valuation};
 /// [`rational_valuation`] handles fractions and negative exponents;
 /// [`factorial_valuation`] counts factors in a factorial without forming it;
 /// [`padic_abs`] returns an exact absolute value.
+/// - Reading: [P-adic valuation](https://en.wikipedia.org/wiki/P-adic_valuation) on English Wikipedia.
 pub fn valuation(p: u64, n: i128) -> Result<u32, Error> {
     check_prime("p", p)?;
     if n == 0 {
@@ -67,6 +68,7 @@ pub fn valuation(p: u64, n: i128) -> Result<u32, Error> {
 /// [`valuation`] handles a single integer;
 /// [`padic_abs`] converts the exponent to an exact norm;
 /// [`crate::from_rational`] constructs a finite-precision p-adic value.
+/// - Reading: [P-adic valuation](https://en.wikipedia.org/wiki/P-adic_valuation) on English Wikipedia.
 pub fn rational_valuation(p: u64, num: i128, den: i128) -> Result<i32, Error> {
     check_prime("p", p)?;
     if den == 0 {
@@ -101,6 +103,7 @@ pub fn rational_valuation(p: u64, num: i128, den: i128) -> Result<i32, Error> {
 ///
 /// [`valuation`] counts factors in an integer;
 /// [`binomial_valuation`] computes the corresponding exponent for a binomial coefficient.
+/// - Reading: [Legendre's formula](https://en.wikipedia.org/wiki/Legendre%27s_formula) on English Wikipedia.
 pub fn factorial_valuation(p: u64, n: u64) -> Result<u64, Error> {
     check_prime("p", p)?;
     Ok(legendre(p, n))
@@ -142,6 +145,7 @@ fn legendre(p: u64, n: u64) -> u64 {
 ///
 /// [`factorial_valuation`] computes the exponents of the constituent factorials;
 /// [`valuation`] counts factors when the integer is already available.
+/// - Reading: [Binomial coefficient](https://en.wikipedia.org/wiki/Binomial_coefficient) on English Wikipedia.
 pub fn binomial_valuation(p: u64, n: u64, k: u64) -> Result<u64, Error> {
     check_prime("p", p)?;
     if k > n {
@@ -178,6 +182,7 @@ pub fn binomial_valuation(p: u64, n: u64, k: u64) -> Result<u64, Error> {
 ///
 /// [`rational_valuation`] returns the signed exponent of a fraction;
 /// [`valuation`] returns the exponent of a nonzero integer.
+/// - Reading: [P-adic number](https://en.wikipedia.org/wiki/P-adic_number) on English Wikipedia.
 pub fn padic_abs(p: u64, num: i128, den: i128) -> Result<(u128, u128), Error> {
     check_prime("p", p)?;
     if den == 0 {

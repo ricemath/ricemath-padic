@@ -99,6 +99,7 @@ fn valuation(v: i128) -> Result<i64, Error> {
 /// - [`sub`]: the difference.
 /// - [`neg`]: the additive inverse.
 /// - [`mul`]: the product, which keeps relative precision instead.
+/// - Reading: [Addition](https://en.wikipedia.org/wiki/Addition) on English Wikipedia.
 pub fn add(a: &Padic, b: &Padic) -> Result<Padic, Error> {
     same_prime(a, b)?;
     let absolute = a.absolute_precision().min(b.absolute_precision());
@@ -148,6 +149,7 @@ pub fn add(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// - [`add`]: the sum.
 /// - [`neg`]: the additive inverse.
 /// - [`div`]: the quotient.
+/// - Reading: [Subtraction](https://en.wikipedia.org/wiki/Subtraction) on English Wikipedia.
 pub fn sub(a: &Padic, b: &Padic) -> Result<Padic, Error> {
     same_prime(a, b)?;
     add(a, &neg(b))
@@ -177,6 +179,7 @@ pub fn sub(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// - [`sub`]: the difference of two values.
 /// - [`add`]: the sum; a value plus its negative is a zero.
 /// - [`inverse`]: the multiplicative inverse, not the additive one.
+/// - Reading: [Additive inverse](https://en.wikipedia.org/wiki/Additive_inverse) on English Wikipedia.
 #[must_use]
 pub fn neg(x: &Padic) -> Padic {
     if x.is_zero() {
@@ -223,6 +226,7 @@ pub fn neg(x: &Padic) -> Padic {
 /// - [`div`]: the quotient.
 /// - [`pow`]: an integer power.
 /// - [`add`]: the sum.
+/// - Reading: [Multiplication](https://en.wikipedia.org/wiki/Multiplication) on English Wikipedia.
 pub fn mul(a: &Padic, b: &Padic) -> Result<Padic, Error> {
     same_prime(a, b)?;
     let v = valuation(i128::from(a.valuation()) + i128::from(b.valuation()))?;
@@ -264,6 +268,7 @@ pub fn mul(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// - [`mul`]: the product, which undoes a quotient to the common precision.
 /// - [`inverse`]: the quotient with numerator 1.
 /// - [`from_rational`](crate::from_rational): a quotient of two integers.
+/// - Reading: [Division (mathematics)](https://en.wikipedia.org/wiki/Division_(mathematics)) on English Wikipedia.
 pub fn div(a: &Padic, b: &Padic) -> Result<Padic, Error> {
     same_prime(a, b)?;
     if b.is_zero() {
@@ -308,6 +313,7 @@ pub fn div(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// - [`div`]: a general quotient.
 /// - [`pow`]: `pow(x, -1)` gives the inverse as a power.
 /// - [`neg`]: the additive inverse.
+/// - Reading: [Modular multiplicative inverse](https://en.wikipedia.org/wiki/Modular_multiplicative_inverse) on English Wikipedia.
 pub fn inverse(x: &Padic) -> Result<Padic, Error> {
     if x.is_zero() {
         return Err(no_value("inverse of zero"));
@@ -345,6 +351,7 @@ pub fn inverse(x: &Padic) -> Result<Padic, Error> {
 /// - [`mul`]: one product.
 /// - [`inverse`]: the power `-1`.
 /// - [`exp`](crate::exp): the p-adic exponential function, a series and not an integer power.
+/// - Reading: [Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring) on English Wikipedia.
 pub fn pow(x: &Padic, e: i64) -> Result<Padic, Error> {
     if x.is_zero() && e <= 0 {
         return Err(no_value("zero requires a positive exponent"));

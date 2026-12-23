@@ -149,6 +149,7 @@ fn lift(
 /// # See also
 /// - [`simple_roots`]: lifts every simple root to a chosen precision.
 /// - [`hensel_lift`]: lifts one chosen root.
+/// - Reading: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic) on English Wikipedia.
 pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Error> {
     check_trial(p)?;
     check_coeffs(coeffs)?;
@@ -197,6 +198,7 @@ pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Err
 /// - [`roots_mod_p`]: finds the starting values `a0`.
 /// - [`simple_roots`]: the batch form for all simple roots.
 /// - [`sqrt`](crate::sqrt): square roots of a p-adic value.
+/// - Reading: [Hensel's lemma](https://en.wikipedia.org/wiki/Hensel%27s_lemma) on English Wikipedia.
 pub fn hensel_lift(p: u64, coeffs: &[i64], a0: u64, prec: u32) -> Result<Padic, Error> {
     check_prime("p", p)?;
     check_coeffs(coeffs)?;
@@ -262,6 +264,7 @@ fn general_derivative(p: u64, coeffs: &[i64], a0: u64) -> Result<u32, Error> {
 /// # See also
 /// - [`hensel_lift`]: the case with a unit derivative.
 /// - [`simple_roots`]: finds and lifts simple roots modulo `p`.
+/// - Reading: [Hensel's lemma](https://en.wikipedia.org/wiki/Hensel%27s_lemma) on English Wikipedia.
 pub fn hensel_lift_general(
     p: u64,
     coeffs: &[i64],
@@ -329,6 +332,7 @@ pub fn hensel_lift_general(
 /// # See also
 /// - [`hensel_lift`]: lifts one chosen root.
 /// - [`roots_mod_p`]: the roots modulo `p` only, double roots included.
+/// - Reading: [Zero of a function](https://en.wikipedia.org/wiki/Zero_of_a_function) on English Wikipedia.
 pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error> {
     check_trial(p)?;
     check_coeffs(coeffs)?;
@@ -373,6 +377,7 @@ pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Res
 /// # See also
 /// - [`root_valuations`]: converts polygon slopes to root valuations and multiplicities.
 /// - [`hensel_lift`]: lifts a known simple root modulo `p`.
+/// - Reading: [Newton polygon](https://en.wikipedia.org/wiki/Newton_polygon) on English Wikipedia.
 pub fn newton_polygon(p: u64, coeffs: &[i64], out: &mut [(u32, u32)]) -> Result<usize, Error> {
     check_prime("p", p)?;
     check_coeffs(coeffs)?;
@@ -437,6 +442,7 @@ fn turn(a: (u32, u32), b: (u32, u32), c: (u32, u32)) -> i128 {
 /// # See also
 /// - [`newton_polygon`]: returns the vertices used to compute these valuations.
 /// - [`simple_roots`]: lifts all simple roots modulo `p` to p-adic values.
+/// - Reading: [Newton polygon](https://en.wikipedia.org/wiki/Newton_polygon) on English Wikipedia.
 pub fn root_valuations(
     p: u64,
     coeffs: &[i64],
@@ -497,6 +503,7 @@ pub fn root_valuations(
 /// # See also
 /// - [`hensel_lift_general`]: lifts a certified individual root.
 /// - [`simple_roots`]: roots with unit derivatives only.
+/// - Reading: [P-adic number](https://en.wikipedia.org/wiki/P-adic_number) on English Wikipedia.
 pub fn roots_in_zp(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error> {
     check_trial(p)?;
     check_coeffs(coeffs)?;
