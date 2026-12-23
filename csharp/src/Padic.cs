@@ -6,6 +6,8 @@ namespace RiceMath.Padic;
 /// <summary>The p-adic functions of the native library. Every failed call throws <see cref="PadicException"/>.</summary>
 public static unsafe class Padic
 {
+    static Padic() => Loader.Install();
+
     /// <summary>Returns the version text of the native library.</summary>
     /// <returns>The version.</returns>
     public static string Version()

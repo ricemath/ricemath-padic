@@ -2,7 +2,6 @@
 using System;
 using System.IO;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.Padic;
@@ -19,7 +18,6 @@ internal static class Loader
     internal static string Describe() =>
         $"cannot load the native library; set {Variable} to the full path of {FileName}, or place {FileName} in the runtimes folder of the package or in a system library folder";
 
-    [ModuleInitializer]
     internal static void Install()
     {
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
