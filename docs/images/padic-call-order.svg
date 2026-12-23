@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img">
+  <title>Usual order of calls in ricemath-padic</title>
+  <desc>Flow from entering data (from_integer, from_rational, from_digits), through arithmetic and root finding (roots_mod_p, hensel_lift, sqrt), to reading results (digits, to_rational). Illustration, not to scale.</desc>
+  <rect width="640" height="300" fill="#ffffff"/>
+  <g font-family="sans-serif" font-size="14" fill="#111111" stroke="#111111" stroke-width="2">
+    <rect x="10" y="40" width="170" height="80" fill="#e8f0fe"/>
+    <rect x="235" y="40" width="170" height="80" fill="#e6f4ea"/>
+    <rect x="460" y="40" width="170" height="80" fill="#fef7e0"/>
+    <rect x="235" y="180" width="170" height="80" fill="#fce8e6"/>
+    <path d="M180 80 H235 M405 80 H460 M320 120 V180 M235 220 H95 V120" fill="none"/>
+    <path d="M227 74 L235 80 L227 86 M452 74 L460 80 L452 86 M314 172 L320 180 L326 172 M89 128 L95 120 L101 128" fill="none"/>
+    <g stroke="none">
+      <text x="95" y="30" text-anchor="middle">1. Enter data</text>
+      <text x="320" y="30" text-anchor="middle">2. Compute</text>
+      <text x="545" y="30" text-anchor="middle">3. Read results</text>
+      <text x="320" y="170" text-anchor="middle" dy="-0">roots</text>
+      <text x="95" y="72" text-anchor="middle">from_integer</text>
+      <text x="95" y="92" text-anchor="middle">from_rational</text>
+      <text x="95" y="112" text-anchor="middle">from_digits</text>
+      <text x="320" y="72" text-anchor="middle">add, sub, mul, div</text>
+      <text x="320" y="92" text-anchor="middle">pow, inverse</text>
+      <text x="320" y="112" text-anchor="middle">log, exp, sqrt</text>
+      <text x="545" y="80" text-anchor="middle">digits</text>
+      <text x="545" y="100" text-anchor="middle">to_rational</text>
+      <text x="320" y="212" text-anchor="middle">roots_mod_p</text>
+      <text x="320" y="232" text-anchor="middle">hensel_lift</text>
+      <text x="320" y="252" text-anchor="middle">roots_in_zp</text>
+      <text x="320" y="290" text-anchor="middle">Illustration, not to scale</text>
+    </g>
+  </g>
+</svg>
