@@ -58,9 +58,9 @@ internal static class Replay
 
                 return values.ToArray();
             case 'I':
-                return q.ToArray().Select(x => unchecked((long)x)).ToArray();
+                var all = q.ToArray(); q.Clear(); return all.Select(x => unchecked((long)x)).ToArray();
             case 'U':
-                return q.ToArray();
+                var rest = q.ToArray(); q.Clear(); return rest;
             case 'v':
                 ulong p = q.Dequeue();
                 ulong unit = q.Dequeue();
