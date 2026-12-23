@@ -20,7 +20,8 @@ pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {
 /// Reusable Montgomery arithmetic for a fixed odd modulus.
 struct Montgomery {
     modulus: u64,
-    negative_inverse: u64,
+    inverse: u64,
+    r_mod: u64,
     r_squared: u64,
 }
 
@@ -30,28 +31,24 @@ impl Montgomery {
         for _ in 0..6 {
             inverse = inverse.wrapping_mul(2_u64.wrapping_sub(modulus.wrapping_mul(inverse)));
         }
-        let mut r_squared = 1_u64;
-        for _ in 0..128 {
-            r_squared = low(u128::from(r_squared) * 2 % u128::from(modulus));
-        }
+        // 2^64 mod m, from 2^64 - m (m is odd and above 1, so the value is exact).
+        let r_mod = 0_u64.wrapping_sub(modulus) % modulus;
+        let r_squared = mul_mod(r_mod, r_mod, modulus);
         Self {
             modulus,
-            negative_inverse: inverse.wrapping_neg(),
+            inverse,
+            r_mod,
             r_squared,
         }
     }
 
+    /// `value / 2^64 mod m` for `value < m * 2^64`.
     fn reduce(&self, value: u128) -> u64 {
-        let low_word = low(value);
-        let correction = low_word.wrapping_mul(self.negative_inverse);
-        let (sum, carry) = value.overflowing_add(u128::from(correction) * u128::from(self.modulus));
-        let quotient = (sum >> 64) + if carry { 1_u128 << 64 } else { 0 };
-        let reduced = if quotient >= u128::from(self.modulus) {
-            quotient - u128::from(self.modulus)
-        } else {
-            quotient
-        };
-        low(reduced)
+        let high = low(value >> 64);
+        let q = low(value).wrapping_mul(self.inverse);
+        let sub = low((u128::from(q) * u128::from(self.modulus)) >> 64);
+        let (diff, borrow) = high.overflowing_sub(sub);
+        diff.wrapping_add(self.modulus & 0_u64.wrapping_sub(u64::from(borrow)))
     }
 
     fn multiply(&self, a: u64, b: u64) -> u64 {
@@ -73,13 +70,14 @@ pub(crate) fn pow_mod(b: u64, e: u64, m: u64) -> u64 {
         let mont = Montgomery::new(m);
         let mut base = mont.encode(b % m);
         let mut e = e;
-        let mut acc = mont.encode(1);
+        let mut acc = mont.r_mod;
         while e > 0 {
-            if e & 1 == 1 {
-                acc = mont.multiply(acc, base);
-            }
-            base = mont.multiply(base, base);
+            let product = mont.multiply(acc, base);
+            acc = if e & 1 == 1 { product } else { acc };
             e >>= 1;
+            if e > 0 {
+                base = mont.multiply(base, base);
+            }
         }
         return mont.decode(acc);
     }
