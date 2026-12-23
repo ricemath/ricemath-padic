@@ -17,7 +17,24 @@ The assembly looks for that file in this order:
 3. The system search path.
 
 When none works, the error message names `RICEMATH_PADIC_LIB` and the file name it expected.
-Add the assembly to your project with a project reference or a reference to `RiceMath.Padic.dll`.
+Add the package to your project. It holds the assembly and the native library, so no C library needs to be installed:
+
+```text
+dotnet add package RiceMath.Padic
+```
+
+The package holds the native library in `runtimes/<rid>/native/` for these platforms:
+
+| Platform | Folder |
+| --- | --- |
+| Linux x64 | `runtimes/linux-x64/native/` |
+| Linux arm64 | `runtimes/linux-arm64/native/` |
+| macOS x64 | `runtimes/osx-x64/native/` |
+| macOS arm64 | `runtimes/osx-arm64/native/` |
+| Windows x64 | `runtimes/win-x64/native/` |
+
+Windows arm64 (`win-arm64`) is not built, so the package has no native library for it. On that platform, set `RICEMATH_PADIC_LIB`.
+Without the package, use a project reference or a reference to `RiceMath.Padic.dll`.
 
 ## Quick start
 

@@ -195,7 +195,7 @@ internal static class Program
     private static void Loader()
     {
         string? self = Environment.ProcessPath;
-        string dll = Path.Combine(AppContext.BaseDirectory, "RiceMath.Padic.Tests.dll");
+        string dll = Path.Combine(AppContext.BaseDirectory, Assembly.GetExecutingAssembly().GetName().Name + ".dll");
         var info = new ProcessStartInfo(self!, "\"" + dll + "\" child-load")
         {
             RedirectStandardOutput = true,
