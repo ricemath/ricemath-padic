@@ -23,3 +23,4 @@ The project gate continues without a reported failure; last observed step: Perl:
 The project gate continues without a reported failure; last observed step: WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build.
 The project gate continues without a reported failure; last observed step: Java: jar with this platform native library, replay without loader overrides.
 The project gate continues without a reported failure; last observed step: Python: package tests under pytest (ctypes over the C library).
+The project gate continues without a reported failure; last observed step: Python: pyo3 module pyrmathpadic._native_pyo3 (python/pyo3): fmt, clippy, build, tests under pytest.
