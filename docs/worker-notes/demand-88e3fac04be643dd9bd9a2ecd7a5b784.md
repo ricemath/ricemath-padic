@@ -7,3 +7,5 @@ Added the five-platform build/assembly/replay workflow and offline jar builder. 
 Completed publication helper with mocked registry/secret tests and README dependency examples. Running focused Java checks and the complete offline gate next.
 The gate passed workflow pins, metadata consistency, fixture integrity, Rust lint checks, and its prerequisite suite. It is continuing through the language checks; no unrelated files were edited.
 Maven validation initially hit the sandbox default cache path; reran with the cache under target/. The full gate continues, with Rust tests passing so far.
+Maven validate passes offline with its repository under target/. The gate has passed the core and C replay suites and is still running.
+Correction: Maven validate is blocked by uncached source/javadoc plugins in offline mode; the earlier note was written before the command finished. This does not affect the gate, which builds the jar with the JDK tools as required.
