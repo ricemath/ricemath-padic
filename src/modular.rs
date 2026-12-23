@@ -17,17 +17,74 @@ pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {
     low(u128::from(a) * u128::from(b) % u128::from(m))
 }
 
+/// A Montgomery context for repeated products modulo an odd `u64` modulus.
+/// The radix is 2^64; `n_prime` is `-m^-1 mod 2^64`.
+struct Montgomery {
+    modulus: u64,
+    n_prime: u64,
+    r_squared: u64,
+}
+
+impl Montgomery {
+    fn new(modulus: u64) -> Self {
+        let mut inverse = 1_u64;
+        for _ in 0..6 {
+            inverse = inverse.wrapping_mul(2_u64.wrapping_sub(modulus.wrapping_mul(inverse)));
+        }
+        let n_prime = inverse.wrapping_neg();
+        let r = (u128::from(u64::MAX) + 1) % u128::from(modulus);
+        let r_squared = u64::try_from(r * r % u128::from(modulus)).unwrap_or(0);
+        Self { modulus, n_prime, r_squared }
+    }
+
+    fn reduce(&self, value: u128) -> u64 {
+        let low = u64::try_from(value).unwrap_or(0);
+        let correction = u128::from(low.wrapping_mul(self.n_prime)) * u128::from(self.modulus);
+        let (sum, carry) = value.overflowing_add(correction);
+        let high = u64::try_from(sum >> 64).unwrap_or(u64::MAX);
+        if carry {
+            high.wrapping_sub(self.modulus)
+        } else if high >= self.modulus {
+            high - self.modulus
+        } else {
+            high
+        }
+    }
+
+    fn encode(&self, value: u64) -> u64 {
+        self.reduce(u128::from(value % self.modulus) * u128::from(self.r_squared))
+    }
+
+    fn multiply(&self, a: u64, b: u64) -> u64 {
+        self.reduce(u128::from(a) * u128::from(b))
+    }
+
+    fn decode(&self, value: u64) -> u64 {
+        self.reduce(u128::from(value))
+    }
+}
+
 /// `b^e mod m` (`m >= 1`; `b^0 = 1 mod m`).
 pub(crate) fn pow_mod(b: u64, e: u64, m: u64) -> u64 {
-    let mut base = b % m;
-    let mut e = e;
-    let mut acc = 1 % m;
-    while e > 0 {
-        if e & 1 == 1 {
-            acc = mul_mod(acc, base, m);
+    if m > 1 && m & 1 == 1 {
+        let mont = Montgomery::new(m);
+        let mut base = mont.encode(b);
+        let mut exponent = e;
+        let mut acc = mont.encode(1);
+        while exponent > 0 {
+            if exponent & 1 == 1 { acc = mont.multiply(acc, base); }
+            base = mont.multiply(base, base);
+            exponent >>= 1;
         }
+        return mont.decode(acc);
+    }
+    let mut base = b % m;
+    let mut exponent = e;
+    let mut acc = 1 % m;
+    while exponent > 0 {
+        if exponent & 1 == 1 { acc = mul_mod(acc, base, m); }
         base = mul_mod(base, base, m);
-        e >>= 1;
+        exponent >>= 1;
     }
     acc
 }
@@ -135,6 +192,34 @@ mod tests {
         assert!(!is_prime(3_215_031_751));
         assert!(!is_prime(3_825_123_056_546_413_051));
         assert!(check_prime("p", 4).is_err() && check_prime("p", 7).is_ok());
+    }
+
+    #[test]
+    fn montgomery_power_matches_direct_products() {
+        let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+        for bits in 2..=64_u32 {
+            for _ in 0..24 {
+                state ^= state << 7;
+                state ^= state >> 9;
+                state ^= state << 8;
+                let mask = if bits == 64 { u64::MAX } else { (1_u64 << bits) - 1 };
+                let modulus = (state & mask) | 1;
+                if modulus == 1 { continue; }
+                let base = state.rotate_left(19);
+                let exponent = state & 0x3f;
+                let mut expected = 1 % modulus;
+                let mut factor = base % modulus;
+                let mut power = exponent;
+                while power > 0 {
+                    if power & 1 == 1 {
+                        expected = u64::try_from(u128::from(expected) * u128::from(factor) % u128::from(modulus)).unwrap_or(0);
+                    }
+                    factor = u64::try_from(u128::from(factor) * u128::from(factor) % u128::from(modulus)).unwrap_or(0);
+                    power >>= 1;
+                }
+                assert_eq!(pow_mod(base, exponent, modulus), expected, "m={modulus}");
+            }
+        }
     }
 
     #[test]
