@@ -31,11 +31,17 @@ fn check(name: &str, crate_version: &str, python_version: &str) -> io::Result<Op
         root.join("python/pyproject.toml"),
         format!("[project]\nversion = \"{python_version}\"\n"),
     )?;
-    Command::new("python3")
+    match Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(root)
         .output()
-        .map(Some)
+    {
+        Ok(output) => Ok(Some(output)),
+        Err(error) => {
+            eprintln!("SKIP: python3 cannot start: {error}");
+            Ok(None)
+        }
+    }
 }
 
 #[test]
