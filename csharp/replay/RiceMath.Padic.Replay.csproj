@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the console tests against the built package, not the project: the product comes only from target/nuget. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Padic.Replay</AssemblyName>
+    <RootNamespace>RiceMath.Padic.Tests</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/*.cs" />
+    <PackageReference Include="RiceMath.Padic" Version="$(PadicVersion)" />
+  </ItemGroup>
+</Project>

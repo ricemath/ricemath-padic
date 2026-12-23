@@ -3,5 +3,21 @@
     <AssemblyName>RiceMath.Padic</AssemblyName>
     <RootNamespace>RiceMath.Padic</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <CargoToml>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoToml>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoToml), '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value)</Version>
+    <PackageId>RiceMath.Padic</PackageId>
+    <Description>Exact p-adic arithmetic for .NET: valuations, expansions, Hensel lifting, roots, Teichmuller, log, exp and Morita gamma. The package holds the native C library for each platform.</Description>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-padic</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>p-adic;number-theory;math;exact-arithmetic</PackageTags>
+    <NativeStage>$(MSBuildThisFileDirectory)../../target/nuget-native</NativeStage>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/" Visible="false" />
+  </ItemGroup>
 </Project>
