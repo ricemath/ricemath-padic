@@ -4,27 +4,69 @@
 
 ## In plain words
 
-`ricemath-padic` is a library for a kind of number called a p-adic number. A p-adic number is a way to look at whole numbers and fractions through one prime number `p`. Two numbers are "close" when their difference is divisible by many factors of `p`. The library keeps an exact count of the digits that you know, so the answer never claims more than the data supports. People use it in number theory and computer algebra. Example: you want a square root of 2 that works modulo 7, then modulo 49, then modulo 343. The library finds the root 3 modulo 7 and improves it to as many digits as you ask for. All results are exact.
+This library works with numbers in a different way. It asks how many times a chosen prime divides a number, not how big the number is. It always tells you how many digits are exact.
+
+`ricemath-padic` is a library for a kind of number called a [p-adic number](https://en.wikipedia.org/wiki/P-adic_number). A <abbr title="A number written with digits in base p, with a power of p in front.">p-adic number</abbr> is a way to look at whole numbers and fractions through one <abbr title="A whole number above 1 that only 1 and itself divide.">prime number</abbr> `p`. The library keeps a <abbr title="How many digits of a number are known.">precision</abbr> for each number. Two numbers are "close" when their difference is divisible by many factors of `p`. The library keeps an exact count of the digits that you know, so the answer never claims more than the data supports. All results are exact.
+
+### What you can do with it
+
+- Count how often a prime divides a number (its <abbr title="How many times p divides a number.">valuation</abbr>): [valuation](#valuation) and [factorial_valuation](#factorial_valuation).
+- Turn a whole number or a fraction into a p-adic number: [from_integer](#from_integer) and [from_rational](#from_rational).
+- Add, multiply and divide with exact digits: [add](#add), [mul](#mul) and [div](#div).
+- Find the <abbr title="A number that makes the polynomial equal to 0.">roots</abbr> of a polynomial to many digits: [roots_mod_p](#roots_mod_p) and [hensel_lift](#hensel_lift).
+- Take a square root: [sqrt](#sqrt).
+- Decide whether a quadratic equation can be solved: [hilbert_symbol](#hilbert_symbol).
+- Compute logarithms and exponentials: [log](#log) and [exp](#exp).
+
+### Who uses it
+
+- Number theorists test whether an equation has a solution modulo every prime power.
+- Computer algebra authors find exact roots of polynomials, with a known number of digits.
+- Students of [number theory](https://en.wikipedia.org/wiki/Number_theory) check hand work on valuations and square roots.
+- Programmers who need exact modular answers avoid the rounding errors of floating point numbers.
+
+### Main topics
+
+- [Valuations](https://en.wikipedia.org/wiki/Valuation_(algebra)): count how many times a prime divides a number.
+- [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic): keep only remainders.
+- [Hensel's lemma](https://en.wikipedia.org/wiki/Hensel%27s_lemma): improve a root modulo `p` into a root with many digits.
+- [Quadratic forms](https://en.wikipedia.org/wiki/Quadratic_form): sums such as `a x^2 + b y^2`, and the [Hilbert symbol](https://en.wikipedia.org/wiki/Hilbert_symbol) that tests them.
+- [Newton polygons](https://en.wikipedia.org/wiki/Newton_polygon): show the sizes of polynomial roots.
+
+### Worked example
+
+You want a square root of 2 that works <abbr title="Keep only the remainder after division by m.">modulo</abbr> 7, then modulo 49, then modulo 343. Call [roots_mod_p](#roots_mod_p) with `p` = 7 and the polynomial `x^2 - 2`. It finds 3, because 3 x 3 = 9 and 9 leaves remainder 2 modulo 7. Call [hensel_lift](#hensel_lift) to improve it. The next root is 10, because 10 x 10 = 100 and 100 leaves remainder 2 modulo 49. The next is 108, because 108 x 108 = 11664 and 11664 leaves remainder 2 modulo 343. The library improves the root to as many digits as you ask for.
 
 ## Words to know
 
-- **Prime number:** a whole number above 1 that only 1 and itself divide, for example 2, 3, 5, 7.
-- **p-adic number:** a number written with digits in base `p`, with a power of `p` in front. The digits run to the left, not to the right.
-- **Valuation:** how many times `p` divides a number. A number with many factors of `p` has a high valuation.
+- **[Prime number](https://en.wikipedia.org/wiki/Prime_number):** a whole number above 1 that only 1 and itself divide, for example 2, 3, 5, 7.
+- **[p-adic number](https://en.wikipedia.org/wiki/P-adic_number):** a number written with digits in base `p`, with a power of `p` in front. The digits run to the left, not to the right.
+- **[Valuation](https://en.wikipedia.org/wiki/Valuation_(algebra)):** how many times `p` divides a number. A number with many factors of `p` has a high valuation.
 - **Unit:** the part of a number that `p` does not divide.
 - **Precision:** how many digits of a number are known. Relative precision counts digits from the first digit. Absolute precision counts from the power of `p` where the error starts.
 - **Zero with precision:** a number known only to be divisible by a power of `p`. It is written `O(p^a)`.
-- **Modulo:** "modulo `m`" means that you keep only the remainder after division by `m`.
+- **[Modulo](https://en.wikipedia.org/wiki/Modular_arithmetic):** "modulo `m`" means that you keep only the remainder after division by `m`.
 - **Residue:** the remainder after division by `p`.
-- **Root of a polynomial:** a number that makes the polynomial equal to 0.
-- **Hensel lifting:** a method that improves a root modulo `p` into a root with many more digits.
-- **Newton polygon:** a picture made from the valuations of the coefficients of a polynomial. It shows the sizes of the roots.
+- **[Root of a polynomial](https://en.wikipedia.org/wiki/Zero_of_a_function):** a number that makes the polynomial equal to 0.
+- **[Hensel lifting](https://en.wikipedia.org/wiki/Hensel%27s_lemma):** a method that improves a root modulo `p` into a root with many more digits.
+- **[Newton polygon](https://en.wikipedia.org/wiki/Newton_polygon):** a picture made from the valuations of the coefficients of a polynomial. It shows the sizes of the roots.
 - **Square class:** two numbers are in one class when one is the other times a square.
-- **Hilbert symbol:** a sign, 1 or -1, that tells whether a certain equation with two squares can be solved.
-- **Quadratic form:** a sum such as `a x^2 + b y^2`. The numbers on the diagonal are `a` and `b`.
-- **Teichmuller representative:** the root of 1 that has a given last digit.
-- **Mahler coefficients:** numbers that describe a function on the whole numbers, built from differences of its values.
-- **Morita gamma:** a p-adic version of the factorial function.
+- **[Hilbert symbol](https://en.wikipedia.org/wiki/Hilbert_symbol):** a sign, 1 or -1, that tells whether a certain equation with two squares can be solved.
+- **[Quadratic form](https://en.wikipedia.org/wiki/Quadratic_form):** a sum such as `a x^2 + b y^2`. The numbers on the diagonal are `a` and `b`.
+- **[Teichmuller representative](https://en.wikipedia.org/wiki/Teichm%C3%BCller_character):** the root of 1 that has a given last digit.
+- **[Mahler coefficients](https://en.wikipedia.org/wiki/Mahler%27s_theorem):** numbers that describe a function on the whole numbers, built from differences of its values.
+- **[Morita gamma](https://en.wikipedia.org/wiki/P-adic_gamma_function):** a p-adic version of the factorial function.
+
+## How the parts fit together
+
+![Flow of calls: enter data, compute, read results. Illustration, not to scale.](../images/padic-call-order.svg)
+
+- **Valuation functions** ([valuation](#valuation), [padic_abs](#padic_abs)) stand alone. They take plain integers.
+- **Making numbers** ([from_integer](#from_integer), [from_rational](#from_rational), [from_digits](#from_digits), [teichmuller](#teichmuller)) comes first. Their result is the input of every later group.
+- **Arithmetic** ([add](#add), [mul](#mul), [div](#div), [pow](#pow)) takes p-adic numbers with one prime and returns one.
+- **Digits and fractions** ([digits](#digits), [to_rational](#to_rational)) read a result back out.
+- **Polynomial roots** start with [roots_mod_p](#roots_mod_p). Its roots feed [hensel_lift](#hensel_lift). [roots_in_zp](#roots_in_zp) is an alternative that finds every root, even double roots.
+- **Square roots** ([sqrt](#sqrt)) are an alternative to a polynomial root for the polynomial `x^2 - a`.
 
 ## Size of a number (valuation)
 
