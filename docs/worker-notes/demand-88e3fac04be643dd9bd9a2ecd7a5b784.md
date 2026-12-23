@@ -20,3 +20,4 @@ Ada, Fortran and COBOL validation passed. The gate is now passing through Perl c
 The project gate continues without a reported failure; last observed step: Perl: standalone CPAN tarball (distcheck, dist, unpack outside the repository, make test).
 The project gate continues without a reported failure; last observed step: Perl: standalone CPAN tarball (distcheck, dist, unpack outside the repository, make test).
 The project gate continues without a reported failure; last observed step: Perl: standalone CPAN tarball (distcheck, dist, unpack outside the repository, make test).
+The project gate continues without a reported failure; last observed step: WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build.
