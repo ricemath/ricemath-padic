@@ -285,7 +285,7 @@ mod tests {
     #[test]
     #[ignore = "benchmark: run in release mode"]
     fn bench_pow_mod() {
-        use std::hint::black_box;
+        use core::hint::black_box;
         use std::time::Instant;
         let m = u64::MAX - 58;
         let n = 200_000_u64;
