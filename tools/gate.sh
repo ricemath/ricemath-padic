@@ -52,6 +52,7 @@ require_tool java
 require_tool javac
 require_tool javadoc
 require_tool jar
+require_tool dotnet
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -403,6 +404,15 @@ javac --release 22 -Xlint:all -Werror -cp target/ricemath-padic.jar -d target/ja
 env -u RICEMATH_PADIC_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
   java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
   -cp target/ricemath-padic.jar:target/java-replay com.ricemath.padic.ReplayTest target/wasm/fixture_results.tsv
+
+step "C#: offline build, format, header coverage, exact replay, errors, threads, loader and user page"
+export DOTNET_CLI_HOME="$PWD/target/dotnet" DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
+mkdir -p target/csharp
+# csharp/nuget.config clears every package source, so the restore needs no network.
+dotnet build csharp/tests/RiceMath.Padic.Tests.csproj -nologo -v q -warnaserror
+dotnet format csharp/tests/RiceMath.Padic.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" \
+  dotnet target/csharp/bin/RiceMath.Padic.Tests/Debug/net10.0/RiceMath.Padic.Tests.dll target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/padic.wasm > target/wasm/example.actual
