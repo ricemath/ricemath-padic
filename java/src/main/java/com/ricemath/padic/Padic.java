@@ -69,18 +69,31 @@ public final class Padic {
     @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_padic_capi");
+        String platform = platform();
         String configured = System.getProperty("ricemath.padic.lib");
         if (configured == null || configured.isBlank()) { configured = System.getenv("RICEMATH_PADIC_LIB"); }
         if (configured != null && !configured.isBlank()) {
             try { return SymbolLookup.libraryLookup(Path.of(configured).toAbsolutePath(), Arena.global()); }
             catch (IllegalArgumentException error) { throw loadFailure(filename, error); }
         }
-        try (InputStream in = Padic.class.getResourceAsStream("/native/" + filename)) {
+        try (InputStream in = Padic.class.getResourceAsStream("/native/" + platform + "/" + filename)) {
             if (in != null) {
-                Path extracted = Files.createTempFile("ricemath-padic-", "-" + filename);
-                try (var out = Files.newOutputStream(extracted)) { in.transferTo(out); }
-                extracted.toFile().deleteOnExit();
-                return SymbolLookup.libraryLookup(extracted, Arena.global());
+                Path directory = Files.createTempDirectory("ricemath-padic-");
+                Path extracted = directory.resolve(filename);
+                Arena lifetime = Arena.ofShared();
+                try {
+                    Files.copy(in, extracted);
+                    SymbolLookup lookup = SymbolLookup.libraryLookup(extracted, lifetime);
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                        lifetime.close();
+                        removeLibrary(extracted, directory);
+                    }, "ricemath-padic-cleanup"));
+                    return lookup;
+                } catch (IOException | RuntimeException error) {
+                    lifetime.close();
+                    removeLibrary(extracted, directory);
+                    throw error;
+                }
             }
         } catch (IOException | IllegalArgumentException error) {
             throw loadFailure(filename, error);
@@ -97,8 +110,33 @@ public final class Padic {
         catch (IllegalArgumentException error) { throw loadFailure(filename, error); }
     }
 
+    private static String platform() {
+        String os = System.getProperty("os.name", "unknown").toLowerCase(java.util.Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos"
+            : os.equals("linux") ? "linux" : os;
+        String arch = System.getProperty("os.arch", "unknown").toLowerCase(java.util.Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
+    private static void removeLibrary(Path library, Path directory) {
+        try {
+            Files.deleteIfExists(library);
+            Files.deleteIfExists(directory);
+        } catch (IOException error) {
+            // Some systems defer unloading; register the directory before the file (reverse order).
+            directory.toFile().deleteOnExit();
+            library.toFile().deleteOnExit();
+        }
+    }
+
     private static UnsatisfiedLinkError loadFailure(String filename, Exception cause) {
-        var error = new UnsatisfiedLinkError("Cannot load " + filename
+        var error = new UnsatisfiedLinkError("Cannot load " + filename + " for platform " + platform()
+            + " (jar resource native/" + platform() + "/" + filename + ")"
             + "; set -Dricemath.padic.lib=/path/to/" + filename + " or RICEMATH_PADIC_LIB");
         error.initCause(cause);
         return error;
