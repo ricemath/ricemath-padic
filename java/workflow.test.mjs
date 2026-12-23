@@ -14,7 +14,7 @@ test('Maven publishes only version tags from its protected environment after rep
   assert.match(publish, /needs: \[assemble, replay\]/);
   assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
   assert.match(publish, /environment: maven-central/);
-  assert.match(publish, /python3 java\/publish.py/);
+  assert.match(publish, /node java\/publish.mjs/);
   for (const line of workflow.split('\n').filter((line) => line.includes('uses:'))) {
     assert.match(line, /uses: (actions\/(checkout|upload-artifact|download-artifact)|dtolnay\/rust-toolchain)@[0-9a-f]{40} # /);
   }
@@ -31,7 +31,7 @@ test('Maven native and replay jobs use exactly the C archive runner matrix', () 
   assert.match(workflow, /cargo build --offline --locked --release -j 2/);
   assert.match(workflow, /merge-multiple: true/);
   assert.match(workflow, /mvn -B -f java\/pom.xml package/);
-  assert.match(workflow, /-cp "java\/target\/ricemath-padic-\*\.jar/); // literal wildcard checked below by shell expansion
+  assert.match(workflow, /-cp "\$product\$\{separator\}target\/java-replay"/);
   assert.match(workflow, /-Djava.library.path=/);
   assert.match(workflow, /env -u RICEMATH_PADIC_LIB/);
 });
