@@ -269,7 +269,13 @@ mod tests {
             }
         }
         for m in [u64::MAX, u64::MAX - 2, (1_u64 << 62) - 1, (1_u64 << 62) + 1] {
-            for (b, e) in [(0, 0), (0, 5), (1, u64::MAX), (m - 1, u64::MAX), (u64::MAX, 12_345)] {
+            for (b, e) in [
+                (0, 0),
+                (0, 5),
+                (1, u64::MAX),
+                (m - 1, u64::MAX),
+                (u64::MAX, 12_345),
+            ] {
                 assert_eq!(pow_mod(b, e, m), pow_mod_remainder(b, e, m));
             }
         }
@@ -296,8 +302,12 @@ mod tests {
         }
         let new = t.elapsed();
         assert_eq!(x, y);
-        println!("old {:?} new {:?} factor {:.2}", old / 200_000, new / 200_000,
-            old.as_secs_f64() / new.as_secs_f64());
+        println!(
+            "old {:?} new {:?} factor {:.2}",
+            old / 200_000,
+            new / 200_000,
+            old.as_secs_f64() / new.as_secs_f64()
+        );
     }
 
     #[test]
