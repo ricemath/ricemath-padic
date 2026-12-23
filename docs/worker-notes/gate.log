@@ -1,0 +1,2138 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: release files: real metadata passes
+ok 1 - release files: real metadata passes
+  ---
+  duration_ms: 67.536885
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisite tests and the gate for pushes and pull requests
+ok 2 - CI runs setup, prerequisite tests and the gate for pushes and pull requests
+  ---
+  duration_ms: 4.878367
+  type: 'test'
+  ...
+# Subtest: release files: invalid Zenodo title fails
+ok 3 - release files: invalid Zenodo title fails
+  ---
+  duration_ms: 64.482457
+  type: 'test'
+  ...
+# Subtest: release files: invalid Zenodo license fails
+ok 4 - release files: invalid Zenodo license fails
+  ---
+  duration_ms: 62.543272
+  type: 'test'
+  ...
+# Subtest: release files: invalid Zenodo publication_date fails
+ok 5 - release files: invalid Zenodo publication_date fails
+  ---
+  duration_ms: 61.550084
+  type: 'test'
+  ...
+# Subtest: release files: invalid Zenodo doi fails
+ok 6 - release files: invalid Zenodo doi fails
+  ---
+  duration_ms: 45.494287
+  type: 'test'
+  ...
+# Subtest: release files: invalid Zenodo creators fails
+ok 7 - release files: invalid Zenodo creators fails
+  ---
+  duration_ms: 62.568337
+  type: 'test'
+  ...
+# Subtest: release files: explicitly empty citation owner fields pass
+ok 8 - release files: explicitly empty citation owner fields pass
+  ---
+  duration_ms: 60.994463
+  type: 'test'
+  ...
+# Subtest: release files: filled citation orcid fails
+ok 9 - release files: filled citation orcid fails
+  ---
+  duration_ms: 78.099936
+  type: 'test'
+  ...
+# Subtest: release files: filled citation date-released fails
+ok 10 - release files: filled citation date-released fails
+  ---
+  duration_ms: 55.597407
+  type: 'test'
+  ...
+# Subtest: release files: filled doi in CITATION.cff fails
+ok 11 - release files: filled doi in CITATION.cff fails
+  ---
+  duration_ms: 87.012378
+  type: 'test'
+  ...
+# Subtest: release files: filled doi in .zenodo.json fails
+ok 12 - release files: filled doi in .zenodo.json fails
+  ---
+  duration_ms: 47.244785
+  type: 'test'
+  ...
+# Subtest: missing tool c++ fails closed before cargo
+ok 13 - missing tool c++ fails closed before cargo
+  ---
+  duration_ms: 15.371628
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails closed before cargo
+ok 14 - missing tool cargo fails closed before cargo
+  ---
+  duration_ms: 10.67454
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails closed before cargo
+ok 15 - missing tool cc fails closed before cargo
+  ---
+  duration_ms: 10.775376
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails closed before cargo
+ok 16 - missing tool clang-tidy fails closed before cargo
+  ---
+  duration_ms: 11.153566
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails closed before cargo
+ok 17 - missing tool cppcheck fails closed before cargo
+  ---
+  duration_ms: 11.080271
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails closed before cargo
+ok 18 - missing tool g++ fails closed before cargo
+  ---
+  duration_ms: 10.51884
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails closed before cargo
+ok 19 - missing tool gcc fails closed before cargo
+  ---
+  duration_ms: 11.970402
+  type: 'test'
+  ...
+# Subtest: missing tool go fails closed before cargo
+ok 20 - missing tool go fails closed before cargo
+  ---
+  duration_ms: 10.380762
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails closed before cargo
+ok 21 - missing tool gofumpt fails closed before cargo
+  ---
+  duration_ms: 10.611608
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails closed before cargo
+ok 22 - missing tool goimports fails closed before cargo
+  ---
+  duration_ms: 11.643694
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails closed before cargo
+ok 23 - missing tool golangci-lint fails closed before cargo
+  ---
+  duration_ms: 9.724162
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails closed before cargo
+ok 24 - missing tool mh_lint fails closed before cargo
+  ---
+  duration_ms: 8.416256
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails closed before cargo
+ok 25 - missing tool mh_metric fails closed before cargo
+  ---
+  duration_ms: 9.250121
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails closed before cargo
+ok 26 - missing tool mh_style fails closed before cargo
+  ---
+  duration_ms: 9.600238
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails closed before cargo
+ok 27 - missing tool mkoctfile fails closed before cargo
+  ---
+  duration_ms: 8.512707
+  type: 'test'
+  ...
+# Subtest: missing tool node fails closed before cargo
+ok 28 - missing tool node fails closed before cargo
+  ---
+  duration_ms: 9.684464
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails closed before cargo
+ok 29 - missing tool octave fails closed before cargo
+  ---
+  duration_ms: 7.028359
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails closed before cargo
+ok 30 - missing tool perl fails closed before cargo
+  ---
+  duration_ms: 7.445288
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails closed before cargo
+ok 31 - missing tool perlcritic fails closed before cargo
+  ---
+  duration_ms: 6.923261
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails closed before cargo
+ok 32 - missing tool perltidy fails closed before cargo
+  ---
+  duration_ms: 8.028844
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails closed before cargo
+ok 33 - missing tool prove fails closed before cargo
+  ---
+  duration_ms: 8.500146
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails closed before cargo
+ok 34 - missing tool python3 fails closed before cargo
+  ---
+  duration_ms: 9.385837
+  type: 'test'
+  ...
+# Subtest: missing tool R fails closed before cargo
+ok 35 - missing tool R fails closed before cargo
+  ---
+  duration_ms: 10.801245
+  type: 'test'
+  ...
+# Subtest: missing tool Rscript fails closed before cargo
+ok 36 - missing tool Rscript fails closed before cargo
+  ---
+  duration_ms: 9.289392
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails closed before cargo
+ok 37 - missing tool ruff fails closed before cargo
+  ---
+  duration_ms: 7.944792
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails closed before cargo
+ok 38 - missing tool rustup fails closed before cargo
+  ---
+  duration_ms: 7.633676
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails closed before cargo
+ok 39 - missing tool staticcheck fails closed before cargo
+  ---
+  duration_ms: 6.721589
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails closed before cargo
+ok 40 - missing tool tsc fails closed before cargo
+  ---
+  duration_ms: 6.756951
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf fails closed
+ok 41 - missing Rust target thumbv7em-none-eabihf fails closed
+  ---
+  duration_ms: 11.97826
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown fails closed
+ok 42 - missing Rust target wasm32-unknown-unknown fails closed
+  ---
+  duration_ms: 12.607611
+  type: 'test'
+  ...
+# Subtest: failing rustup cannot list installed Rust targets
+ok 43 - failing rustup cannot list installed Rust targets
+  ---
+  duration_ms: 11.730864
+  type: 'test'
+  ...
+# Subtest: named steps have no tool or target skip, and every SKIPPED line is a file guard
+ok 44 - named steps have no tool or target skip, and every SKIPPED line is a file guard
+  ---
+  duration_ms: 2.651098
+  type: 'test'
+  ...
+# Subtest: an unpinned uses line fails the workflow pin check
+ok 45 - an unpinned uses line fails the workflow pin check
+  ---
+  duration_ms: 53.859849
+  type: 'test'
+  ...
+# Subtest: a pinned uses line passes the workflow pin check
+ok 46 - a pinned uses line passes the workflow pin check
+  ---
+  duration_ms: 64.272082
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 47 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 285.280952
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails and the message names it
+ok 48 - crates.io package: an extra path fails and the message names it
+  ---
+  duration_ms: 185.479811
+  type: 'test'
+  ...
+# Subtest: crates.io package: a list without LICENSE-MIT fails
+ok 49 - crates.io package: a list without LICENSE-MIT fails
+  ---
+  duration_ms: 165.781477
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 50 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 71.279808
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, organisation token, crates-io environment, pins
+ok 51 - release workflow: tag trigger, organisation token, crates-io environment, pins
+  ---
+  duration_ms: 2.511982
+  type: 'test'
+  ...
+# Subtest: release workflow: the token at job level fails the check
+ok 52 - release workflow: the token at job level fails the check
+  ---
+  duration_ms: 3.515444
+  type: 'test'
+  ...
+# Subtest: release workflow: the token in a second step fails the check
+ok 53 - release workflow: the token in a second step fails the check
+  ---
+  duration_ms: 1.123753
+  type: 'test'
+  ...
+# Subtest: wheels.yml: wheel import checks read the package name from env
+ok 54 - wheels.yml: wheel import checks read the package name from env
+  ---
+  duration_ms: 0.68961
+  type: 'test'
+  ...
+# Subtest: wheels.yml: the real workflow passes the publish check
+ok 55 - wheels.yml: the real workflow passes the publish check
+  ---
+  duration_ms: 46.64905
+  type: 'test'
+  ...
+# Subtest: wheels.yml: a workflow without the publish job fails the check
+ok 56 - wheels.yml: a workflow without the publish job fails the check
+  ---
+  duration_ms: 40.506181
+  type: 'test'
+  ...
+# Subtest: wheels.yml: a v* tag trigger fails the check
+ok 57 - wheels.yml: a v* tag trigger fails the check
+  ---
+  duration_ms: 49.135068
+  type: 'test'
+  ...
+# Subtest: wheels.yml: id-token in a build job fails the check
+ok 58 - wheels.yml: id-token in a build job fails the check
+  ---
+  duration_ms: 50.176472
+  type: 'test'
+  ...
+# Subtest: a workflows directory with no workflow passes the pin check
+ok 59 - a workflows directory with no workflow passes the pin check
+  ---
+  duration_ms: 73.447521
+  type: 'test'
+  ...
+# Subtest: runner setup covers every gate prerequisite with fixed package versions
+ok 60 - runner setup covers every gate prerequisite with fixed package versions
+  ---
+  duration_ms: 519.203074
+  type: 'test'
+  ...
+# Subtest: removing setup entry miss-hit==0.9.44 fails and names mh_lint
+ok 61 - removing setup entry miss-hit==0.9.44 fails and names mh_lint
+  ---
+  duration_ms: 546.029787
+  type: 'test'
+  ...
+# Subtest: removing setup entry miss-hit-core==0.9.44 fails and names mh_style
+ok 62 - removing setup entry miss-hit-core==0.9.44 fails and names mh_style
+  ---
+  duration_ms: 569.713425
+  type: 'test'
+  ...
+# Subtest: removing setup entry octave fails and names octave
+ok 63 - removing setup entry octave fails and names octave
+  ---
+  duration_ms: 548.015662
+  type: 'test'
+  ...
+# Subtest: removing setup entry liboctave-dev fails and names mkoctfile
+ok 64 - removing setup entry liboctave-dev fails and names mkoctfile
+  ---
+  duration_ms: 486.031352
+  type: 'test'
+  ...
+# Subtest: removing setup entry r-base-core fails and names Rscript
+ok 65 - removing setup entry r-base-core fails and names Rscript
+  ---
+  duration_ms: 557.148856
+  type: 'test'
+  ...
+# Subtest: removing setup entry gcc-mingw-w64-x86-64 fails and names x86_64-w64-mingw32-gcc
+ok 66 - removing setup entry gcc-mingw-w64-x86-64 fails and names x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 588.300933
+  type: 'test'
+  ...
+# Subtest: removing setup entry wine fails and names wine
+ok 67 - removing setup entry wine fails and names wine
+  ---
+  duration_ms: 475.863622
+  type: 'test'
+  ...
+# Subtest: removing setup entry maturin==1.16.0 fails and names maturin
+ok 68 - removing setup entry maturin==1.16.0 fails and names maturin
+  ---
+  duration_ms: 557.371165
+  type: 'test'
+  ...
+# Subtest: removing setup entry eslint@9.39.5 fails and names eslint
+ok 69 - removing setup entry eslint@9.39.5 fails and names eslint
+  ---
+  duration_ms: 539.971699
+  type: 'test'
+  ...
+# Subtest: removing setup entry prettier@3.10.2 fails and names prettier
+ok 70 - removing setup entry prettier@3.10.2 fails and names prettier
+  ---
+  duration_ms: 521.060572
+  type: 'test'
+  ...
+# Subtest: removing setup entry typescript-eslint@8.74.0 fails and names typescript-eslint
+ok 71 - removing setup entry typescript-eslint@8.74.0 fails and names typescript-eslint
+  ---
+  duration_ms: 565.630814
+  type: 'test'
+  ...
+# Subtest: removing setup entry @types/node@22.20.7 fails and names @types/node
+ok 72 - removing setup entry @types/node@22.20.7 fails and names @types/node
+  ---
+  duration_ms: 529.97576
+  type: 'test'
+  ...
+# Subtest: removing setup entry python3-venv fails and names python3-venv
+ok 73 - removing setup entry python3-venv fails and names python3-venv
+  ---
+  duration_ms: 503.114415
+  type: 'test'
+  ...
+# Subtest: removing setup entry x86_64-pc-windows-gnu fails and names x86_64-pc-windows-gnu
+ok 74 - removing setup entry x86_64-pc-windows-gnu fails and names x86_64-pc-windows-gnu
+  ---
+  duration_ms: 561.853088
+  type: 'test'
+  ...
+# Subtest: removing the pyo3 fetch fails and names its lockfile
+ok 75 - removing the pyo3 fetch fails and names its lockfile
+  ---
+  duration_ms: 484.951414
+  type: 'test'
+  ...
+1..75
+# tests 75
+# suites 0
+# pass 75
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10785.019498
+
+== workflow actions are pinned by full commit hash
+
+== workflow action pins: no known bad pin, every uses ref is a full commit hash (standard-library check)
+check_action_pins: self-test passed
+check_action_pins: every workflow pin is a full commit hash; no known bad pin
+check_action_pins: every workflow pin is a full commit hash; no known bad pin
+
+== npm.yml: tag publish only from environment npm, manual run is a dry run (standard-library check)
+self-test: ok
+check_npm_workflow: .github/workflows/npm.yml ok
+
+== wheels.yml: py-v* trigger, publish job with trusted publishing, id-token only in publish
+wheels.yml: publish job and py-v* trigger present
+
+== release files: CITATION.cff and .zenodo.json
+
+== Python package version equals the crate version
+version: crate and Python package are 0.1.2
+
+== crates.io package: file list and size
+crates.io package: 69 files, archive 189388 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 3 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 17 specs, 46 functions, 46 implemented, all consistent
+
+== user pages: function sections, plain words, footer (standard-library check)
+check_pages self-test ok
+check_pages ok (46 functions)
+
+== each public function has its rustdoc sections (standard-library check)
+check_fn_docs: 54 public functions, all sections present
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Checking ricemath-padic v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work)
+    Checking ricemath-padic-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/capi)
+    Checking ricemath-padic-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.62s
+
+== lint standard v1
+lint standard v1: ok, 0 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling ricemath-padic v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work)
+   Compiling ricemath-padic-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/capi)
+    Finished `release` profile [optimized] target(s) in 4.53s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/capi/examples/example.c.
+1449 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/capi/tests/smoke.c.
+3109 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-padic v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work)
+   Compiling ricemath-padic-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/capi)
+   Compiling ricemath-padic-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.44s
+     Running unittests src/lib.rs (target/debug/build/ricemath-padic/27ad292d5ff4d327/out/ricemath_padic-27ad292d5ff4d327)
+
+running 12 tests
+test convert::mutant_tests::split_keeps_the_integer_sign ... ok
+test error::tests::errors_display ... ok
+test error::tests::constructors ... ok
+test logexp::mutant_tests::logarithm_series_returns_a_reduced_residue ... ok
+test modular::mutant_tests::inv_mod_reduces_large_argument_without_overflow ... ok
+test modular::tests::modular ... ok
+test modular::mutant_tests::pow_mod_reduces_large_base_without_overflow ... ok
+test padic::tests::accessors_and_normal_form ... ok
+test padic::tests::new_checks_in_order ... ok
+test roots::mutant_tests::tonelli_decomposes_the_even_order ... ok
+test tests::version_is_set ... ok
+test modular::tests::primes ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arith.rs (target/debug/build/ricemath-padic/d7f4bf8574b087b6/out/arith-d7f4bf8574b087b6)
+
+running 5 tests
+test bounds_and_prime_checks ... ok
+test extreme_powers_and_precision ... ok
+test field_identities ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/check_fn_docs.rs (target/debug/build/ricemath-padic/3536f7fb72f89fc1/out/check_fn_docs-3536f7fb72f89fc1)
+
+running 3 tests
+test missing_sections_are_reported ... ok
+test the_crate_passes ... ok
+test complete_sections_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/convert.rs (target/debug/build/ricemath-padic/95cef9d68086a96f/out/convert-95cef9d68086a96f)
+
+running 3 tests
+test defining_relations ... ok
+test replay ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-padic/e2e5919eb4c8a43c/out/doc_examples-e2e5919eb4c8a43c)
+
+running 59 tests
+test compute_p_adic_valuation_of_integer_factorial_binomial_block_1 ... ok
+test convert_rational_to_p_adic_digits_and_back_block_1 ... ok
+test guide_examples_match_tests ... ok
+test hensel_lifting_polynomial_roots_block_1 ... ok
+test p_adic_logarithm_exponential_and_morita_gamma_block_1 ... ok
+test p_adic_square_roots_and_teichmuller_block_1 ... ok
+test p_adic_arithmetic_with_precision_tracking_block_1 ... ok
+test readme_errors ... ok
+test readme_function_example_add ... ok
+test readme_function_example_binomial_valuation ... ok
+test readme_function_example_binomial_padic ... ok
+test readme_function_example_digits ... ok
+test guide_index_covers_readme_task_groups ... ok
+test readme_function_example_div ... ok
+test readme_function_example_exp ... ok
+test readme_function_example_factorial_padic ... ok
+test readme_function_example_factorial_unit ... ok
+test readme_function_example_factorial_valuation ... ok
+test readme_function_example_form_discriminant ... ok
+test readme_function_example_from_digits ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_function_example_from_integer ... ok
+test readme_function_example_hasse_invariant ... ok
+test readme_function_example_from_rational ... ok
+test readme_function_example_hensel_lift ... ok
+test readme_function_example_hensel_lift_general ... ok
+test readme_function_example_hilbert_symbol ... ok
+test readme_function_example_is_isotropic ... ok
+test readme_function_example_inverse ... ok
+test readme_function_example_log ... ok
+test readme_function_example_is_square ... ok
+test readme_function_example_is_nth_power ... ok
+test readme_function_example_mahler_coefficients ... ok
+test readme_function_example_morita_gamma ... ok
+test readme_function_example_mahler_values ... ok
+test readme_function_example_mul ... ok
+test readme_function_example_neg ... ok
+test readme_function_example_newton_polygon ... ok
+test readme_function_example_nth_root ... ok
+test readme_function_example_nth_root_count ... ok
+test readme_function_example_padic_abs ... ok
+test readme_function_example_pow ... ok
+test readme_function_example_principal_root ... ok
+test readme_function_example_rational_valuation ... ok
+test readme_function_example_principal_unit ... ok
+test readme_function_example_root_valuations ... ok
+test readme_function_example_roots_mod_p ... ok
+test readme_function_example_roots_in_zp ... ok
+test readme_function_example_simple_roots ... ok
+test readme_function_example_square_class ... ok
+test readme_function_example_sqrt ... ok
+test readme_function_example_sub ... ok
+test readme_function_example_teichmuller ... ok
+test readme_quick_start ... ok
+test readme_function_example_to_rational ... ok
+test readme_function_example_valuation ... ok
+test readme_function_example_unit_power ... ok
+test readme_has_one_example_per_function ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/expansion.rs (target/debug/build/ricemath-padic/d088b2697a69ae68/out/expansion-d088b2697a69ae68)
+
+running 5 tests
+test zero_and_overflow ... ok
+test digit_roundtrip ... ok
+test common::common_helpers_are_used ... ok
+test rational_roundtrip ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/factorial.rs (target/debug/build/ricemath-padic/62168daf202df9c5/out/factorial-62168daf202df9c5)
+
+running 4 tests
+test gamma_blocks ... ok
+test common::common_helpers_are_used ... ok
+test binomial_identities ... ok
+test replay_factorial ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.13s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-padic/160476bb699d68f7/out/fixtures-160476bb699d68f7)
+
+running 3 tests
+test hard_cases_have_rows ... ok
+test common::common_helpers_are_used ... ok
+test every_function_has_rows_and_valid_fields ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/gamma.rs (target/debug/build/ricemath-padic/7f84dd5d14f522f8/out/gamma-7f84dd5d14f522f8)
+
+running 5 tests
+test precision_and_input_boundaries ... ok
+test endpoints_and_reflection ... ok
+test functional_equation ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/gate_versions.rs (target/debug/build/ricemath-padic/ced76a409d6fa0b6/out/gate_versions-ced76a409d6fa0b6)
+
+running 2 tests
+test different_python_version_fails ... ok
+test equal_versions_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/general_hensel.rs (target/debug/build/ricemath-padic/9ceddd2c8241d22c/out/general_hensel-9ceddd2c8241d22c)
+
+running 3 tests
+test simple_lifts_agree_and_precision_truncates ... ok
+test replay_general_hensel ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/hensel.rs (target/debug/build/ricemath-padic/4a3aaebcb3d35d7f/out/hensel-4a3aaebcb3d35d7f)
+
+running 6 tests
+test unity_and_rejections ... ok
+test polynomial_roots_and_precision ... ok
+test replay_lifts ... ok
+test common::common_helpers_are_used ... ok
+test replay_roots ... ok
+test replay_simple ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.19s
+
+     Running tests/hilbert.rs (target/debug/build/ricemath-padic/52103dc2f30cc605/out/hilbert-52103dc2f30cc605)
+
+running 7 tests
+test a_and_one_minus_a ... ok
+test square_class_is_a_class ... ok
+test replay_square_class ... ok
+test replay_hilbert_symbol ... ok
+test common::common_helpers_are_used ... ok
+test symmetry_and_negation ... ok
+test bilinear_and_squares ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-padic/a3014fb214175bac/out/lint_standard-a3014fb214175bac)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test conditional_lint_attributes_are_all_checked ... ok
+test this_file_has_no_counted_dead_code_expect ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.04s
+
+     Running tests/logexp.rs (target/debug/build/ricemath-padic/1aa1f1b6ee5d0cc7/out/logexp-1aa1f1b6ee5d0cc7)
+
+running 8 tests
+test exponential_disc_boundary ... ok
+test teichmuller_logarithm ... ok
+test logarithm_exponential ... ok
+test logarithm_product ... ok
+test exponential_sum ... ok
+test replay_log ... ok
+test replay_exp ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mahler.rs (target/debug/build/ricemath-padic/a2a8269b9672f036/out/mahler-a2a8269b9672f036)
+
+running 7 tests
+test linearity ... ok
+test degree_bounds_coefficients ... ok
+test binomial_gives_unit_vector ... ok
+test roundtrip ... ok
+test replay_values ... ok
+test replay_coefficients ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_10_roots_logexp.rs (target/debug/build/ricemath-padic/122068ef8982412f/out/mutants_10_roots_logexp-122068ef8982412f)
+
+running 7 tests
+test general_hensel_with_derivative_valuation ... ok
+test hilbert_negative_valuations_and_large_units ... ok
+test nth_power_count_and_test_with_large_n ... ok
+test sqrt_many_primes_and_precisions ... ok
+test is_square_matches_euler_for_large_units ... ok
+test log_exp_boundaries ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_11_arith_gamma.rs (target/debug/build/ricemath-padic/49706da50404714b/out/mutants_11_arith_gamma-49706da50404714b)
+
+running 5 tests
+test power_zero_of_a_unit_is_one_at_the_same_precision ... ok
+test binomial_of_a_small_case_is_exact ... ok
+test the_bound_two_to_the_twenty_is_rejected_as_a_non_prime ... ok
+test product_with_a_zero_operand_is_a_zero_of_precision_zero ... ok
+test sum_that_wraps_the_modulus_is_reduced ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_roots_logexp.rs (target/debug/build/ricemath-padic/375f40932a151f72/out/mutants_1_roots_logexp-375f40932a151f72)
+
+running 8 tests
+test binary_hilbert_symbol_reduces_large_units_before_multiplying ... ok
+test binary_logarithm_ignores_sign ... ok
+test digits_accept_both_valuation_limits ... ok
+test exponential_at_small_absolute_precision ... ok
+test odd_square_root_uses_the_small_residue ... ok
+test signed_integer_units_are_opposites ... ok
+test reconstruction_includes_the_integer_bound ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_2_hensel_modular.rs (target/debug/build/ricemath-padic/e726768ed1afbb98/out/mutants_2_hensel_modular-e726768ed1afbb98)
+
+running 3 tests
+test general_lift_iterates_when_precision_exceeds_one ... ok
+test newton_polygon_drops_collinear_points ... ok
+test newton_polygon_output_capacity_boundary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_hensel_arith.rs (target/debug/build/ricemath-padic/a2b54ecddb7b8159/out/mutants_3_hensel_arith-a2b54ecddb7b8159)
+
+running 4 tests
+test addition_reduces_carries_and_discards_unknown_digits ... ok
+test reconstruction_requires_a_nonzero_uniqueness_bound ... ok
+test hensel_exact_roots_at_doubling_boundaries ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_4_roots_logexp.rs (target/debug/build/ricemath-padic/bd5402b44cf70dc2/out/mutants_4_roots_logexp-bd5402b44cf70dc2)
+
+running 4 tests
+test general_lift_from_an_unreduced_start ... ok
+test nth_power_test_accepts_valuation_zero ... ok
+test irrational_simple_roots_are_found ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_5_gamma_arith.rs (target/debug/build/ricemath-padic/298aba66f550b83b/out/mutants_5_gamma_arith-298aba66f550b83b)
+
+running 3 tests
+test addition_drops_an_operand_at_the_absolute_precision_limit ... ok
+test binomial_with_k_above_n_is_rejected_as_k ... ok
+test binomial_with_k_equal_to_n_is_one ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_roots_logexp.rs (target/debug/build/ricemath-padic/b2bed5bab3e13a3c/out/mutants_6_roots_logexp-b2bed5bab3e13a3c)
+
+running 4 tests
+test double_root_reports_zero_derivative ... ok
+test double_root_with_simple_root_reports_zero_derivative ... ok
+test irrational_roots_square_to_two ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_7_arith_gamma.rs (target/debug/build/ricemath-padic/51971b86a3867ce0/out/mutants_7_arith_gamma-51971b86a3867ce0)
+
+running 4 tests
+test composites_above_the_trial_bases_are_rejected_as_p ... ok
+test power_zero_is_one_at_the_relative_precision ... ok
+test primes_with_three_or_more_factors_two_in_p_minus_one_are_accepted ... ok
+test product_with_one_zero_operand_is_the_zero_at_the_sum_of_valuations ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_roots_logexp.rs (target/debug/build/ricemath-padic/31611a55486c47e9/out/mutants_8_roots_logexp-31611a55486c47e9)
+
+running 9 tests
+test nth_root_count_is_gcd ... ok
+test sqrt_binary_squares_back ... ok
+test square_class_gives_least_non_residue ... ok
+test is_nth_power_matches_brute_force ... ok
+test hilbert_odd_prime_laws ... ok
+test hilbert_binary_laws ... ok
+test sqrt_odd_squares_back_with_canonical_sign ... ok
+test common::common_helpers_are_used ... ok
+test log_exp_group_laws ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_9_arith_gamma.rs (target/debug/build/ricemath-padic/58f6df6b36c76bec/out/mutants_9_arith_gamma-58f6df6b36c76bec)
+
+running 5 tests
+test prime_two_to_the_twenty_is_not_accepted_by_the_factorial_unit ... ok
+test product_of_zero_and_a_unit_is_zero_and_power_zero_is_one ... ok
+test sum_cut_exactly_at_the_valuation_of_a_term_drops_that_term ... ok
+test sum_with_a_zero_operand_keeps_the_nonzero_digits_up_to_the_zero_precision ... ok
+test binomial_of_the_largest_argument_has_a_small_valuation_and_a_value ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/newton.rs (target/debug/build/ricemath-padic/8660dc4ff5e5bf6c/out/newton-8660dc4ff5e5bf6c)
+
+running 3 tests
+test products_scaling_and_zero_roots ... ok
+test replay_newton ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/nth_root.rs (target/debug/build/ricemath-padic/879c03e51d5c3fa5/out/nth_root-879c03e51d5c3fa5)
+
+running 4 tests
+test extreme_exponents_and_input_errors ... ok
+test replay_exact_rows ... ok
+test root_identities_and_square_agreement ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-padic/9e835b4c55f492dc/out/oracle_density-9e835b4c55f492dc)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test density_controls_and_grids ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/oracle_refactory.rs (target/debug/build/ricemath-padic/a00ebd12a73c5f56/out/oracle_refactory-a00ebd12a73c5f56)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test oracle_routes_and_seeded_sampling_keep_their_results ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/quadratic_form.rs (target/debug/build/ricemath-padic/41ad786001765c71/out/quadratic_form-41ad786001765c71)
+
+running 4 tests
+test valuation_bounds_and_minimal_odd_precision ... ok
+test replay_quadratic_forms ... ok
+test square_factors_permutations_and_isotropic_families ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-padic/f4d8410af7ccd173/out/readme_for_users-f4d8410af7ccd173)
+
+running 8 tests
+test readme_languages_line_and_description_come_before_install ... ok
+test readme_has_no_other_languages_section_and_no_unpublished_status ... ok
+test readme_starts_with_the_crate_name ... ok
+test readme_has_no_text_about_the_work_on_the_repository ... ok
+test readme_has_release_notes_with_dates_and_the_footer ... ok
+test readme_links_are_absolute_or_in_page ... ok
+test readme_sections_are_in_order ... ok
+test readme_has_a_section_for_each_public_function ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-padic/432df90a0749d643/out/replay_guard-432df90a0749d643)
+
+running 6 tests
+test replay_rejects_a_wrong_unit - should panic ... ok
+test replay_rejects_the_wrong_error_kind - should panic ... ok
+test replay_rejects_an_off_by_one_valuation - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test common::common_helpers_are_used ... ok
+test replay_accepts_the_fixture_values ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/roots.rs (target/debug/build/ricemath-padic/f981499696c852c3/out/roots-f981499696c852c3)
+
+running 5 tests
+test low_binary_precision_and_zero ... ok
+test teichmuller_identities ... ok
+test square_identities ... ok
+test common::common_helpers_are_used ... ok
+test replay_roots ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/roots_in_zp.rs (target/debug/build/ricemath-padic/d09030398bb66452/out/roots_in_zp-d09030398bb66452)
+
+running 2 tests
+test replay_roots_in_zp_and_properties ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-padic/e24219d7f3627f1c/out/sverif-e24219d7f3627f1c)
+
+running 30 tests
+test arith_prime_mismatch_is_an_error ... ok
+test c_replay_function_coverage ... ok
+test citation_inventory_claim ... ok
+test fresh_draw_every_surface_claim ... ignored, F6 open (D5.12): only Rust and Go cgo replay fresh_points.tsv
+test composite_prime_matrix ... ok
+test collection_edges_and_error_display ... ok
+test fresh_arith ... ok
+test full_mutation_run_claim ... ignored, F6 open: the full 367-mutant run of 2-hensel-modular did not finish
+test go_cgo_data_replay_claim ... ok
+test i128_extrema_matrix ... ok
+test i32_u32_extrema_matrix ... ok
+test i64_extrema_matrix ... ok
+test literal_relative_precision_claim ... ok
+test plan_later_list_claim ... ok
+test plan_scope_claim ... ok
+test fresh_valuation_and_convert ... ok
+test public_error_display ... ok
+test report_accounts_for_every_statement ... ok
+test root_export_claim ... ok
+test special_values ... ok
+test complete_fresh_function_coverage ... ok
+test upstream_inventory_claim ... ignored, F6 open (D1.12): no upstream API inventory in docs/sverif/upstream.md
+test zero_value_matrix ... ok
+test unsigned_extrema_matrix ... ok
+test common::common_helpers_are_used ... ok
+test fresh_extended_families ... ok
+test precision_matrix ... ok
+test fresh_points_header_and_no_fixture_row ... ok
+test fresh_point_on_dense_fixture_row ... ok
+test fresh_roots_logexp_gamma ... ok
+
+test result: ok. 27 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/unit_power.rs (target/debug/build/ricemath-padic/bef68c9703b298b7/out/unit_power-bef68c9703b298b7)
+
+running 5 tests
+test exponent_uncertainty_and_extreme_valuations ... ok
+test principal_unit_identities ... ok
+test powers_roots_and_series ... ok
+test replay_exact_rows ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/valuation.rs (target/debug/build/ricemath-padic/2790317f28e3a40b/out/valuation-2790317f28e3a40b)
+
+running 4 tests
+test valuation_identities ... ok
+test factorial_and_binomial ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-padic-capi/a9d0c4b31d9e712d/out/ricemath_padic_capi-a9d0c4b31d9e712d)
+
+running 17 tests
+test tests::arithmetic_export_details ... ok
+test tests::constructors_and_errors ... ok
+test tests::error_detail_layout ... ok
+test tests::core_fault_fields_and_utf8 ... ok
+test tests::error_details_and_success_reset ... ok
+test tests::expansion_and_hensel_details ... ok
+test tests::convert_arith_logexp_roots_exports ... ok
+test tests::expansion_examples ... ok
+test tests::integer_bits_and_status_text ... ok
+test tests::invalid_and_null_inputs ... ok
+test tests::hensel_examples ... ok
+test tests::layouts ... ok
+test tests::reason_capacity_and_multibyte_text ... ok
+test tests::valuation_exports ... ok
+test tests::expansion_and_hensel_errors ... ok
+test tests::panic_detail_and_independent_threads ... ok
+test tests::new_exports_errors_and_nulls ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-padic-capi/23a47a8cd973929d/out/c_release_workflow-23a47a8cd973929d)
+
+running 2 tests
+test workflow::tag_archives_and_documentation_meet_the_contract ... ok
+test workflow::manual_release_and_unpinned_actions_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/page_examples.rs (target/debug/build/ricemath-padic-capi/e1424dd69bafe344/out/page_examples-e1424dd69bafe344)
+
+running 2 tests
+test page::page_has_a_section_for_each_function ... ok
+test page::page_examples_print_what_the_page_shows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/replay.rs (target/debug/build/ricemath-padic-capi/dd9aea8f0e7e1675/out/replay-dd9aea8f0e7e1675)
+
+running 31 tests
+test replay::null_arrays ... ok
+test replay::invalid_values ... ok
+test replay::oracle_replay::error_kind ... ok
+test replay::oracle_replay::error_kind_name ... ok
+test replay::oracle_replay::hasse_invariant ... ok
+test replay::oracle_replay::form_discriminant ... ok
+test replay::oracle_replay::invalid_argument_detail ... ok
+test replay::oracle_replay::is_nth_power ... ok
+test replay::oracle_replay::is_isotropic ... ok
+test replay::oracle_replay::new ... ok
+test replay::oracle_replay::hilbert_symbol ... ok
+test replay::oracle_replay::no_value ... ok
+test replay::oracle_replay::hensel_lift_general ... ok
+test replay::oracle_replay::nth_root ... ok
+test replay::oracle_replay::newton_polygon ... ok
+test replay::oracle_replay::nth_root_count ... ok
+test replay::oracle_replay::principal_unit ... ok
+test replay::oracle_replay::root_valuations ... ok
+test replay::oracle_replay::principal_root ... ok
+test replay::oracle_replay::square_class ... ok
+test replay::oracle_replay::version ... ok
+test replay::oracle_replay::roots_in_zp ... ok
+test replay::oracle_replay::zero ... ok
+test replay::oracle_replay::unit_power ... ok
+test replay::oracle_replay::mahler_coefficients ... ok
+test replay::oracle_replay::mahler_values ... ok
+test replay::stateless_threads ... ok
+test replay::oracle_replay::factorial_padic ... ok
+test replay::oracle_replay::factorial_unit ... ok
+test replay::oracle_replay::binomial_padic ... ok
+test replay::replay_exact ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 37.66s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-padic-wasm/411fb2a090571e86/out/ricemath_padic_wasm-411fb2a090571e86)
+
+running 11 tests
+test tests::added_integer_and_binary_edges ... ok
+test tests::expansion_calls ... ok
+test tests::arithmetic_and_conversion ... ok
+test tests::added_module_errors ... ok
+test tests::names_match_exports ... ok
+test tests::framing_and_details ... ok
+test tests::wrong_fixed_counts ... ok
+test tests::added_counts_and_unknown_numbers ... ok
+test tests::roots_and_logexp_calls ... ok
+test tests::valuation_and_gamma_calls ... ok
+test tests::polynomial_calls ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_padic
+
+running 56 tests
+test src/arith.rs - arith::inverse (line 302) ... ok
+test src/arith.rs - arith::add (line 87) ... ok
+test src/arith.rs - arith::div (line 257) ... ok
+test src/arith.rs - arith::sub (line 138) ... ok
+test src/arith.rs - arith::neg (line 168) ... ok
+test src/arith.rs - arith::mul (line 214) ... ok
+test src/arith.rs - arith::pow (line 340) ... ok
+test src/convert.rs - convert::from_integer (line 37) ... ok
+test src/convert.rs - convert::from_rational (line 71) ... ok
+test src/expansion.rs - expansion::digits (line 52) ... ok
+test src/expansion.rs - expansion::from_digits (line 99) ... ok
+test src/expansion.rs - expansion::mahler_values (line 305) ... ok
+test src/expansion.rs - expansion::to_rational (line 145) ... ok
+test src/gamma.rs - gamma::binomial_padic (line 200) ... ok
+test src/expansion.rs - expansion::mahler_coefficients (line 260) ... ok
+test src/gamma.rs - gamma::factorial_padic (line 170) ... ok
+test src/gamma.rs - gamma::morita_gamma (line 53) ... ok
+test src/gamma.rs - gamma::factorial_unit (line 117) ... ok
+test src/hensel.rs - hensel::hensel_lift (line 187) ... ok
+test src/hensel.rs - hensel::newton_polygon (line 371) ... ok
+test src/hensel.rs - hensel::hensel_lift_general (line 258) ... ok
+test src/hensel.rs - hensel::root_valuations (line 436) ... ok
+test src/hensel.rs - hensel::roots_in_zp (line 496) ... ok
+test src/hensel.rs - hensel::roots_mod_p (line 138) ... ok
+test src/hensel.rs - hensel::simple_roots (line 320) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/logexp.rs - logexp::log (line 104) ... ok
+test src/logexp.rs - logexp::exp (line 161) ... ok
+test src/logexp.rs - logexp::nth_root (line 388) ... ok
+test src/logexp.rs - logexp::is_nth_power (line 365) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/logexp.rs - logexp::nth_root_count (line 338) ... ok
+test src/logexp.rs - logexp::principal_root (line 310) ... ok
+test src/logexp.rs - logexp::unit_power (line 266) ... ok
+test src/logexp.rs - logexp::principal_unit (line 225) ... ok
+test src/padic.rs - padic::Padic::is_zero (line 285) ... ok
+test src/padic.rs - padic::Padic::absolute_precision (line 258) ... ok
+test src/padic.rs - padic::Padic::new (line 51) ... ok
+test src/padic.rs - padic::Padic::precision (line 233) ... ok
+test src/padic.rs - padic::Padic::prime (line 169) ... ok
+test src/padic.rs - padic::Padic::unit (line 212) ... ok
+test src/padic.rs - padic::Padic::valuation (line 191) ... ok
+test src/roots.rs - roots::hasse_invariant (line 399) ... ok
+test src/roots.rs - roots::form_discriminant (line 376) ... ok
+test src/roots.rs - roots::hilbert_symbol (line 263) ... ok
+test src/roots.rs - roots::is_isotropic (line 426) ... ok
+test src/padic.rs - padic::Padic::zero (line 108) ... ok
+test src/roots.rs - roots::is_square (line 159) ... ok
+test src/roots.rs - roots::square_class (line 316) ... ok
+test src/roots.rs - roots::sqrt (line 64) ... ok
+test src/roots.rs - roots::teichmuller (line 204) ... ok
+test src/valuation.rs - valuation::factorial_valuation (line 97) ... ok
+test src/valuation.rs - valuation::valuation (line 25) ... ok
+test src/valuation.rs - valuation::padic_abs (line 175) ... ok
+test src/valuation.rs - valuation::binomial_valuation (line 139) ... ok
+test src/valuation.rs - valuation::rational_valuation (line 61) ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.75s; merged doctests compilation took 0.73s
+   Doc-tests ricemath_padic_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_padic_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report is current
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report`
+   Compiling ricemath-padic v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
+     Running unittests examples/validation_report.rs (target/debug/build/ricemath-padic/5772be616532f8e9/out/validation_report-5772be616532f8e9)
+
+running 4 tests
+test tests::malformed_fixture_tables_are_rejected ... ok
+test tests::missing_fixture_columns_are_rejected ... ok
+test tests::a_changed_o_value_fails_the_report ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-padic v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.40s
+     Running unittests src/lib.rs (target/debug/build/ricemath-padic/ad79f3253a1c3679/out/ricemath_padic-ad79f3253a1c3679)
+
+running 11 tests
+test convert::mutant_tests::split_keeps_the_integer_sign ... ok
+test error::tests::constructors ... ok
+test modular::mutant_tests::inv_mod_reduces_large_argument_without_overflow ... ok
+test logexp::mutant_tests::logarithm_series_returns_a_reduced_residue ... ok
+test modular::mutant_tests::pow_mod_reduces_large_base_without_overflow ... ok
+test modular::tests::modular ... ok
+test padic::tests::accessors_and_normal_form ... ok
+test padic::tests::new_checks_in_order ... ok
+test roots::mutant_tests::tonelli_decomposes_the_even_order ... ok
+test tests::version_is_set ... ok
+test modular::tests::primes ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arith.rs (target/debug/build/ricemath-padic/2954deacbf89a8da/out/arith-2954deacbf89a8da)
+
+running 5 tests
+test bounds_and_prime_checks ... ok
+test extreme_powers_and_precision ... ok
+test field_identities ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/check_fn_docs.rs (target/debug/build/ricemath-padic/43da494f39189735/out/check_fn_docs-43da494f39189735)
+
+running 3 tests
+test complete_sections_pass ... ok
+test missing_sections_are_reported ... ok
+test the_crate_passes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/convert.rs (target/debug/build/ricemath-padic/57eb8f16487c75e4/out/convert-57eb8f16487c75e4)
+
+running 3 tests
+test defining_relations ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-padic/b8f0245034cf94ec/out/doc_examples-b8f0245034cf94ec)
+
+running 59 tests
+test convert_rational_to_p_adic_digits_and_back_block_1 ... ok
+test p_adic_arithmetic_with_precision_tracking_block_1 ... ok
+test hensel_lifting_polynomial_roots_block_1 ... ok
+test p_adic_logarithm_exponential_and_morita_gamma_block_1 ... ok
+test p_adic_square_roots_and_teichmuller_block_1 ... ok
+test readme_errors ... ok
+test compute_p_adic_valuation_of_integer_factorial_binomial_block_1 ... ok
+test guide_examples_match_tests ... ok
+test readme_function_example_add ... ok
+test guide_index_covers_readme_task_groups ... ok
+test readme_function_example_binomial_padic ... ok
+test readme_function_example_binomial_valuation ... ok
+test readme_function_example_digits ... ok
+test readme_function_example_div ... ok
+test readme_function_example_exp ... ok
+test readme_function_example_factorial_padic ... ok
+test readme_function_example_factorial_unit ... ok
+test readme_function_example_factorial_valuation ... ok
+test readme_function_example_form_discriminant ... ok
+test readme_function_example_from_rational ... ok
+test readme_function_example_from_digits ... ok
+test readme_function_example_hasse_invariant ... ok
+test readme_function_example_hensel_lift ... ok
+test readme_function_example_hensel_lift_general ... ok
+test readme_function_example_from_integer ... ok
+test readme_function_example_inverse ... ok
+test readme_function_example_is_isotropic ... ok
+test readme_function_example_hilbert_symbol ... ok
+test readme_function_example_is_nth_power ... ok
+test readme_function_example_is_square ... ok
+test readme_function_example_log ... ok
+test readme_function_example_mahler_coefficients ... ok
+test readme_function_example_morita_gamma ... ok
+test readme_function_example_mul ... ok
+test readme_function_example_newton_polygon ... ok
+test readme_function_example_neg ... ok
+test readme_function_example_mahler_values ... ok
+test readme_function_example_nth_root ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_function_example_nth_root_count ... ok
+test readme_function_example_pow ... ok
+test readme_function_example_principal_root ... ok
+test readme_function_example_padic_abs ... ok
+test readme_function_example_principal_unit ... ok
+test readme_function_example_rational_valuation ... ok
+test readme_function_example_roots_mod_p ... ok
+test readme_function_example_root_valuations ... ok
+test readme_function_example_roots_in_zp ... ok
+test readme_function_example_simple_roots ... ok
+test readme_function_example_sqrt ... ok
+test readme_function_example_square_class ... ok
+test readme_function_example_sub ... ok
+test readme_function_example_teichmuller ... ok
+test readme_quick_start ... ok
+test readme_function_example_to_rational ... ok
+test readme_function_example_unit_power ... ok
+test readme_function_example_valuation ... ok
+test readme_has_one_example_per_function ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/expansion.rs (target/debug/build/ricemath-padic/226c0c7b731be421/out/expansion-226c0c7b731be421)
+
+running 5 tests
+test zero_and_overflow ... ok
+test digit_roundtrip ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+test rational_roundtrip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/factorial.rs (target/debug/build/ricemath-padic/eb1a3a30638790e1/out/factorial-eb1a3a30638790e1)
+
+running 4 tests
+test gamma_blocks ... ok
+test common::common_helpers_are_used ... ok
+test binomial_identities ... ok
+test replay_factorial ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.24s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-padic/d2e74f083b3f61db/out/fixtures-d2e74f083b3f61db)
+
+running 3 tests
+test hard_cases_have_rows ... ok
+test common::common_helpers_are_used ... ok
+test every_function_has_rows_and_valid_fields ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/gamma.rs (target/debug/build/ricemath-padic/4cd728be886e047d/out/gamma-4cd728be886e047d)
+
+running 5 tests
+test precision_and_input_boundaries ... ok
+test endpoints_and_reflection ... ok
+test functional_equation ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running tests/gate_versions.rs (target/debug/build/ricemath-padic/33e6c4fb0a3c2c99/out/gate_versions-33e6c4fb0a3c2c99)
+
+running 2 tests
+test different_python_version_fails ... ok
+test equal_versions_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/general_hensel.rs (target/debug/build/ricemath-padic/faee28a3f1946849/out/general_hensel-faee28a3f1946849)
+
+running 3 tests
+test simple_lifts_agree_and_precision_truncates ... ok
+test replay_general_hensel ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/hensel.rs (target/debug/build/ricemath-padic/e2035e6610e67dfc/out/hensel-e2035e6610e67dfc)
+
+running 6 tests
+test unity_and_rejections ... ok
+test polynomial_roots_and_precision ... ok
+test replay_lifts ... ok
+test common::common_helpers_are_used ... ok
+test replay_roots ... ok
+test replay_simple ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.88s
+
+     Running tests/hilbert.rs (target/debug/build/ricemath-padic/203f7de757659f20/out/hilbert-203f7de757659f20)
+
+running 7 tests
+test a_and_one_minus_a ... ok
+test replay_square_class ... ok
+test square_class_is_a_class ... ok
+test replay_hilbert_symbol ... ok
+test common::common_helpers_are_used ... ok
+test symmetry_and_negation ... ok
+test bilinear_and_squares ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-padic/56002043a536d6ca/out/lint_standard-56002043a536d6ca)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test conditional_lint_attributes_are_all_checked ... ok
+test this_file_has_no_counted_dead_code_expect ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.72s
+
+     Running tests/logexp.rs (target/debug/build/ricemath-padic/099725e110892839/out/logexp-099725e110892839)
+
+running 8 tests
+test exponential_disc_boundary ... ok
+test teichmuller_logarithm ... ok
+test logarithm_exponential ... ok
+test logarithm_product ... ok
+test exponential_sum ... ok
+test replay_log ... ok
+test replay_exp ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mahler.rs (target/debug/build/ricemath-padic/ef3b4c2be45ecfe0/out/mahler-ef3b4c2be45ecfe0)
+
+running 7 tests
+test linearity ... ok
+test degree_bounds_coefficients ... ok
+test binomial_gives_unit_vector ... ok
+test roundtrip ... ok
+test replay_coefficients ... ok
+test replay_values ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_10_roots_logexp.rs (target/debug/build/ricemath-padic/c707cfa1f61cd108/out/mutants_10_roots_logexp-c707cfa1f61cd108)
+
+running 7 tests
+test general_hensel_with_derivative_valuation ... ok
+test hilbert_negative_valuations_and_large_units ... ok
+test nth_power_count_and_test_with_large_n ... ok
+test sqrt_many_primes_and_precisions ... ok
+test is_square_matches_euler_for_large_units ... ok
+test log_exp_boundaries ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_11_arith_gamma.rs (target/debug/build/ricemath-padic/fadcbf8b185f4d1f/out/mutants_11_arith_gamma-fadcbf8b185f4d1f)
+
+running 5 tests
+test binomial_of_a_small_case_is_exact ... ok
+test power_zero_of_a_unit_is_one_at_the_same_precision ... ok
+test product_with_a_zero_operand_is_a_zero_of_precision_zero ... ok
+test sum_that_wraps_the_modulus_is_reduced ... ok
+test the_bound_two_to_the_twenty_is_rejected_as_a_non_prime ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_roots_logexp.rs (target/debug/build/ricemath-padic/3da215b0431fc2f0/out/mutants_1_roots_logexp-3da215b0431fc2f0)
+
+running 8 tests
+test binary_hilbert_symbol_reduces_large_units_before_multiplying ... ok
+test digits_accept_both_valuation_limits ... ok
+test binary_logarithm_ignores_sign ... ok
+test odd_square_root_uses_the_small_residue ... ok
+test reconstruction_includes_the_integer_bound ... ok
+test exponential_at_small_absolute_precision ... ok
+test signed_integer_units_are_opposites ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_2_hensel_modular.rs (target/debug/build/ricemath-padic/c1ab4fafdad533ff/out/mutants_2_hensel_modular-c1ab4fafdad533ff)
+
+running 3 tests
+test newton_polygon_drops_collinear_points ... ok
+test general_lift_iterates_when_precision_exceeds_one ... ok
+test newton_polygon_output_capacity_boundary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_hensel_arith.rs (target/debug/build/ricemath-padic/f9380ac95957d48e/out/mutants_3_hensel_arith-f9380ac95957d48e)
+
+running 4 tests
+test addition_reduces_carries_and_discards_unknown_digits ... ok
+test reconstruction_requires_a_nonzero_uniqueness_bound ... ok
+test hensel_exact_roots_at_doubling_boundaries ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_4_roots_logexp.rs (target/debug/build/ricemath-padic/baa4fa1de7a95a0c/out/mutants_4_roots_logexp-baa4fa1de7a95a0c)
+
+running 4 tests
+test nth_power_test_accepts_valuation_zero ... ok
+test general_lift_from_an_unreduced_start ... ok
+test irrational_simple_roots_are_found ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_5_gamma_arith.rs (target/debug/build/ricemath-padic/8bda0b4b68b599f5/out/mutants_5_gamma_arith-8bda0b4b68b599f5)
+
+running 3 tests
+test addition_drops_an_operand_at_the_absolute_precision_limit ... ok
+test binomial_with_k_above_n_is_rejected_as_k ... ok
+test binomial_with_k_equal_to_n_is_one ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_roots_logexp.rs (target/debug/build/ricemath-padic/607033fa58d05997/out/mutants_6_roots_logexp-607033fa58d05997)
+
+running 4 tests
+test double_root_reports_zero_derivative ... ok
+test double_root_with_simple_root_reports_zero_derivative ... ok
+test irrational_roots_square_to_two ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_7_arith_gamma.rs (target/debug/build/ricemath-padic/1c3f1212d786cabd/out/mutants_7_arith_gamma-1c3f1212d786cabd)
+
+running 4 tests
+test composites_above_the_trial_bases_are_rejected_as_p ... ok
+test power_zero_is_one_at_the_relative_precision ... ok
+test primes_with_three_or_more_factors_two_in_p_minus_one_are_accepted ... ok
+test product_with_one_zero_operand_is_the_zero_at_the_sum_of_valuations ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_roots_logexp.rs (target/debug/build/ricemath-padic/139ca9c096c9314a/out/mutants_8_roots_logexp-139ca9c096c9314a)
+
+running 9 tests
+test nth_root_count_is_gcd ... ok
+test square_class_gives_least_non_residue ... ok
+test sqrt_binary_squares_back ... ok
+test hilbert_odd_prime_laws ... ok
+test hilbert_binary_laws ... ok
+test is_nth_power_matches_brute_force ... ok
+test log_exp_group_laws ... ok
+test common::common_helpers_are_used ... ok
+test sqrt_odd_squares_back_with_canonical_sign ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_9_arith_gamma.rs (target/debug/build/ricemath-padic/8e0bca91d01ab517/out/mutants_9_arith_gamma-8e0bca91d01ab517)
+
+running 5 tests
+test prime_two_to_the_twenty_is_not_accepted_by_the_factorial_unit ... ok
+test product_of_zero_and_a_unit_is_zero_and_power_zero_is_one ... ok
+test sum_with_a_zero_operand_keeps_the_nonzero_digits_up_to_the_zero_precision ... ok
+test sum_cut_exactly_at_the_valuation_of_a_term_drops_that_term ... ok
+test binomial_of_the_largest_argument_has_a_small_valuation_and_a_value ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/newton.rs (target/debug/build/ricemath-padic/b04a80090d28308b/out/newton-b04a80090d28308b)
+
+running 3 tests
+test products_scaling_and_zero_roots ... ok
+test replay_newton ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/nth_root.rs (target/debug/build/ricemath-padic/a9ce5fb212c47229/out/nth_root-a9ce5fb212c47229)
+
+running 4 tests
+test extreme_exponents_and_input_errors ... ok
+test replay_exact_rows ... ok
+test root_identities_and_square_agreement ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-padic/41c5008e77fc85e8/out/oracle_density-41c5008e77fc85e8)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test density_controls_and_grids ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/oracle_refactory.rs (target/debug/build/ricemath-padic/d85bb8a3cde8ec86/out/oracle_refactory-d85bb8a3cde8ec86)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test oracle_routes_and_seeded_sampling_keep_their_results ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/quadratic_form.rs (target/debug/build/ricemath-padic/b2767c75c02e0a33/out/quadratic_form-b2767c75c02e0a33)
+
+running 4 tests
+test valuation_bounds_and_minimal_odd_precision ... ok
+test replay_quadratic_forms ... ok
+test square_factors_permutations_and_isotropic_families ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-padic/15d51bf76e129910/out/readme_for_users-15d51bf76e129910)
+
+running 8 tests
+test readme_languages_line_and_description_come_before_install ... ok
+test readme_starts_with_the_crate_name ... ok
+test readme_has_no_other_languages_section_and_no_unpublished_status ... ok
+test readme_links_are_absolute_or_in_page ... ok
+test readme_has_release_notes_with_dates_and_the_footer ... ok
+test readme_sections_are_in_order ... ok
+test readme_has_no_text_about_the_work_on_the_repository ... ok
+test readme_has_a_section_for_each_public_function ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-padic/a2677961db5edc07/out/replay_guard-a2677961db5edc07)
+
+running 6 tests
+test replay_rejects_the_wrong_error_kind - should panic ... ok
+test replay_rejects_an_off_by_one_valuation - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_wrong_unit - should panic ... ok
+test common::common_helpers_are_used ... ok
+test replay_accepts_the_fixture_values ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/roots.rs (target/debug/build/ricemath-padic/84c358fce6fac1f9/out/roots-84c358fce6fac1f9)
+
+running 5 tests
+test low_binary_precision_and_zero ... ok
+test teichmuller_identities ... ok
+test square_identities ... ok
+test common::common_helpers_are_used ... ok
+test replay_roots ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/roots_in_zp.rs (target/debug/build/ricemath-padic/078c23b94cada547/out/roots_in_zp-078c23b94cada547)
+
+running 2 tests
+test replay_roots_in_zp_and_properties ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-padic/73c693daa9fe45f9/out/sverif-73c693daa9fe45f9)
+
+running 30 tests
+test arith_prime_mismatch_is_an_error ... ok
+test citation_inventory_claim ... ok
+test c_replay_function_coverage ... ok
+test fresh_draw_every_surface_claim ... ignored, F6 open (D5.12): only Rust and Go cgo replay fresh_points.tsv
+test composite_prime_matrix ... ok
+test collection_edges_and_error_display ... ok
+test fresh_arith ... ok
+test full_mutation_run_claim ... ignored, F6 open: the full 367-mutant run of 2-hensel-modular did not finish
+test go_cgo_data_replay_claim ... ok
+test i128_extrema_matrix ... ok
+test i32_u32_extrema_matrix ... ok
+test i64_extrema_matrix ... ok
+test literal_relative_precision_claim ... ok
+test plan_later_list_claim ... ok
+test plan_scope_claim ... ok
+test fresh_valuation_and_convert ... ok
+test public_error_display ... ok
+test complete_fresh_function_coverage ... ok
+test root_export_claim ... ok
+test special_values ... ok
+test unsigned_extrema_matrix ... ok
+test upstream_inventory_claim ... ignored, F6 open (D1.12): no upstream API inventory in docs/sverif/upstream.md
+test zero_value_matrix ... ok
+test report_accounts_for_every_statement ... ok
+test fresh_extended_families ... ok
+test fresh_points_header_and_no_fixture_row ... ok
+test precision_matrix ... ok
+test common::common_helpers_are_used ... ok
+test fresh_point_on_dense_fixture_row ... ok
+test fresh_roots_logexp_gamma ... ok
+
+test result: ok. 27 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/unit_power.rs (target/debug/build/ricemath-padic/bfeb35aaeb4fa67f/out/unit_power-bfeb35aaeb4fa67f)
+
+running 5 tests
+test exponent_uncertainty_and_extreme_valuations ... ok
+test principal_unit_identities ... ok
+test powers_roots_and_series ... ok
+test replay_exact_rows ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/valuation.rs (target/debug/build/ricemath-padic/a0ec9a52c2dde2f5/out/valuation-a0ec9a52c2dde2f5)
+
+running 4 tests
+test valuation_identities ... ok
+test factorial_and_binomial ... ok
+test common::common_helpers_are_used ... ok
+test replay ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+   Doc-tests ricemath_padic
+
+running 56 tests
+test src/arith.rs - arith::div (line 257) ... ok
+test src/arith.rs - arith::add (line 87) ... ok
+test src/arith.rs - arith::inverse (line 302) ... ok
+test src/arith.rs - arith::pow (line 340) ... ok
+test src/arith.rs - arith::sub (line 138) ... ok
+test src/arith.rs - arith::mul (line 214) ... ok
+test src/arith.rs - arith::neg (line 168) ... ok
+test src/convert.rs - convert::from_integer (line 37) ... ok
+test src/expansion.rs - expansion::digits (line 52) ... ok
+test src/expansion.rs - expansion::from_digits (line 99) ... ok
+test src/convert.rs - convert::from_rational (line 71) ... ok
+test src/expansion.rs - expansion::mahler_coefficients (line 260) ... ok
+test src/gamma.rs - gamma::binomial_padic (line 200) ... ok
+test src/expansion.rs - expansion::mahler_values (line 305) ... ok
+test src/expansion.rs - expansion::to_rational (line 145) ... ok
+test src/gamma.rs - gamma::morita_gamma (line 53) ... ok
+test src/gamma.rs - gamma::factorial_padic (line 170) ... ok
+test src/gamma.rs - gamma::factorial_unit (line 117) ... ok
+test src/hensel.rs - hensel::hensel_lift (line 187) ... ok
+test src/hensel.rs - hensel::hensel_lift_general (line 258) ... ok
+test src/hensel.rs - hensel::newton_polygon (line 371) ... ok
+test src/hensel.rs - hensel::root_valuations (line 436) ... ok
+test src/hensel.rs - hensel::roots_in_zp (line 496) ... ok
+test src/hensel.rs - hensel::roots_mod_p (line 138) ... ok
+test src/hensel.rs - hensel::simple_roots (line 320) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/logexp.rs - logexp::exp (line 161) ... ok
+test src/logexp.rs - logexp::is_nth_power (line 365) ... ok
+test src/logexp.rs - logexp::log (line 104) ... ok
+test src/logexp.rs - logexp::nth_root (line 388) ... ok
+test src/logexp.rs - logexp::principal_root (line 310) ... ok
+test src/logexp.rs - logexp::principal_unit (line 225) ... ok
+test src/logexp.rs - logexp::unit_power (line 266) ... ok
+test src/padic.rs - padic::Padic::absolute_precision (line 258) ... ok
+test src/logexp.rs - logexp::nth_root_count (line 338) ... ok
+test src/padic.rs - padic::Padic::new (line 51) ... ok
+test src/padic.rs - padic::Padic::precision (line 233) ... ok
+test src/padic.rs - padic::Padic::prime (line 169) ... ok
+test src/padic.rs - padic::Padic::is_zero (line 285) ... ok
+test src/padic.rs - padic::Padic::valuation (line 191) ... ok
+test src/padic.rs - padic::Padic::unit (line 212) ... ok
+test src/padic.rs - padic::Padic::zero (line 108) ... ok
+test src/roots.rs - roots::form_discriminant (line 376) ... ok
+test src/roots.rs - roots::hilbert_symbol (line 263) ... ok
+test src/roots.rs - roots::is_isotropic (line 426) ... ok
+test src/roots.rs - roots::hasse_invariant (line 399) ... ok
+test src/roots.rs - roots::is_square (line 159) ... ok
+test src/roots.rs - roots::square_class (line 316) ... ok
+test src/roots.rs - roots::teichmuller (line 204) ... ok
+test src/valuation.rs - valuation::factorial_valuation (line 97) ... ok
+test src/roots.rs - roots::sqrt (line 64) ... ok
+test src/valuation.rs - valuation::binomial_valuation (line 139) ... ok
+test src/valuation.rs - valuation::padic_abs (line 175) ... ok
+test src/valuation.rs - valuation::rational_valuation (line 61) ... ok
+test src/valuation.rs - valuation::valuation (line 25) ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.74s; merged doctests compilation took 0.72s
+
+== cargo doc, warnings are errors
+    Checking ricemath-padic v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work)
+ Documenting ricemath-padic v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work)
+    Checking ricemath-padic-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/capi)
+ Documenting ricemath-padic-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/capi)
+ Documenting ricemath-padic-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.14s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/target/doc/ricemath_padic/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling ricemath-padic v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.74s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+125 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling ricemath-padic v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work)
+   Compiling ricemath-padic-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.36s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/padic	30.867s
+ok  	ricemath.com/padic/cgo	42.053s
+?   	ricemath.com/padic/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/padic	0.010s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/padic/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkLogGo-88     	       1	      3392 ns/op
+BenchmarkLogCgo-88    	       1	     12071 ns/op
+BenchmarkAddGo-88     	       1	      2140 ns/op
+BenchmarkAddCgo-88    	       1	     34771 ns/op
+PASS
+ok  	ricemath.com/padic/cgo	0.032s
+?   	ricemath.com/padic/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/padic	19.617s
+?   	ricemath.com/padic/cgo	[no test files]
+?   	ricemath.com/padic/internal/fixture	[no test files]
+
+== Ada: gate regression tests
+TAP version 13
+# Subtest: missing Ada tools skip every optional step and leave ada clean
+ok 1 - missing Ada tools skip every optional step and leave ada clean
+  ---
+  duration_ms: 26.59615
+  type: 'test'
+  ...
+# Subtest: an Ada build failure stops the gate
+ok 2 - an Ada build failure stops the gate
+  ---
+  duration_ms: 6.730006
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 166.26436
+
+== Ada: build with warnings as errors, Float and Long_Float (ada/)
+
+== Ada: a user program without compiler switches builds and runs
+consumer: ok
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck with ada/gnatcheck.rules
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2 (silver) on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+ info: no contextual analysis of "Magnitude" (body not seen yet)
+--> ricemath_padic-valuation.adb:36:30
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_padic-valuation.adb:38:43
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_padic-valuation.adb:88:54
+Success: all checks proved (79 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-147766-833746669cca4fffb65b87fb12a665e0/demand-a247809bf6904062b615abe9cce09bd9-20261223-000020/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests
+
+OK Ricemath_Padic : Doc example equals docs/ada.md
+OK Ricemath_Padic : Doc check names the changed line
+OK Ricemath_Padic : Doc page names every function
+OK Ricemath_Padic : Mahler polynomial degree bounds
+OK Ricemath_Padic : Integer defining relations
+OK Ricemath_Padic : Digit bounds and output buffers
+OK Ricemath_Padic : Conversion signed bounds
+OK Ricemath_Padic : Conversion expansion replay
+OK Ricemath_Padic : Conversion expansion identities
+OK Ricemath_Padic : Hensel fixture replay
+OK Ricemath_Padic : Hensel roots and precision
+OK Ricemath_Padic : Hensel rejections
+OK Ricemath_Padic : Roots fixture replay
+OK Ricemath_Padic : Roots examples
+OK Ricemath_Padic : Roots quadratic forms
+OK Ricemath_Padic : Valuation exact fixture replay
+OK Ricemath_Padic : Valuation product and sum laws
+OK Ricemath_Padic : Valuation factorial and binomial laws
+OK Ricemath_Padic : Valuation norm product formula
+OK Ricemath_Padic : Valuation boundaries and error order
+OK Ricemath_Padic : Arith fixture replay
+OK Ricemath_Padic : Arith field identities
+OK Ricemath_Padic : Arith bounds and primes
+OK Ricemath_Padic : Fixture row count equals the line count
+OK Ricemath_Padic : A bad row names its line
+OK Ricemath_Padic : Number fields
+OK Ricemath_Padic : Replay rules
+OK Ricemath_Padic : Version equals Cargo.toml
+OK Ricemath_Padic : Error texts equal the Rust text
+OK Ricemath_Padic : Public constants equal the Rust values
+OK Ricemath_Padic : Float and Long_Float instances
+
+Total Tests Run:   31
+Successful Tests:  31
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: the build left no file under ada/
+
+== Fortran: build and replay the fixtures (fortran/)
+    Finished `release` profile [optimized] target(s) in 0.02s
+Project is up to date
+replay: ../tests/fixtures/exact.tsv rows 4315
+replay: ../tests/data/factorial.tsv rows 617
+replay: ../tests/data/unit_power.tsv rows 441
+replay: ../tests/data/nth_root.tsv rows 63
+replay: ../tests/data/hilbert.tsv rows 360
+replay: ../tests/data/quadratic_form.tsv rows 69
+replay: ../tests/data/mahler.tsv rows 270
+replay: ../tests/data/general_hensel.tsv rows 304
+replay: ../tests/data/newton.tsv rows 324
+replay: ../tests/data/roots_in_zp.tsv rows 60
+replay: all rows agree
+
+== COBOL: build the C library and the replay program (cobol/)
+    Finished `release` profile [optimized] target(s) in 0.02s
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+
+== COBOL: replay the fixtures
+library version 0.1.2 the li
+replay: checked 00002562 skipped 00001753 failed 00000000
+replay: all rows agree
+
+== COBOL: the example of cobol/README.md
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Padic/Arith.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Convert.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Error.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Expansion.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Gamma.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Hensel.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Logexp.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Padic.pm syntax OK
+perl/lib/Math/RiceMath/Padic.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Roots.pm syntax OK
+perl/lib/Math/RiceMath/Padic/Valuation.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/12-padic.t syntax OK
+perl/t/13-arith.t syntax OK
+perl/t/14-convert.t syntax OK
+perl/t/15-hensel.t syntax OK
+perl/t/16-roots.t syntax OK
+perl/t/17-logexp.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Padic/Arith.pm source OK
+perl/lib/Math/RiceMath/Padic/Convert.pm source OK
+perl/lib/Math/RiceMath/Padic/Error.pm source OK
+perl/lib/Math/RiceMath/Padic/Expansion.pm source OK
+perl/lib/Math/RiceMath/Padic/Gamma.pm source OK
+perl/lib/Math/RiceMath/Padic/Hensel.pm source OK
+perl/lib/Math/RiceMath/Padic/Logexp.pm source OK
+perl/lib/Math/RiceMath/Padic/Padic.pm source OK
+perl/lib/Math/RiceMath/Padic.pm source OK
+perl/lib/Math/RiceMath/Padic/Roots.pm source OK
+perl/lib/Math/RiceMath/Padic/Valuation.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/12-padic.t source OK
+perl/t/13-arith.t source OK
+perl/t/14-convert.t source OK
+perl/t/15-hensel.t source OK
+perl/t/16-roots.t source OK
+perl/t/17-logexp.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ..... ok
+perl/t/12-padic.t .... ok
+# replayed 1456 rows
+perl/t/13-arith.t .... ok
+# replayed 1193 rows
+perl/t/14-convert.t .. ok
+# replayed 1446 rows
+perl/t/15-hensel.t ... ok
+perl/t/16-roots.t .... ok
+perl/t/17-logexp.t ... ok
+perl/t/20-docs.t ..... ok
+perl/t/21-dist.t ..... ok
+perl/t/22-pod.t ...... ok
+All tests successful.
+Files=10, Tests=6423, 129 wallclock secs ( 1.08 usr  0.08 sys + 127.87 cusr  1.37 csys = 130.40 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball (distcheck, dist, unpack outside the repository, make test)
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Padic
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Padic-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Padic-v0.1.2', 'best');"
+mkdir Math-RiceMath-Padic-v0.1.2
+mkdir Math-RiceMath-Padic-v0.1.2/lib
+mkdir Math-RiceMath-Padic-v0.1.2/lib/Math
+mkdir Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic
+mkdir Math-RiceMath-Padic-v0.1.2/t
+mkdir Math-RiceMath-Padic-v0.1.2/t/fixtures
+mkdir Math-RiceMath-Padic-v0.1.2/examples
+mkdir Math-RiceMath-Padic-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Padic-v0.1.2.tar Math-RiceMath-Padic-v0.1.2
+Math-RiceMath-Padic-v0.1.2/
+Math-RiceMath-Padic-v0.1.2/META.json
+Math-RiceMath-Padic-v0.1.2/META.yml
+Math-RiceMath-Padic-v0.1.2/README.md
+Math-RiceMath-Padic-v0.1.2/.perlcriticrc
+Math-RiceMath-Padic-v0.1.2/examples/
+Math-RiceMath-Padic-v0.1.2/examples/example.pl
+Math-RiceMath-Padic-v0.1.2/MANIFEST
+Math-RiceMath-Padic-v0.1.2/Makefile.PL
+Math-RiceMath-Padic-v0.1.2/LICENSE
+Math-RiceMath-Padic-v0.1.2/t/
+Math-RiceMath-Padic-v0.1.2/t/16-roots.t
+Math-RiceMath-Padic-v0.1.2/t/14-convert.t
+Math-RiceMath-Padic-v0.1.2/t/13-arith.t
+Math-RiceMath-Padic-v0.1.2/t/15-hensel.t
+Math-RiceMath-Padic-v0.1.2/t/lib/
+Math-RiceMath-Padic-v0.1.2/t/lib/Fixture.pm
+Math-RiceMath-Padic-v0.1.2/t/17-logexp.t
+Math-RiceMath-Padic-v0.1.2/t/12-padic.t
+Math-RiceMath-Padic-v0.1.2/t/21-dist.t
+Math-RiceMath-Padic-v0.1.2/t/00-dist.t
+Math-RiceMath-Padic-v0.1.2/t/22-pod.t
+Math-RiceMath-Padic-v0.1.2/t/fixtures/
+Math-RiceMath-Padic-v0.1.2/t/fixtures/roots_in_zp.tsv
+Math-RiceMath-Padic-v0.1.2/t/fixtures/quadratic_form.tsv
+Math-RiceMath-Padic-v0.1.2/t/fixtures/mahler.tsv
+Math-RiceMath-Padic-v0.1.2/t/fixtures/general_hensel.tsv
+Math-RiceMath-Padic-v0.1.2/t/fixtures/newton.tsv
+Math-RiceMath-Padic-v0.1.2/t/fixtures/factorial.tsv
+Math-RiceMath-Padic-v0.1.2/t/fixtures/nth_root.tsv
+Math-RiceMath-Padic-v0.1.2/t/fixtures/hilbert.tsv
+Math-RiceMath-Padic-v0.1.2/t/fixtures/exact.tsv
+Math-RiceMath-Padic-v0.1.2/t/fixtures/unit_power.tsv
+Math-RiceMath-Padic-v0.1.2/t/20-docs.t
+Math-RiceMath-Padic-v0.1.2/Changes
+Math-RiceMath-Padic-v0.1.2/lib/
+Math-RiceMath-Padic-v0.1.2/lib/Math/
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic.pm
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/Expansion.pm
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/Error.pm
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/Roots.pm
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/Arith.pm
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/Logexp.pm
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/Valuation.pm
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/Gamma.pm
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/Padic.pm
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/Convert.pm
+Math-RiceMath-Padic-v0.1.2/lib/Math/RiceMath/Padic/Hensel.pm
+Math-RiceMath-Padic-v0.1.2/.perltidyrc
+rm -rf Math-RiceMath-Padic-v0.1.2
+gzip --best Math-RiceMath-Padic-v0.1.2.tar
+Created Math-RiceMath-Padic-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Padic
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Padic/Padic.pm blib/lib/Math/RiceMath/Padic/Padic.pm
+cp lib/Math/RiceMath/Padic.pm blib/lib/Math/RiceMath/Padic.pm
+cp lib/Math/RiceMath/Padic/Error.pm blib/lib/Math/RiceMath/Padic/Error.pm
+cp lib/Math/RiceMath/Padic/Valuation.pm blib/lib/Math/RiceMath/Padic/Valuation.pm
+cp lib/Math/RiceMath/Padic/Convert.pm blib/lib/Math/RiceMath/Padic/Convert.pm
+cp lib/Math/RiceMath/Padic/Gamma.pm blib/lib/Math/RiceMath/Padic/Gamma.pm
+cp lib/Math/RiceMath/Padic/Logexp.pm blib/lib/Math/RiceMath/Padic/Logexp.pm
+cp lib/Math/RiceMath/Padic/Expansion.pm blib/lib/Math/RiceMath/Padic/Expansion.pm
+cp lib/Math/RiceMath/Padic/Hensel.pm blib/lib/Math/RiceMath/Padic/Hensel.pm
+cp lib/Math/RiceMath/Padic/Roots.pm blib/lib/Math/RiceMath/Padic/Roots.pm
+cp lib/Math/RiceMath/Padic/Arith.pm blib/lib/Math/RiceMath/Padic/Arith.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ..... ok
+t/12-padic.t .... ok
+# replayed 1456 rows
+t/13-arith.t .... ok
+# replayed 1193 rows
+t/14-convert.t .. ok
+# replayed 1446 rows
+t/15-hensel.t ... ok
+t/16-roots.t .... ok
+make: *** [Makefile:884: test_dynamic] Terminated
