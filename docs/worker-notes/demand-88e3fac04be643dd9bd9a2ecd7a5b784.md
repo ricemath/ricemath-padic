@@ -31,3 +31,4 @@ The project gate continues without a reported failure; last observed step: XLL: 
 The project gate continues without a reported failure; last observed step: XLL: UDF harness under wine.
 The project gate continues without a reported failure; last observed step: R: build the package, run the testthat replay (r/).
 The project gate exited 0; last observed step: R: build the package, run the testthat replay (r/).
+Completed: tools/gate.sh exited 0 with final line GATE GREEN; jar replay passed 6823 rows across 46 functions, loader cleanup/diagnostics and Maven metadata checks passed. Full Maven packaging and multi-platform workflow execution remain CI validation because Maven plugins are not cached offline. No publication, tag, push, task-plan or core-library change was made.
