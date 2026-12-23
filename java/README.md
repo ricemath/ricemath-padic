@@ -9,22 +9,50 @@ It needs Java 22 or later. There are no third-party Java packages.
 
 ## Install
 
-Build the C library and compile the Java classes from the source distribution:
+Add the dependency to Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-padic</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or use Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-padic:0.1.2'
+```
+
+The release jar includes the C library for Linux x86_64 and aarch64, macOS x86_64
+and aarch64, and Windows x86_64. Windows aarch64 is not bundled.
+Enable native access with `--enable-native-access=ALL-UNNAMED` at runtime.
+No separate C installation is needed on these platforms.
+
+The loader first uses `-Dricemath.padic.lib`, then `RICEMATH_PADIC_LIB`, then
+`native/<os>-<arch>/<library filename>` inside the jar, then the system library path.
+An explicit path must work; a bad explicit path raises a load error.
+The extracted library is placed in a private process temporary directory. At JVM
+shutdown the loader closes the library and removes that directory and its contents.
+A missing platform error names the platform and `ricemath.padic.lib`, which can point
+to a separately built library. The filenames are `libricemath_padic_capi.so` on Linux,
+`libricemath_padic_capi.dylib` on macOS, and `ricemath_padic_capi.dll` on Windows.
+
+To build an offline jar for the current platform from source:
 
 ```sh
 cargo build --offline --locked --release -j 2 -p ricemath-padic-capi
-mkdir -p target/java
-javac --release 22 -d target/java java/src/main/java/com/ricemath/padic/*.java
-jar --create --file target/ricemath-padic.jar -C target/java com/ricemath/padic
+bash java/build-jar.sh target/release target/ricemath-padic.jar
 ```
 
-Put the jar on your class path. Enable native access at runtime.
-The loader first uses `-Dricemath.padic.lib` if set, then `RICEMATH_PADIC_LIB`,
-then `/native/<library filename>` inside the jar, then the system library path.
-An explicit property or environment path must work; a bad explicit path raises a load error.
-The file is `libricemath_padic_capi.so` on Linux, `libricemath_padic_capi.dylib`
-on macOS, or `ricemath_padic_capi.dll` on Windows.
-The source-built jar above uses a separate C library.
+The Maven workflow builds the five native libraries on their own runners, assembles
+one jar plus source and javadoc jars, and replays the assembled jar on each runner.
+A manual workflow run only builds and tests. A `v<version>` tag can publish from the
+`maven-central` environment after all replays pass. Publication requires the existing
+`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY` (armored key)
+and `MAVEN_GPG_PASSPHRASE` secrets. Missing secrets stop publication with their names;
+a version already on Maven Central is skipped. This repository change does not publish it.
 
 ## Quick start
 
@@ -50,7 +78,6 @@ On Linux, compile and run it with:
 ```sh
 javac --release 22 -cp target/ricemath-padic.jar Example.java
 java --enable-native-access=ALL-UNNAMED \
-  -Dricemath.padic.lib="$PWD/target/release/libricemath_padic_capi.so" \
   -cp target/ricemath-padic.jar:. Example
 ```
 
