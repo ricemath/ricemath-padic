@@ -5,4 +5,7 @@ export(padic_new, padic_zero, padic_add, padic_sub, padic_mul, padic_div, padic_
        padic_valuation, padic_rational_valuation, padic_factorial_valuation,
        padic_binomial_valuation, padic_abs, padic_digits, padic_from_digits,
        padic_to_rational, padic_roots_mod_p, padic_hensel_lift, padic_simple_roots,
-       padic_version, padic_error_kind, padic_error_kind_name)
+       padic_version, padic_error_kind, padic_error_kind_name,
+       padic_factorial_unit, padic_factorial_padic, padic_binomial_padic, padic_principal_unit, padic_unit_power, padic_principal_root,
+       padic_nth_root, padic_nth_root_count, padic_is_nth_power, padic_hilbert_symbol, padic_square_class, padic_form_discriminant,
+       padic_hasse_invariant, padic_is_isotropic, padic_mahler_coefficients, padic_mahler_values, padic_hensel_lift_general, padic_roots_in_zp, padic_newton_polygon, padic_root_valuations)

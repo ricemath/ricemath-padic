@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- R package: 20 more functions of the C library (`padic_factorial_unit`, `padic_hilbert_symbol`, `padic_mahler_values`, `padic_newton_polygon`, `padic_roots_in_zp` and the rest of the list on the R page), with a replay of `tests/data/` in `r/tests/testthat/test-data-replay.R`.
 - NuGet package `RiceMath.Padic` for .NET, with the C library for Linux, macOS and Windows x64 and for Linux and macOS arm64. It is built by `.github/workflows/nuget.yml` and published from a `v*` tag.
 
 ## 0.1.2 (2026-12-14)
