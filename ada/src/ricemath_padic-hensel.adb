@@ -14,6 +14,7 @@ is
    end record;
 
    function Inv_Mod (A, M : U64) return U64;
+   function Evaluate (C : Reduced_Array; X, M : U64) return Pair;
    function Is_Prime (N : U64) return Boolean;
    function Lift
      (P : U64; C : Reduced_Array; A0 : U64; Prec : U32; M : U64) return Result;
