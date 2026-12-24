@@ -424,6 +424,30 @@ function Hensel_Lift (P : Interfaces.Unsigned_64; Coeffs : Coefficient_Array; A0
 R := Hensel.Hensel_Lift (P, Coeffs, A0, Prec);
 ```
 
+### Hensel_Lift_General
+
+**In plain words:** Improves a root modulo `p^k` when the slope is flat there but the root is still close enough to a true root. Use it when `Hensel_Lift` says `No_Value` because the derivative is divisible by `p`.
+
+**Ada call:** in package `Ricemath_Padic.Hensel`:
+
+```ada
+function Hensel_Lift_General (P : Interfaces.Unsigned_64; Coeffs : Coefficient_Array; A0 : Interfaces.Unsigned_64; K : Interfaces.Unsigned_32; Prec : Interfaces.Unsigned_32) return Result;
+```
+
+**Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers. `a0`: a root modulo `p^k`, below `p^k`. `k`: digits of `a0`, `p^k` at most 2^62. `prec`: digits wanted, at least 1, `p^prec` at most 2^62.
+
+**Units and limits:** `K` and `Prec` count absolute digits (base p). The lift needs v(f(a0)) > 2 v(f'(a0)).
+
+**Result:** A p-adic number with absolute precision `prec`.
+
+**It fails when:** `p` is not prime, `coeffs` has a bad length, `k`, `a0` or `prec` is out of range (`Invalid_Input`, with the name of the argument), or `f'(a0)` is 0, the valuation is beyond the 128-bit range, or the condition above does not hold (`No_Value`). The call sets `Name` and `Reason`.
+
+**Example:** (from `tests/data/general_hensel.tsv`, case 1: the result has residue 1 and absolute precision 1)
+
+```ada
+R := Hensel.Hensel_Lift_General (2, [45, -41, -5, 1], 1, 1, 1);
+```
+
 ### Simple_Roots
 
 **In plain words:** Finds every simple root in the p-adic whole numbers, with many digits.
