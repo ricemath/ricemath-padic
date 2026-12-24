@@ -60,7 +60,7 @@ is
                     G.Name, G.Reason);
          end if;
          return (Ok, 0, 0,
-                 I64 (X.Valuation) rem I64 (N) = 0
+                 U64 (abs I64 (X.Valuation)) mod N = 0
                  and then Arith.Powmod
                    (X.Unit mod X.Prime, (X.Prime - 1) / G.Value, X.Prime) = 1,
                  "", "");
@@ -176,7 +176,7 @@ is
                return Root;
             end if;
             return Arith.Normalize
-              (P, I64 (X.Valuation) / I64 (N),
+              (P, (if X.Valuation = 0 then 0 else I64 (X.Valuation) / I64 (N)),
                Arith.Mulmod (Torsion, Root.Value.Unit, M), R);
          end;
       end;
