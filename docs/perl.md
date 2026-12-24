@@ -2005,7 +2005,7 @@ Each result is exact. The tests compare each result for equality, with no tolera
 Newest first. This is what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-padic/blob/main/CHANGELOG.md).
 
 - **Unreleased:** no change after 0.1.1 yet.
-- **0.1.1 (2026-12-08):** the Perl module is in this repository. It is in no package registry. Build it from a checkout, as the Install section shows. The functions are the same as in 0.1.0.
+- **0.1.1 (2026-12-08):** the Perl module is in this repository. Version 0.1.2 is on CPAN: install it with `cpanm Math::RiceMath::Padic`. You can also build 0.1.1 from a checkout, as the Install section shows. The functions are the same as in 0.1.0.
 - **0.1.0 (2026-12-08):** the first release of the library, with all the functions on this page.
 
 ## Help
@@ -2020,7 +2020,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Technical notes
 
-Version 0.1.2 is not on CPAN. Nothing in the build or gate uploads it. The port needs no compiler. It does not load the Rust crate or the C library. Its tests replay the shared reference values and check identities.
+Version 0.1.2 is on CPAN, and `cpanm Math::RiceMath::Padic` installs it. The build and gate do not upload it. The port needs no compiler. It does not load the Rust crate or the C library. Its tests replay the shared reference values and check identities.
 
 ### API tables
 
