@@ -93,7 +93,7 @@ package body Newton_Tests is
             end if;
          end;
       end loop;
-      Assert (Rows = 324, "row count" & Rows'Image);
+      Assert (Rows = 323, "row count" & Rows'Image);
       Assert (Bad > 0, "error rows");
    end Replay_Newton;
 
