@@ -5,5 +5,5 @@ export PATH="$HOME/.local/rlang/bin:$PATH"
 lib="$PWD/target/rlib"
 mkdir -p "$lib"
 R CMD INSTALL --no-docs -l "$lib" r
-R_LIBS="$lib" RICEMATH_PADIC_FIXTURES="$PWD/tests/fixtures/exact.tsv" \
+R_LIBS="$lib" RICEMATH_PADIC_FIXTURES="$PWD/tests/fixtures/exact.tsv" RICEMATH_PADIC_DATA="$PWD/tests/data" \
   Rscript -e 'library(testthat); library(ricemathpadic); test_dir("r/tests/testthat", stop_on_failure = TRUE)'

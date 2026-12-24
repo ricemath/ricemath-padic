@@ -186,3 +186,142 @@ padic_error_kind <- function(code) .Call(C_error_kind, code)
 #' @return Text such as "invalid_input".
 #' @export
 padic_error_kind_name <- function(code) .Call(C_error_kind_name, code)
+
+#' The unit part of n!, with the powers of p removed.
+#' @param p A prime.
+#' @param n A whole number.
+#' @param prec The precision in digits.
+#' @return A p-adic value.
+#' @export
+padic_factorial_unit <- function(p, n, prec) .Call(C_factorial_unit, p, n, prec)
+
+#' The p-adic value of n!.
+#' @param p A prime.
+#' @param n A whole number.
+#' @param prec The precision in digits.
+#' @return A p-adic value.
+#' @export
+padic_factorial_padic <- function(p, n, prec) .Call(C_factorial_padic, p, n, prec)
+
+#' The p-adic value of the binomial coefficient C(n, k).
+#' @param p A prime.
+#' @param n,k Whole numbers.
+#' @param prec The precision in digits.
+#' @return A p-adic value.
+#' @export
+padic_binomial_padic <- function(p, n, k, prec) .Call(C_binomial_padic, p, n, k, prec)
+
+#' The principal unit part of a value (the unit divided by its Teichmuller representative).
+#' @param x A p-adic value.
+#' @return A p-adic value.
+#' @export
+padic_principal_unit <- function(x) .Call(C_principal_unit, x)
+
+#' Raise a unit x to a p-adic power a.
+#' @param x A p-adic unit.
+#' @param a A p-adic exponent.
+#' @return A p-adic value.
+#' @export
+padic_unit_power <- function(x, a) .Call(C_unit_power, x, a)
+
+#' The n-th root of a principal unit.
+#' @param x A principal unit.
+#' @param n The degree, prime to p.
+#' @return A p-adic value.
+#' @export
+padic_principal_root <- function(x, n) .Call(C_principal_root, x, n)
+
+#' An n-th root of a value.
+#' @param x A p-adic value.
+#' @param n The degree.
+#' @return A p-adic value.
+#' @export
+padic_nth_root <- function(x, n) .Call(C_nth_root, x, n)
+
+#' The number of n-th roots of unity in Qp.
+#' @param p A prime.
+#' @param n The degree.
+#' @return The count, as decimal text.
+#' @export
+padic_nth_root_count <- function(p, n) .Call(C_nth_root_count, p, n)
+
+#' Tell whether a value is an n-th power.
+#' @param x A p-adic value.
+#' @param n The degree.
+#' @return TRUE or FALSE.
+#' @export
+padic_is_nth_power <- function(x, n) .Call(C_is_nth_power, x, n)
+
+#' The Hilbert symbol (a, b) of two values of the same prime.
+#' @param a,b P-adic values.
+#' @return 1 or -1.
+#' @export
+padic_hilbert_symbol <- function(a, b) .Call(C_hilbert_symbol, a, b)
+
+#' The square class of a value, as a representative.
+#' @param x A p-adic value.
+#' @return The class, as decimal text.
+#' @export
+padic_square_class <- function(x) .Call(C_square_class, x)
+
+#' The discriminant of a diagonal quadratic form.
+#' @param diag A list of p-adic values (the diagonal).
+#' @return The discriminant, as decimal text.
+#' @export
+padic_form_discriminant <- function(diag) .Call(C_form_discriminant, diag)
+
+#' The Hasse invariant of a diagonal quadratic form.
+#' @param diag A list of p-adic values (the diagonal).
+#' @return 1 or -1.
+#' @export
+padic_hasse_invariant <- function(diag) .Call(C_hasse_invariant, diag)
+
+#' Tell whether a diagonal quadratic form is isotropic over Qp.
+#' @param diag A list of p-adic values (the diagonal).
+#' @return TRUE or FALSE.
+#' @export
+padic_is_isotropic <- function(diag) .Call(C_is_isotropic, diag)
+
+#' Mahler coefficients of the values f(0), f(1), ...
+#' @param values A list of p-adic values.
+#' @return A list of p-adic values.
+#' @export
+padic_mahler_coefficients <- function(values) .Call(C_mahler_coefficients, values)
+
+#' Values f(0), f(1), ... from Mahler coefficients.
+#' @param coefficients A list of p-adic values.
+#' @return A list of p-adic values.
+#' @export
+padic_mahler_values <- function(coefficients) .Call(C_mahler_values, coefficients)
+
+#' Lift a root modulo p whose multiplicity is limited by k.
+#' @param p A prime.
+#' @param coeffs The coefficients from x^0 up.
+#' @param a0 The root modulo p.
+#' @param k The valuation bound of the derivative.
+#' @param prec The precision in digits.
+#' @return A p-adic value.
+#' @export
+padic_hensel_lift_general <- function(p, coeffs, a0, k, prec) .Call(C_hensel_lift_general, p, coeffs, a0, k, prec)
+
+#' All roots in Zp of a polynomial, also the multiple ones.
+#' @param p A prime.
+#' @param coeffs The coefficients from x^0 up.
+#' @param prec The precision in digits.
+#' @return A list of p-adic values.
+#' @export
+padic_roots_in_zp <- function(p, coeffs, prec) .Call(C_roots_in_zp, p, coeffs, prec)
+
+#' Vertices of the Newton polygon.
+#' @param p A prime.
+#' @param coeffs The coefficients from x^0 up.
+#' @return A list with the numbers degree and valuation, one item for each vertex.
+#' @export
+padic_newton_polygon <- function(p, coeffs) .Call(C_newton_polygon, p, coeffs)
+
+#' Valuations of the roots, from the slopes of the Newton polygon.
+#' @param p A prime.
+#' @param coeffs The coefficients from x^0 up.
+#' @return A list with the numbers numerator, denominator and multiplicity, one item for each slope.
+#' @export
+padic_root_valuations <- function(p, coeffs) .Call(C_root_valuations, p, coeffs)

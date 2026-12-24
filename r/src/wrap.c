@@ -406,6 +406,244 @@ SEXP rm_error_kind_name(SEXP code)
     return mkString(rm_padic_error_kind_name(i32(code)));
 }
 
+/* ---- functions added later: factorial, roots, quadratic forms, Mahler, Newton ---- */
+static rm_padic_value *values_in(SEXP x, size_t *n)
+{
+    if (TYPEOF(x) != VECSXP) {
+        error("invalid_input: a list of p-adic values is needed");
+    }
+    R_xlen_t len = XLENGTH(x);
+    rm_padic_value *v = (rm_padic_value *)R_alloc((size_t)len + 1, sizeof(rm_padic_value));
+    for (R_xlen_t i = 0; i < len; i++) {
+        v[i] = value_in(VECTOR_ELT(x, i));
+    }
+    *n = (size_t)len;
+    return v;
+}
+
+static SEXP values_out(const rm_padic_value *v, size_t n)
+{
+    SEXP r = PROTECT(allocVector(VECSXP, (R_xlen_t)n));
+    for (size_t i = 0; i < n; i++) {
+        SET_VECTOR_ELT(r, (R_xlen_t)i, value_out(&v[i]));
+    }
+    UNPROTECT(1);
+    return r;
+}
+
+SEXP rm_factorial_unit(SEXP p, SEXP n, SEXP prec)
+{
+    rm_padic_value out;
+    rm_padic_error_detail d;
+    check(rm_padic_factorial_unit(u64(p), u64(n), u32(prec), &out, &d), &d);
+    return value_out(&out);
+}
+
+SEXP rm_factorial_padic(SEXP p, SEXP n, SEXP prec)
+{
+    rm_padic_value out;
+    rm_padic_error_detail d;
+    check(rm_padic_factorial_padic(u64(p), u64(n), u32(prec), &out, &d), &d);
+    return value_out(&out);
+}
+
+SEXP rm_binomial_padic(SEXP p, SEXP n, SEXP k, SEXP prec)
+{
+    rm_padic_value out;
+    rm_padic_error_detail d;
+    check(rm_padic_binomial_padic(u64(p), u64(n), u64(k), u32(prec), &out, &d), &d);
+    return value_out(&out);
+}
+
+SEXP rm_principal_unit(SEXP x)
+{
+    rm_padic_value a = value_in(x), out;
+    rm_padic_error_detail d;
+    check(rm_padic_principal_unit(&a, &out, &d), &d);
+    return value_out(&out);
+}
+
+SEXP rm_unit_power(SEXP x, SEXP e)
+{
+    rm_padic_value a = value_in(x), b = value_in(e), out;
+    rm_padic_error_detail d;
+    check(rm_padic_unit_power(&a, &b, &out, &d), &d);
+    return value_out(&out);
+}
+
+SEXP rm_principal_root(SEXP x, SEXP n)
+{
+    rm_padic_value a = value_in(x), out;
+    rm_padic_error_detail d;
+    check(rm_padic_principal_root(&a, u64(n), &out, &d), &d);
+    return value_out(&out);
+}
+
+SEXP rm_nth_root(SEXP x, SEXP n)
+{
+    rm_padic_value a = value_in(x), out;
+    rm_padic_error_detail d;
+    check(rm_padic_nth_root(&a, u64(n), &out, &d), &d);
+    return value_out(&out);
+}
+
+SEXP rm_nth_root_count(SEXP p, SEXP n)
+{
+    uint64_t out = 0;
+    rm_padic_error_detail d;
+    check(rm_padic_nth_root_count(u64(p), u64(n), &out, &d), &d);
+    return u64_text(out);
+}
+
+SEXP rm_is_nth_power(SEXP x, SEXP n)
+{
+    rm_padic_value a = value_in(x);
+    int32_t out = 0;
+    rm_padic_error_detail d;
+    check(rm_padic_is_nth_power(&a, u64(n), &out, &d), &d);
+    return ScalarLogical(out != 0);
+}
+
+SEXP rm_hilbert_symbol(SEXP x, SEXP y)
+{
+    rm_padic_value a = value_in(x), b = value_in(y);
+    int32_t out = 0;
+    rm_padic_error_detail d;
+    check(rm_padic_hilbert_symbol(&a, &b, &out, &d), &d);
+    return ScalarInteger(out);
+}
+
+SEXP rm_square_class(SEXP x)
+{
+    rm_padic_value a = value_in(x);
+    rm_padic_int128 out;
+    rm_padic_error_detail d;
+    check(rm_padic_square_class(&a, &out, &d), &d);
+    return text128(&out, 1);
+}
+
+SEXP rm_form_discriminant(SEXP diag)
+{
+    size_t n;
+    rm_padic_value *v = values_in(diag, &n);
+    rm_padic_int128 out;
+    rm_padic_error_detail d;
+    check(rm_padic_form_discriminant(v, n, &out, &d), &d);
+    return text128(&out, 1);
+}
+
+SEXP rm_hasse_invariant(SEXP diag)
+{
+    size_t n;
+    rm_padic_value *v = values_in(diag, &n);
+    int32_t out = 0;
+    rm_padic_error_detail d;
+    check(rm_padic_hasse_invariant(v, n, &out, &d), &d);
+    return ScalarInteger(out);
+}
+
+SEXP rm_is_isotropic(SEXP diag)
+{
+    size_t n;
+    rm_padic_value *v = values_in(diag, &n);
+    int32_t out = 0;
+    rm_padic_error_detail d;
+    check(rm_padic_is_isotropic(v, n, &out, &d), &d);
+    return ScalarLogical(out != 0);
+}
+
+SEXP rm_mahler_coefficients(SEXP values)
+{
+    size_t n, count = 0;
+    rm_padic_value *v = values_in(values, &n);
+    rm_padic_value *buf = (rm_padic_value *)R_alloc(n + 1, sizeof(rm_padic_value));
+    rm_padic_error_detail d;
+    check(rm_padic_mahler_coefficients(v, n, buf, n + 1, &count, &d), &d);
+    return values_out(buf, count);
+}
+
+SEXP rm_mahler_values(SEXP values)
+{
+    size_t n, count = 0;
+    rm_padic_value *v = values_in(values, &n);
+    rm_padic_value *buf = (rm_padic_value *)R_alloc(n + 1, sizeof(rm_padic_value));
+    rm_padic_error_detail d;
+    check(rm_padic_mahler_values(v, n, buf, n + 1, &count, &d), &d);
+    return values_out(buf, count);
+}
+
+SEXP rm_hensel_lift_general(SEXP p, SEXP coeffs, SEXP a0, SEXP k, SEXP prec)
+{
+    size_t n;
+    int64_t *c = coeffs_in(coeffs, &n);
+    rm_padic_value out;
+    rm_padic_error_detail d;
+    check(rm_padic_hensel_lift_general(u64(p), c, n, u64(a0), u32(k), u32(prec), &out, &d), &d);
+    return value_out(&out);
+}
+
+SEXP rm_roots_in_zp(SEXP p, SEXP coeffs, SEXP prec)
+{
+    size_t n, count = 0;
+    int64_t *c = coeffs_in(coeffs, &n);
+    rm_padic_value *buf = (rm_padic_value *)R_alloc(n + 1, sizeof(rm_padic_value));
+    rm_padic_error_detail d;
+    check(rm_padic_roots_in_zp(u64(p), c, n, u32(prec), buf, n + 1, &count, &d), &d);
+    return values_out(buf, count);
+}
+
+SEXP rm_newton_polygon(SEXP p, SEXP coeffs)
+{
+    size_t n, count = 0;
+    int64_t *c = coeffs_in(coeffs, &n);
+    rm_padic_vertex *buf = (rm_padic_vertex *)R_alloc(n + 1, sizeof(rm_padic_vertex));
+    rm_padic_error_detail d;
+    check(rm_padic_newton_polygon(u64(p), c, n, buf, n + 1, &count, &d), &d);
+    SEXP deg = PROTECT(allocVector(REALSXP, (R_xlen_t)count));
+    SEXP val = PROTECT(allocVector(REALSXP, (R_xlen_t)count));
+    for (size_t i = 0; i < count; i++) {
+        REAL(deg)[i] = (double)buf[i].degree;
+        REAL(val)[i] = (double)buf[i].valuation;
+    }
+    SEXP r = PROTECT(allocVector(VECSXP, 2));
+    SEXP names = PROTECT(allocVector(STRSXP, 2));
+    SET_VECTOR_ELT(r, 0, deg);
+    SET_VECTOR_ELT(r, 1, val);
+    SET_STRING_ELT(names, 0, mkChar("degree"));
+    SET_STRING_ELT(names, 1, mkChar("valuation"));
+    setAttrib(r, R_NamesSymbol, names);
+    UNPROTECT(4);
+    return r;
+}
+
+SEXP rm_root_valuations(SEXP p, SEXP coeffs)
+{
+    size_t n, count = 0;
+    int64_t *c = coeffs_in(coeffs, &n);
+    rm_padic_root_valuation *buf = (rm_padic_root_valuation *)R_alloc(n + 1, sizeof(rm_padic_root_valuation));
+    rm_padic_error_detail d;
+    check(rm_padic_root_valuations(u64(p), c, n, buf, n + 1, &count, &d), &d);
+    SEXP num = PROTECT(allocVector(REALSXP, (R_xlen_t)count));
+    SEXP den = PROTECT(allocVector(REALSXP, (R_xlen_t)count));
+    SEXP mul = PROTECT(allocVector(REALSXP, (R_xlen_t)count));
+    for (size_t i = 0; i < count; i++) {
+        REAL(num)[i] = (double)buf[i].numerator;
+        REAL(den)[i] = (double)buf[i].denominator;
+        REAL(mul)[i] = (double)buf[i].multiplicity;
+    }
+    SEXP r = PROTECT(allocVector(VECSXP, 3));
+    SEXP names = PROTECT(allocVector(STRSXP, 3));
+    SET_VECTOR_ELT(r, 0, num);
+    SET_VECTOR_ELT(r, 1, den);
+    SET_VECTOR_ELT(r, 2, mul);
+    SET_STRING_ELT(names, 0, mkChar("numerator"));
+    SET_STRING_ELT(names, 1, mkChar("denominator"));
+    SET_STRING_ELT(names, 2, mkChar("multiplicity"));
+    setAttrib(r, R_NamesSymbol, names);
+    UNPROTECT(5);
+    return r;
+}
+
 static const R_CallMethodDef CALLS[] = {
     {"unary", (DL_FUNC)&rm_unary, 2}, {"binary", (DL_FUNC)&rm_binary, 3},
     {"pow", (DL_FUNC)&rm_pow, 2}, {"is_square", (DL_FUNC)&rm_is_square, 1},
@@ -420,6 +658,16 @@ static const R_CallMethodDef CALLS[] = {
     {"hensel_lift", (DL_FUNC)&rm_hensel_lift, 4}, {"simple_roots", (DL_FUNC)&rm_simple_roots, 3},
     {"version", (DL_FUNC)&rm_version, 0}, {"error_kind", (DL_FUNC)&rm_error_kind, 1},
     {"error_kind_name", (DL_FUNC)&rm_error_kind_name, 1},
+    {"factorial_unit", (DL_FUNC)&rm_factorial_unit, 3}, {"factorial_padic", (DL_FUNC)&rm_factorial_padic, 3},
+    {"binomial_padic", (DL_FUNC)&rm_binomial_padic, 4}, {"principal_unit", (DL_FUNC)&rm_principal_unit, 1},
+    {"unit_power", (DL_FUNC)&rm_unit_power, 2}, {"principal_root", (DL_FUNC)&rm_principal_root, 2},
+    {"nth_root", (DL_FUNC)&rm_nth_root, 2}, {"nth_root_count", (DL_FUNC)&rm_nth_root_count, 2},
+    {"is_nth_power", (DL_FUNC)&rm_is_nth_power, 2}, {"hilbert_symbol", (DL_FUNC)&rm_hilbert_symbol, 2},
+    {"square_class", (DL_FUNC)&rm_square_class, 1}, {"form_discriminant", (DL_FUNC)&rm_form_discriminant, 1},
+    {"hasse_invariant", (DL_FUNC)&rm_hasse_invariant, 1}, {"is_isotropic", (DL_FUNC)&rm_is_isotropic, 1},
+    {"mahler_coefficients", (DL_FUNC)&rm_mahler_coefficients, 1}, {"mahler_values", (DL_FUNC)&rm_mahler_values, 1},
+    {"hensel_lift_general", (DL_FUNC)&rm_hensel_lift_general, 5}, {"roots_in_zp", (DL_FUNC)&rm_roots_in_zp, 3},
+    {"newton_polygon", (DL_FUNC)&rm_newton_polygon, 2}, {"root_valuations", (DL_FUNC)&rm_root_valuations, 2},
     {NULL, NULL, 0}
 };
 
