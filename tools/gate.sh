@@ -423,7 +423,9 @@ for field in "<id>RiceMath.Padic</id>" "<version>$cargo_version</version>" '<lic
   grep -qF -- "$field" <<<"$nuspec" || { echo "nuspec lacks $field" >&2; exit 1; }
 done
 ! grep -q '<dependency ' <<<"$nuspec"
-unzip -l "target/nuget/RiceMath.Padic.$cargo_version.nupkg" | grep -q 'runtimes/linux-x64/native/libricemath_padic_capi.so'
+# The listing goes to a file first: grep -q in a pipe would close it early and unzip would die of SIGPIPE.
+unzip -l "target/nuget/RiceMath.Padic.$cargo_version.nupkg" > target/nuget/nupkg.listing
+grep -q 'runtimes/linux-x64/native/libricemath_padic_capi.so' target/nuget/nupkg.listing
 bash csharp/replay/run.sh target/wasm/fixture_results.tsv
 # nuget.yml: only a v* tag publishes, every action has a full commit id, no workflow of another repository.
 ! grep -E '^\s*-?\s*uses:' .github/workflows/nuget.yml | grep -vE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}( |$)'
