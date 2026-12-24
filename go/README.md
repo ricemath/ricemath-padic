@@ -8,7 +8,7 @@ The Go package `padic` has the same functions as the Rust crate `ricemath-padic`
 
 ## Install
 
-- **Go release:** none yet. `go get ricemath.com/padic@latest` does not work today. Build from a checkout of this repository.
+- **Go release:** install with `go get ricemath.com/padic@v0.1.2` (or `@latest`). The module is on the Go module proxy. You can also build it from a checkout of this repository.
 - **Versions:** Go 1.24 or later.
 - **Platforms:** each platform that Go supports. The package needs no C compiler.
 - **Import line:** `import padic "ricemath.com/padic"`
@@ -2002,7 +2002,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 ### 0.1.1 (2026-12-08)
 
 - The Go package has every function of the Rust crate `ricemath-padic` 0.1.1: valuations, conversions, arithmetic, digit expansions, Mahler expansions, Hensel lifting, roots, quadratic forms, logarithms, exponentials and the p-adic gamma function.
-- The Go package is in this repository. It is in no module registry today. Build it from a checkout.
+- The Go package is on the Go module proxy: `go get ricemath.com/padic@v0.1.2` installs it. It is also in this repository, so you can build it from a checkout.
 
 ### 0.1.0 (2026-12-08)
 
