@@ -18,8 +18,20 @@ fmt_value <- function(v) paste(v[2], v[3], v[4], sep = ":")
 values <- function(s, p) if (s %in% c("-", "")) list() else lapply(strsplit(s, ";", fixed = TRUE)[[1]], to_value, p = p)
 nums <- function(s) if (s %in% c("-", "")) character(0) else strsplit(s, ";", fixed = TRUE)[[1]]
 rep_int <- function(v) {
-  # the integer p^val * unit, exact below 2^53
-  as.character(as.numeric(v[3]) * as.numeric(v[1])^as.numeric(v[2]))
+  # the integer unit * p^val in exact decimal text (limbs of 4 digits, multiplied by p each time)
+  p <- as.numeric(v[1])
+  limbs <- as.numeric(rev(strsplit(gsub("(?<=.)(?=(.{4})+$)", " ", v[3], perl = TRUE), " ")[[1]]))
+  for (k in seq_len(as.numeric(v[2]))) {
+    carry <- 0
+    for (i in seq_along(limbs)) {
+      t <- limbs[i] * p + carry
+      limbs[i] <- t %% 10000
+      carry <- floor(t / 10000)
+    }
+    while (carry > 0) { limbs <- c(limbs, carry %% 10000); carry <- floor(carry / 10000) }
+  }
+  top <- length(limbs)
+  paste0(sprintf("%.0f", limbs[top]), paste(sprintf("%04.0f", rev(limbs[-top])), collapse = ""))
 }
 bool_text <- function(b) if (b) "true" else "false"
 
