@@ -52,37 +52,6 @@ is
 
    function Bad_Prec return Result
    is (Arith.Bad ("prec", "must be at least 1 with p^prec <= 2^62"));
-
-   --  Newton lift of the simple root A0 modulo M = p^prec.
-   function Evaluate (C : Reduced_Array; X, M : U64) return Pair is
-      Value, Derivative : U64 := 0;
-   begin
-      for K in reverse C'Range loop
-         Derivative := (Mulmod (Derivative, X, M) + Value) mod M;
-         Value := (Mulmod (Value, X, M) + C (K)) mod M;
-      end loop;
-      return (Value, Derivative);
-   end Evaluate;
-
-   function Hensel_Lift
-     (P : U64; Coeffs : Coefficient_Array; A0 : U64; Prec : U32) return Result
-   is
-      M : U64;
-   begin
-      if not Is_Prime (P) then
-         return Arith.Bad ("p", "must be a prime");
-      elsif Coeffs'Length < 1 or else Coeffs'Length > Max_Coefficients then
-         return Arith.Bad ("coeffs", "must contain 1 to 33 coefficients");
-      elsif A0 >= P then
-         return Arith.Bad ("a0", "must be below p");
-      end if;
-      M := Modulus (P, Prec);
-      if Prec = 0 or else M = 0 then
-         return Bad_Prec;
-      end if;
-      return Lift (P, Reduce (Coeffs, M), A0, Prec, M);
-   end Hensel_Lift;
-
    --  Valuation d of f'(a0): modulo the largest p^n <= 2^62, else exact.
    procedure Derivative_Valuation
      (P      : U64;
@@ -101,7 +70,8 @@ is
          Big := Big * P;
       end loop;
       declare
-         Der : U64 := Evaluate (Reduce (Coeffs, Big), A0 mod Big, Big).Derivative;
+         Der : U64 :=
+           Evaluate (Reduce (Coeffs, Big), A0 mod Big, Big).Derivative;
       begin
          if Der /= 0 then
             while Der mod P = 0 loop
@@ -135,6 +105,37 @@ is
             Ok := False;
       end;
    end Derivative_Valuation;
+
+
+   --  Newton lift of the simple root A0 modulo M = p^prec.
+   function Evaluate (C : Reduced_Array; X, M : U64) return Pair is
+      Value, Derivative : U64 := 0;
+   begin
+      for K in reverse C'Range loop
+         Derivative := (Mulmod (Derivative, X, M) + Value) mod M;
+         Value := (Mulmod (Value, X, M) + C (K)) mod M;
+      end loop;
+      return (Value, Derivative);
+   end Evaluate;
+
+   function Hensel_Lift
+     (P : U64; Coeffs : Coefficient_Array; A0 : U64; Prec : U32) return Result
+   is
+      M : U64;
+   begin
+      if not Is_Prime (P) then
+         return Arith.Bad ("p", "must be a prime");
+      elsif Coeffs'Length < 1 or else Coeffs'Length > Max_Coefficients then
+         return Arith.Bad ("coeffs", "must contain 1 to 33 coefficients");
+      elsif A0 >= P then
+         return Arith.Bad ("a0", "must be below p");
+      end if;
+      M := Modulus (P, Prec);
+      if Prec = 0 or else M = 0 then
+         return Bad_Prec;
+      end if;
+      return Lift (P, Reduce (Coeffs, M), A0, Prec, M);
+   end Hensel_Lift;
 
    function Hensel_Lift_General
      (P      : U64;
