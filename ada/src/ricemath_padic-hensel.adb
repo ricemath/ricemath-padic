@@ -83,6 +83,126 @@ is
       return Lift (P, Reduce (Coeffs, M), A0, Prec, M);
    end Hensel_Lift;
 
+   --  Valuation d of f'(a0): modulo the largest p^n <= 2^62, else exact.
+   procedure Derivative_Valuation
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      A0     : U64;
+      D      : out U32;
+      Ok     : out Boolean)
+   is
+      type Wide is new Long_Long_Long_Integer;
+      Limit : constant U64 := 2**62;
+      Big   : U64 := 1;
+   begin
+      D := 0;
+      Ok := False;
+      while Big <= Limit / P loop
+         Big := Big * P;
+      end loop;
+      declare
+         Der : U64 := Evaluate (Reduce (Coeffs, Big), A0 mod Big, Big).Derivative;
+      begin
+         if Der /= 0 then
+            while Der mod P = 0 loop
+               Der := Der / P;
+               D := D + 1;
+            end loop;
+            Ok := True;
+            return;
+         end if;
+      end;
+      declare
+         Value, Der : Wide := 0;
+         Count      : Natural := 0;
+      begin
+         for C of reverse Coeffs loop
+            Der := Der * Wide (A0) + Value;
+            Value := Value * Wide (A0) + Wide (C);
+         end loop;
+         if Der = 0 then
+            return;
+         end if;
+         Der := abs Der;
+         while Der mod Wide (P) = 0 loop
+            Der := Der / Wide (P);
+            Count := Count + 1;
+         end loop;
+         D := U32 (Count);
+         Ok := True;
+      exception
+         when Constraint_Error =>
+            Ok := False;
+      end;
+   end Derivative_Valuation;
+
+   function Hensel_Lift_General
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      A0     : U64;
+      K      : U32;
+      Prec   : U32) return Result
+   is
+      Bound, Out_M, M, Divisor, Quot, Root : U64;
+      D, Digits_Done : U32;
+      Found          : Boolean;
+   begin
+      if not Is_Prime (P) then
+         return Arith.Bad ("p", "must be a prime");
+      elsif Coeffs'Length < 1 or else Coeffs'Length > Max_Coefficients then
+         return Arith.Bad ("coeffs", "must contain 1 to 33 coefficients");
+      end if;
+      Bound := Modulus (P, K);
+      if Bound = 0 then
+         return Arith.Bad ("k", "p^k must be at most 2^62");
+      elsif A0 >= Bound then
+         return Arith.Bad ("a0", "must be below p^k");
+      end if;
+      Out_M := Modulus (P, Prec);
+      if Prec = 0 or else Out_M = 0 then
+         return Bad_Prec;
+      end if;
+      Derivative_Valuation (P, Coeffs, A0, D, Found);
+      if not Found then
+         return No_Val ("derivative valuation is not available");
+      end if;
+      M := (if D > 62 then 0 else Modulus (P, Prec + 2 * D));
+      if M = 0 then
+         return Bad_Prec;
+      end if;
+      Divisor := Modulus (P, D);
+      if Divisor = 0 then
+         return No_Val ("valuation overflow");
+      end if;
+      declare
+         C : constant Reduced_Array := Reduce (Coeffs, M);
+      begin
+         if Evaluate (C, A0 mod M, M).Value mod (Divisor * Divisor * P) /= 0
+         then
+            return
+              No_Val ("general Hensel condition e > 2d is not satisfied");
+         end if;
+         Quot := M / Divisor;
+         Root := A0 mod Quot;
+         Digits_Done := D + 1;
+         while Digits_Done < Prec + D loop
+            declare
+               E   : constant Pair := Evaluate (C, Root, M);
+               Inv : constant U64 := Inv_Mod (E.Derivative / Divisor, Quot);
+            begin
+               if Inv = 0 then
+                  return No_Val ("divided derivative is not invertible");
+               end if;
+               Root :=
+                 (Root + Quot - Mulmod (E.Value / Divisor, Inv, Quot))
+                 mod Quot;
+               Digits_Done := 2 * Digits_Done - D;
+            end;
+         end loop;
+      end;
+      return Normalize (P, 0, Root mod Out_M, Prec);
+   end Hensel_Lift_General;
+
    function Inv_Mod (A, M : U64) return U64 is
       --  Extended Euclid; 0 when A has no inverse modulo M.
       R0 : U64 := M;

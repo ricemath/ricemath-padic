@@ -51,6 +51,19 @@ is
    --  Errors in order: Invalid_Input p (not prime), coeffs, a0 (a0>=p), prec
    --  (zero or p^prec>2^62); No_Value when a0 is not a simple root mod p.
 
+   function Hensel_Lift_General
+     (P      : Interfaces.Unsigned_64;
+      Coeffs : Coefficient_Array;
+      A0     : Interfaces.Unsigned_64;
+      K      : Interfaces.Unsigned_32;
+      Prec   : Interfaces.Unsigned_32) return Result;
+   --  Lift of a0 (a root modulo p^k) when v(f(a0)) > 2 v(f'(a0)), by Newton
+   --  steps on the divided derivative; the result is the root modulo
+   --  p^prec, normalized, with absolute precision prec. Units: p-adic digits.
+   --  Errors in order: Invalid_Input p (not prime), coeffs, k (p^k>2^62),
+   --  a0 (a0>=p^k), prec (zero or p^prec>2^62); No_Value when f'(a0)=0, the
+   --  valuation exceeds the 128-bit range, or e>2d does not hold.
+
    procedure Simple_Roots
      (P      : Interfaces.Unsigned_64;
       Coeffs : Coefficient_Array;
