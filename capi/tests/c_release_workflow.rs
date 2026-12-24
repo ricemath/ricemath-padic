@@ -120,4 +120,28 @@ mod workflow {
             assert!(check(&workflow.replace(reference, action)).is_err());
         }
     }
+
+    #[test]
+    fn ten_archives_with_levels_and_no_fma() {
+        // Given the workflow, when read, then it has 10 entries, the flags and the count 10.
+        let workflow = read(".github/workflows/c-release.yml");
+        let (build, release) = workflow.split_once("\n  release:\n").unwrap();
+        assert_eq!(build.matches("            level: ").count(), 10);
+        assert_eq!(build.matches("            level: baseline\n").count(), 6);
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            assert_eq!(build.matches(&format!("level: {level}\n")).count(), 2);
+        }
+        assert!(build.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+        assert!(build.contains("RUSTFLAGS=-C target-cpu=${LEVEL} -C target-feature=-fma"));
+        assert!(!build.contains("target-cpu=native"));
+        assert!(build.contains("-arch=$arch -host_arch=$arch"));
+        assert!(build.contains("built and not run"));
+        assert!(build.contains("RICEMATH_PADIC_LIB"));
+        assert!(release.contains("-eq 10") && !release.contains("-eq 5"));
+        assert!(release.contains("archives=(*.tar.gz *.zip)"));
+        let page = read("docs/c-api.md");
+        let normal = page.find("| `<target>` (normal)").unwrap();
+        assert!(normal < page.find("| `x86_64-unknown-linux-gnu-x86-64-v3`").unwrap());
+        assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    }
 }
