@@ -4,13 +4,13 @@ with Fixture_Reader;
 with Interfaces;
 with Replay;
 with Ricemath_Padic; use Ricemath_Padic;
-with Ricemath_Padic.Arith;
 with Ricemath_Padic.Logexp; use Ricemath_Padic.Logexp;
 
 package body Logexp_Tests is
    subtype U64 is Interfaces.Unsigned_64;
    subtype Vector is Fixture_Reader.String_Vectors.Vector;
    use type Interfaces.Unsigned_64;
+   use type Interfaces.Integer_32;
 
    function Failed (K : Status_Kind; Name : String) return Replay.Outcome
    is (True, K, Ada.Strings.Unbounded.To_Unbounded_String (Name));
@@ -123,12 +123,12 @@ package body Logexp_Tests is
       Up : constant String := "tests/data/unit_power.tsv";
       Nr : constant String := "tests/data/nth_root.tsv";
    begin
-      Replay_Data (Up, "unit_power", 245, 0);
-      Replay_Data (Up, "principal_unit", 35, 0);
-      Replay_Data (Up, "principal_root", 161, 0);
-      Replay_Data (Nr, "nth_root", 43, 0);
-      Replay_Data (Nr, "nth_root_count", 10, 0);
-      Replay_Data (Nr, "is_nth_power", 10, 0);
+      Replay_Data (Up, "unit_power", 245, 49);
+      Replay_Data (Up, "principal_unit", 35, 7);
+      Replay_Data (Up, "principal_root", 161, 65);
+      Replay_Data (Nr, "nth_root", 43, 14);
+      Replay_Data (Nr, "nth_root_count", 10, 1);
+      Replay_Data (Nr, "is_nth_power", 10, 2);
    end Replay_Power;
 
    --  Given invalid inputs, when each function runs, then it returns the
@@ -147,7 +147,7 @@ package body Logexp_Tests is
       Assert (Principal_Root (One, 5).Name = "n", "n divisible by p");
       Assert (Principal_Root ((5, 0, 2, 4), 2).Kind = No_Value, "not principal");
       Assert (Unit_Power ((5, 0, 6, 4), (3, 0, 1, 2)).Name = "a", "prime");
-      Assert (Unit_Power ((5, 0, 6, 4), (5, -1, 1, 2)).Kind = No_Value,
+      Assert (Unit_Power ((5, 0, 6, 4), Padic'(5, -1, 1, 2)).Kind = No_Value,
               "a not integral");
       Assert (Principal_Unit (Z).Kind = No_Value, "principal unit of zero");
    end Invalid_Inputs;
