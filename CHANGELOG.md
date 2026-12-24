@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: new functions `log`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`, `newton_polygon` and `root_valuations`, checked against the reference data of `tests/data/`.
 - NuGet package `RiceMath.Padic` for .NET, with the C library for Linux, macOS and Windows x64 and for Linux and macOS arm64. It is built by `.github/workflows/nuget.yml` and published from a `v*` tag.
 
 ## 0.1.2 (2026-12-14)

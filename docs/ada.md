@@ -814,17 +814,258 @@ add: val=1 unit=79 prec=9
 no value: the valuation of 0 is infinite
 ```
 
+### Log
+
+**In plain words:** Gives the p-adic logarithm of a number. Use it to turn products into sums.
+
+**Ada call:** in package `Ricemath_Padic.Logexp`:
+
+```ada
+function Log (X : Padic) return Result;
+```
+
+**Inputs:** `x`: a nonzero p-adic number.
+
+**Units and limits:** Relative digits of precision (base p); the result keeps the precision of `x`. Only the unit counts, so `p` and `-1` give 0.
+
+**Result:** The logarithm, with valuation 0 or more.
+
+**It fails when:** `x` is a zero (`No_Value`), or the modulus is above 2^62 (`No_Value`). The call sets `Name` and `Reason`.
+
+**Example:**
+
+```ada
+R := Logexp.Log ((Prime => 5, Valuation => 0, Unit => 6, Precision => 4));
+```
+
+Real output: `Ok`, valuation 1, unit 111, precision 3.
+
+### Principal_Unit
+
+**In plain words:** Strips the power of `p` and the root-of-1 factor from a number, and leaves the part that is close to 1.
+
+**Ada call:** in package `Ricemath_Padic.Logexp`:
+
+```ada
+function Principal_Unit (X : Padic) return Result;
+```
+
+**Inputs:** `x`: a nonzero p-adic number.
+
+**Units and limits:** Relative digits of precision (base p); same precision as `x`.
+
+**Result:** The unit of `x` divided by its Teichmuller part: it is 1 mod p (1 mod 4 for p = 2).
+
+**It fails when:** `x` is a zero (`No_Value`). The call sets `Name` and `Reason`.
+
+**Example:**
+
+```ada
+R := Logexp.Principal_Unit ((5, 0, 7, 4));
+```
+
+Real output: `Ok`, valuation 0, unit 601, precision 4.
+
+### Unit_Power
+
+**In plain words:** Raises a number that is close to 1 to a p-adic power, not just a whole power.
+
+**Ada call:** in package `Ricemath_Padic.Logexp`:
+
+```ada
+function Unit_Power (X, A : Padic) return Result;
+```
+
+**Inputs:** `x`: a principal unit; `a`: a p-adic integer with the same prime.
+
+**Units and limits:** Relative digits of precision (base p). The result has at most the digits of `x`, and at most the absolute digits of `a` plus the valuation of `x - 1`.
+
+**Result:** `x` to the power `a`.
+
+**It fails when:** `x` is not a principal unit, or `a` is not integral (`No_Value`); the primes differ (`Invalid_Input`, name `a`). The call sets `Name` and `Reason`.
+
+**Example:**
+
+```ada
+R := Logexp.Unit_Power ((5, 0, 6, 4), (5, 0, 3, 4));
+```
+
+Real output: `Ok`, valuation 0, unit 216, precision 4.
+
+### Principal_Root
+
+**In plain words:** Finds the n-th root of a number that is close to 1.
+
+**Ada call:** in package `Ricemath_Padic.Logexp`:
+
+```ada
+function Principal_Root (X : Padic; N : Interfaces.Unsigned_64) return Result;
+```
+
+**Inputs:** `x`: a principal unit; `n`: a positive integer not divisible by p.
+
+**Units and limits:** Relative digits of precision (base p); same precision as `x`.
+
+**Result:** The one n-th root of `x` that is a principal unit.
+
+**It fails when:** `x` is not a principal unit (`No_Value`); `n` is 0 or divisible by p (`Invalid_Input`, name `n`). The call sets `Name` and `Reason`.
+
+**Example:**
+
+```ada
+R := Logexp.Principal_Root ((5, 0, 6, 4), 2);
+```
+
+Real output: `Ok`, valuation 0, unit 516, precision 4.
+
+### Nth_Root_Count
+
+**In plain words:** Counts how many n-th roots of 1 exist in the p-adic numbers.
+
+**Ada call:** in package `Ricemath_Padic.Logexp`:
+
+```ada
+function Nth_Root_Count (P, N : Interfaces.Unsigned_64) return Count_Result;
+```
+
+**Inputs:** `p`: a prime up to 2^20; `n`: a positive integer not divisible by p.
+
+**Units and limits:** A plain count of roots of unity.
+
+**Result:** The number of n-th roots of unity in the p-adic integers, gcd(n, p - 1). Read it in `Value`.
+
+**It fails when:** `p` is not a prime or is above 2^20, or `n` is 0 or divisible by p (`Invalid_Input`, names `p` and `n`). The call sets `Name` and `Reason`.
+
+**Example:**
+
+```ada
+C := Logexp.Nth_Root_Count (7, 3);
+```
+
+Real output: `Ok`, `Value` = 3.
+
+### Is_Nth_Power
+
+**In plain words:** Tells you whether a number is an n-th power.
+
+**Ada call:** in package `Ricemath_Padic.Logexp`:
+
+```ada
+function Is_Nth_Power (X : Padic; N : Interfaces.Unsigned_64) return Bool_Result;
+```
+
+**Inputs:** `x`: a nonzero p-adic number; `n`: a positive integer not divisible by p.
+
+**Units and limits:** A yes or no answer in `Value`.
+
+**Result:** Whether `x` is an n-th power.
+
+**It fails when:** `x` is a zero (`No_Value`); `p` or `n` is invalid (`Invalid_Input`). The call sets `Name` and `Reason`.
+
+**Example:**
+
+```ada
+B := Logexp.Is_Nth_Power ((5, 0, 4, 4), 2);
+```
+
+Real output: `Ok`, `Value` = TRUE.
+
+### Nth_Root
+
+**In plain words:** Finds an n-th root of a number, when one exists.
+
+**Ada call:** in package `Ricemath_Padic.Logexp`:
+
+```ada
+function Nth_Root (X : Padic; N : Interfaces.Unsigned_64) return Result;
+```
+
+**Inputs:** `x`: a nonzero p-adic number; `n`: a positive integer not divisible by p.
+
+**Units and limits:** Relative digits of precision (base p); same precision as `x`.
+
+**Result:** The n-th root of `x` with the smallest residue.
+
+**It fails when:** `x` is not an n-th power or is a zero (`No_Value`); `n` is invalid (`Invalid_Input`). The call sets `Name` and `Reason`.
+
+**Example:**
+
+```ada
+R := Logexp.Nth_Root ((5, 0, 4, 4), 2);
+```
+
+Real output: `Ok`, valuation 0, unit 2, precision 4.
+
+### Newton_Polygon
+
+**In plain words:** Draws the "Newton polygon" of a polynomial: a lower outline that shows how big the roots are.
+
+**Ada call:** in package `Ricemath_Padic.Hensel`:
+
+```ada
+procedure Newton_Polygon
+  (P : Interfaces.Unsigned_64; Coeffs : Coefficient_Array;
+   Output : in out Vertex_Array; Status : out Expansion.Count_Result);
+```
+
+**Inputs:** `p`: a prime; `coeffs`: 1 to 33 integers, constant term first, not all 0; `output`: room for every coefficient.
+
+**Units and limits:** Each vertex is (index, valuation in powers of p), both exact integers.
+
+**Result:** The vertices of the lower Newton polygon; `Status.Count` says how many entries of `Output` are set.
+
+**It fails when:** `p` is not a prime, `coeffs` has no or too many entries or is all 0, or `output` is too short (`Invalid_Input`, names `p`, `coeffs`, `out`). The call sets `Name` and `Reason`.
+
+**Example:**
+
+```ada
+Hensel.Newton_Polygon (2, [4, 0, 1], V, S);
+```
+
+Real output: `Ok`, count 2, vertices (0, 2) and (2, 0).
+
+### Root_Valuations
+
+**In plain words:** Tells you the sizes of the roots of a polynomial without finding them.
+
+**Ada call:** in package `Ricemath_Padic.Hensel`:
+
+```ada
+procedure Root_Valuations
+  (P : Interfaces.Unsigned_64; Coeffs : Coefficient_Array;
+   Output : in out Root_Valuation_Array; Status : out Expansion.Count_Result);
+```
+
+**Inputs:** `p`: a prime; `coeffs`: 1 to 33 integers, constant term first, not all 0; `output`: room for every coefficient.
+
+**Units and limits:** Each entry is a reduced fraction (numerator, denominator) of valuation in powers of p, and the number of roots with it.
+
+**Result:** The distinct valuations of the nonzero roots, ascending; `Status.Count` says how many entries are set.
+
+**It fails when:** The same inputs as `Newton_Polygon` are wrong (`Invalid_Input`). The call sets `Name` and `Reason`.
+
+**Example:**
+
+```ada
+Hensel.Root_Valuations (2, [4, 0, 1], W, S);
+```
+
+Real output: `Ok`, count 1, entry 1/1 with 2 roots.
+
 ## Not yet in the Ada port
 
-Not in this language: binomial_padic, factorial_padic, factorial_unit, morita_gamma
+Not in this language: binomial_padic, factorial_padic, factorial_unit. The Ada port has no 128-bit rational result record yet; `Valuation.Factorial_Valuation` and `Valuation.Binomial_Valuation` give the exponents only.
 
-Not in this language: hensel_lift_general, newton_polygon, root_valuations, roots_in_zp
+Not in this language: morita_gamma. The Morita gamma function needs the factorial unit and a long product at several precisions; it is not ported yet.
 
-Not in this language: exp, is_nth_power, log, nth_root, nth_root_count, principal_root, principal_unit, unit_power
+Not in this language: hensel_lift_general, roots_in_zp. They need 128-bit exact derivative arithmetic with overflow checks, which is not ported yet.
+
+Not in this language: exp. The exponential is not ported yet.
 
 ## Release notes
 
 - 0.1.1: the Ada port has the arithmetic, conversion, expansion, root, Hensel and valuation functions listed above. The log, exp, gamma and polygon functions come in a later release.
+- Unreleased: the Ada port adds `log`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`, `newton_polygon` and `root_valuations`. The functions `exp`, `morita_gamma`, `hensel_lift_general` and `roots_in_zp` stay open.
 
 ## Licence
 
