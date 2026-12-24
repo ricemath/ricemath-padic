@@ -164,6 +164,68 @@ is
       return Normalize (P, 0, Root, Prec);
    end Lift;
 
+   procedure Newton_Polygon
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      Output : in out Vertex_Array;
+      Status : out Count_Result)
+   is
+      Count : Natural := 0;
+      Index : U32 := 0;
+
+      function Turn (A, B, C : Vertex) return Interfaces.Integer_64
+      is ((Interfaces.Integer_64 (B.Index) - Interfaces.Integer_64 (A.Index))
+          * (Interfaces.Integer_64 (C.Valuation)
+             - Interfaces.Integer_64 (A.Valuation))
+          - (Interfaces.Integer_64 (B.Valuation)
+             - Interfaces.Integer_64 (A.Valuation))
+            * (Interfaces.Integer_64 (C.Index)
+               - Interfaces.Integer_64 (A.Index)));
+   begin
+      if not Is_Prime (P) then
+         Status := Fail (Invalid_Input, "p", "must be a prime");
+         return;
+      end if;
+      Status := Check_Coeffs (Coeffs);
+      if Status.Kind /= Ok then
+         return;
+      elsif (for all C of Coeffs => C = 0) then
+         Status := Fail (Invalid_Input, "coeffs",
+                         "must not be identically zero");
+         return;
+      elsif Output'Length < Coeffs'Length then
+         Status := Fail (Invalid_Input, "out",
+                         "must have room for every coefficient");
+         return;
+      end if;
+      for C of Coeffs loop
+         if C /= 0 then
+            declare
+               Mag   : U64 :=
+                 (if C < 0 then U64 (-(C + 1)) + 1 else U64 (C));
+               V     : U32 := 0;
+               Point : Vertex;
+            begin
+               while Mag mod P = 0 loop
+                  Mag := Mag / P;
+                  V := V + 1;
+               end loop;
+               Point := (Index, V);
+               while Count >= 2
+                 and then Turn (Output (Output'First + Count - 2),
+                                Output (Output'First + Count - 1), Point) <= 0
+               loop
+                  Count := Count - 1;
+               end loop;
+               Output (Output'First + Count) := Point;
+               Count := Count + 1;
+            end;
+         end if;
+         Index := Index + 1;
+      end loop;
+      Status := (Ok, 0, 0, Count, "", "");
+   end Newton_Polygon;
+
    function Reduce (Coeffs : Coefficient_Array; M : U64) return Reduced_Array
    is
       R : Reduced_Array := [others => 0];
@@ -175,6 +237,50 @@ is
       end loop;
       return R;
    end Reduce;
+
+   procedure Root_Valuations
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      Output : in out Root_Valuation_Array;
+      Status : out Count_Result)
+   is
+      --  The capacity check of Newton_Polygon sees the caller's capacity.
+      Hull  : Vertex_Array
+        (0 .. Natural'Min (Output'Length, Max_Coefficients) - 1);
+      Size  : Count_Result;
+      Count : Natural := 0;
+   begin
+      Newton_Polygon (P, Coeffs, Hull, Size);
+      if Size.Kind /= Ok then
+         Status := Size;
+         return;
+      end if;
+      for K in reverse 0 .. Size.Count - 2 loop
+         declare
+            Num     : constant Interfaces.Integer_64 :=
+              Interfaces.Integer_64 (Hull (K).Valuation)
+              - Interfaces.Integer_64 (Hull (K + 1).Valuation);
+            Width   : constant U64 :=
+              U64 (Hull (K + 1).Index - Hull (K).Index);
+            Divisor : U64 := U64 (abs Num);
+            Rest    : U64 := Width;
+         begin
+            while Rest /= 0 loop
+               declare
+                  T : constant U64 := Divisor mod Rest;
+               begin
+                  Divisor := Rest;
+                  Rest := T;
+               end;
+            end loop;
+            Output (Output'First + Count) :=
+              (Num / Interfaces.Integer_64 (Divisor), Width / Divisor,
+               U32 (Width));
+            Count := Count + 1;
+         end;
+      end loop;
+      Status := (Ok, 0, 0, Count, "", "");
+   end Root_Valuations;
 
    procedure Roots_Mod_P
      (P      : U64;
