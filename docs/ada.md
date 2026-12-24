@@ -426,7 +426,7 @@ R := Hensel.Hensel_Lift (P, Coeffs, A0, Prec);
 
 ### Hensel_Lift_General
 
-**In plain words:** Improves a root modulo `p^k` when the slope is flat there but the root is still close enough to a true root. Use it when `Hensel_Lift` says `No_Value` because the derivative is divisible by `p`.
+**In plain words:** Improves a root even when the polynomial is flat at the starting point, if the start is close enough.
 
 **Ada call:** in package `Ricemath_Padic.Hensel`:
 
@@ -1082,14 +1082,14 @@ Not in this language: binomial_padic, factorial_padic, factorial_unit. The Ada p
 
 Not in this language: morita_gamma. The Morita gamma function needs the factorial unit and a long product at several precisions; it is not ported yet.
 
-Not in this language: hensel_lift_general, roots_in_zp. They need 128-bit exact derivative arithmetic with overflow checks, which is not ported yet.
+Not in this language: roots_in_zp. It needs the full root search over Z_p and is not ported yet. `hensel_lift_general` is in `Hensel` (see above).
 
 Not in this language: exp. The exponential is not ported yet.
 
 ## Release notes
 
 - 0.1.1: the Ada port has the arithmetic, conversion, expansion, root, Hensel and valuation functions listed above. The log, exp, gamma and polygon functions come in a later release.
-- Unreleased: the Ada port adds `log`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`, `newton_polygon` and `root_valuations`. The functions `exp`, `morita_gamma`, `hensel_lift_general` and `roots_in_zp` stay open.
+- Unreleased: the Ada port adds `log`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`, `newton_polygon` and `root_valuations`. The functions `hensel_lift_general` is added too. The functions `exp`, `morita_gamma` and `roots_in_zp` stay open.
 
 ## Licence
 
