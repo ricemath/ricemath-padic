@@ -15,3 +15,4 @@
 - 23:50 gate run: prerequisites 75/75, fmt/clippy/cargo test/C lint pass; perl prove still running at last check. GATE GREEN not yet confirmed.
 - 2026-12-24T05:52:04Z launcher: no commit for 60 s; 785 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/perl.md, docs/worker-notes/demand-8ad427c6d84c4c17b6c044bcc3caa201.md, go/README.md.
 - 2026-12-24T05:53:04Z launcher: no commit for 60 s; 845 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/perl.md, docs/worker-notes/demand-8ad427c6d84c4c17b6c044bcc3caa201.md, go/README.md.
+- 2026-12-24T05:54:05Z launcher: no commit for 60 s; 905 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/perl.md, docs/worker-notes/demand-8ad427c6d84c4c17b6c044bcc3caa201.md, go/README.md.
