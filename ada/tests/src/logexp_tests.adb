@@ -64,7 +64,9 @@ package body Logexp_Tests is
       C_F : constant Natural := Natural (Fixture_Reader.Col (Tab, "function"));
       C_P : constant Natural := Natural (Fixture_Reader.Col (Tab, "p"));
       C_X : constant Natural := Natural (Fixture_Reader.Col (Tab, "x"));
-      C_A : constant Natural := Natural (Fixture_Reader.Col (Tab, "arg"));
+      C_A : constant Natural :=
+        Natural (Integer'Max (Fixture_Reader.Col (Tab, "arg"),
+                              Fixture_Reader.Col (Tab, "n")));
       C_E : constant Natural := Natural (Fixture_Reader.Col (Tab, "error"));
       C_O : constant Natural := Natural (Fixture_Reader.Col (Tab, "o"));
    begin
