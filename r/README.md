@@ -365,7 +365,589 @@ Each function name starts with `padic_`. The sections below give the inputs, the
 
 **It fails when:** It never fails.
 
-Not in this language: mahler_coefficients, mahler_values, binomial_padic, factorial_padic, factorial_unit, hensel_lift_general, newton_polygon, root_valuations, roots_in_zp, is_nth_power, nth_root, nth_root_count, principal_root, principal_unit, unit_power, form_discriminant, hasse_invariant, hilbert_symbol, is_isotropic, square_class
+
+### mahler_coefficients
+
+**R call:** `padic_mahler_coefficients(...)`, for example `padic_mahler_coefficients(list(c("2","0","4093","12"), c("2","0","4095","12")))`
+
+**In plain words:** Turns a list of sample values `f(0), f(1), ...` into the Mahler coefficients, which describe a function on whole numbers.
+
+**Inputs:** `values`: 1 to 64 p-adic numbers with one prime.
+
+**Result:** A list of p-adic values, as long as the input.
+
+**It fails when:** `values` is empty, longer than 64, or mixes primes or a step overflows the power range.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_mahler_coefficients(list(c("2","0","4093","12"), c("2","0","4095","12")))
+```
+
+Output:
+
+```
+[[1]]
+[1] "2"    "0"    "4093" "12"  
+
+[[2]]
+[1] "2"  "1"  "1"  "11"
+```
+
+### mahler_values
+
+**R call:** `padic_mahler_values(...)`, for example `padic_mahler_values(list(c("2","3","1","12"), c("2","0","7","12")))`
+
+**In plain words:** Does the reverse of `mahler_coefficients`: it turns the coefficients back into the sample values.
+
+**Inputs:** `coefficients`: 1 to 64 p-adic numbers with one prime.
+
+**Result:** A list of p-adic values, as long as the input.
+
+**It fails when:** `coefficients` is empty, longer than 64, or mixes primes or a step overflows.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_mahler_values(list(c("2","3","1","12"), c("2","0","7","12")))
+```
+
+Output:
+
+```
+[[1]]
+[1] "2"  "3"  "1"  "12"
+
+[[2]]
+[1] "2"  "0"  "15" "12"
+```
+
+### factorial_unit
+
+**R call:** `padic_factorial_unit(...)`, for example `padic_factorial_unit(7, 20, 4)`
+
+**In plain words:** Gives `n!` with all factors of `p` removed. Use it when only the part that `p` does not divide matters.
+
+**Inputs:** `p`: a prime up to 2^20. `n`: a whole number up to 2^64 - 1. `prec`: digits, at least 1, with `p^prec` at most 2^20.
+
+**Result:** A p-adic number with valuation 0 and precision `prec`.
+
+**It fails when:** `p` is not prime or is above 2^20, or `prec` is out of range.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_factorial_unit(7, 20, 4)
+```
+
+Output:
+
+```
+[1] "7"    "0"    "1776" "4"   
+```
+
+### factorial_padic
+
+**R call:** `padic_factorial_padic(...)`, for example `padic_factorial_padic(7, 20, 4)`
+
+**In plain words:** Gives `n!` as a p-adic number, with both the power of `p` and the digits.
+
+**Inputs:** `p`: a prime up to 2^20. `n`: a whole number. `prec`: digits, at least 1, with `p^prec` at most 2^20.
+
+**Result:** A p-adic number with precision `prec`.
+
+**It fails when:** `p` or `prec` is out of range, or the power of `p` in `n!` is above 2^30.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_factorial_padic(7, 20, 4)
+```
+
+Output:
+
+```
+[1] "7"    "2"    "1776" "4"   
+```
+
+### binomial_padic
+
+**R call:** `padic_binomial_padic(...)`, for example `padic_binomial_padic(5, 30, 7, 4)`
+
+**In plain words:** Gives "n choose k" as a p-adic number.
+
+**Inputs:** `p`: a prime up to 2^20. `n` and `k`: whole numbers with `k` not above `n`. `prec`: digits, at least 1, with `p^prec` at most 2^20.
+
+**Result:** A p-adic number with precision `prec`.
+
+**It fails when:** `p` or `prec` is out of range, `k` is above `n`, or the power of `p` is above 2^30.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_binomial_padic(5, 30, 7, 4)
+```
+
+Output:
+
+```
+[1] "5"   "2"   "182" "4"  
+```
+
+### hensel_lift_general
+
+**R call:** `padic_hensel_lift_general(...)`, for example `padic_hensel_lift_general(2, c(45, -41, -5, 1), 1, 1, 1)`
+
+**In plain words:** Improves a root even when the polynomial is flat at the starting point, if the start is close enough.
+
+**Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers. `a0`: a start below `p^k`. `k`: the digits of `a0`, with `p^k` at most 2^62. `prec`: digits, at least 1.
+
+**Result:** A p-adic number with absolute precision `prec`.
+
+**It fails when:** An input is out of range, the derivative is 0, the start is not close enough to a root, or the work modulus is above 2^62.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_hensel_lift_general(2, c(45, -41, -5, 1), 1, 1, 1)
+```
+
+Output:
+
+```
+[1] "2" "0" "1" "1"
+```
+
+### newton_polygon
+
+**R call:** `padic_newton_polygon(...)`, for example `padic_newton_polygon(2, c(102, -820, -426))`
+
+**In plain words:** Draws the "Newton polygon" of a polynomial: a lower outline that shows how big the roots are.
+
+**Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers, not all 0.
+
+**Result:** A list with two number vectors, `degree` and `valuation`: one pair for each corner point.
+
+**It fails when:** `p` is not prime, or `coeffs` is empty, too long or all zero.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_newton_polygon(2, c(102, -820, -426))
+```
+
+Output:
+
+```
+$degree
+[1] 0 2
+
+$valuation
+[1] 1 1
+```
+
+### root_valuations
+
+**R call:** `padic_root_valuations(...)`, for example `padic_root_valuations(2, c(102, -820, -426))`
+
+**In plain words:** Tells you the sizes of the roots of a polynomial without finding them.
+
+**Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers, not all 0.
+
+**Result:** A list with three number vectors, `numerator`, `denominator` and `multiplicity`: a size as a fraction and how many roots have it.
+
+**It fails when:** `p` is not prime, or `coeffs` is empty, too long or all zero.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_root_valuations(2, c(102, -820, -426))
+```
+
+Output:
+
+```
+$numerator
+[1] 0
+
+$denominator
+[1] 1
+
+$multiplicity
+[1] 2
+```
+
+### roots_in_zp
+
+**R call:** `padic_roots_in_zp(...)`, for example `padic_roots_in_zp(2, c(0, -1, 1), 2)`
+
+**In plain words:** Finds every root in the p-adic whole numbers, even double roots.
+
+**Inputs:** `p`: a prime up to 2^20. `coeffs`: 1 to 33 whole numbers, degree at most 32. `prec`: digits, at least 1.
+
+**Result:** A list of p-adic values, one for each root.
+
+**It fails when:** An input is out of range, every coefficient is divisible by `p`, a repeated root cannot be resolved, or the work modulus is above 2^62.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_roots_in_zp(2, c(0, -1, 1), 2)
+```
+
+Output:
+
+```
+[[1]]
+[1] "2" "2" "0" "0"
+
+[[2]]
+[1] "2" "0" "1" "2"
+```
+
+### hilbert_symbol
+
+**R call:** `padic_hilbert_symbol(...)`, for example `padic_hilbert_symbol(c("2","0","5","4"), c("2","1","1","4"))`
+
+**In plain words:** Gives the Hilbert symbol of two numbers: `1` if `a x^2 + b y^2 = 1` can be solved, `-1` if not.
+
+**Inputs:** `a` and `b`: nonzero p-adic numbers with the same prime. For prime 2, each needs at least 3 good digits.
+
+**Result:** `1` or `-1`.
+
+**It fails when:** The primes differ, a number is zero, or prime 2 has too few digits.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_hilbert_symbol(c("2","0","5","4"), c("2","1","1","4"))
+```
+
+Output:
+
+```
+[1] -1
+```
+
+### square_class
+
+**R call:** `padic_square_class(...)`, for example `padic_square_class(c("2","0","5","3"))`
+
+**In plain words:** Sorts a number into its "square class": two numbers share a class when one is the other times a square.
+
+**Inputs:** `x`: a nonzero p-adic number. For prime 2, it needs at least 3 good digits.
+
+**Result:** A small whole number that stands for the class, as decimal text.
+
+**It fails when:** `x` is a zero, or prime 2 has too few digits.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_square_class(c("2","0","5","3"))
+```
+
+Output:
+
+```
+[1] "5"
+```
+
+### form_discriminant
+
+**R call:** `padic_form_discriminant(...)`, for example `padic_form_discriminant(list(c("2","0","1","8"), c("2","1","255","8")))`
+
+**In plain words:** Gives the square class of the product of the numbers on the diagonal of a quadratic form.
+
+**Inputs:** `diag`: 1 to 8 nonzero p-adic numbers with the same prime. For prime 2, each needs 3 good digits.
+
+**Result:** A small whole number (the class), as decimal text.
+
+**It fails when:** `diag` is empty, too long or mixes primes; an entry is zero or has too few digits; or the product is out of range.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_form_discriminant(list(c("2","0","1","8"), c("2","1","255","8")))
+```
+
+Output:
+
+```
+[1] "-2"
+```
+
+### hasse_invariant
+
+**R call:** `padic_hasse_invariant(...)`, for example `padic_hasse_invariant(list(c("2","0","1","8"), c("2","1","255","8")))`
+
+**In plain words:** Gives a sign that, with the discriminant, tells quadratic forms apart.
+
+**Inputs:** `diag`: 1 to 8 nonzero p-adic numbers with the same prime. For prime 2, each needs 3 good digits.
+
+**Result:** `1` or `-1`.
+
+**It fails when:** `diag` is empty, too long or mixes primes, or an entry is zero or has too few digits.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_hasse_invariant(list(c("2","0","1","8"), c("2","1","255","8")))
+```
+
+Output:
+
+```
+[1] 1
+```
+
+### is_isotropic
+
+**R call:** `padic_is_isotropic(...)`, for example `padic_is_isotropic(list(c("2","0","1","8"), c("2","1","255","8")))`
+
+**In plain words:** Tells you whether a quadratic form can be zero for some input that is not all zeros.
+
+**Inputs:** `diag`: 1 to 8 nonzero p-adic numbers with the same prime. For prime 2, each needs 3 good digits.
+
+**Result:** `TRUE` or `FALSE`.
+
+**It fails when:** `diag` is empty, too long or mixes primes, an entry is zero or has too few digits, or the determinant is out of range.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_is_isotropic(list(c("2","0","1","8"), c("2","1","255","8")))
+```
+
+Output:
+
+```
+[1] FALSE
+```
+
+### principal_unit
+
+**R call:** `padic_principal_unit(...)`, for example `padic_principal_unit(c("2","-3","3","12"))`
+
+**In plain words:** Strips the power of `p` and the root-of-1 factor from a number, and leaves the part that is close to 1.
+
+**Inputs:** `x`: a p-adic number that is not zero.
+
+**Result:** A number that is 1 modulo `p` (modulo 4 for prime 2).
+
+**It fails when:** `x` is a zero.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_principal_unit(c("2","-3","3","12"))
+```
+
+Output:
+
+```
+[1] "2"    "0"    "4093" "12"  
+```
+
+### unit_power
+
+**R call:** `padic_unit_power(...)`, for example `padic_unit_power(c("2","0","5","12"), c("2","0","3","2"))`
+
+**In plain words:** Raises a number that is close to 1 to a p-adic power, not just a whole power.
+
+**Inputs:** `x`: a unit that is 1 modulo `p` (modulo 4 for prime 2). `a`: a p-adic number with the same prime and valuation 0 or more.
+
+**Result:** A p-adic number.
+
+**It fails when:** `x` is not close to 1, `a` has a negative valuation, or the primes differ.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_unit_power(c("2","0","5","12"), c("2","0","3","2"))
+```
+
+Output:
+
+```
+[1] "2"  "0"  "13" "4" 
+```
+
+### principal_root
+
+**R call:** `padic_principal_root(...)`, for example `padic_principal_root(c("2","0","5","12"), 3)`
+
+**In plain words:** Finds the n-th root of a number that is close to 1.
+
+**Inputs:** `x`: a unit that is 1 modulo `p` (modulo 4 for prime 2). `n`: a whole number from 1 up, not divisible by `p`.
+
+**Result:** The one root that is also close to 1.
+
+**It fails when:** `x` is a zero or not close to 1, or `n` is 0 or divisible by `p`.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_principal_root(c("2","0","5","12"), 3)
+```
+
+Output:
+
+```
+[1] "2"    "0"    "3677" "12"  
+```
+
+### nth_root_count
+
+**R call:** `padic_nth_root_count(...)`, for example `padic_nth_root_count(3, 1)`
+
+**In plain words:** Counts how many n-th roots of 1 exist in the p-adic numbers.
+
+**Inputs:** `p`: a prime up to 2^20. `n`: a whole number from 1 up, not divisible by `p`.
+
+**Result:** A count, as decimal text. It is the greatest common divisor of `n` and `p - 1` (1 for prime 2).
+
+**It fails when:** `p` is not prime or is above 2^20, or `n` is 0 or divisible by `p`.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_nth_root_count(3, 1)
+```
+
+Output:
+
+```
+[1] "1"
+```
+
+### is_nth_power
+
+**R call:** `padic_is_nth_power(...)`, for example `padic_is_nth_power(c("3","0","2","4"), 2)`
+
+**In plain words:** Tells you whether a number is an n-th power.
+
+**Inputs:** `x`: a p-adic number that is not zero. The prime is at most 2^20. `n`: a whole number from 1 up, not divisible by the prime.
+
+**Result:** `TRUE` or `FALSE`.
+
+**It fails when:** `x` is a zero, the prime is above 2^20, or `n` is 0 or divisible by the prime.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_is_nth_power(c("3","0","2","4"), 2)
+```
+
+Output:
+
+```
+[1] FALSE
+```
+
+### nth_root
+
+**R call:** `padic_nth_root(...)`, for example `padic_nth_root(c("2","-3","1","4"), 3)`
+
+**In plain words:** Finds an n-th root of a number, when one exists.
+
+**Inputs:** `x`: a p-adic number that is not zero, with a valuation that `n` divides. The prime is at most 2^20. `n`: a whole number from 1 up, not divisible by the prime.
+
+**Result:** A root with the relative precision of `x`.
+
+**It fails when:** `x` is a zero or not an n-th power, the prime is above 2^20, or `n` is 0 or divisible by the prime.
+
+**Units:** None. Precisions and valuations count p-adic digits; a value is a character vector `c(p, val, unit, prec)`; a list of values is a list of such vectors; a number above 2^53 is decimal text.
+
+**Errors:** an invalid input stops with an R error that starts with `invalid_input` or `no_value`, as the C library says; it never ends the R session.
+
+Example:
+
+```r
+padic_nth_root(c("2","-3","1","4"), 3)
+```
+
+Output:
+
+```
+[1] "2"  "-1" "1"  "4" 
+```
 
 Also in the package: `padic_version()` gives the version of the C library. `padic_error_kind(code)` and `padic_error_kind_name(code)` read an error code.
 
