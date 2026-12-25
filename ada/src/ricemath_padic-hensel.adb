@@ -107,6 +107,22 @@ is
       end;
    end Derivative_Valuation;
 
+   --  True when p^n divides v (v = 0 is divisible), by repeated division.
+   function Divisible_By_Power (V, P : U64; N : Natural) return Boolean is
+      Rest : U64 := V;
+   begin
+      if Rest = 0 then
+         return True;
+      end if;
+      for I in 1 .. N loop
+         if Rest mod P /= 0 then
+            return False;
+         end if;
+         Rest := Rest / P;
+      end loop;
+      return True;
+   end Divisible_By_Power;
+
    --  Newton lift of the simple root A0 modulo M = p^prec.
    function Evaluate (C : Reduced_Array; X, M : U64) return Pair is
       Value, Derivative : U64 := 0;
@@ -501,22 +517,6 @@ is
       Status := (Ok, 0, 0, Count, "", "");
    end Simple_Roots;
 
-   --  True when p^n divides v (v = 0 is divisible), by repeated division.
-   function Divisible_By_Power (V, P : U64; N : Natural) return Boolean is
-      Rest : U64 := V;
-   begin
-      if Rest = 0 then
-         return True;
-      end if;
-      for I in 1 .. N loop
-         if Rest mod P /= 0 then
-            return False;
-         end if;
-         Rest := Rest / P;
-      end loop;
-      return True;
-   end Divisible_By_Power;
-
    procedure Roots_In_Zp
      (P      : U64;
       Coeffs : Coefficient_Array;
@@ -583,7 +583,9 @@ is
                Stack (Depth).Digit := Digit + 1;
                if Step > Big / P then
                   Status :=
-                    Fail (No_Value, "", "unresolved class exceeds arithmetic capacity");
+                    Fail
+                      (No_Value, "",
+                       "unresolved class exceeds arithmetic capacity");
                   return;
                end if;
                if E.Value mod (Step * P) = 0 then
@@ -593,14 +595,17 @@ is
                   else
                      Derivative_Valuation (P, Coeffs, A, D, Ok_D);
                      if not Ok_D then
-                        Status := Fail (No_Value, "", "derivative is zero at a0");
+                        Status :=
+                          Fail (No_Value, "", "derivative is zero at a0");
                         return;
                      end if;
                   end if;
                   if J > Natural (D) then
                      --  With d < j the derivative valuation is constant on
                      --  the class: a root lies here when e >= j + d.
-                     if not Divisible_By_Power (E.Value, P, J + Natural (D)) then
+                     if not Divisible_By_Power
+                              (E.Value, P, J + Natural (D))
+                     then
                         null;
                      else
                         if Count >= Output'Length then
@@ -622,7 +627,8 @@ is
                   else
                      if U64 (J) >= 2 * U64 (Prec) + 64 then
                         Status :=
-                          Fail (No_Value, "", "class unresolved at depth limit");
+                          Fail
+                            (No_Value, "", "class unresolved at depth limit");
                         return;
                      end if;
                      if Depth + 1 > 188 then
