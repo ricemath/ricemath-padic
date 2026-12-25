@@ -96,7 +96,8 @@ for i, name in enumerate(names):
     bodies[name] = rest[jobs[name]:end]
 require("publish" in bodies, "wheels.yml has no publish job")
 publish = bodies["publish"]
-build_jobs = [name for name in bodies if name != "publish"]
+build_jobs = [name for name in bodies
+              if name != "publish" and "name: extra-" not in bodies[name]]
 require(build_jobs, "wheels.yml has no build job")
 for name in build_jobs:
     require("id-token" not in bodies[name], f"job {name} must not have id-token")
@@ -480,6 +481,34 @@ if command -v maturin >/dev/null 2>&1; then
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_EXPECT_PYO3=1 RICEMATH_PADIC_LIB="$OLDPWD/target/release/libricemath_padic_capi.so" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
+else echo "SKIPPED: setuptools or wheel is not installed"; fi
+
+step "Python: keep.rs matches the C header, free-threaded feature checks"
+python3 -I tools/gen_keep.py --check
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
+step "Python: source package contents, install without a C library, replay"
+if command -v maturin >/dev/null 2>&1; then
+  rm -rf target/sdist-out
+  (cd python && maturin sdist --out ../target/sdist-out)
+  python3 -I - <<'PY'
+import glob
+import tarfile
+
+archives = glob.glob("target/sdist-out/*.tar.gz")
+if len(archives) != 1:
+    raise SystemExit(f"gate: ERROR: expected one source package, found {archives}")
+names = tarfile.open(archives[0]).getnames()
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    raise SystemExit(f"gate: ERROR: source package holds built files: {bad}")
+for need in ("python/pyo3/src/lib.rs", "python/pyo3/Cargo.lock", "capi/src/lib.rs", "src/lib.rs", "LICENSE"):
+    if not any(n.endswith("/" + need) or n.endswith(need) for n in names):
+        raise SystemExit(f"gate: ERROR: source package lacks {need}")
+if not any("LICENSE-MIT" in n or "LICENSE-APACHE" in n or "LICENSE" in n for n in names):
+    raise SystemExit("gate: ERROR: source package holds no licence file")
+print("source package: contents ok")
+PY
+  bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 else echo "SKIPPED: setuptools or wheel is not installed"; fi
 
 step "MATLAB: generated files match the C header"
