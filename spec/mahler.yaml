@@ -16,6 +16,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Robert, A. M., A Course in p-adic Analysis (book; not read)"
+    work: robert
     locator: "missing"
     read: none
 validation:

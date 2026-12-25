@@ -13,6 +13,7 @@ formula: "n divides v and a^((p-1)/gcd(n,p-1))=1; root=p^(v/n)*omega(b)*principa
 range_note: "Nonzero x; n>=1 coprime to p; prime p<=2^20. Relative precision r retained, including r=1 at 2. Count=gcd(n,p-1), one at 2. Zero gives NoValue; invalid p precedes invalid n."
 citations:
   - source: "Robert, A. M., A Course in p-adic Analysis (book; not read)"
+    work: robert
     locator: "missing"
     read: none
 validation:
