@@ -43,8 +43,8 @@ is
       Inv    : U64;
    begin
       if I64 (X.Valuation) < Lowest then
-         return No_Val
-           ("the input is outside the exponential convergence disc");
+         return
+           No_Val ("the input is outside the exponential convergence disc");
       end if;
       while Arith.Modulus (P, Top + 1) /= 0 loop
          Top := Top + 1;
@@ -75,10 +75,13 @@ is
             if Inv = 0 then
                return No_Val (Inverse_Text);
             end if;
-            Sum := (Sum
-                    + Arith.Mulmod
-                        (Arith.Mulmod (Power, Inv, M),
-                         Arith.Modulus (P, U32 (Expo)), M)) mod M;
+            Sum :=
+              (Sum
+               + Arith.Mulmod
+                   (Arith.Mulmod (Power, Inv, M),
+                    Arith.Modulus (P, U32 (Expo)),
+                    M))
+              mod M;
          end if;
       end loop;
       return Arith.Normalize (P, 0, Sum, B);
