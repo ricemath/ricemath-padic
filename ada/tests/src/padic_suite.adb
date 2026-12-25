@@ -1,5 +1,7 @@
 with Doc_Tests;
 with Hensel_Tests;
+with Logexp_Tests;
+with Newton_Tests;
 with Roots_Tests;
 with Valuation_Tests;
 with Expansion_Tests;
@@ -319,6 +321,8 @@ package body Padic_Suite is
       Doc_Tests.Register (T);
       Expansion_Tests.Register (T);
       Hensel_Tests.Register (T);
+      Logexp_Tests.Register (T);
+      Newton_Tests.Register (T);
       Roots_Tests.Register (T);
       Valuation_Tests.Register (T);
       Register_Routine (T, Test_Arith_Replay'Access, "Arith fixture replay");

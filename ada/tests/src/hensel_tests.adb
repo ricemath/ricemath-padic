@@ -186,10 +186,56 @@ package body Hensel_Tests is
       Assert (S.Kind = No_Value, "all zero");
    end Unity_And_Rejections;
 
+   --  Given the rows of tests/data/general_hensel.tsv, when each is lifted,
+   --  then the residue, the absolute precision or the error name equals the
+   --  stored value, and one invalid input names its argument.
+   procedure General_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab  : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/data/general_hensel.tsv");
+      Rows : Natural := 0;
+   begin
+      for Row of Tab.Rows loop
+         declare
+            C : constant Coefficient_Array := Poly (Replay.Fields (Row (3)), 0);
+            R : constant Arith.Result :=
+              Hensel_Lift_General
+                (U64'Value (Row (2)), C, U64'Value (Row (4)),
+                 Interfaces.Unsigned_32'Value (Row (5)),
+                 Interfaces.Unsigned_32'Value (Row (6)));
+            Line : constant String := Row (1) & " " & Row (3);
+         begin
+            Rows := Rows + 1;
+            if Row (7) = "-" then
+               Assert (R.Kind = Ok, "value expected, case " & Line);
+               Assert
+                 (Long_Long_Integer'Value (Row (8)) = Representative (R.Value),
+                  "residue, case " & Line);
+               Assert
+                 (Long_Long_Integer (R.Value.Valuation)
+                  + Long_Long_Integer (R.Value.Precision)
+                  = Long_Long_Integer'Value (Row (6)),
+                  "precision, case " & Line);
+            elsif Row (7) = "NoValue" then
+               Assert (R.Kind = No_Value, "no value expected, case " & Line);
+            else
+               Assert (R.Kind = Invalid_Input
+                       and then "InvalidInput:" & R.Name = Row (7),
+                       "error name, case " & Line);
+            end if;
+         end;
+      end loop;
+      Assert (Rows >= 250, "row count" & Rows'Image);
+      Assert (Hensel_Lift_General (4, [1, 1], 0, 1, 1).Name = "p", "p");
+      Assert (Hensel_Lift_General (3, [1, 1], 3, 1, 1).Name = "a0", "a0");
+      Assert (Hensel_Lift_General (3, [1, 1], 0, 1, 0).Name = "prec", "prec");
+   end General_Replay;
+
    procedure Register (T : in out AUnit.Test_Cases.Test_Case'Class) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Replay_All'Access, "Hensel fixture replay");
+      Register_Routine (T, General_Replay'Access, "Hensel general data replay");
       Register_Routine (T, Roots_And_Precision'Access, "Hensel roots and precision");
       Register_Routine (T, Unity_And_Rejections'Access, "Hensel rejections");
    end Register;
