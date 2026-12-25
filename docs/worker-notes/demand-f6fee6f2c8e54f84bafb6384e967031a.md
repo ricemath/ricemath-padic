@@ -2,3 +2,4 @@
 - Min ~7: finding: ada/ already has Factorial_Unit, Factorial_Padic, Binomial_Padic, Morita_Gamma. Missing: Exp (logexp) and Roots_In_Zp (roots). Doing Exp first with replay via exact.tsv rows in logexp_tests.adb.
 - Min ~12: Exp written in ada logexp .ads/.adb; replay branch added to logexp_tests.adb. Next: Replay test for exp (exact.tsv, 112 rows), build with gprbuild.
 - Min ~18: library builds (gprbuild). Exp moved into alpha order (style -gnatyo). Next: build tests + run test_runner.
+- 2026-12-25T14:12:44Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/src/ricemath_padic-logexp.adb, ada/src/ricemath_padic-logexp.ads, ada/tests/src/logexp_tests.adb, docs/worker-notes/demand-f6fee6f2c8e54f84bafb6384e967031a.md.
