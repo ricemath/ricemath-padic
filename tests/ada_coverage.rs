@@ -69,7 +69,7 @@ fn ada_text() -> String {
     let mut all = String::new();
     for entry in fs::read_dir(&dir).expect("read ada/src") {
         let p = entry.expect("entry").path();
-        if p.extension().map(|e| e == "ads").unwrap_or(false) {
+        if p.extension().is_some_and(|e| e == "ads") {
             all.push_str(&fs::read_to_string(&p).expect("read spec").to_lowercase());
             all.push('\n');
         }
@@ -78,13 +78,13 @@ fn ada_text() -> String {
 }
 
 fn ada_declares(text: &str, name: &str) -> bool {
-    let needle_fn = format!("function {}", name);
-    let needle_proc = format!("procedure {}", name);
+    let needle_fn = format!("function {name}");
+    let needle_proc = format!("procedure {name}");
     text.lines().any(|line| {
         let l = line.trim_start();
         l.starts_with(&needle_fn) || l.starts_with(&needle_proc)
-    }) || text.contains(&format!("function {}\n", name))
-        || text.contains(&format!("procedure {}\n", name))
+    }) || text.contains(&format!("function {name}\n"))
+        || text.contains(&format!("procedure {name}\n"))
 }
 
 /// Returns the C names that the Ada folder lacks and that are not listed as exceptions.
@@ -111,17 +111,16 @@ fn every_header_function_is_in_the_ada_folder_or_listed() {
     let missing = missing_names(&c, &ada);
     assert!(
         missing.is_empty(),
-        "C functions with no Ada function and no reason: {:?}",
-        missing
+        "C functions with no Ada function and no reason: {missing:?}"
     );
 }
 
 #[test]
 fn not_in_ada_entries_have_reasons_and_are_in_the_header() {
     let c = header_names();
-    for (name, reason) in NOT_IN_ADA.iter() {
-        assert!(!reason.trim().is_empty(), "{} has no reason", name);
-        assert!(c.contains(*name), "{} is not a header function", name);
+    for (name, reason) in &NOT_IN_ADA {
+        assert!(!reason.trim().is_empty(), "{name} has no reason");
+        assert!(c.contains(*name), "{name} is not a header function");
     }
 }
 
