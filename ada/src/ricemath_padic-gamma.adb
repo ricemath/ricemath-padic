@@ -17,6 +17,7 @@ is
    --  Helpers are declared first so that the public bodies can sort after
    --  them; each helper body is below the public bodies.
    function Modulus_Of (P : U64; Prec : U32) return U64;
+   function Power_Of (P : U64; E : U32) return U64;
    function No_Val (Reason : String) return Result;
    function Reject (Name, Reason : String) return Result;
    function Unit_Of (P, N, M : U64) return U64;
@@ -156,5 +157,63 @@ is
       end loop;
       return Unit;
    end Unit_Of;
+
+   function Morita_Gamma (X : Padic) return Result
+   is
+      P   : constant U64 := X.Prime;
+      A   : constant Interfaces.Integer_64 :=
+        Interfaces.Integer_64 (X.Valuation) + Interfaces.Integer_64 (X.Precision);
+      Cap : U32 := 0;
+      Pw  : U64 := 1;
+   begin
+      if P > Limit then
+         return Reject ("x", "prime must be at most 2^20");
+      end if;
+      if X.Valuation < 0 or else A < 1 then
+         return No_Val ("x must be known in Z_p to at least one digit");
+      end if;
+      while Pw <= Limit / P loop
+         Pw := Pw * P;
+         Cap := Cap + 1;
+      end loop;
+      declare
+         B : U32 :=
+           (if A < Interfaces.Integer_64 (Cap)
+            then Interfaces.Unsigned_32 (A) else Cap);
+         M : U64;
+         N : U64 := 0;
+         Product : U64;
+      begin
+         if P = 2 and then B = 2 then
+            B := 1;
+         end if;
+         M := Power_Of (P, B);
+         if X.Unit /= 0 and then Interfaces.Integer_64 (X.Valuation)
+           < Interfaces.Integer_64 (B)
+         then
+            N := Arith.Mulmod
+              (Power_Of (P, Interfaces.Unsigned_32 (X.Valuation)),
+               X.Unit, M);
+         end if;
+         Product := (if N mod 2 = 0 then 1 else M - 1);
+         if N > 1 then
+            for J in 1 .. N - 1 loop
+               if J mod P /= 0 then
+                  Product := Arith.Mulmod (Product, J, M);
+               end if;
+            end loop;
+         end if;
+         return Arith.Normalize (P, 0, Product, B);
+      end;
+   end Morita_Gamma;
+
+   function Power_Of (P : U64; E : U32) return U64 is
+      R : U64 := 1;
+   begin
+      for I in 1 .. E loop
+         R := R * P;
+      end loop;
+      return R;
+   end Power_Of;
 
 end Ricemath_Padic.Gamma;

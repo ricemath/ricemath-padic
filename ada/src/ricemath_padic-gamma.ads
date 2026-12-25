@@ -30,4 +30,10 @@ is
    --  C(n, k) with relative precision prec. Errors in order: those of
    --  Factorial_Unit; Invalid_Input k (k > n); No_Value when the valuation
    --  exceeds 2^30.
+
+   function Morita_Gamma (X : Padic) return Result;
+   --  Morita's Gamma_p(n) for n = p^v u mod p^B, B = min(A, cap), cap the
+   --  largest b with p^b <= 2^20, and B = 1 when p = 2 and B = 2. Result
+   --  is a unit of relative precision B. Errors in order: Invalid_Input x
+   --  (p above 2^20); No_Value (negative valuation or A < 1).
 end Ricemath_Padic.Gamma;
