@@ -1,4 +1,5 @@
 with Doc_Tests;
+with Gamma_Tests;
 with Hensel_Tests;
 with Logexp_Tests;
 with Newton_Tests;
@@ -321,6 +322,7 @@ package body Padic_Suite is
       Doc_Tests.Register (T);
       Expansion_Tests.Register (T);
       Hensel_Tests.Register (T);
+      Gamma_Tests.Register (T);
       Logexp_Tests.Register (T);
       Newton_Tests.Register (T);
       Roots_Tests.Register (T);
