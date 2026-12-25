@@ -105,7 +105,11 @@ class Tree:
             of = entry.get("of")
             if of in seen:
                 return False
-            return isinstance(of, str) and of in self.funcs and self.complete(of, self.funcs[of], (*seen, key))
+            return (
+                isinstance(of, str)
+                and of in self.funcs
+                and self.complete(of, self.funcs[of], (*seen, key))
+            )
         if kind in SIMPLE_KINDS:
             text = self.method_text(entry)
             return bool(text) and bool(re.search(r"^(Definition|Derivation):", text, re.MULTILINE))
@@ -377,8 +381,10 @@ def render_page(t: Tree) -> str:
         out.extend((f"## {k}", ""))
         out.extend(
             (
-                f"{author_text(w)}. *{w['title']}*, {w['year']}. Kind: {w['kind']}. "
-                f"Checked: {w['checked']}.",
+                (
+                    f"{author_text(w)}. *{w['title']}*, {w['year']}. Kind: {w['kind']}. "
+                    f"Checked: {w['checked']}."
+                ),
                 "",
                 f"Read state: {state[k]} ({read_words(state[k])}).",
                 "",
