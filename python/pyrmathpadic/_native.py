@@ -2,6 +2,7 @@
 """C layouts, ordered prototypes, and deterministic shared-library loading."""
 
 import ctypes as c
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -60,11 +61,21 @@ PROTOTYPE_TABLE = (
 PROTOTYPES = tuple(tuple(item.split(":")) for item in PROTOTYPE_TABLE.split())
 
 
+def module_file() -> str | None:
+    """Return the file of the pyo3 module, found without an import, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return None if spec is None else spec.origin
+
+
 def load() -> c.CDLL:
-    """Load an explicit path, the installed wheel library or the repository build.
+    """Load an explicit path, the installed wheel library, the repository build or the module.
 
     `RICEMATH_PADIC_LIB` takes precedence when set. Otherwise the library in `_lib/` next to
-    this file (an installed wheel) is tried, then the repository `target/release/` build.
+    this file (an installed wheel) is tried, then the repository `target/release/` build, then
+    the file of the pyo3 module, which keeps every exported C function (a source package).
 
     Raises:
         LibraryNotFoundError: No candidate path can be loaded.
@@ -78,7 +89,10 @@ def load() -> c.CDLL:
     bundled = here.parent / "_lib" / filename
     fallback = here.parents[2] / "target/release" / filename
     selected = os.environ.get("RICEMATH_PADIC_LIB")
+    module = module_file()
     candidates = [selected] if selected is not None else [str(bundled), str(fallback)]
+    if selected is None and module is not None:
+        candidates.append(module)
     errors = []
     library = None
     for candidate in candidates:
@@ -90,7 +104,7 @@ def load() -> c.CDLL:
     if library is None:
         message = (
             f"RICEMATH_PADIC_LIB={selected!r}; installed library: {bundled}; "
-            f"repository library: {fallback}; " + "; ".join(errors)
+            f"repository library: {fallback}; pyo3 module file: {module}; " + "; ".join(errors)
         )
         raise LibraryNotFoundError(message)
     for name, args, result in PROTOTYPES:

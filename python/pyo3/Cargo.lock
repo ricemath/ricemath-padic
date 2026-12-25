@@ -98,6 +98,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-padic",
+ "ricemath-padic-capi",
 ]
 
 [[package]]
@@ -112,6 +113,13 @@ dependencies = [
 [[package]]
 name = "ricemath-padic"
 version = "0.1.2"
+
+[[package]]
+name = "ricemath-padic-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-padic",
+]
 
 [[package]]
 name = "syn"

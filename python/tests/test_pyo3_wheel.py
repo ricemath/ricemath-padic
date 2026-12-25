@@ -120,7 +120,8 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
     expect(maturin["python-packages"] == ["pyrmathpadic"], maturin)
     cargo = (ROOT / "python" / maturin["manifest-path"]).read_text()
     expect("abi3-py311" in cargo, "pyo3 must use the abi3 feature")
-    expect(any(f.endswith("abi3-py311") for f in maturin["features"]), maturin)
+    expect('default = ["abi3"]' in cargo, "abi3 must be the default feature")
+    expect('abi3 = ["pyo3/abi3-py311"]' in cargo, "abi3 feature must enable pyo3 abi3")
 
 
 def test_wheels_workflow_builds_with_maturin_and_publishes_only_on_py_tag() -> None:

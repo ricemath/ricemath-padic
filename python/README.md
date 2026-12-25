@@ -21,6 +21,12 @@ pip install pyrmathpadic
 import pyrmathpadic as padic
 ```
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS, Windows | abi3 wheel | On PyPI |
+| Other platforms with Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python 3.14t | Wheel built with the `free-threaded` feature | Built by the workflow on a manual run or a `.0.0` tag; not on PyPI yet |
+
 Read the [install guide](https://github.com/ricemath/ricemath-padic/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-padic/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-padic/blob/main/docs/python-notes.md).
 
 ## Quick start

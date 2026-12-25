@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python: `wheels.yml` builds a source package (`extra-sdist`) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
 - C archives for Windows on Arm64 and for x86-64-v3 and x86-64-v4 (Linux and Windows x86-64), built without FMA and replayed against the baseline results; the normal archive stays recommended.
 - Ada: new functions `log`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`, `hensel_lift_general`, `newton_polygon` and `root_valuations`, checked against the reference data of `tests/data/`.
 - R package: 20 more functions of the C library (`padic_factorial_unit`, `padic_hilbert_symbol`, `padic_mahler_values`, `padic_newton_polygon`, `padic_roots_in_zp` and the rest of the list on the R page), with a replay of `tests/data/` in `r/tests/testthat/test-data-replay.R`.

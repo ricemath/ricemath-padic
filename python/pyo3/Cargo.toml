@@ -12,8 +12,14 @@ name = "_native_pyo3"
 crate-type = ["cdylib"]
 
 [dependencies]
-pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
+pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 ricemath-padic = { path = "../.." }
+ricemath-padic-capi = { path = "../../capi" }
+
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+free-threaded = []
 
 [lints]
 workspace = true

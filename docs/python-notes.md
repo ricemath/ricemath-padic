@@ -145,3 +145,7 @@ A star import of the package replaces the built-in `pow`, so import the module b
 
 The value `p**prec` is at most `2**62`, where `prec` counts base-p digits.
 The Mahler functions accept at most 64 values.
+
+## Source package and free-threaded Python
+
+The source package is made by `maturin sdist`; it holds the Rust sources and no built C library, because the pyo3 module keeps the exported C functions (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`) and the ctypes layer loads that module file as its last step. The free-threaded wheel is built with `--no-default-features --features free-threaded`, which turns off abi3 and declares the module with `gil_used = false`. The workflow `wheels.yml` uploads both as `extra-` artifacts, so the job `publish` does not send them to PyPI.
