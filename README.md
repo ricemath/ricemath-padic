@@ -4,7 +4,7 @@
 
 **Perl install:** run `cpanm Math::RiceMath::Padic`. See [docs/perl.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/perl.md) for details.
 
-**Ada install:** run `alr with ricemath_padic`. See [docs/ada.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/ada.md) for details.
+**Ada install:** the crate is not in the Alire index yet. The steps from the source are in [docs/ada.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/ada.md).
 
 `ricemath-padic` is a library for a kind of number called a p-adic number. A p-adic number is a way to look at whole numbers and fractions through one prime number `p`. Two numbers are "close" when their difference is divisible by many factors of `p`. The library keeps an exact count of the digits that you know, so the answer never claims more than the data supports. People use it in number theory and computer algebra. Example: you want a square root of 2 that works modulo 7, then modulo 49, then modulo 343. The library finds the root 3 modulo 7 and improves it to as many digits as you ask for. All results are exact.
 
