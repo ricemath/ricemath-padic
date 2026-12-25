@@ -47,5 +47,3 @@ module-name = "pyrmathpadic._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathpadic"]
-# abi3: one wheel per platform for CPython 3.11 and later (pyo3 feature abi3-py311).
-features = ["pyo3/abi3-py311"]
