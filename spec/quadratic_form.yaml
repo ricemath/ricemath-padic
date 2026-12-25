@@ -10,6 +10,7 @@ formula: "d = class(product ai); eps = product (ai,aj); n=1 false; n=2 d=class(-
 range_note: "1 to 8 nonzero entries, one prime; at 2 relative precision >=3; checked determinant multiplication"
 citations:
   - source: "Serre, A Course in Arithmetic (book; not read)"
+    work: serre
     locator: missing
     read: none
 validation:

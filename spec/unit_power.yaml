@@ -13,6 +13,7 @@ formula: "principal_unit = u/omega(u) (at 2 choose the sign 1 mod 4); x^a = exp(
 range_note: "Powers and roots require v(x)=0 and u=1 mod p (mod 4 at 2); v(a)>=0; n>=1 coprime to p. Powers have B=min(r_x,A_a+v_p(u-1)), using s=r_x for u=1; other operations retain r."
 citations:
   - source: "Robert, A. M., A Course in p-adic Analysis (book; not read)"
+    work: robert
     locator: "missing"
     read: none
 validation:

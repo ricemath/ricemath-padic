@@ -12,9 +12,11 @@ formula: "Lower hull of (i, v_p(c_i)); minus each slope gives root valuation, ho
 range_note: "Prime u64 p; 1 to 33 i64 coefficients, not all zero; output capacity at least coefficient count; exact, no precision truncation"
 citations:
   - source: "Koblitz, p-adic Numbers, p-adic Analysis, and Zeta-Functions"
+    work: koblitz
     locator: "missing"
     read: none
   - source: "Gouvea, p-adic Numbers: An Introduction"
+    work: gouvea
     locator: "missing"
     read: none
 validation:

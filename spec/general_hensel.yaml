@@ -11,6 +11,7 @@ formula: "e = v_p(f(a0)) > 2d, d = v_p(f'(a0)); Newton modulo p^(prec+2d), divid
 range_note: "Prime p; 1 to 33 i64 coefficients; a0 < p^k <= 2^62, k may be zero; prec >= 1; p^(prec+2d) <= 2^62; zero derivative or unresolved checked arithmetic gives NoValue"
 citations:
   - source: "Gouvea, p-adic Numbers: An Introduction"
+    work: gouvea
     locator: "missing"
     read: none
 validation:

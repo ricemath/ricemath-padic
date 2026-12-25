@@ -61,6 +61,10 @@ impl Padic {
     /// [`crate::from_rational`] normalizes a fraction;
     /// [`Self::absolute_precision`] reports the exponent of the error term.
     /// - Reading: [P-adic number](https://en.wikipedia.org/wiki/P-adic_number) on English Wikipedia.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/padic.md#Padic::new`.
     pub fn new(p: u64, val: i32, unit: u64, prec: u32) -> Result<Self, Error> {
         check_prime("p", p)?;
         if val.unsigned_abs() > MAX_VALUATION.unsigned_abs() {
@@ -119,6 +123,10 @@ impl Padic {
     /// [`Self::absolute_precision`] reads the error exponent;
     /// [`Self::is_zero`] tests the stored zero representation.
     /// - Reading: [P-adic number](https://en.wikipedia.org/wiki/P-adic_number) on English Wikipedia.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/padic.md#Padic::zero`.
     pub fn zero(p: u64, absolute_precision: i32) -> Result<Self, Error> {
         Self::new(p, absolute_precision, 0, 0).map_err(|e| match e {
             Error::InvalidInput {
@@ -174,6 +182,10 @@ impl Padic {
     /// # See also
     ///
     /// [`Self::valuation`], [`Self::unit`] and [`Self::precision`] read the other parts.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/padic.md#Padic accessors`.
     #[must_use]
     pub const fn prime(&self) -> u64 {
         self.p
@@ -196,6 +208,10 @@ impl Padic {
     /// # See also
     ///
     /// [`Self::absolute_precision`] reads `v + r`; [`crate::valuation()`] takes an integer.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/padic.md#Padic accessors`.
     #[must_use]
     pub const fn valuation(&self) -> i32 {
         self.val
@@ -217,6 +233,10 @@ impl Padic {
     /// # See also
     ///
     /// [`Self::valuation`] reads the exponent; [`Self::precision`] reads `r`.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/padic.md#Padic accessors`.
     #[must_use]
     pub const fn unit(&self) -> u64 {
         self.unit
@@ -238,6 +258,10 @@ impl Padic {
     /// # See also
     ///
     /// [`Self::absolute_precision`] reads the exponent of the error term.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/padic.md#Padic accessors`.
     #[must_use]
     pub const fn precision(&self) -> u32 {
         self.prec
@@ -268,6 +292,10 @@ impl Padic {
     /// [`Self::valuation`] reads the valuation or zero exponent;
     /// [`Self::zero`] constructs a zero at a chosen absolute precision.
     /// - Reading: [Significant figures](https://en.wikipedia.org/wiki/Significant_figures) on English Wikipedia.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/padic.md#Padic::absolute_precision`.
     #[must_use]
     pub fn absolute_precision(&self) -> i64 {
         i64::from(self.val) + i64::from(self.prec)
@@ -289,6 +317,10 @@ impl Padic {
     /// # See also
     ///
     /// [`Self::zero`] constructs a zero.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/padic.md#Padic accessors`.
     #[must_use]
     pub const fn is_zero(&self) -> bool {
         self.unit == 0

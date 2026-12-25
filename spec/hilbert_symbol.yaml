@@ -13,6 +13,7 @@ formula: "a = p^al u, b = p^be v; p odd: (-1)^(al be (p-1)/2) (u/p)^be (v/p)^al;
 range_note: "nonzero values of one prime; p = 2 needs relative precision at least 3"
 citations:
   - source: "Serre, J.-P., A Course in Arithmetic (book; not read)"
+    work: serre
     locator: "missing"
     read: none
 validation:

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Source register: `docs/bibliography/` and `docs/methods/` show the source and the method of each public function; `tools/bibliography.py --check` is in the gate. No result changes; 33 functions are listed as open gaps in `docs/missing-citations.txt` because no source text was read.
 - Python: `wheels.yml` builds a source package (`extra-sdist`) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
 - C archives for Windows on Arm64 and for x86-64-v3 and x86-64-v4 (Linux and Windows x86-64), built without FMA and replayed against the baseline results; the normal archive stays recommended.
 - Ada: new function `roots_in_zp` (`Roots_In_Zp`, native port of `src/hensel.rs`, tested in `hensel_tests.adb`); `binomial_padic`, `exp`, `factorial_padic`, `factorial_unit` and `morita_gamma` were already there as `Binomial_Padic`, `Exp`, `Factorial_Padic`, `Factorial_Unit` and `Morita_Gamma`.

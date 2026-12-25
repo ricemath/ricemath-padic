@@ -11,6 +11,7 @@ formula: "Depth-first classes r mod p^j; isolate when j > d and e >= j+d, then g
 range_note: "Checks as simple_roots; depth at most 2*prec+64; NoValue for unresolved arithmetic, repeated roots or all coefficients divisible by p; InvalidInput prec for oversized lift modulus. Distinct roots may coincide at output precision."
 citations:
   - source: "Gouvea, p-adic Numbers: An Introduction"
+    work: gouvea
     locator: "missing"
     read: none
 validation:
