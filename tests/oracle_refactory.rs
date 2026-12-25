@@ -2,9 +2,16 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
+
+use std::io::{self, Write};
+use tool_present::tool_present;
 
 #[test]
 fn oracle_routes_and_seeded_sampling_keep_their_results() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = match std::process::Command::new("python3")
         .args(["-I", "-c", CHECK])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -12,7 +19,7 @@ fn oracle_routes_and_seeded_sampling_keep_their_results() {
     {
         Ok(output) => output,
         Err(error) => {
-            eprintln!("SKIP: python3 cannot start: {error}");
+            let _ = writeln!(io::stderr(), "SKIP: python3 cannot start: {error}");
             return;
         }
     };

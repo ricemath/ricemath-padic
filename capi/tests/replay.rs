@@ -5,6 +5,7 @@ mod replay {
     use ricemath_padic::{Error, Padic, arith, convert, expansion, gamma, hensel, logexp, roots};
     use ricemath_padic_capi::*;
     use std::collections::BTreeMap;
+    use std::io::{self, Write};
 
     #[derive(Clone, Debug)]
     struct Row<'a> {
@@ -250,7 +251,8 @@ mod replay {
             }
             assert_eq!(result.error, row.error != "-", "{row:?}");
         }
-        eprintln!(
+        let _ = writeln!(
+            io::stderr(),
             "{} replayed rows, {errors} error rows; counts: {counts:?}",
             rows.len()
         );
