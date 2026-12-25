@@ -2,6 +2,9 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
+
+use tool_present::tool_present;
 
 #[test]
 fn oracle_routes_and_seeded_sampling_keep_their_results() {
