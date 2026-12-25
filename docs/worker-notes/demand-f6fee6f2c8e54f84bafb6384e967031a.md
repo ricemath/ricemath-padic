@@ -1,0 +1,1 @@
+- Minute 1: plan: add Ada versions of binomial_padic, exp, factorial_padic, factorial_unit, morita_gamma, roots_in_zp following existing ada/ folder pattern; tests first against reference TSVs; coverage test; docs. Scope is s, so keep small.
