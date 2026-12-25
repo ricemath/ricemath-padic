@@ -17,7 +17,22 @@ The assembly looks for that file in this order:
 3. The system search path.
 
 When none works, the error message names `RICEMATH_PADIC_LIB` and the file name it expected.
-Add the package to your project. It holds the assembly and the native library, so no C library needs to be installed:
+### Build from the source
+
+The package is not on NuGet yet. Use these steps today, from a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-padic-capi
+dotnet build csharp/src/RiceMath.Padic.csproj
+dotnet add <your project>.csproj reference csharp/src/RiceMath.Padic.csproj
+export RICEMATH_PADIC_LIB=$PWD/target/release/libricemath_padic_capi.so
+```
+
+On macOS, the file is `libricemath_padic_capi.dylib`. On Windows, it is `ricemath_padic_capi.dll`.
+
+### From NuGet (later)
+
+When the package is on NuGet, this command installs it:
 
 ```text
 dotnet add package RiceMath.Padic
