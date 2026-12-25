@@ -8,13 +8,15 @@ An error is a value, not an exception. Each call returns a record with a `Kind` 
 
 ## Install
 
-With Alire, in your crate folder:
+The crate is not in the Alire index yet, so `alr with ricemath_padic` does not work without a local copy.
+With Alire, use a copy of this repository. In your crate folder:
 
 ```sh
-alr with ricemath_padic
+git clone https://github.com/ricemath/ricemath-padic /path/to/ricemath-padic
+alr with ricemath_padic --use=/path/to/ricemath-padic/ada
 ```
 
-From a clone of the repository:
+Or, with the project file in `ada/` and `gprbuild`, from a clone of the repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-padic
