@@ -14,7 +14,7 @@ Valid range: `p`: a prime. `val`: the power of `p`, from -2^30 to 2^30. `unit`: 
 
 Errors: it fails when `p` is not prime, `val` is out of range, `prec` does not fit `unit`, or `unit` is not below `p^prec` or is divisible by `p`.
 
-Definition: A value is stored as the four numbers prime, valuation, unit and precision. The constructor checks that p is a prime within the supported size, that the digit count is at least 1 and p^prec fits, and that the unit is below p^prec; then it stores them. A unit that p divides is moved into the valuation, so the stored unit is not divisible by p.
+Definition: A value is stored as the four numbers prime, valuation, unit and precision. The constructor checks that p is a prime and |val| <= MAX_VALUATION. A unit 0 is a zero and needs prec 0. Otherwise it needs 1 <= prec with p^prec <= 2^62, and a unit below p^prec that p does not divide; the factor p^val is the valuation. It stores the four numbers without change. Each stored value is therefore in normal form and the representation of a value is unique.
 
 ## Padic::zero
 
@@ -28,7 +28,7 @@ Valid range: `p`: a prime. `absolute_precision`: a whole number from -2^30 to 2^
 
 Errors: it fails when `p` is not prime, or the precision is out of range.
 
-Definition: A zero with absolute precision a is the class of the multiples of p^a. It is stored with unit 0 and no digits; absolute_precision returns a.
+Definition: A zero with absolute precision a is the class of the multiples of p^a. It is stored with valuation a, unit 0 and digit count 0; the absolute precision is then a + 0 = a.
 
 ## Padic::absolute_precision
 

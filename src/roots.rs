@@ -73,6 +73,14 @@ use crate::modular::{check_prime, inv_mod, mul_mod, pow_mod, prime_power};
 /// [`is_square`] tests existence without constructing a root;
 /// [`crate::hensel_lift`] lifts a simple root of an integer polynomial.
 /// - Reading: [Square root](https://en.wikipedia.org/wiki/Square_root) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/roots.md#sqrt`.
+/// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
+/// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn sqrt(x: &Padic) -> Result<Padic, Error> {
     let p = x.prime();
     if x.is_zero() {
@@ -167,6 +175,14 @@ fn tonelli(u: u64, p: u64) -> u64 {
 /// [`sqrt`] constructs the chosen root when it exists;
 /// [`crate::Padic::valuation`] reads the exponent whose parity is tested.
 /// - Reading: [Square number](https://en.wikipedia.org/wiki/Square_number) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/roots.md#is_square`.
+/// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
+/// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn is_square(x: &Padic) -> Result<bool, Error> {
     if x.is_zero() {
         return Ok(true);
@@ -212,6 +228,14 @@ pub fn is_square(x: &Padic) -> Result<bool, Error> {
 /// [`crate::from_integer`] embeds an integer without choosing a root of unity;
 /// [`crate::pow`] raises the representative to an integer power.
 /// - Reading: [Teichmüller character](https://en.wikipedia.org/wiki/Teichm%C3%BCller_character) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/roots.md#teichmuller`.
+/// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
+/// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn teichmuller(p: u64, a: u64, prec: u32) -> Result<Padic, Error> {
     check_prime("p", p)?;
     if a >= p {
@@ -266,6 +290,14 @@ fn is_non_residue(t: u64, p: u64) -> bool {
 /// assert_eq!(ricemath_padic::roots::hilbert_symbol(&a, &b), Ok(-1));
 /// ```
 /// - Reading: [Hilbert symbol](https://en.wikipedia.org/wiki/Hilbert_symbol) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/roots.md#hilbert_symbol`.
+/// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
+/// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn hilbert_symbol(a: &Padic, b: &Padic) -> Result<i8, Error> {
     let p = a.prime();
     if b.prime() != p {
@@ -318,6 +350,14 @@ pub fn hilbert_symbol(a: &Padic, b: &Padic) -> Result<i8, Error> {
 /// assert_eq!(ricemath_padic::roots::square_class(&x), Ok(21));
 /// ```
 /// - Reading: [Quadratic form](https://en.wikipedia.org/wiki/Quadratic_form) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/roots.md#square_class`.
+/// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
+/// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn square_class(x: &Padic) -> Result<i128, Error> {
     if x.is_zero() {
         return Err(no_value("a zero has no square class"));
@@ -380,6 +420,14 @@ fn check_form(diag: &[Padic]) -> Result<&Padic, Error> {
 /// # See also
 /// [`hasse_invariant`], [`square_class`].
 /// - Reading: [Discriminant](https://en.wikipedia.org/wiki/Discriminant) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/roots.md#form_discriminant`.
+/// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
+/// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn form_discriminant(diag: &[Padic]) -> Result<i128, Error> {
     let mut determinant = *check_form(diag)?;
     for a in diag.iter().skip(1) {
@@ -403,6 +451,14 @@ pub fn form_discriminant(diag: &[Padic]) -> Result<i128, Error> {
 /// # See also
 /// [`form_discriminant`], [`hilbert_symbol`].
 /// - Reading: [Hasse invariant of a quadratic form](https://en.wikipedia.org/wiki/Hasse_invariant_of_a_quadratic_form) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/roots.md#hasse_invariant`.
+/// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
+/// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn hasse_invariant(diag: &[Padic]) -> Result<i8, Error> {
     check_form(diag)?;
     let mut invariant = 1;
@@ -430,6 +486,14 @@ pub fn hasse_invariant(diag: &[Padic]) -> Result<i8, Error> {
 /// # See also
 /// [`form_discriminant`], [`hasse_invariant`].
 /// - Reading: [Isotropic quadratic form](https://en.wikipedia.org/wiki/Isotropic_quadratic_form) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/roots.md#is_isotropic`.
+/// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
+/// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn is_isotropic(diag: &[Padic]) -> Result<bool, Error> {
     let first = check_form(diag)?;
     if diag.len() == 1 || diag.len() >= 5 {

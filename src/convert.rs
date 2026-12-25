@@ -49,6 +49,13 @@ fn split(p: u64, n: i128, m: u64) -> (u32, u64) {
 /// - [`from_digits`](crate::from_digits): a value from its base-`p` digits.
 /// - [`digits`](crate::digits): the digits of the unit of the result.
 /// - Reading: [P-adic number](https://en.wikipedia.org/wiki/P-adic_number) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/convert.md#from_integer`.
+/// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn from_integer(p: u64, n: i128, prec: u32) -> Result<Padic, Error> {
     from_rational(p, n, 1, prec)
 }
@@ -83,6 +90,13 @@ pub fn from_integer(p: u64, n: i128, prec: u32) -> Result<Padic, Error> {
 /// - [`to_rational`](crate::to_rational): the inverse, for small fractions.
 /// - [`div`](crate::div): the quotient of two p-adic values.
 /// - Reading: [Rational number](https://en.wikipedia.org/wiki/Rational_number) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/convert.md#from_rational`.
+/// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn from_rational(p: u64, num: i128, den: i128, prec: u32) -> Result<Padic, Error> {
     check_prime("p", p)?;
     if den == 0 {

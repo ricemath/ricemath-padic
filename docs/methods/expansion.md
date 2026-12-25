@@ -14,7 +14,7 @@ Valid range: `x`: a p-adic number. `out`: a list with room for at least `x.preci
 
 Errors: it fails when `out` is too short.
 
-Definition: The base-p digits of the unit, least significant first, are the d_i of the equation. The code writes them into the output slice and returns how many it wrote; it fails when the slice is too short.
+Definition: The base-p digits of the unit, least significant first, are the d_i of the equation: the code takes unit mod p, then divides by p, and repeats precision times. It writes the digits into the output slice and returns the count; it fails when the slice is shorter than the precision.
 
 ## from_digits
 
@@ -28,7 +28,7 @@ Valid range: `p`: a prime. `val`: the power of `p` of the first digit, from -2^3
 
 Errors: it fails when `p` is not prime, `val` is out of range, `digits` is empty, a digit is `p` or more, or there are too many digits. It also fails when the final power is out of range.
 
-Definition: The value is defined by the equation. The code sums d_i p^i with the digit count as precision, checks each digit is below p, and stores the result in normal form (the factors of p of the sum move into the valuation).
+Definition: The value is defined by the equation, with the digit count as the precision. The code checks that each digit is below p and stores the result in normal form.
 
 ## to_rational
 

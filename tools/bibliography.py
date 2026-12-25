@@ -73,7 +73,7 @@ class Tree:
                 return star, self.funcs[star]
         return None, None
 
-    def method_text(self, entry_key, entry):
+    def method_text(self, entry):
         """The text of the method section of an entry, or None."""
         m = entry.get("method", "")
         if "#" not in m:
@@ -100,7 +100,7 @@ class Tree:
                 return False
             return of in self.funcs and self.complete(of, self.funcs[of], seen + (key,))
         if kind in SIMPLE_KINDS:
-            text = self.method_text(key, entry)
+            text = self.method_text(entry)
             return bool(text) and bool(re.search(r"^(Definition|Derivation):", text, re.M))
         for r in entry.get("refs", []):
             if r.get("read") in ("direct", "via") and r.get("locator", "missing") != "missing":
@@ -121,7 +121,7 @@ def check_register(t):
         if e.get("kind") not in ALL_KINDS:
             errs.append(f'{key}: kind must be one of {", ".join(ALL_KINDS)}')
         if e.get("kind") != "same-as":
-            if t.method_text(key, e) is None:
+            if t.method_text(e) is None:
                 errs.append(f"{key}: method heading missing; write a section for {e.get('method', 'docs/methods/<module>.md#<heading>')}")
         elif e.get("of") not in t.funcs:
             errs.append(f"{key}: same-as needs `of` = an entry of the plain function")
@@ -231,7 +231,7 @@ def render_rustdoc(t):
     """path -> new text, with the References part of each public function."""
     out = {}
     by_file = {}
-    for key, (mod, path, i, ind) in t.pub.items():
+    for key, (_mod, path, i, ind) in t.pub.items():
         by_file.setdefault(path, []).append((i, key, ind))
     for path, items in by_file.items():
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -312,7 +312,7 @@ def render_readme(t, text):
     line = (f"{BEGIN}\n**Sources:** {n} public functions; {done} have a complete source or derivation, "
             f"{n - done} are open gaps. See [docs/pages/bibliography.md](docs/pages/bibliography.md).\n{END}")
     if BEGIN in text and END in text:
-        return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _m: line, text, flags=re.S)
+        return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, text, flags=re.S)
     lines = text.split("\n")
     for i, l in enumerate(lines):
         if l.startswith("**Ada install:**"):
@@ -325,7 +325,6 @@ def render_functions_page(t, text):
     lines = text.split("\n")
     out = []
     seen = {}
-    i = 0
     heads = []
     for idx, l in enumerate(lines):
         if l.startswith("### "):

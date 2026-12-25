@@ -70,4 +70,4 @@ Valid range: `p`: a prime. `num` and `den`: whole numbers, the top and bottom of
 
 Errors: it fails when `p` is not prime, `den` is 0, or the answer does not fit in 128 bits.
 
-Definition: The p-adic absolute value is defined as p^(-v_p(x)). For v >= 0 the result is 1/p^v, for v < 0 it is p^(-v)/1. The code makes the valuation with rational_valuation and returns the pair; an overflow of u128 is Error::NoValue.
+Definition: The p-adic absolute value is defined as p^(-v_p(x)). For v >= 0 the result is 1/p^v, for v < 0 it is p^(-v)/1. The code makes the valuation with rational_valuation and returns the pair; the value 0 gives (0, 1), and an overflow of u128 is Error::NoValue.

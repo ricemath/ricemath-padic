@@ -14,7 +14,7 @@ Valid range: `x`: a p-adic number.
 
 Errors: it fails when It never fails.
 
-Derivation: The unit is known modulo p^prec, so -u is the residue p^prec - u in [1, p^prec - 1] when u != 0. It has the same valuation and precision because p does not divide it when p does not divide u. Zero has the unit 0 and is unchanged.
+Derivation: The unit is known modulo p^prec, so -u is the residue p^prec - u in [1, p^prec - 1] when u != 0. Since p does not divide u, p does not divide p^prec - u (prec >= 1), so the result is in normal form with the same valuation and precision. A zero is returned unchanged.
 
 ## add
 
@@ -28,7 +28,7 @@ Valid range: `a` and `b`: p-adic numbers with the same prime.
 
 Errors: it fails when The primes differ, or the result power is out of range (beyond 2^30).
 
-Derivation: Let A and B be the absolute precisions. The operands are known modulo p^A and p^B, so the sum is known modulo p^min(A,B). The code writes both integers on the scale p^min(a,b), adds them, cuts the sum modulo p^min(A,B), and moves the factors of p of the sum into the valuation. The error terms add to a multiple of p^min(A,B), so no digit beyond this bound is claimed.
+Derivation: Let A and B be the absolute precisions, A_min = min(A,B), and w the smaller valuation. The operands are known modulo p^A and p^B, so the sum is known modulo p^A_min. If w >= A_min the sum is the zero O(p^A_min). Otherwise the code sets r = A_min - w, multiplies the unit of each operand by p^(v - w) modulo p^r (an operand with v >= A_min is below the known precision and is dropped), adds them modulo p^r, and stores the result with valuation w and precision r in normal form; the factors of p of the sum move into the valuation. Because every operand is read modulo p^r on the scale p^w, no digit beyond p^A_min is claimed.
 
 ## sub
 
@@ -56,7 +56,7 @@ Valid range: `a` and `b`: p-adic numbers with the same prime.
 
 Errors: it fails when The primes differ, or the result power is out of range.
 
-Derivation: Let u = u0 + p^r s and w = w0 + p^t q with r <= t. Then u w = u0 w0 + p^r (s w0 + ...) so u w = u0 w0 modulo p^r because every other term has a factor p^r. So the product unit is known to r = min of the two relative precisions. The code multiplies the units in u128, reduces modulo p^r, and adds the valuations.
+Derivation: Let a = p^v1 (u1 + O(p^r1)) and b = p^v2 (u2 + O(p^r2)), r = min(r1,r2). Write u1 = u1' + p^r s and u2 = u2' + p^r t where u1', u2' are the stored units. Then u1 u2 - u1' u2' = p^r (s u2' + t u1' + p^r s t), a multiple of p^r. So the product unit is known modulo p^r and the valuation is v1 + v2. A zero operand gives the zero with valuation v1 + v2. The code multiplies the units modulo p^r with a u128 product.
 
 ## div
 

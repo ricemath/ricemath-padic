@@ -104,6 +104,9 @@ These functions tell you how divisible a number is by your prime.
 
 **Method:** Divide `n` by `p` again and again and count the divisions.
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/valuation.md#valuation`.
+
+
 ### rational_valuation
 
 **In plain words:** Tells you how many times your prime divides a fraction. A negative answer means the prime divides the bottom part more often.
@@ -119,6 +122,9 @@ These functions tell you how divisible a number is by your prime.
 **It fails when:** `p` is not prime, `den` is 0, or `num` is 0.
 
 **Method:** Count the factors of `p` in `num` and subtract the count for `den`.
+
+**Sources:** none needed, it is a definition. Method: `docs/methods/valuation.md#rational_valuation`.
+
 
 ### factorial_valuation
 
@@ -136,6 +142,9 @@ These functions tell you how divisible a number is by your prime.
 
 **Method:** Add `n/p`, `n/p^2`, `n/p^3` and so on, each rounded down (Legendre's formula).
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/valuation.md#factorial_valuation`.
+
+
 ### binomial_valuation
 
 **In plain words:** Tells you how many times your prime divides "n choose k", the number of ways to pick `k` items from `n`.
@@ -152,6 +161,9 @@ These functions tell you how divisible a number is by your prime.
 
 **Method:** Take the count for `n!` and subtract the counts for `k!` and `(n-k)!`.
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/valuation.md#binomial_valuation`.
+
+
 ### padic_abs
 
 **In plain words:** Tells you how "big" a fraction is when you look at it through your prime. A number with many factors of `p` counts as small.
@@ -167,6 +179,9 @@ These functions tell you how divisible a number is by your prime.
 **It fails when:** `p` is not prime, `den` is 0, or the answer does not fit in 128 bits.
 
 **Method:** Find the valuation `v` and return `p` to the power `-v` as a fraction.
+
+**Sources:** none needed, it is a definition. Method: `docs/methods/valuation.md#padic_abs`.
+
 
 ## Making p-adic numbers
 
@@ -188,6 +203,9 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 
 **Method:** Reduce `n` modulo `p^prec` and store the digits.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/convert.md#from_integer`. Open gap: no source text was read.
+
+
 ### from_rational
 
 **In plain words:** Turns a fraction into a p-adic number. Use it when your data is a fraction such as 3/7.
@@ -203,6 +221,9 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 **It fails when:** `p` is not prime, `den` is 0, `prec` is 0, or `p^prec` is more than 2^62.
 
 **Method:** Divide `num` by `den` using exact modular arithmetic.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/convert.md#from_rational`. Open gap: no source text was read.
+
 
 ### teichmuller
 
@@ -220,6 +241,9 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 
 **Method:** Raise `a` to the power `p` again and again until the digits stop changing.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#teichmuller`. Open gap: no source text was read.
+
+
 ### from_digits
 
 **In plain words:** Builds a p-adic number from its digits, lowest digit first.
@@ -235,6 +259,9 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 **It fails when:** `p` is not prime, `val` is out of range, `digits` is empty, a digit is `p` or more, or there are too many digits. It also fails when the final power is out of range.
 
 **Method:** Sum `digit[i] x p^i`, multiply by `p^val` and store the result in normal form.
+
+**Sources:** none needed, it is a definition. Method: `docs/methods/expansion.md#from_digits`.
+
 
 ## Doing arithmetic
 
@@ -256,6 +283,9 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Add the aligned digits and cut to the smaller precision.
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/arith.md#add`.
+
+
 ### sub
 
 **In plain words:** Subtracts one p-adic number from another. A zero answer means only that the two agree to their precision.
@@ -271,6 +301,9 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 **It fails when:** The primes differ, or the result power is out of range.
 
 **Method:** Add `a` and the negation of `b`.
+
+**Sources:** none needed, it is a definition. Method: `docs/methods/arith.md#sub`.
+
 
 ### neg
 
@@ -288,6 +321,9 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Subtract the unit from `p^precision` and keep the valuation.
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/arith.md#neg`.
+
+
 ### mul
 
 **In plain words:** Multiplies two p-adic numbers.
@@ -303,6 +339,9 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 **It fails when:** The primes differ, or the result power is out of range.
 
 **Method:** Multiply the units, add the valuations and cut to the smaller precision.
+
+**Sources:** none needed, it is a definition. Method: `docs/methods/arith.md#mul`.
+
 
 ### div
 
@@ -320,6 +359,9 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Multiply `a` by the inverse of the unit of `b`.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/arith.md#div`. Open gap: no source text was read.
+
+
 ### inverse
 
 **In plain words:** Gives `1 / x`. Use it when you need to divide by `x` later.
@@ -336,6 +378,9 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Invert the unit modulo `p^precision` and negate the valuation.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/arith.md#inverse`. Open gap: no source text was read.
+
+
 ### pow
 
 **In plain words:** Raises a p-adic number to a whole power. A negative power divides.
@@ -351,6 +396,9 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 **It fails when:** `x` is a zero and `e` is 0 or less, or the result power is out of range.
 
 **Method:** Repeated squaring modulo `p^precision`.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/arith.md#pow`. Open gap: no source text was read.
+
 
 ## Digits and fractions
 
@@ -372,6 +420,9 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 
 **Method:** Read the unit in base `p`.
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/expansion.md#digits`.
+
+
 ### to_rational
 
 **In plain words:** Finds the small fraction that a p-adic number stands for. Use it to get a readable answer back.
@@ -387,6 +438,9 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 **It fails when:** No small enough fraction fits the digits, or the numbers do not fit 128 bits.
 
 **Method:** Rational reconstruction: find the fraction whose parts are at most the square root of half the modulus.
+
+**Sources:** Wang, P. S. 1981 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/expansion.md#to_rational`. Open gap: no source text was read.
+
 
 ### mahler_coefficients
 
@@ -404,6 +458,9 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 
 **Method:** Take repeated forward differences.
 
+**Sources:** Wang, P. S. 1981 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/expansion.md#mahler_coefficients`. Open gap: no source text was read.
+
+
 ### mahler_values
 
 **In plain words:** Does the reverse of `mahler_coefficients`: it turns the coefficients back into the sample values.
@@ -419,6 +476,9 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 **It fails when:** `coeffs` is empty, longer than 64, or mixes primes; `out` is too short; or a step overflows.
 
 **Method:** Sum with binomial weights, in place.
+
+**Sources:** none needed, it is a definition. Method: `docs/methods/expansion.md#mahler_values`.
+
 
 ## Special functions
 
@@ -440,6 +500,9 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 
 **Method:** Multiply the integers below `n` that `p` does not divide, with a sign, and extend by continuity.
 
+**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#morita_gamma`. Open gap: no source text was read.
+
+
 ### factorial_unit
 
 **In plain words:** Gives `n!` with all factors of `p` removed. Use it when only the part that `p` does not divide matters.
@@ -455,6 +518,9 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 **It fails when:** `p` is not prime or is above 2^20, or `prec` is out of range.
 
 **Method:** Multiply complete blocks of residues modulo `p^prec` and recurse on `n/p`.
+
+**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#factorial_unit`. Open gap: no source text was read.
+
 
 ### factorial_padic
 
@@ -472,6 +538,9 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 
 **Method:** Use Legendre's formula for the power and `factorial_unit` for the digits.
 
+**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#factorial_padic`. Open gap: no source text was read.
+
+
 ### binomial_padic
 
 **In plain words:** Gives "n choose k" as a p-adic number.
@@ -487,6 +556,9 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 **It fails when:** `p` or `prec` is out of range, `k` is above `n`, or the power of `p` is above 2^30.
 
 **Method:** Divide the factorial units and use the binomial valuation.
+
+**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#binomial_padic`. Open gap: no source text was read.
+
 
 ## Polynomial roots
 
@@ -508,6 +580,9 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Test every residue.
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/hensel.md#roots_mod_p`.
+
+
 ### hensel_lift
 
 **In plain words:** Improves one known root modulo `p` to many digits. Use it when the root is simple (the polynomial is not flat there).
@@ -523,6 +598,9 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 **It fails when:** `p` is not prime, `coeffs` has a bad length, `a0` is `p` or more, `prec` is out of range, or `a0` is not a simple root.
 
 **Method:** Newton's method modulo `p^prec`.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#hensel_lift`. Open gap: no source text was read.
+
 
 ### hensel_lift_general
 
@@ -540,6 +618,9 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Newton's method after dividing out the power of `p` of the derivative.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#hensel_lift_general`. Open gap: no source text was read.
+
+
 ### simple_roots
 
 **In plain words:** Finds every simple root in the p-adic whole numbers, with many digits.
@@ -555,6 +636,9 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 **It fails when:** An input is out of range, or every coefficient is divisible by `p`.
 
 **Method:** Find roots modulo `p` and lift each with Newton's method.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#simple_roots`. Open gap: no source text was read.
+
 
 ### newton_polygon
 
@@ -572,6 +656,9 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Take the lower convex hull of the points (index, valuation of the coefficient).
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#newton_polygon`. Open gap: no source text was read.
+
+
 ### root_valuations
 
 **In plain words:** Tells you the sizes of the roots of a polynomial without finding them.
@@ -588,6 +675,9 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Read the slopes of the Newton polygon.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#root_valuations`. Open gap: no source text was read.
+
+
 ### roots_in_zp
 
 **In plain words:** Finds every root in the p-adic whole numbers, even double roots.
@@ -603,6 +693,9 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 **It fails when:** An input is out of range, every coefficient is divisible by `p`, a repeated root cannot be resolved, or the work modulus is above 2^62.
 
 **Method:** Search digit by digit and lift each branch.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#roots_in_zp`. Open gap: no source text was read.
+
 
 ## Square roots and quadratic forms
 
@@ -624,6 +717,9 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **Method:** Newton's method on the unit, then halve the valuation.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#sqrt`. Open gap: no source text was read.
+
+
 ### is_square
 
 **In plain words:** Tells you whether a p-adic number has a square root. Use it when you do not need the root itself.
@@ -639,6 +735,9 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 **It fails when:** Prime 2 with an even valuation and fewer than 3 good digits.
 
 **Method:** Check that the valuation is even and the unit is a square.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#is_square`. Open gap: no source text was read.
+
 
 ### hilbert_symbol
 
@@ -656,6 +755,9 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **Method:** Use the standard formula with Legendre symbols.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#hilbert_symbol`. Open gap: no source text was read.
+
+
 ### square_class
 
 **In plain words:** Sorts a number into its "square class": two numbers share a class when one is the other times a square.
@@ -671,6 +773,9 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 **It fails when:** `x` is a zero, or prime 2 has too few digits.
 
 **Method:** Look at the valuation and the unit modulo 8 (prime 2) or the residue (odd prime).
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#square_class`. Open gap: no source text was read.
+
 
 ### form_discriminant
 
@@ -688,6 +793,9 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **Method:** Multiply the entries and take the square class.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#form_discriminant`. Open gap: no source text was read.
+
+
 ### hasse_invariant
 
 **In plain words:** Gives a sign that, with the discriminant, tells quadratic forms apart.
@@ -704,6 +812,9 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **Method:** Multiply the Hilbert symbols of all pairs of entries.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#hasse_invariant`. Open gap: no source text was read.
+
+
 ### is_isotropic
 
 **In plain words:** Tells you whether a quadratic form can be zero for some input that is not all zeros.
@@ -719,6 +830,9 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 **It fails when:** `diag` is empty, too long or mixes primes, an entry is zero or has too few digits, or the determinant is out of range.
 
 **Method:** Use the size of the form, the discriminant and the Hasse invariant.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#is_isotropic`. Open gap: no source text was read.
+
 
 ## Logarithm, exponential and roots of order n
 
@@ -740,6 +854,9 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Use the series on the unit part. The factors `p` and `-1` give 0.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#log`. Open gap: no source text was read.
+
+
 ### exp
 
 **In plain words:** Gives the p-adic exponential of a number that is small enough to converge.
@@ -755,6 +872,9 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 **It fails when:** `x` is outside the range where the series converges.
 
 **Method:** Sum the series `x^k / k!`.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#exp`. Open gap: no source text was read.
+
 
 ### principal_unit
 
@@ -772,6 +892,9 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Divide by the Teichmuller factor of the unit.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#principal_unit`. Open gap: no source text was read.
+
+
 ### unit_power
 
 **In plain words:** Raises a number that is close to 1 to a p-adic power, not just a whole power.
@@ -787,6 +910,9 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 **It fails when:** `x` is not close to 1, `a` has a negative valuation, or the primes differ.
 
 **Method:** Raise `x` to a whole power that agrees with `a` to the needed digits.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#unit_power`. Open gap: no source text was read.
+
 
 ### principal_root
 
@@ -804,6 +930,9 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Raise `x` to the inverse of `n` modulo `p^precision`.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#principal_root`. Open gap: no source text was read.
+
+
 ### nth_root_count
 
 **In plain words:** Counts how many n-th roots of 1 exist in the p-adic numbers.
@@ -819,6 +948,9 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 **It fails when:** `p` is not prime or is above 2^20, or `n` is 0 or divisible by `p`.
 
 **Method:** Compute the greatest common divisor.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#nth_root_count`. Open gap: no source text was read.
+
 
 ### is_nth_power
 
@@ -836,6 +968,9 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Check that `n` divides the valuation and that the residue is an n-th power.
 
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#is_nth_power`. Open gap: no source text was read.
+
+
 ### nth_root
 
 **In plain words:** Finds an n-th root of a number, when one exists.
@@ -851,6 +986,9 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 **It fails when:** `x` is a zero or not an n-th power, the prime is above 2^20, or `n` is 0 or divisible by the prime.
 
 **Method:** Take the root of the residue, then lift it with Newton's method.
+
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#nth_root`. Open gap: no source text was read.
+
 
 ## Methods of the `Padic` type
 
@@ -872,6 +1010,9 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Check the inputs and store them.
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic::new`.
+
+
 ### zero
 
 **In plain words:** Builds a zero that is known only up to a power of `p`, written `O(p^a)`.
@@ -887,6 +1028,9 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 **It fails when:** `p` is not prime, or the precision is out of range.
 
 **Method:** Store the zero with no digits.
+
+**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic::zero`.
+
 
 ### prime
 
@@ -904,6 +1048,9 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Return the stored prime.
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic accessors`.
+
+
 ### valuation
 
 **In plain words:** Reads the power of `p` that stands in front of the digits. For a zero it gives the power of the error term.
@@ -919,6 +1066,9 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 **It fails when:** It never fails.
 
 **Method:** Return the stored valuation.
+
+**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic accessors`.
+
 
 ### unit
 
@@ -936,6 +1086,9 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Return the stored unit.
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic accessors`.
+
+
 ### precision
 
 **In plain words:** Tells you how many digits are known. It is 0 for a zero.
@@ -951,6 +1104,9 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 **It fails when:** It never fails.
 
 **Method:** Return the stored digit count.
+
+**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic accessors`.
+
 
 ### absolute_precision
 
@@ -968,6 +1124,9 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Add the valuation and the digit count.
 
+**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic::absolute_precision`.
+
+
 ### is_zero
 
 **In plain words:** Tells you whether the number is a zero (only known to be small).
@@ -983,6 +1142,9 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 **It fails when:** It never fails.
 
 **Method:** Check whether the unit is 0.
+
+**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic accessors`.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

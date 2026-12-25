@@ -65,6 +65,14 @@ use crate::modular::{mul_mod, prime_power};
 /// - [`factorial_valuation`](crate::factorial_valuation): the power of `p` in `n!`.
 /// - [`teichmuller`](crate::teichmuller): another function of a p-adic argument.
 /// - Reading: [P-adic gamma function](https://en.wikipedia.org/wiki/P-adic_gamma_function) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/gamma.md#morita_gamma`.
+/// - Morita, Y., A p-adic analogue of the Gamma function (1975). Role: see-also. Locator: missing. Read: none.
+/// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn morita_gamma(x: &Padic) -> Result<Padic, Error> {
     let p = x.prime();
     if p > 1 << 20 {
@@ -123,6 +131,14 @@ pub fn morita_gamma(x: &Padic) -> Result<Padic, Error> {
 /// # See also
 /// [`factorial_padic`] includes the removed power of p.
 /// - Reading: [Factorial](https://en.wikipedia.org/wiki/Factorial) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/gamma.md#factorial_unit`.
+/// - Morita, Y., A p-adic analogue of the Gamma function (1975). Role: see-also. Locator: missing. Read: none.
+/// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
     crate::modular::check_prime("p", p)?;
     if p > 1 << 20 {
@@ -176,6 +192,14 @@ pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
 /// # See also
 /// [`binomial_padic`] computes factorial quotients even with large factorial valuations.
 /// - Reading: [Factorial](https://en.wikipedia.org/wiki/Factorial) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/gamma.md#factorial_padic`.
+/// - Morita, Y., A p-adic analogue of the Gamma function (1975). Role: see-also. Locator: missing. Read: none.
+/// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn factorial_padic(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
     let unit = factorial_unit(p, n, prec)?.unit();
     let val = crate::valuation::factorial_valuation(p, n)?;
@@ -206,6 +230,14 @@ pub fn factorial_padic(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
 /// # See also
 /// [`factorial_unit`] and [`factorial_padic`] compute the constituent factorials.
 /// - Reading: [Binomial coefficient](https://en.wikipedia.org/wiki/Binomial_coefficient) on English Wikipedia.
+///
+/// # References
+///
+/// Method: `docs/methods/gamma.md#binomial_padic`.
+/// - Morita, Y., A p-adic analogue of the Gamma function (1975). Role: see-also. Locator: missing. Read: none.
+/// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
+/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn binomial_padic(p: u64, n: u64, k: u64, prec: u32) -> Result<Padic, Error> {
     let numerator = factorial_unit(p, n, prec)?.unit();
     let m = p.pow(prec);
