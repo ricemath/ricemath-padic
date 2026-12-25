@@ -11,10 +11,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+__all__ = ["Check"]
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location(
     "bibliography", HERE.parent.parent / "tools" / "bibliography.py"
 )
+assert spec is not None
+assert spec.loader is not None
 bib = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bib)
 
@@ -120,58 +123,36 @@ class Check(unittest.TestCase):
         (d / "docs/bibliography/first-gaps.txt").write_text("")
         self.fails(d, "beta: not in docs/bibliography/first-gaps.txt")
 
-    def test_complete_function_in_gap_list_fails(self) -> None:
-        """Complete function in gap list fails."""
-        d = self.tree()
-        (d / "docs/missing-citations.txt").write_text("beta\tx\nalpha\tx\n")
-        (d / "docs/bibliography/first-gaps.txt").write_text("beta\nalpha\n")
-        self.fails(d, "alpha: complete but in docs/missing-citations.txt")
-
-    def test_name_not_in_src_fails(self) -> None:
-        """Name not in src fails."""
-        d = self.tree()
-        (d / "docs/missing-citations.txt").write_text("beta\tx\nghost\tx\n")
-        (d / "docs/bibliography/first-gaps.txt").write_text("beta\nghost\n")
-        self.fails(d, "ghost: no such public function in src/")
-
-    def test_ref_to_unknown_work_fails(self) -> None:
-        """Ref to unknown work fails."""
-        d = self.tree()
-        t = (
-            (d / "docs/bibliography/functions.toml")
-            .read_text()
-            .replace('work = "book1973"', 'work = "nobody"')
-        )
-        (d / "docs/bibliography/functions.toml").write_text(t)
-        self.fails(d, "ref names no work: nobody")
-
-    def test_via_without_work_fails(self) -> None:
-        """Via without work fails."""
-        d = self.tree()
-        t = (
-            (d / "docs/bibliography/functions.toml")
-            .read_text()
-            .replace('locator = "missing", read = "none"', 'locator = "p. 1", read = "via"')
-        )
-        (d / "docs/bibliography/functions.toml").write_text(t)
-        self.fails(d, "via must be the key of the work that was read")
+    def test_bad_register_fails(self) -> None:
+        """Each bad register edit fails the check with its message."""
+        fn = "docs/bibliography/functions.toml"
+        cases = [
+            ("docs/missing-citations.txt", None, "beta\tx\nalpha\tx\n",
+             "alpha: complete but in docs/missing-citations.txt"),
+            ("docs/missing-citations.txt", None, "beta\tx\nghost\tx\n",
+             "ghost: no such public function in src/"),
+            (fn, 'work = "book1973"', 'work = "nobody"', "ref names no work: nobody"),
+            (fn, 'locator = "missing", read = "none"', 'locator = "p. 1", read = "via"',
+             "via must be the key of the work that was read"),
+            (fn, 'read = "none"', 'read = "direct"', "a direct or via ref needs a locator"),
+        ]
+        for rel, old, repl, msg in cases:
+            with self.subTest(msg=msg):
+                d = self.tree()
+                f = d / rel
+                if old is None:
+                    f.write_text(repl)
+                    names = [ln.split("\t")[0] for ln in repl.splitlines()]
+                    (d / "docs/bibliography/first-gaps.txt").write_text("\n".join(names) + "\n")
+                else:
+                    f.write_text(f.read_text().replace(old, repl))
+                self.fails(d, msg)
 
     def test_missing_heading_fails(self) -> None:
         """Missing heading fails."""
         d = self.tree()
         (d / "docs/methods/m.md").write_text("# m\n\n## alpha\n\nDefinition: x.\n")
         self.fails(d, "beta: method heading missing")
-
-    def test_direct_ref_without_locator_fails(self) -> None:
-        """Direct ref without locator fails."""
-        d = self.tree()
-        t = (
-            (d / "docs/bibliography/functions.toml")
-            .read_text()
-            .replace('read = "none"', 'read = "direct"')
-        )
-        (d / "docs/bibliography/functions.toml").write_text(t)
-        self.fails(d, "a direct or via ref needs a locator")
 
     def test_direct_ref_with_locator_is_complete(self) -> None:
         """Direct ref with locator is complete."""

@@ -105,7 +105,7 @@ class Tree:
             of = entry.get("of")
             if of in seen:
                 return False
-            return of in self.funcs and self.complete(of, self.funcs[of], (*seen, key))
+            return isinstance(of, str) and of in self.funcs and self.complete(of, self.funcs[of], (*seen, key))
         if kind in SIMPLE_KINDS:
             text = self.method_text(entry)
             return bool(text) and bool(re.search(r"^(Definition|Derivation):", text, re.MULTILINE))
@@ -334,17 +334,18 @@ def render_bib(t: Tree) -> str:
     out = []
     for k, w in t.works.items():
         typ = {"paper": "article", "book": "book", "report": "techreport"}.get(w["kind"], "misc")
-        out.append(f"@{typ}{{{k},")
-        out.append("  author = {" + " and ".join(w["authors"]) + "},")
-        out.append("  title = {" + w["title"] + "},")
+        out.extend((
+            f"@{typ}{{{k},",
+            "  author = {" + " and ".join(w["authors"]) + "},",
+            "  title = {" + w["title"] + "},",
+        ))
         out.append(f"  year = {{{w['year']}}},")
         out.extend(
             f"  {'journal' if f == 'container' else f} = {{{w[f]}}},"
             for f in ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url")
             if f in w
         )
-        out.append("}")
-        out.append("")
+        out.extend(("}", ""))
     return "\n".join(out)
 
 
@@ -373,8 +374,7 @@ def render_page(t: Tree) -> str:
         "",
     ]
     for k, w in t.works.items():
-        out.append(f"## {k}")
-        out.append("")
+        out.extend((f"## {k}", ""))
         out.append(
             f"{author_text(w)}. *{w['title']}*, {w['year']}. Kind: {w['kind']}. "
             f"Checked: {w['checked']}."
@@ -440,7 +440,7 @@ def render_functions_page(t: Tree, text: str) -> str:
         if ln.startswith("**Method:**") and cur:
             key = page_key(t, *cur)
             ek, e = t.entry_for(key) if key else (None, None)
-            if e is not None:
+            if e is not None and ek is not None:
                 out += ["", sources_line(t, ek, e)]
     return "\n".join(out)
 
