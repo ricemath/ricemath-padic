@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Four threads run the replay rows with the bits of the one-thread run; the GIL state stays."""
 
