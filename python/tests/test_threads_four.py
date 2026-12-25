@@ -39,9 +39,9 @@ def test_import_keeps_the_gil_state() -> None:
         "if before is False:\n"
         "    assert check() is False, 'the import turned the GIL on'\n"
     )
-    # -X gil=0 asks for a free-threaded run; a normal build ignores it and the probe passes.
+    # A free-threaded build starts with the GIL off; a normal build gives before=True and passes.
     done = subprocess.run(  # noqa: S603
-        [sys.executable, "-X", "gil=0", "-c", probe],
+        [sys.executable, "-c", probe],
         capture_output=True,
         text=True,
         check=False,
