@@ -501,11 +501,9 @@ names = tarfile.open(archives[0]).getnames()
 bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if bad:
     raise SystemExit(f"gate: ERROR: source package holds built files: {bad}")
-for need in ("python/pyo3/src/lib.rs", "python/pyo3/Cargo.lock", "capi/src/lib.rs", "src/lib.rs", "LICENSE"):
+for need in ("python/pyo3/src/lib.rs", "python/pyo3/Cargo.lock", "capi/src/lib.rs", "src/lib.rs", "LICENSE-MIT", "LICENSE-APACHE"):
     if not any(n.endswith("/" + need) or n.endswith(need) for n in names):
         raise SystemExit(f"gate: ERROR: source package lacks {need}")
-if not any("LICENSE-MIT" in n or "LICENSE-APACHE" in n or "LICENSE" in n for n in names):
-    raise SystemExit("gate: ERROR: source package holds no licence file")
 print("source package: contents ok")
 PY
   bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
