@@ -1,7 +1,0 @@
-- Minute 1: plan: add Ada versions of binomial_padic, exp, factorial_padic, factorial_unit, morita_gamma, roots_in_zp following existing ada/ folder pattern; tests first against reference TSVs; coverage test; docs. Scope is s, so keep small.
-- Min ~7: finding: ada/ already has Factorial_Unit, Factorial_Padic, Binomial_Padic, Morita_Gamma. Missing: Exp (logexp) and Roots_In_Zp (roots). Doing Exp first with replay via exact.tsv rows in logexp_tests.adb.
-- Min ~12: Exp written in ada logexp .ads/.adb; replay branch added to logexp_tests.adb. Next: Replay test for exp (exact.tsv, 112 rows), build with gprbuild.
-- Min ~18: library builds (gprbuild). Exp moved into alpha order (style -gnatyo). Next: build tests + run test_runner.
-- 2026-12-25T14:12:44Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/src/ricemath_padic-logexp.adb, ada/src/ricemath_padic-logexp.ads, ada/tests/src/logexp_tests.adb, docs/worker-notes/demand-f6fee6f2c8e54f84bafb6384e967031a.md.
-- Min ~24: formatted logexp.adb; rebuilt; test_runner 38/38 pass incl Exp fixture replay (112 rows). roots_in_zp NOT started -> PARTIAL. Committing.
-- Last line (min ~27): stopping. Open: Roots_In_Zp in Ada, coverage tests for ada/ folders, docs/pages/functions.md, CHANGELOG line. Exp committed (00f720e6; logexp sources were in snapshot d4835496).
