@@ -208,11 +208,13 @@ def refs_block(t, key, ek, e):
         out.append(f"Same method as [`{e['of']}`]; see its sources.")
         return out
     out.append(f"Method: `{e['method']}`.")
-    for r in e.get("refs", []):
-        out.append("- " + ref_line(t, r))
     if not t.complete(ek, e):
         why = t.gaps.get(key) or t.gaps.get(ek) or "no source text was read"
         out.append(f"Open gap: {why}.")
+    if e.get("refs"):
+        out.append("")
+    for r in e.get("refs", []):
+        out.append("- " + ref_line(t, r))
     return out
 
 
@@ -310,7 +312,7 @@ def counts(t):
 def render_readme(t, text):
     n, done = counts(t)
     line = (f"{BEGIN}\n**Sources:** {n} public functions; {done} have a complete source or derivation, "
-            f"{n - done} are open gaps. See [docs/pages/bibliography.md](docs/pages/bibliography.md).\n{END}")
+            f"{n - done} are open gaps. See [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/bibliography.md).\n{END}")
     if BEGIN in text and END in text:
         return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, text, flags=re.S)
     lines = text.split("\n")

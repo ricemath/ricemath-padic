@@ -168,9 +168,10 @@ pub fn from_digits(p: u64, val: i32, digits: &[u64]) -> Result<Padic, Error> {
 /// # References
 ///
 /// Method: `docs/methods/expansion.md#to_rational`.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
+/// 
 /// - Wang, P. S., A p-adic algorithm for univariate partial fractions (1981). Role: see-also. Locator: missing. Read: none.
 /// - Cohen, H., A Course in Computational Algebraic Number Theory (1993). Role: see-also. Locator: missing. Read: none.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn to_rational(x: &Padic) -> Result<(i128, i128), Error> {
     if x.is_zero() {
         return Ok((0, 1));
@@ -288,9 +289,10 @@ fn step(out: &mut [Padic], j: usize, subtract: bool) -> Result<(), Error> {
 /// # References
 ///
 /// Method: `docs/methods/expansion.md#mahler_coefficients`.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
+/// 
 /// - Wang, P. S., A p-adic algorithm for univariate partial fractions (1981). Role: see-also. Locator: missing. Read: none.
 /// - Cohen, H., A Course in Computational Algebraic Number Theory (1993). Role: see-also. Locator: missing. Read: none.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn mahler_coefficients(values: &[Padic], out: &mut [Padic]) -> Result<usize, Error> {
     let n = load(values, out, "values")?;
     for k in 1..n {

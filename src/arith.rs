@@ -289,9 +289,10 @@ pub fn mul(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// # References
 ///
 /// Method: `docs/methods/arith.md#div`.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
+/// 
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn div(a: &Padic, b: &Padic) -> Result<Padic, Error> {
     same_prime(a, b)?;
     if b.is_zero() {
@@ -341,9 +342,10 @@ pub fn div(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// # References
 ///
 /// Method: `docs/methods/arith.md#inverse`.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
+/// 
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn inverse(x: &Padic) -> Result<Padic, Error> {
     if x.is_zero() {
         return Err(no_value("inverse of zero"));
@@ -386,9 +388,10 @@ pub fn inverse(x: &Padic) -> Result<Padic, Error> {
 /// # References
 ///
 /// Method: `docs/methods/arith.md#pow`.
+/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
+/// 
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 pub fn pow(x: &Padic, e: i64) -> Result<Padic, Error> {
     if x.is_zero() && e <= 0 {
         return Err(no_value("zero requires a positive exponent"));

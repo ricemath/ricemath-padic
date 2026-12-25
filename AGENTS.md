@@ -8,7 +8,8 @@
    oracle; no text source was read for the formulas). To add a source: check its licence, then add a
    row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code
-   or text), GSL, PARI/GP, Sage, FLINT and any other GPL or LGPL code. Papers, reports and books may be read when item 6 allows it.
+   or text), GSL, PARI/GP, Sage, FLINT and any other GPL or LGPL code. Papers, reports and books
+   may be read only as item 6 allows.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub
    doc. Do not write code of the crates `padic` or `adic`, of PARI/GP or of Sage from memory.
 4. Dependencies of the library: none. No dependency, no dev-dependency and no other ricemath crate
