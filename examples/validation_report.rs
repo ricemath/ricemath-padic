@@ -293,11 +293,7 @@ fn join_values(values: &[String]) -> String {
 }
 
 fn coefficients(field: &str) -> Result<Vec<i64>, Error> {
-    field
-        .split(';')
-        .filter(|s| *s != "-")
-        .map(num)
-        .collect()
+    field.split(';').filter(|s| *s != "-").map(num).collect()
 }
 
 /// One replayed row of an extra function: the error text, the wanted text, whether a second
@@ -316,17 +312,12 @@ fn bad_row() -> Error {
     }
 }
 
-/// Replays one data row `c` of `function`; `Err` is a malformed row.
-fn replay_extra_row(function: &str, c: &[&str]) -> Result<Replayed, Error> {
+type Tuple<'a> = (&'a str, &'a str, bool, Result<String, Error>);
+
+/// Mahler and factorial rows.
+fn row_series<'a>(function: &str, p: u64, c: &[&'a str]) -> Result<Option<Tuple<'a>>, Error> {
     let at = |i: usize| c.get(i).copied().ok_or_else(bad_row);
-    let p = uint(at(if matches!(function, "binomial_padic" | "factorial_padic" | "factorial_unit")
-        || matches!(function, "form_discriminant" | "hasse_invariant" | "is_isotropic")
-    {
-        1
-    } else {
-        2
-    })?)?;
-    let (error, want, independent, got): (&str, &str, bool, Result<String, Error>) = match function {
+    Ok(Some(match function {
         "mahler_coefficients" | "mahler_values" => {
             let input = fields(at(4)?)
                 .iter()
@@ -339,7 +330,12 @@ fn replay_extra_row(function: &str, c: &[&str]) -> Result<Replayed, Error> {
                 rp::mahler_coefficients
             };
             let got = f(&input, &mut out).map(|n| {
-                join_values(&out.iter().take(n).flat_map(|x| show(*x)).collect::<Vec<_>>())
+                join_values(
+                    &out.iter()
+                        .take(n)
+                        .flat_map(|x| show(*x))
+                        .collect::<Vec<_>>(),
+                )
             });
             (at(5)?, at(6)?, false, got)
         }
@@ -352,6 +348,14 @@ fn replay_extra_row(function: &str, c: &[&str]) -> Result<Replayed, Error> {
             };
             (at(5)?, at(6)?, false, got.map(|x| join_values(&show(x))))
         }
+        _ => return Ok(None),
+    }))
+}
+
+/// Hensel, Newton polygon and root rows.
+fn row_hensel<'a>(function: &str, p: u64, c: &[&'a str]) -> Result<Option<Tuple<'a>>, Error> {
+    let at = |i: usize| c.get(i).copied().ok_or_else(bad_row);
+    Ok(Some(match function {
         "hensel_lift_general" => {
             let cs = coefficients(at(3)?)?;
             let got = rp::hensel_lift_general(p, &cs, uint(at(4)?)?, num(at(5)?)?, num(at(6)?)?)
@@ -385,8 +389,8 @@ fn replay_extra_row(function: &str, c: &[&str]) -> Result<Replayed, Error> {
         }
         "roots_in_zp" => {
             let mut out = vec![Padic::zero(2, 0)?; num(at(5)?)?];
-            let got = rp::roots_in_zp(p, &coefficients(at(3)?)?, num(at(4)?)?, &mut out)
-                .and_then(|n| {
+            let got =
+                rp::roots_in_zp(p, &coefficients(at(3)?)?, num(at(4)?)?, &mut out).and_then(|n| {
                     let texts = out
                         .iter()
                         .take(n)
@@ -400,11 +404,20 @@ fn replay_extra_row(function: &str, c: &[&str]) -> Result<Replayed, Error> {
                 });
             (at(6)?, at(7)?, false, got)
         }
+        _ => return Ok(None),
+    }))
+}
+
+/// Hilbert symbol, square class and quadratic form rows.
+fn row_forms<'a>(function: &str, p: u64, c: &[&'a str]) -> Result<Option<Tuple<'a>>, Error> {
+    let at = |i: usize| c.get(i).copied().ok_or_else(bad_row);
+    Ok(Some(match function {
         "hilbert_symbol" | "square_class" => {
             let args: Vec<&str> = at(3)?.split(';').collect();
             let x = |i: usize| padic(p, args.get(i).copied().unwrap_or(""));
             let got = if function == "square_class" {
-                x(0).and_then(|a| rp::square_class(&a)).map(|v| v.to_string())
+                x(0).and_then(|a| rp::square_class(&a))
+                    .map(|v| v.to_string())
             } else {
                 x(0).and_then(|a| rp::hilbert_symbol(&a, &x(1)?))
                     .map(|v| v.to_string())
@@ -434,11 +447,22 @@ fn replay_extra_row(function: &str, c: &[&str]) -> Result<Replayed, Error> {
             }
             (at(3)?, at(4)?, independent, got)
         }
-        _ => {
+        _ => return Ok(None),
+    }))
+}
+
+/// Root and power rows.
+fn row_powers<'a>(function: &str, p: u64, c: &[&'a str]) -> Result<Option<Tuple<'a>>, Error> {
+    let at = |i: usize| c.get(i).copied().ok_or_else(bad_row);
+    Ok(Some(match function {
+        "nth_root" | "is_nth_power" | "nth_root_count" | "principal_unit" | "unit_power"
+        | "principal_root" => {
             let x = padic(p, at(3)?)?;
             let got = match function {
                 "nth_root" => rp::nth_root(&x, uint(at(4)?)?).map(|y| join_values(&show(y))),
-                "is_nth_power" => rp::is_nth_power(&x, uint(at(4)?)?).map(|b| u8::from(b).to_string()),
+                "is_nth_power" => {
+                    rp::is_nth_power(&x, uint(at(4)?)?).map(|b| u8::from(b).to_string())
+                }
                 "nth_root_count" => rp::nth_root_count(p, uint(at(4)?)?).map(|k| k.to_string()),
                 "principal_unit" => rp::principal_unit(&x).map(|y| join_values(&show(y))),
                 "unit_power" => padic(p, at(4)?)
@@ -448,7 +472,37 @@ fn replay_extra_row(function: &str, c: &[&str]) -> Result<Replayed, Error> {
             };
             (at(5)?, at(6)?, false, got)
         }
+        _ => return Ok(None),
+    }))
+}
+
+/// Replays one data row `c` of `function`; `Err` is a malformed row.
+fn replay_extra_row(function: &str, c: &[&str]) -> Result<Replayed, Error> {
+    let form_like = matches!(
+        function,
+        "binomial_padic"
+            | "factorial_padic"
+            | "factorial_unit"
+            | "form_discriminant"
+            | "hasse_invariant"
+            | "is_isotropic"
+    );
+    let p = uint(
+        c.get(if form_like { 1 } else { 2 })
+            .copied()
+            .ok_or_else(bad_row)?,
+    )?;
+    let found = match row_series(function, p, c)? {
+        Some(t) => Some(t),
+        None => match row_hensel(function, p, c)? {
+            Some(t) => Some(t),
+            None => match row_forms(function, p, c)? {
+                Some(t) => Some(t),
+                None => row_powers(function, p, c)?,
+            },
+        },
     };
+    let (error, want, independent, got) = found.ok_or_else(bad_row)?;
     Ok(Replayed {
         error: error.to_string(),
         want: want.to_string(),
