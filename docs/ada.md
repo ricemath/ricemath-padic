@@ -1078,20 +1078,119 @@ Hensel.Root_Valuations (2, [4, 0, 1], W, S);
 
 Real output: `Ok`, count 1, entry 1/1 with 2 roots.
 
-## Not yet in the Ada port
+## Gamma functions and exp
 
-Not in this language: binomial_padic, factorial_padic, factorial_unit. The Ada port has no 128-bit rational result record yet; `Valuation.Factorial_Valuation` and `Valuation.Binomial_Valuation` give the exponents only.
+### Factorial_Unit
 
-Not in this language: morita_gamma. The Morita gamma function needs the factorial unit and a long product at several precisions; it is not ported yet.
+**In plain words:** Gives `n!` with all factors of `p` removed. Use it when only the part that `p` does not divide matters.
 
-Not in this language: roots_in_zp. It needs the full root search over Z_p and is not ported yet. `hensel_lift_general` is in `Hensel` (see above).
+**Ada call:** in package `Ricemath_Padic.Gamma`:
 
-Not in this language: exp. The exponential is not ported yet.
+```ada
+function Factorial_Unit
+  (P, N : Interfaces.Unsigned_64; Prec : Interfaces.Unsigned_32)
+   return Result;
+```
+
+**Inputs:** `P`: a prime up to 2^20. `N`: a whole number. `Prec`: digits, at least 1, with `p^Prec` at most 2^20.
+
+**Result:** A unit (valuation 0) with relative precision `Prec`.
+
+**It fails when:** `P` is not prime or is above 2^20 (`Invalid_Input`), or `Prec` is zero or `p^Prec` is above 2^20 (`Invalid_Input`). The call sets `Name` and `Reason`.
+
+### Factorial_Padic
+
+**In plain words:** Gives `n!` as a p-adic number, with both the power of `p` and the digits.
+
+**Ada call:** in package `Ricemath_Padic.Gamma`:
+
+```ada
+function Factorial_Padic
+  (P, N : Interfaces.Unsigned_64; Prec : Interfaces.Unsigned_32)
+   return Result;
+```
+
+**Inputs:** The same as `Factorial_Unit`.
+
+**Result:** `n!` with its valuation `v_p(n!)` (Legendre's formula) and relative precision `Prec`.
+
+**It fails when:** The inputs are out of range as for `Factorial_Unit`, or `v_p(n!)` is above 2^30 (`No_Value`).
+
+### Binomial_Padic
+
+**In plain words:** Gives "n choose k" as a p-adic number.
+
+**Ada call:** in package `Ricemath_Padic.Gamma`:
+
+```ada
+function Binomial_Padic
+  (P, N, K : Interfaces.Unsigned_64; Prec : Interfaces.Unsigned_32)
+   return Result;
+```
+
+**Inputs:** `P`, `Prec` as for `Factorial_Unit`. `N` and `K`: whole numbers.
+
+**Result:** `C(n, k)` with relative precision `Prec`.
+
+**It fails when:** The inputs are out of range as for `Factorial_Unit`, `K` is above `N` (`Invalid_Input`), or the valuation is above 2^30 (`No_Value`). Use `Valuation.Binomial_Valuation` when only the exponent of `p` is needed.
+
+### Morita_Gamma
+
+**In plain words:** Gives Morita's p-adic gamma function, a smooth stand-in for the factorial on p-adic numbers. It is not the usual gamma function.
+
+**Ada call:** in package `Ricemath_Padic.Gamma`:
+
+```ada
+function Morita_Gamma (X : Padic) return Result;
+```
+
+**Inputs:** `X`: a p-adic number with a prime up to 2^20, a valuation of 0 or more, and an absolute precision of at least 1.
+
+**Result:** A unit of relative precision `B`, with `B` = min(A, cap). Here `A` is the absolute precision of `X`, and the cap is the largest `b` with `p^b` at most 2^20. For `p` = 2 the cap is set differently; see the source comment in `ada/src/ricemath_padic-gamma.ads`.
+
+**It fails when:** The prime is above 2^20 (`Invalid_Input`), or the valuation is negative or the precision is below 1 (`No_Value`).
+
+### Roots_In_Zp
+
+**In plain words:** Finds every root in the p-adic whole numbers, even double roots.
+
+**Ada call:** in package `Ricemath_Padic.Hensel`:
+
+```ada
+procedure Roots_In_Zp
+  (P      : Interfaces.Unsigned_64;
+   Coeffs : Coefficient_Array;
+   Prec   : Interfaces.Unsigned_32;
+   Output : in out Expansion.Padic_Array;
+   Status : out Count_Result);
+```
+
+**Inputs:** `P`: a prime up to 2^20. `Coeffs`: the polynomial coefficients, lowest degree first. `Prec`: digits, at least 1. `Output`: room for the degree many roots.
+
+**Result:** Each distinct root in Z_p, with its lift modulo `p^Prec`, and the count in `Status`.
+
+**It fails when:** An input is out of range, every coefficient is 0 mod `p` (`No_Value`), a repeated root cannot be resolved at the depth limit, or the valuation exceeds the arithmetic capacity (`No_Value`). `Hensel_Lift_General` is the wider form for a known start.
+
+### Exp
+
+**In plain words:** Gives the p-adic exponential of a number that is small enough to converge.
+
+**Ada call:** in package `Ricemath_Padic.Logexp`:
+
+```ada
+function Exp (X : Padic) return Result;
+```
+
+**Inputs:** `X`: a p-adic number with valuation at least 1 (at least 2 when `p` is 2).
+
+**Result:** The exponential series sum of `x^k / k!`, with the precision of `X`.
+
+**It fails when:** `X` is outside the disc of convergence, or the modulus is above 2^62 (`No_Value`). The call sets `Name` and `Reason`. Use [log](#log) to undo it.
 
 ## Release notes
 
 - 0.1.1: the Ada port has the arithmetic, conversion, expansion, root, Hensel and valuation functions listed above. The log, exp, gamma and polygon functions come in a later release.
-- Unreleased: the Ada port adds `log`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`, `newton_polygon` and `root_valuations`. The functions `hensel_lift_general` is added too. The functions `exp`, `morita_gamma` and `roots_in_zp` stay open.
+- Unreleased: the Ada port adds `log`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`, `newton_polygon` and `root_valuations`. The functions `hensel_lift_general`, `factorial_unit`, `factorial_padic`, `binomial_padic`, `morita_gamma`, `roots_in_zp` and `exp` are added too.
 
 ## Licence
 

@@ -71,6 +71,8 @@ You want a square root of 2 that works <abbr title="Keep only the remainder afte
 - **[Greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor):** the largest whole number that divides two numbers.
 - **[Additive inverse](https://en.wikipedia.org/wiki/Additive_inverse):** the number that adds to `x` to give 0.
 
+**New in Ada:** the Ada package now has `binomial_padic`, `exp`, `factorial_padic`, `factorial_unit`, `morita_gamma` and `roots_in_zp`. Each has a section on the [Ada page](https://github.com/ricemath/ricemath-padic/blob/main/docs/ada.md).
+
 **New in R:** the R package now has the 20 functions of the later C library rows: `binomial_padic`, `factorial_padic`, `factorial_unit`, `form_discriminant`, `hasse_invariant`, `hensel_lift_general`, `hilbert_symbol`, `is_isotropic`, `is_nth_power`, `mahler_coefficients`, `mahler_values`, `newton_polygon`, `nth_root`, `nth_root_count`, `principal_root`, `principal_unit`, `root_valuations`, `roots_in_zp`, `square_class` and `unit_power`. In R each name starts with `padic_`. The [R page](https://github.com/ricemath/ricemath-padic/blob/main/r/README.md) gives units, errors and one example with its real output for each. R has no callbacks, so nothing is left out.
 
 ## How the parts fit together
