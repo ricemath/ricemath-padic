@@ -220,7 +220,7 @@ def sources_line(t, ek, e):
     if e.get("kind") == "same-as":
         return f"**Sources:** same method as `{e['of']}`."
     parts = [f"{t.works[r['work']]['authors'][0]} {t.works[r['work']]['year']} (read: {r['read']})" for r in e.get("refs", [])]
-    s = "**Sources:** " + ("; ".join(parts) if parts else "none needed, it is a definition")
+    s = "**Sources:** " + ("; ".join(parts) if parts else f"no outside work; the {e['kind']} is in the method section")
     s += f". Method: `{e['method']}`."
     if not t.complete(ek, e):
         s += " Open gap: no source text was read."
@@ -325,13 +325,11 @@ def render_functions_page(t, text):
     lines = text.split("\n")
     out = []
     seen = {}
-    heads = []
-    for idx, l in enumerate(lines):
-        if l.startswith("### "):
-            heads.append(idx)
     cur = None
     for l in lines:
         if l.startswith("**Sources:**"):
+            if out and out[-1] == "":
+                out.pop()
             continue
         if l.startswith("### "):
             name = l[4:].strip()

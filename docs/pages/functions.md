@@ -104,7 +104,7 @@ These functions tell you how divisible a number is by your prime.
 
 **Method:** Divide `n` by `p` again and again and count the divisions.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/valuation.md#valuation`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/valuation.md#valuation`.
 
 
 ### rational_valuation
@@ -123,7 +123,7 @@ These functions tell you how divisible a number is by your prime.
 
 **Method:** Count the factors of `p` in `num` and subtract the count for `den`.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/valuation.md#rational_valuation`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/valuation.md#rational_valuation`.
 
 
 ### factorial_valuation
@@ -142,7 +142,7 @@ These functions tell you how divisible a number is by your prime.
 
 **Method:** Add `n/p`, `n/p^2`, `n/p^3` and so on, each rounded down (Legendre's formula).
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/valuation.md#factorial_valuation`.
+**Sources:** no outside work; the derived is in the method section. Method: `docs/methods/valuation.md#factorial_valuation`.
 
 
 ### binomial_valuation
@@ -161,7 +161,7 @@ These functions tell you how divisible a number is by your prime.
 
 **Method:** Take the count for `n!` and subtract the counts for `k!` and `(n-k)!`.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/valuation.md#binomial_valuation`.
+**Sources:** no outside work; the derived is in the method section. Method: `docs/methods/valuation.md#binomial_valuation`.
 
 
 ### padic_abs
@@ -180,7 +180,7 @@ These functions tell you how divisible a number is by your prime.
 
 **Method:** Find the valuation `v` and return `p` to the power `-v` as a fraction.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/valuation.md#padic_abs`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/valuation.md#padic_abs`.
 
 
 ## Making p-adic numbers
@@ -260,7 +260,7 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 
 **Method:** Sum `digit[i] x p^i`, multiply by `p^val` and store the result in normal form.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/expansion.md#from_digits`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/expansion.md#from_digits`.
 
 
 ## Doing arithmetic
@@ -283,7 +283,7 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Add the aligned digits and cut to the smaller precision.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/arith.md#add`.
+**Sources:** no outside work; the derived is in the method section. Method: `docs/methods/arith.md#add`.
 
 
 ### sub
@@ -302,7 +302,7 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Add `a` and the negation of `b`.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/arith.md#sub`.
+**Sources:** no outside work; the derived is in the method section. Method: `docs/methods/arith.md#sub`.
 
 
 ### neg
@@ -321,7 +321,7 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Subtract the unit from `p^precision` and keep the valuation.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/arith.md#neg`.
+**Sources:** no outside work; the derived is in the method section. Method: `docs/methods/arith.md#neg`.
 
 
 ### mul
@@ -340,7 +340,7 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Multiply the units, add the valuations and cut to the smaller precision.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/arith.md#mul`.
+**Sources:** no outside work; the derived is in the method section. Method: `docs/methods/arith.md#mul`.
 
 
 ### div
@@ -420,7 +420,7 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 
 **Method:** Read the unit in base `p`.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/expansion.md#digits`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/expansion.md#digits`.
 
 
 ### to_rational
@@ -477,7 +477,7 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 
 **Method:** Sum with binomial weights, in place.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/expansion.md#mahler_values`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/expansion.md#mahler_values`.
 
 
 ## Special functions
@@ -580,7 +580,7 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Test every residue.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/hensel.md#roots_mod_p`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/hensel.md#roots_mod_p`.
 
 
 ### hensel_lift
@@ -1010,7 +1010,7 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Check the inputs and store them.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic::new`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/padic.md#Padic::new`.
 
 
 ### zero
@@ -1029,7 +1029,7 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Store the zero with no digits.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic::zero`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/padic.md#Padic::zero`.
 
 
 ### prime
@@ -1048,7 +1048,7 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Return the stored prime.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic accessors`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/padic.md#Padic accessors`.
 
 
 ### valuation
@@ -1067,7 +1067,7 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Return the stored valuation.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic accessors`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/padic.md#Padic accessors`.
 
 
 ### unit
@@ -1086,7 +1086,7 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Return the stored unit.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic accessors`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/padic.md#Padic accessors`.
 
 
 ### precision
@@ -1105,7 +1105,7 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Return the stored digit count.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic accessors`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/padic.md#Padic accessors`.
 
 
 ### absolute_precision
@@ -1124,7 +1124,7 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Add the valuation and the digit count.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic::absolute_precision`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/padic.md#Padic::absolute_precision`.
 
 
 ### is_zero
@@ -1143,7 +1143,7 @@ A `Padic` value holds a prime, a valuation, a unit and a precision. These method
 
 **Method:** Check whether the unit is 0.
 
-**Sources:** none needed, it is a definition. Method: `docs/methods/padic.md#Padic accessors`.
+**Sources:** no outside work; the definition is in the method section. Method: `docs/methods/padic.md#Padic accessors`.
 
 
 ---
