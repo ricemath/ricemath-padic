@@ -121,7 +121,7 @@ fn log1p(p: u64, t: u64, r: u32) -> Result<u64, Error> {
 ///
 /// Method: `docs/methods/logexp.md#log`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
@@ -186,7 +186,7 @@ pub fn log(x: &Padic) -> Result<Padic, Error> {
 ///
 /// Method: `docs/methods/logexp.md#exp`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
@@ -252,7 +252,7 @@ pub fn exp(x: &Padic) -> Result<Padic, Error> {
 ///
 /// Method: `docs/methods/logexp.md#principal_unit`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
@@ -304,7 +304,7 @@ fn check_principal(x: &Padic) -> Result<(), Error> {
 ///
 /// Method: `docs/methods/logexp.md#unit_power`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
@@ -356,7 +356,7 @@ pub fn unit_power(x: &Padic, a: &Padic) -> Result<Padic, Error> {
 ///
 /// Method: `docs/methods/logexp.md#principal_root`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
@@ -391,7 +391,7 @@ pub fn principal_root(x: &Padic, n: u64) -> Result<Padic, Error> {
 ///
 /// Method: `docs/methods/logexp.md#nth_root_count`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
@@ -428,7 +428,7 @@ pub fn nth_root_count(p: u64, n: u64) -> Result<u64, Error> {
 ///
 /// Method: `docs/methods/logexp.md#is_nth_power`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
@@ -461,7 +461,7 @@ pub fn is_nth_power(x: &Padic, n: u64) -> Result<bool, Error> {
 ///
 /// Method: `docs/methods/logexp.md#nth_root`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.

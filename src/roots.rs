@@ -78,7 +78,7 @@ use crate::modular::{check_prime, inv_mod, mul_mod, pow_mod, prime_power};
 ///
 /// Method: `docs/methods/roots.md#sqrt`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
@@ -181,7 +181,7 @@ fn tonelli(u: u64, p: u64) -> u64 {
 ///
 /// Method: `docs/methods/roots.md#is_square`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
@@ -235,7 +235,7 @@ pub fn is_square(x: &Padic) -> Result<bool, Error> {
 ///
 /// Method: `docs/methods/roots.md#teichmuller`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
@@ -298,7 +298,7 @@ fn is_non_residue(t: u64, p: u64) -> bool {
 ///
 /// Method: `docs/methods/roots.md#hilbert_symbol`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
@@ -359,7 +359,7 @@ pub fn hilbert_symbol(a: &Padic, b: &Padic) -> Result<i8, Error> {
 ///
 /// Method: `docs/methods/roots.md#square_class`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
@@ -430,7 +430,7 @@ fn check_form(diag: &[Padic]) -> Result<&Padic, Error> {
 ///
 /// Method: `docs/methods/roots.md#form_discriminant`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
@@ -462,7 +462,7 @@ pub fn form_discriminant(diag: &[Padic]) -> Result<i128, Error> {
 ///
 /// Method: `docs/methods/roots.md#hasse_invariant`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
@@ -498,7 +498,7 @@ pub fn hasse_invariant(diag: &[Padic]) -> Result<i8, Error> {
 ///
 /// Method: `docs/methods/roots.md#is_isotropic`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Serre, J.-P., A Course in Arithmetic (1973). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.

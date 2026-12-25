@@ -255,7 +255,7 @@ def render_rustdoc(t):
                     block = block[: n - 1] if n and block[n - 1].strip() == "///" else block[:n]
                     break
             new = block + [f"{ind}///", f"{ind}/// # References", f"{ind}///"]
-            new += [f"{ind}/// {x}" for x in refs_block(t, key, ek, e)]
+            new += [f"{ind}/// {x}".rstrip() for x in refs_block(t, key, ek, e)]
             lines[start:end] = new
         out[path] = "\n".join(lines) + "\n"
     return out

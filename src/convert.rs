@@ -54,7 +54,7 @@ fn split(p: u64, n: i128, m: u64) -> (u32, u64) {
 ///
 /// Method: `docs/methods/convert.md#from_integer`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
 pub fn from_integer(p: u64, n: i128, prec: u32) -> Result<Padic, Error> {
@@ -96,7 +96,7 @@ pub fn from_integer(p: u64, n: i128, prec: u32) -> Result<Padic, Error> {
 ///
 /// Method: `docs/methods/convert.md#from_rational`.
 /// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
-/// 
+///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
 pub fn from_rational(p: u64, num: i128, den: i128, prec: u32) -> Result<Padic, Error> {
