@@ -8,7 +8,7 @@ with Ricemath_Padic.Gamma;
 package body Gamma_Tests is
    subtype U64 is Interfaces.Unsigned_64;
    subtype U32 is Interfaces.Unsigned_32;
-   use type Interfaces.Unsigned_64;
+   use type Ricemath_Padic.Status_Kind;
 
    --  Given the rows of factorial_unit, factorial_padic and binomial_padic
    --  in tests/data/factorial.tsv, when replayed, then every row gives the
