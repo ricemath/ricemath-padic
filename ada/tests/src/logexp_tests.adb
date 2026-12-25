@@ -27,7 +27,9 @@ package body Logexp_Tests is
      return Replay.Outcome is
       X : constant Padic := Replay.Parse (P, Args (0));
    begin
-      if Name = "unit_power" then
+      if Name = "exp" then
+         return Replay.Outcome_Of (Exp (X));
+      elsif Name = "unit_power" then
          return Replay.Outcome_Of (Unit_Power (X, Replay.Parse (P, Args (1))));
       elsif Name = "principal_unit" then
          return Replay.Outcome_Of (Principal_Unit (X));

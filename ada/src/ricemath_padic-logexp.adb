@@ -104,6 +104,65 @@ is
            R);
    end Log;
 
+   --  Exponential series, mirroring src/logexp.rs exp.
+   function Exp (X : Padic) return Result is
+      P      : constant U64 := X.Prime;
+      Lowest : constant I64 := (if P = 2 then 2 else 1);
+      Top    : U32 := 0;
+      Abs_P  : I64;
+      B      : U32;
+      M      : U64;
+      Power  : U64 := 1;
+      Fu     : U64 := 1;
+      Fv     : I64 := 0;
+      Sum    : U64 := 1;
+      V      : U32;
+      Unit   : U64;
+      Expo   : I64;
+      Inv    : U64;
+   begin
+      if I64 (X.Valuation) < Lowest then
+         return No_Val
+           ("the input is outside the exponential convergence disc");
+      end if;
+      while Arith.Modulus (P, Top + 1) /= 0 loop
+         Top := Top + 1;
+      end loop;
+      Abs_P := I64 (X.Valuation) + I64 (X.Precision);
+      if Abs_P < 0 then
+         return No_Val ("the absolute precision is negative");
+      end if;
+      B := U32 (I64'Min (Abs_P, I64 (Top)));
+      M := Arith.Modulus (P, B);
+      if M = 0 then
+         return No_Val (Modulus_Text);
+      end if;
+      if X.Unit = 0 then
+         return Arith.Normalize (P, 0, 1, B);
+      end if;
+      for K in 1 .. 2 * B + 1 loop
+         Power := Arith.Mulmod (Power, X.Unit, M);
+         Split (P, U64 (K), V, Unit);
+         Fu := Arith.Mulmod (Fu, Unit, M);
+         Fv := Fv + I64 (V);
+         Expo := I64 (K) * I64 (X.Valuation) - Fv;
+         if Expo < I64 (B) then
+            if Expo < 0 then
+               return No_Val ("the series term has negative valuation");
+            end if;
+            Inv := Inv_Mod (Fu, M);
+            if Inv = 0 then
+               return No_Val (Inverse_Text);
+            end if;
+            Sum := (Sum
+                    + Arith.Mulmod
+                        (Arith.Mulmod (Power, Inv, M),
+                         Arith.Modulus (P, U32 (Expo)), M)) mod M;
+         end if;
+      end loop;
+      return Arith.Normalize (P, 0, Sum, B);
+   end Exp;
+
    --  sum (-1)^(k+1) t^k / k modulo p^R; T < p^R.
    function Log1p (P, T : U64; R : U32; M : U64) return U64 is
       S, V        : U32;

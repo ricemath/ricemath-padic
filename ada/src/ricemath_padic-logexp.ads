@@ -31,6 +31,12 @@ is
    --  Iwasawa logarithm (log p = log(-1) = 0) of a nonzero value: uses the
    --  unit only; relative precision r in, r out (p^0 u, normalized).
    --  Errors: No_Value (zero, modulus above 2^62).
+   function Exp (X : Padic) return Result;
+   --  Exponential series sum x^k / k! on the disc v(x) >= 1 (v(x) >= 2 at
+   --  p = 2), truncated at absolute precision min(v + r, top) where top is
+   --  the largest k with p^k <= 2^62. exp(0) = 1. Errors: No_Value (x
+   --  outside the disc, negative absolute precision, a series term of
+   --  negative valuation, a modulus above 2^62, a denominator not a unit).
    function Principal_Unit (X : Padic) return Result;
    --  The part of the unit u that is 1 mod p (1 mod 4 for p = 2), at the
    --  same relative precision. Errors: No_Value for zero.
