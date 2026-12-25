@@ -56,14 +56,24 @@ is
          G : constant Count_Result := Nth_Root_Count (X.Prime, N);
       begin
          if G.Kind /= Ok then
-            return (G.Kind, G.Name_Length, G.Reason_Length, False,
-                    G.Name, G.Reason);
+            return
+              (G.Kind,
+               G.Name_Length,
+               G.Reason_Length,
+               False,
+               G.Name,
+               G.Reason);
          end if;
-         return (Ok, 0, 0,
-                 U64 (abs I64 (X.Valuation)) mod N = 0
-                 and then Arith.Powmod
-                   (X.Unit mod X.Prime, (X.Prime - 1) / G.Value, X.Prime) = 1,
-                 "", "");
+         return
+           (Ok,
+            0,
+            0,
+            U64 (abs I64 (X.Valuation)) mod N = 0
+            and then Arith.Powmod
+                       (X.Unit mod X.Prime, (X.Prime - 1) / G.Value, X.Prime)
+                     = 1,
+            "",
+            "");
       end;
    end Is_Nth_Power;
 
@@ -79,25 +89,27 @@ is
          return No_Val (Modulus_Text);
       end if;
       if P = 2 then
-         W := (if R = 1 or else X.Unit mod 4 = 1 then X.Unit
-               else M - X.Unit);
+         W := (if R = 1 or else X.Unit mod 4 = 1 then X.Unit else M - X.Unit);
          if R = 1 then
             W := 1;
          end if;
          return Arith.Normalize (P, 0, Log1p (P, W - 1, R, M), R);
       end if;
       W := Arith.Powmod (X.Unit, P - 1, M);
-      return Arith.Normalize
-        (P, 0,
-         Arith.Mulmod (Log1p (P, W - 1, R, M), Inv_Mod (P - 1, M), M), R);
+      return
+        Arith.Normalize
+          (P,
+           0,
+           Arith.Mulmod (Log1p (P, W - 1, R, M), Inv_Mod (P - 1, M), M),
+           R);
    end Log;
 
    --  sum (-1)^(k+1) t^k / k modulo p^R; T < p^R.
    function Log1p (P, T : U64; R : U32; M : U64) return U64 is
-      S, V         : U32;
-      Unit, Denom  : U64;
-      Power        : U64 := 1;
-      Sum          : U64 := 0;
+      S, V        : U32;
+      Unit, Denom : U64;
+      Power       : U64 := 1;
+      Sum         : U64 := 0;
    begin
       if T = 0 then
          return 0;
@@ -114,10 +126,13 @@ is
                   Term : constant U64 :=
                     Arith.Mulmod
                       (Arith.Mulmod (Power, Inv_Mod (Denom, M), M),
-                       Arith.Modulus (P, U32 (Exponent)), M);
+                       Arith.Modulus (P, U32 (Exponent)),
+                       M);
                begin
-                  Sum := (if K mod 2 = 1 then (Sum + Term) mod M
-                          else (Sum + M - Term) mod M);
+                  Sum :=
+                    (if K mod 2 = 1
+                     then (Sum + Term) mod M
+                     else (Sum + M - Term) mod M);
                end;
             end if;
          end;
@@ -132,8 +147,13 @@ is
       Pow : constant Bool_Result := Is_Nth_Power (X, N);
    begin
       if Pow.Kind /= Ok then
-         return (Pow.Kind, Pow.Name_Length, Pow.Reason_Length, (2, 0, 0, 0),
-                 Pow.Name, Pow.Reason);
+         return
+           (Pow.Kind,
+            Pow.Name_Length,
+            Pow.Reason_Length,
+            (2, 0, 0, 0),
+            Pow.Name,
+            Pow.Reason);
       elsif not Pow.Value then
          return No_Val ("x is not an n-th power");
       end if;
@@ -175,9 +195,12 @@ is
             if Root.Kind /= Ok then
                return Root;
             end if;
-            return Arith.Normalize
-              (P, (if X.Valuation = 0 then 0 else I64 (X.Valuation) / I64 (N)),
-               Arith.Mulmod (Torsion, Root.Value.Unit, M), R);
+            return
+              Arith.Normalize
+                (P,
+                 (if X.Valuation = 0 then 0 else I64 (X.Valuation) / I64 (N)),
+                 Arith.Mulmod (Torsion, Root.Value.Unit, M),
+                 R);
          end;
       end;
    end Nth_Root;
@@ -205,7 +228,8 @@ is
    end Nth_Root_Count;
 
    function Principal_Check (X : Padic) return Boolean
-   is (X.Unit /= 0 and then X.Valuation = 0
+   is (X.Unit /= 0
+       and then X.Valuation = 0
        and then X.Unit mod (if X.Prime = 2 then 4 else X.Prime) = 1);
 
    function Principal_Root (X : Padic; N : U64) return Result is
@@ -226,8 +250,9 @@ is
          if Inv = 0 and then M > 1 then
             return No_Val (Inverse_Text);
          end if;
-         return Arith.Normalize
-           (X.Prime, 0, Arith.Powmod (X.Unit, Inv, M), X.Precision);
+         return
+           Arith.Normalize
+             (X.Prime, 0, Arith.Powmod (X.Unit, Inv, M), X.Precision);
       end;
    end Principal_Root;
 
@@ -241,9 +266,12 @@ is
       elsif M = 0 then
          return No_Val (Modulus_Text);
       elsif P = 2 then
-         return Arith.Normalize
-           (P, 0, (if R = 1 or else X.Unit mod 4 = 1 then X.Unit
-                   else M - X.Unit), R);
+         return
+           Arith.Normalize
+             (P,
+              0,
+              (if R = 1 or else X.Unit mod 4 = 1 then X.Unit else M - X.Unit),
+              R);
       end if;
       declare
          T : constant Result := Roots.Teichmuller (P, X.Unit mod P, R);
@@ -251,8 +279,9 @@ is
          if T.Kind /= Ok then
             return T;
          end if;
-         return Arith.Normalize
-           (P, 0, Arith.Mulmod (X.Unit, Inv_Mod (T.Value.Unit, M), M), R);
+         return
+           Arith.Normalize
+             (P, 0, Arith.Mulmod (X.Unit, Inv_Mod (T.Value.Unit, M), M), R);
       end;
    end Principal_Unit;
 
@@ -278,8 +307,8 @@ is
          return No_Val ("a must be integral");
       end if;
       declare
-         S : U32;
-         Rest : U64;
+         S     : U32;
+         Rest  : U64;
          Abs_A : constant I64 := I64 (A.Valuation) + I64 (A.Precision);
       begin
          if X.Unit = 1 then
@@ -303,8 +332,9 @@ is
                   return No_Val (Modulus_Text);
                end if;
                if A.Unit /= 0 and then I64 (A.Valuation) < I64 (B) then
-                  E := Arith.Mulmod
-                    (A.Unit, Arith.Modulus (P, U32 (A.Valuation)), M);
+                  E :=
+                    Arith.Mulmod
+                      (A.Unit, Arith.Modulus (P, U32 (A.Valuation)), M);
                end if;
                return Arith.Normalize (P, 0, Arith.Powmod (X.Unit, E, M), B);
             end;

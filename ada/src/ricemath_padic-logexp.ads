@@ -38,17 +38,16 @@ is
    --  x^a for a principal unit x and an integral exponent a. Errors:
    --  No_Value (x not a principal unit, a not integral); Invalid_Input a
    --  (primes differ).
-   function Principal_Root (X : Padic; N : Interfaces.Unsigned_64)
-     return Result;
+   function Principal_Root
+     (X : Padic; N : Interfaces.Unsigned_64) return Result;
    --  The one n-th root of a principal unit that is a principal unit.
    --  Errors: No_Value (x not a principal unit); Invalid_Input n (zero or
    --  divisible by p).
-   function Nth_Root_Count
-     (P, N : Interfaces.Unsigned_64) return Count_Result;
+   function Nth_Root_Count (P, N : Interfaces.Unsigned_64) return Count_Result;
    --  gcd(n, p-1): the number of n-th roots of unity in Q_p. Errors in
    --  order: Invalid_Input p (not prime, above 2^20), n (zero or p | n).
-   function Is_Nth_Power (X : Padic; N : Interfaces.Unsigned_64)
-     return Bool_Result;
+   function Is_Nth_Power
+     (X : Padic; N : Interfaces.Unsigned_64) return Bool_Result;
    --  Whether x is an n-th power. Errors: No_Value for zero; Invalid_Input
    --  p or n as in Nth_Root_Count.
    function Nth_Root (X : Padic; N : Interfaces.Unsigned_64) return Result;
