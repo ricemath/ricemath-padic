@@ -23,9 +23,7 @@ is
    function Reject (Name, Reason : String) return Result;
    function Unit_Of (P, N, M : U64) return U64;
 
-   function Binomial_Padic
-     (P, N, K : U64; Prec : U32) return Result
-   is
+   function Binomial_Padic (P, N, K : U64; Prec : U32) return Result is
       Num : constant Result := Factorial_Unit (P, N, Prec);
    begin
       if Num.Kind /= Ok then
@@ -40,8 +38,7 @@ is
            Valuation.Binomial_Valuation (P, N, K);
          FK  : constant Result := Factorial_Unit (P, K, Prec);
          FNK : constant Result := Factorial_Unit (P, N - K, Prec);
-         Den : constant U64 :=
-           Arith.Mulmod (FK.Value.Unit, FNK.Value.Unit, M);
+         Den : constant U64 := Arith.Mulmod (FK.Value.Unit, FNK.Value.Unit, M);
          Inv : constant Result :=
            Arith.Inverse
              ((Prime => P, Valuation => 0, Unit => Den, Precision => Prec));
@@ -55,25 +52,23 @@ is
          if Inv.Kind /= Ok then
             return No_Val ("factorial unit has no inverse");
          end if;
-         return Arith.Normalize
-           (P,
-            Interfaces.Integer_64 (V.Value),
-            Arith.Mulmod (Num.Value.Unit, Inv.Value.Unit, M),
-            Prec);
+         return
+           Arith.Normalize
+             (P,
+              Interfaces.Integer_64 (V.Value),
+              Arith.Mulmod (Num.Value.Unit, Inv.Value.Unit, M),
+              Prec);
       end;
    end Binomial_Padic;
 
-   function Factorial_Padic
-     (P, N : U64; Prec : U32) return Result
-   is
+   function Factorial_Padic (P, N : U64; Prec : U32) return Result is
       U : constant Result := Factorial_Unit (P, N, Prec);
    begin
       if U.Kind /= Ok then
          return U;
       end if;
       declare
-         V : constant Valuation.Result :=
-           Valuation.Factorial_Valuation (P, N);
+         V : constant Valuation.Result := Valuation.Factorial_Valuation (P, N);
       begin
          if V.Kind /= Ok then
             return No_Val ("factorial valuation failed");
@@ -81,14 +76,13 @@ is
          if V.Value > 2**30 then
             return No_Val ("factorial valuation exceeds 2^30");
          end if;
-         return Arith.Normalize
-           (P, Interfaces.Integer_64 (V.Value), U.Value.Unit, Prec);
+         return
+           Arith.Normalize
+             (P, Interfaces.Integer_64 (V.Value), U.Value.Unit, Prec);
       end;
    end Factorial_Padic;
 
-   function Factorial_Unit
-     (P, N : U64; Prec : U32) return Result
-   is
+   function Factorial_Unit (P, N : U64; Prec : U32) return Result is
       M : U64;
    begin
       if not Convert.Is_Prime (P) then
@@ -120,8 +114,7 @@ is
       return (if M <= Limit then M else 0);
    end Modulus_Of;
 
-   function Morita_Gamma (X : Padic) return Result
-   is
+   function Morita_Gamma (X : Padic) return Result is
       P   : constant U64 := X.Prime;
       A   : constant Interfaces.Integer_64 :=
         Interfaces.Integer_64 (X.Valuation)
@@ -140,23 +133,27 @@ is
          Cap := Cap + 1;
       end loop;
       declare
-         B : U32 :=
+         B       : U32 :=
            (if A < Interfaces.Integer_64 (Cap)
-            then Interfaces.Unsigned_32 (A) else Cap);
-         M : U64;
-         N : U64 := 0;
+            then Interfaces.Unsigned_32 (A)
+            else Cap);
+         M       : U64;
+         N       : U64 := 0;
          Product : U64;
       begin
          if P = 2 and then B = 2 then
             B := 1;
          end if;
          M := Power_Of (P, B);
-         if X.Unit /= 0 and then Interfaces.Integer_64 (X.Valuation)
-           < Interfaces.Integer_64 (B)
+         if X.Unit /= 0
+           and then Interfaces.Integer_64 (X.Valuation)
+                    < Interfaces.Integer_64 (B)
          then
-            N := Arith.Mulmod
-              (Power_Of (P, Interfaces.Unsigned_32 (X.Valuation)),
-               X.Unit, M);
+            N :=
+              Arith.Mulmod
+                (Power_Of (P, Interfaces.Unsigned_32 (X.Valuation)),
+                 X.Unit,
+                 M);
          end if;
          Product := (if N mod 2 = 0 then 1 else M - 1);
          if N > 1 then

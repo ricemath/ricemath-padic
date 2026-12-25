@@ -450,8 +450,7 @@ is
       if Prec = 0 or else M = 0 then
          Status :=
            Fail
-             (Invalid_Input, "prec",
-              "must be at least 1 with p^prec <= 2^62");
+             (Invalid_Input, "prec", "must be at least 1 with p^prec <= 2^62");
          return;
       end if;
       if Output'Length < Coeffs'Length - 1 then
@@ -486,7 +485,8 @@ is
                if Step > Big / P then
                   Status :=
                     Fail
-                      (No_Value, "",
+                      (No_Value,
+                       "",
                        "unresolved class exceeds arithmetic capacity");
                   return;
                end if;
@@ -505,8 +505,7 @@ is
                   if J > Natural (D) then
                      --  With d < j the derivative valuation is constant on
                      --  the class: a root lies here when e >= j + d.
-                     if not Divisible_By_Power
-                              (E.Value, P, J + Natural (D))
+                     if not Divisible_By_Power (E.Value, P, J + Natural (D))
                      then
                         null;
                      else
@@ -609,8 +608,7 @@ is
       if Prec = 0 or else M = 0 then
          Status :=
            Fail
-             (Invalid_Input, "prec",
-              "must be at least 1 with p^prec <= 2^62");
+             (Invalid_Input, "prec", "must be at least 1 with p^prec <= 2^62");
          return;
       end if;
       if Output'Length < Coeffs'Length - 1 then
