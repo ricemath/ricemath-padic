@@ -35,7 +35,7 @@ def read_text(path: Path) -> str:
 class Tree:
     """The register of one repository tree."""
 
-    def __init__(self, root) -> None:
+    def __init__(self, root: str) -> None:
         """Read the register and the public functions of the tree at `root`."""
         self.root = Path(root)
         b = self.root / "docs" / "bibliography"
@@ -74,7 +74,7 @@ class Tree:
         if key in self.funcs:
             return key, self.funcs[key]
         if "::" in key:
-            star = key.split("::")[0] + "::*"
+            star = key.partition("::")[0] + "::*"
             if star in self.funcs:
                 return star, self.funcs[star]
         return None, None
@@ -96,7 +96,8 @@ class Tree:
                 found = ""
         return found
 
-    def complete(self, key, entry, seen=()):
+    def complete(self, key: str, entry: dict | None, seen: tuple[str, ...] = ()) -> bool:
+        """Tell whether an entry is complete by the rules of docs/bibliography/README.md."""
         if entry is None:
             return False
         kind = entry.get("kind")
@@ -114,65 +115,99 @@ class Tree:
         return False
 
 
-def check_register(t: Tree) -> list[str]:
-    """Return the faults of the register."""
-    errs = []
-    for name in sorted(t.gaps):
-        if name not in t.first:
-            errs.append(
-                f"{name}: not in docs/bibliography/first-gaps.txt; write the source, not a new gap"
-            )
+def check_gaps(t: Tree) -> list[str]:
+    """Return the faults of the gap list and of the names of the register."""
+    errs = [
+        f"{n}: not in docs/bibliography/first-gaps.txt; write the source, not a new gap"
+        for n in sorted(t.gaps)
+        if n not in t.first
+    ]
     known = set(t.pub) | {k for k in t.funcs if k.endswith("::*")}
-    for name in sorted(set(t.funcs) | set(t.gaps)):
-        if name not in known:
-            errs.append(f"{name}: no such public function in src/; remove the line")
-    for key, e in t.funcs.items():
-        if e.get("kind") not in ALL_KINDS:
-            errs.append(f"{key}: kind must be one of {', '.join(ALL_KINDS)}")
-        if e.get("kind") != "same-as":
-            if t.method_text(e) is None:
-                errs.append(
-                    f"{key}: method heading missing; write a section for {e.get('method', 'docs/methods/<module>.md#<heading>')}"
-                )
-        elif e.get("of") not in t.funcs:
-            errs.append(f"{key}: same-as needs `of` = an entry of the plain function")
-        for r in e.get("refs", []):
-            w = r.get("work")
-            if w not in t.works:
-                errs.append(f"{key}: ref names no work: {w}; add [{w}] to works.toml")
-            rd = r.get("read")
-            if rd not in READ_RANK:
-                errs.append(f"{key}: ref to {w}: read must be direct, via or none")
-            if rd == "via" and r.get("via") not in t.works:
-                errs.append(f"{key}: ref to {w}: via must be the key of the work that was read")
-            if rd in ("direct", "via") and r.get("locator", "missing") in ("", "missing"):
-                errs.append(
-                    f"{key}: ref to {w}: a direct or via ref needs a locator; write the locator you read"
-                )
-            if r.get("role") not in ROLES:
-                errs.append(f"{key}: ref to {w}: role must be one of {', '.join(ROLES)}")
-    for key in sorted(t.pub):
-        ek, e = t.entry_for(key)
-        done = t.complete(ek, e)
-        if e is None and key not in t.gaps:
-            errs.append(
-                f'{key}: no entry and not in the gap list; add ["{key}"] to docs/bibliography/functions.toml and a section to docs/methods/{t.pub[key][0]}.md'
+    errs.extend(
+        f"{n}: no such public function in src/; remove the line"
+        for n in sorted(set(t.funcs) | set(t.gaps))
+        if n not in known
+    )
+    return errs
+
+
+def check_refs(key: str, e: dict, t: Tree) -> list[str]:
+    """Return the faults of the refs of one entry."""
+    errs = []
+    for r in e.get("refs", []):
+        w = r.get("work")
+        rd = r.get("read")
+        if w not in t.works:
+            errs.append(f"{key}: ref names no work: {w}; add [{w}] to works.toml")
+        if rd not in READ_RANK:
+            errs.append(f"{key}: ref to {w}: read must be direct, via or none")
+        if rd == "via" and r.get("via") not in t.works:
+            errs.append(f"{key}: ref to {w}: via must be the key of the work that was read")
+        if rd in ("direct", "via") and r.get("locator", "missing") in ("", "missing"):
+            errs.append(f"{key}: ref to {w}: a direct or via ref needs a locator; write it")
+        if r.get("role") not in ROLES:
+            errs.append(f"{key}: ref to {w}: role must be one of {', '.join(ROLES)}")
+    return errs
+
+
+def check_entry(key: str, e: dict, t: Tree) -> list[str]:
+    """Return the faults of one entry of functions.toml."""
+    errs = []
+    if e.get("kind") not in ALL_KINDS:
+        errs.append(f"{key}: kind must be one of {', '.join(ALL_KINDS)}")
+    if e.get("kind") != "same-as":
+        if t.method_text(e) is None:
+            want = e.get("method", "docs/methods/<module>.md#<heading>")
+            errs.append(f"{key}: method heading missing; write a section for {want}")
+    elif e.get("of") not in t.funcs:
+        errs.append(f"{key}: same-as needs `of` = an entry of the plain function")
+    return errs + check_refs(key, e, t)
+
+
+def check_pub(key: str, t: Tree) -> list[str]:
+    """Return the faults of one public function against the register and the gap list."""
+    ek, e = t.entry_for(key)
+    listed = key in t.gaps or ek in t.gaps
+    if e is None:
+        if key in t.gaps:
+            return []
+        where = f"docs/methods/{t.pub[key][0]}.md"
+        return [
+            (
+                f'{key}: no entry and not in the gap list; add ["{key}"] to '
+                f"docs/bibliography/functions.toml and a section to {where}"
             )
-        if e is not None:
-            if done and (key in t.gaps or ek in t.gaps):
-                errs.append(f"{key}: complete but in docs/missing-citations.txt; remove the line")
-            if not done and key not in t.gaps and ek not in t.gaps:
-                errs.append(
-                    f"{key}: not complete and not in docs/missing-citations.txt; write `{key}<TAB>reason`"
-                )
+        ]
+    done = t.complete(ek, e)
+    if done and listed:
+        return [f"{key}: complete but in docs/missing-citations.txt; remove the line"]
+    if not done and not listed:
+        return [
+            f"{key}: not complete and not in docs/missing-citations.txt; write `{key}<TAB>reason`"
+        ]
+    return []
+
+
+def check_works(t: Tree) -> list[str]:
+    """Return the faults of works.toml."""
+    errs = []
     for k, w in t.works.items():
         if w.get("kind") not in ("paper", "book", "standard", "report", "dataset", "web", "code"):
             errs.append(f"{k}: work kind is wrong")
-        for f in ("authors", "title", "year", "checked"):
-            if f not in w:
-                errs.append(f"{k}: work needs {f}")
-    errs += check_specs(t)
+        errs.extend(
+            f"{k}: work needs {f}" for f in ("authors", "title", "year", "checked") if f not in w
+        )
     return errs
+
+
+def check_register(t: Tree) -> list[str]:
+    """Return the faults of the register."""
+    errs = check_gaps(t)
+    for key, e in t.funcs.items():
+        errs += check_entry(key, e, t)
+    for key in sorted(t.pub):
+        errs += check_pub(key, t)
+    return errs + check_works(t) + check_specs(t)
 
 
 def work_read_state(t: Tree) -> dict:
@@ -204,7 +239,8 @@ def check_specs(t: Tree) -> list[str]:
             if m and work:
                 if READ_RANK.get(m.group(1), 0) > READ_RANK[state[work]]:
                     errs.append(
-                        f"{path.name}: read {m.group(1)} for {work} is more than the register says ({state[work]})"
+                        f"{path.name}: read {m.group(1)} for {work} is more than the register "
+                        f"says ({state[work]})"
                     )
                 work = None
     return errs
@@ -218,7 +254,11 @@ def author_text(w: dict) -> str:
 def ref_line(t: Tree, r: dict) -> str:
     """Return one reference as a line of text."""
     w = t.works[r["work"]]
-    s = f"{author_text(w)}, {w['title']} ({w['year']}). Role: {r['role']}. Locator: {r.get('locator', 'missing')}. Read: {r['read']}"
+    loc = r.get("locator", "missing")
+    s = (
+        f"{author_text(w)}, {w['title']} ({w['year']}). Role: {r['role']}. "
+        f"Locator: {loc}. Read: {r['read']}"
+    )
     if r["read"] == "via":
         s += f" (via {r['via']})"
     return s + "."
@@ -236,8 +276,7 @@ def refs_block(t: Tree, key: str, ek: str, e: dict) -> list[str]:
         out.append(f"Open gap: {why}.")
     if e.get("refs"):
         out.append("")
-    for r in e.get("refs", []):
-        out.append("- " + ref_line(t, r))
+    out.extend("- " + ref_line(t, r) for r in e.get("refs", []))
     return out
 
 
@@ -279,8 +318,8 @@ def render_rustdoc(t: Tree) -> dict:
                 k -= 1
             start = k
             block = lines[start:end]
-            for n, l in enumerate(block):
-                if l.strip() == "/// # References":
+            for n, ln in enumerate(block):
+                if ln.strip() == "/// # References":
                     block = block[: n - 1] if n and block[n - 1].strip() == "///" else block[:n]
                     break
             new = [*block, f"{ind}///", f"{ind}/// # References", f"{ind}///"]
@@ -299,9 +338,11 @@ def render_bib(t: Tree) -> str:
         out.append("  author = {" + " and ".join(w["authors"]) + "},")
         out.append("  title = {" + w["title"] + "},")
         out.append(f"  year = {{{w['year']}}},")
-        for f in ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url"):
-            if f in w:
-                out.append(f"  {'journal' if f == 'container' else f} = {{{w[f]}}},")
+        out.extend(
+            f"  {'journal' if f == 'container' else f} = {{{w[f]}}},"
+            for f in ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url")
+            if f in w
+        )
         out.append("}")
         out.append("")
     return "\n".join(out)
@@ -326,7 +367,8 @@ def render_page(t: Tree) -> str:
     out = [
         "# Bibliography",
         "",
-        "This page is written by `python3 -I tools/bibliography.py --write`. Do not edit it by hand.",
+        "This page is written by `python3 -I tools/bibliography.py --write`.",
+        "Do not edit it by hand.",
         "Each work shows the functions that use it and whether its text was read.",
         "",
     ]
@@ -334,7 +376,8 @@ def render_page(t: Tree) -> str:
         out.append(f"## {k}")
         out.append("")
         out.append(
-            f"{author_text(w)}. *{w['title']}*, {w['year']}. Kind: {w['kind']}. Checked: {w['checked']}."
+            f"{author_text(w)}. *{w['title']}*, {w['year']}. Kind: {w['kind']}. "
+            f"Checked: {w['checked']}."
         )
         out.append("")
         out.append(f"Read state: {state[k]} ({read_words(state[k])}).")
@@ -363,45 +406,42 @@ def render_readme(t: Tree, text: str) -> str:
             re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, text, flags=re.DOTALL
         )
     lines = text.split("\n")
-    for i, l in enumerate(lines):
-        if l.startswith("**Ada install:**"):
+    for i, ln in enumerate(lines):
+        if ln.startswith("**Ada install:**"):
             lines[i + 1 : i + 1] = ["", line]
             return "\n".join(lines)
     return text.rstrip("\n") + "\n\n" + line + "\n"
 
 
+def page_key(t: Tree, name: str, nth: int) -> str | None:
+    """Return the key of the public function that a page heading names."""
+    if name in t.pub and nth == 1:
+        return name
+    if "Padic::" + name in t.pub:
+        return "Padic::" + name
+    return name if name in t.pub else None
+
+
 def render_functions_page(t: Tree, text: str) -> str:
     """Return the user page with a Sources line for each function."""
-    lines = text.split("\n")
     out = []
     seen = {}
     cur = None
-    for l in lines:
-        if l.startswith("**Sources:**"):
+    for ln in text.split("\n"):
+        if ln.startswith("**Sources:**"):
             if out and out[-1] == "":
                 out.pop()
             continue
-        if l.startswith("### "):
-            name = l[4:].strip()
+        if ln.startswith("### "):
+            name = ln[4:].strip()
             seen[name] = seen.get(name, 0) + 1
             cur = (name, seen[name])
-        if l.startswith("**Method:**") and cur:
-            out.append(l)
-            name, nth = cur
-            key = None
-            if name in t.pub and nth == 1:
-                key = name
-            elif "Padic::" + name in t.pub:
-                key = "Padic::" + name
-            elif name in t.pub:
-                key = name
-            if key:
-                ek, e = t.entry_for(key)
-                if e is not None:
-                    out.append("")
-                    out.append(sources_line(t, ek, e))
-            continue
-        out.append(l)
+        out.append(ln)
+        if ln.startswith("**Method:**") and cur:
+            key = page_key(t, *cur)
+            ek, e = t.entry_for(key) if key else (None, None)
+            if e is not None:
+                out += ["", sources_line(t, ek, e)]
     return "\n".join(out)
 
 
@@ -419,7 +459,7 @@ def expected(t: Tree) -> dict:
     return files
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """Run --check or --write and return the exit code."""
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
@@ -439,7 +479,8 @@ def main(argv=None) -> int:
         for p, text in expected(t).items():
             if read_text(p) != text:
                 errs.append(
-                    f"{p.relative_to(t.root)}: differs from what --write gives; run tools/bibliography.py --write"
+                    f"{p.relative_to(t.root)}: differs from what --write gives; "
+                    "run tools/bibliography.py --write"
                 )
     for e in errs:
         print("bibliography: " + e, file=sys.stderr)

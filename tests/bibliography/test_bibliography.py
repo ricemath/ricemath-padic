@@ -43,8 +43,8 @@ refs = [ { work = "book1973", locator = "missing", read = "none", role = "see-al
 METHODS = "# m\n\n## alpha\n\nDefinition: alpha is defined here.\n\n## beta\n\nSource: a book.\n"
 
 
-def make(**over):
-    """A sample tree that passes; over replaces a file text (path -> text)."""
+def make(**over: str) -> Path:
+    """Make a sample tree that passes; `over` replaces a file text (path -> text)."""
     d = Path(tempfile.mkdtemp())
     files = {
         "src/m.rs": SRC,
@@ -64,7 +64,8 @@ def make(**over):
     return d
 
 
-def run(d):
+def run(d: Path) -> tuple[int, str]:
+    """Run --check on a tree and return the exit code and the messages."""
     err = io.StringIO()
     out = io.StringIO()
     with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
@@ -73,6 +74,8 @@ def run(d):
 
 
 class Check(unittest.TestCase):
+    """Each test proves one failure of the check on a small sample."""
+
     def setUp(self) -> None:
         self.dirs = []
 
@@ -80,7 +83,8 @@ class Check(unittest.TestCase):
         for d in self.dirs:
             shutil.rmtree(d, ignore_errors=True)
 
-    def tree(self, **over):
+    def tree(self, **over: str) -> Path:
+        """Make a sample tree and remove it at the end of the test."""
         d = make(**over)
         self.dirs.append(d)
         return d
@@ -171,7 +175,7 @@ class Check(unittest.TestCase):
 
     def test_stale_written_file_fails(self) -> None:
         d = self.tree()
-        with open(d / "src/m.rs", "a") as f:
+        with (d / "src/m.rs").open("a") as f:
             f.write("\n")
         (d / "docs/pages/bibliography.md").write_text("old\n")
         self.fails(d, "docs/pages/bibliography.md: differs from what --write gives")

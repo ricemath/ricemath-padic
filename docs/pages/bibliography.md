@@ -1,6 +1,7 @@
 # Bibliography
 
-This page is written by `python3 -I tools/bibliography.py --write`. Do not edit it by hand.
+This page is written by `python3 -I tools/bibliography.py --write`.
+Do not edit it by hand.
 Each work shows the functions that use it and whether its text was read.
 
 ## gouvea
