@@ -2,10 +2,16 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
+
+use tool_present::tool_present;
 
 /// Given the generator, expanding grids retains anchors and refuses protected outputs.
 #[test]
 fn density_controls_and_grids() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = match std::process::Command::new("python3")
         .args(["-I", "-c", CHECK])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

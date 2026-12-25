@@ -6,11 +6,18 @@ use std::path::Path;
 use std::process::{Command, Output};
 use std::{fs, io};
 
+mod tool_present;
+
+use tool_present::tool_present;
+
 const STEP: &str =
     "step \"Python package version equals the crate version\"\npython3 -I - <<'PY'\n";
 
 /// Runs the gate step in a scratch tree with these two versions. `None`: there is no gate here.
 fn check(name: &str, crate_version: &str, python_version: &str) -> io::Result<Option<Output>> {
+    if !tool_present("python3", "--version") {
+        return Ok(None);
+    }
     let gate = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh");
     if !gate.exists() {
         return Ok(None);

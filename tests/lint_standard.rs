@@ -5,9 +5,16 @@ mod common;
 
 use std::process::Command;
 
+mod tool_present;
+
+use tool_present::tool_present;
+
 /// Given conditional lint attributes, every exception and forbidden allow is observed.
 #[test]
 fn conditional_lint_attributes_are_all_checked() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = match Command::new("python3")
         .args(["-I", "-c", CHECK])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -57,6 +64,9 @@ with tempfile.TemporaryDirectory() as temporary:
 /// `dead_code` expect is counted and this file is absent from the baseline.
 #[test]
 fn this_file_has_no_counted_dead_code_expect() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = match Command::new("python3")
         .args(["-I", "-c", NO_DEAD_CODE])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

@@ -8,6 +8,9 @@ use tool_present::tool_present;
 
 #[test]
 fn oracle_routes_and_seeded_sampling_keep_their_results() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = match std::process::Command::new("python3")
         .args(["-I", "-c", CHECK])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
