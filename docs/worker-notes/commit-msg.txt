@@ -1,0 +1,12 @@
+PADIC-FUNCTIONS-IN-ADA: fix Ada coverage test lint and Ada style errors
+
+- tests/ada_coverage.rs: drop the digits and padic_abs exceptions that the
+  name mapping already covers; the digits name maps to Digits_Of; clippy and
+  rustfmt are clean; 3 tests pass.
+- ada/src/ricemath_padic-hensel.adb: move Divisible_By_Power into alphabetical
+  order (gnatyo); wrap lines longer than 79 characters (gnatyM). gprbuild of
+  ada/ricemath_padic.gpr exits 0.
+- Not changed: .git-commit-msg-tmp/ holds ada1.txt and msg.txt, which the base
+  already has; the branch did not add them, so they stay.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
