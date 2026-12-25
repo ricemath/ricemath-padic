@@ -1,0 +1,14 @@
+PADIC-FUNCTIONS-IN-ADA: Ada replay tests for the gamma functions
+
+Ada already had factorial_unit, factorial_padic, binomial_padic and
+morita_gamma (ada/src/ricemath_padic-gamma.ads) and exp (logexp). exp
+already has a replay test. The three factorial and binomial functions had
+none: add gamma_tests.adb, which replays the 617 rows of
+tests/data/factorial.tsv (exact equality), plus one invalid-input routine.
+
+Open: roots_in_zp is not in Ada; morita_gamma has no replay test yet; the
+coverage test against capi/include/ricemath_padic.h, the docs and the
+CHANGELOG line are not written.
+
+Gate: gprbuild of ada/tests and the test_runner (40 of 40 pass). The whole
+tools/gate.sh was not run here.
