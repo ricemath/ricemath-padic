@@ -7,6 +7,7 @@ package body Ricemath_Padic.Gamma
   with SPARK_Mode => Off
 is
    use type Interfaces.Unsigned_32;
+   use type Interfaces.Integer_64;
    use type Valuation.Integer_128;
 
    subtype U64 is Interfaces.Unsigned_64;
@@ -17,8 +18,8 @@ is
    --  Helpers are declared first so that the public bodies can sort after
    --  them; each helper body is below the public bodies.
    function Modulus_Of (P : U64; Prec : U32) return U64;
-   function Power_Of (P : U64; E : U32) return U64;
    function No_Val (Reason : String) return Result;
+   function Power_Of (P : U64; E : U32) return U64;
    function Reject (Name, Reason : String) return Result;
    function Unit_Of (P, N, M : U64) return U64;
 
@@ -103,66 +104,12 @@ is
       return Arith.Normalize (P, 0, Unit_Of (P, N, M), Prec);
    end Factorial_Unit;
 
-   --  p^prec, or 0 when prec is zero or p^prec is above 2^20.
-   function Modulus_Of (P : U64; Prec : U32) return U64 is
-      M : U64 := 1;
-   begin
-      if Prec < 1 then
-         return 0;
-      end if;
-      for I in 1 .. Prec loop
-         if M > Limit / P then
-            return 0;
-         end if;
-         M := M * P;
-      end loop;
-      return (if M <= Limit then M else 0);
-   end Modulus_Of;
-
-   function No_Val (Reason : String) return Result
-   is (Kind          => No_Value,
-       Name_Length   => 0,
-       Reason_Length => Reason'Length,
-       Value         =>
-         (Prime => 2, Valuation => 0, Unit => 0, Precision => 1),
-       Name          => "",
-       Reason        => Reason);
-
-   function Reject (Name, Reason : String) return Result
-   is (Arith.Bad (Name, Reason));
-
-   --  Unit part of n! modulo m, with m = p^prec (the rule of src/gamma.rs).
-   --  Full blocks of m integers have product block mod m, so
-   --  n! / p^v = prod over k of block^(n_k / m) * P(n_k mod m), where
-   --  n_k = n / p^k and P(r) = prod of j <= r with p not dividing j.
-   function Unit_Of (P, N, M : U64) return U64 is
-      Block : constant U64 := (if P /= 2 or else M = 4 then M - 1 else 1);
-      Unit  : U64 := 1;
-      Rest  : U64 := N;
-   begin
-      while Rest > 0 loop
-         declare
-            R       : constant U64 := Rest mod M;
-            Partial : U64 := 1;
-         begin
-            Unit := Arith.Mulmod (Unit, Arith.Powmod (Block, Rest / M, M), M);
-            for J in 1 .. R loop
-               if J mod P /= 0 then
-                  Partial := Arith.Mulmod (Partial, J, M);
-               end if;
-            end loop;
-            Unit := Arith.Mulmod (Unit, Partial, M);
-         end;
-         Rest := Rest / P;
-      end loop;
-      return Unit;
-   end Unit_Of;
-
    function Morita_Gamma (X : Padic) return Result
    is
       P   : constant U64 := X.Prime;
       A   : constant Interfaces.Integer_64 :=
-        Interfaces.Integer_64 (X.Valuation) + Interfaces.Integer_64 (X.Precision);
+        Interfaces.Integer_64 (X.Valuation)
+        + Interfaces.Integer_64 (X.Precision);
       Cap : U32 := 0;
       Pw  : U64 := 1;
    begin
@@ -207,6 +154,31 @@ is
       end;
    end Morita_Gamma;
 
+   --  p^prec, or 0 when prec is zero or p^prec is above 2^20.
+   function Modulus_Of (P : U64; Prec : U32) return U64 is
+      M : U64 := 1;
+   begin
+      if Prec < 1 then
+         return 0;
+      end if;
+      for I in 1 .. Prec loop
+         if M > Limit / P then
+            return 0;
+         end if;
+         M := M * P;
+      end loop;
+      return (if M <= Limit then M else 0);
+   end Modulus_Of;
+
+   function No_Val (Reason : String) return Result
+   is (Kind          => No_Value,
+       Name_Length   => 0,
+       Reason_Length => Reason'Length,
+       Value         =>
+         (Prime => 2, Valuation => 0, Unit => 0, Precision => 1),
+       Name          => "",
+       Reason        => Reason);
+
    function Power_Of (P : U64; E : U32) return U64 is
       R : U64 := 1;
    begin
@@ -215,5 +187,35 @@ is
       end loop;
       return R;
    end Power_Of;
+
+   function Reject (Name, Reason : String) return Result
+   is (Arith.Bad (Name, Reason));
+
+   --  Unit part of n! modulo m, with m = p^prec (the rule of src/gamma.rs).
+   --  Full blocks of m integers have product block mod m, so
+   --  n! / p^v = prod over k of block^(n_k / m) * P(n_k mod m), where
+   --  n_k = n / p^k and P(r) = prod of j <= r with p not dividing j.
+   function Unit_Of (P, N, M : U64) return U64 is
+      Block : constant U64 := (if P /= 2 or else M = 4 then M - 1 else 1);
+      Unit  : U64 := 1;
+      Rest  : U64 := N;
+   begin
+      while Rest > 0 loop
+         declare
+            R       : constant U64 := Rest mod M;
+            Partial : U64 := 1;
+         begin
+            Unit := Arith.Mulmod (Unit, Arith.Powmod (Block, Rest / M, M), M);
+            for J in 1 .. R loop
+               if J mod P /= 0 then
+                  Partial := Arith.Mulmod (Partial, J, M);
+               end if;
+            end loop;
+            Unit := Arith.Mulmod (Unit, Partial, M);
+         end;
+         Rest := Rest / P;
+      end loop;
+      return Unit;
+   end Unit_Of;
 
 end Ricemath_Padic.Gamma;

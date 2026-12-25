@@ -3,7 +3,7 @@ pragma Ada_2022;
 with Interfaces;
 with Ricemath_Padic.Arith;
 --  Factorial and binomial units (src/gamma.rs). Exact integer arithmetic only.
---  Morita's gamma and the exponential are not in this package yet.
+--  The exponential is not in this package yet.
 
 package Ricemath_Padic.Gamma
   with SPARK_Mode => Off
