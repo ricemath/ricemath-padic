@@ -8,7 +8,7 @@ use std::fs;
 use std::path::Path;
 
 /// C names (without `rm_padic_`) that the Ada folder does not offer under the same name, with the reason.
-const NOT_IN_ADA: [(&str, &str); 9] = [
+const NOT_IN_ADA: [(&str, &str); 7] = [
     (
         "error_kind",
         "C enum accessor; Ada uses the Result type and its Name and Reason fields",
@@ -36,14 +36,6 @@ const NOT_IN_ADA: [(&str, &str); 9] = [
     (
         "version",
         "C library version string; Ada reports its version in the package spec",
-    ),
-    (
-        "digits",
-        "C name; Ada offers the same function as Digits_Of (checked by name mapping below)",
-    ),
-    (
-        "padic_abs",
-        "C name; Ada offers the same function as Padic_Abs (checked by name mapping below)",
     ),
 ];
 
@@ -93,12 +85,13 @@ fn missing_names(c_names: &BTreeSet<String>, ada: &str) -> Vec<String> {
         .iter()
         .filter(|n| !NOT_IN_ADA.iter().any(|(x, _)| x == n))
         .filter(|n| {
-            let ada_name = match n.as_str() {
-                "digits" => "digits_of".to_string(),
-                "padic_abs" => "padic_abs".to_string(),
-                other => other.to_string(),
+            // Ada reserves the word `digits`, so the Rust name is `Digits_Of`.
+            let ada_name = if n.as_str() == "digits" {
+                "digits_of"
+            } else {
+                n.as_str()
             };
-            !ada_declares(ada, &ada_name)
+            !ada_declares(ada, ada_name)
         })
         .cloned()
         .collect()
