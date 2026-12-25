@@ -14,6 +14,7 @@ is
    end record;
 
    function Inv_Mod (A, M : U64) return U64;
+   function Evaluate (C : Reduced_Array; X, M : U64) return Pair;
    function Is_Prime (N : U64) return Boolean;
    function Lift
      (P : U64; C : Reduced_Array; A0 : U64; Prec : U32; M : U64) return Result;
@@ -52,6 +53,59 @@ is
 
    function Bad_Prec return Result
    is (Arith.Bad ("prec", "must be at least 1 with p^prec <= 2^62"));
+   --  Valuation d of f'(a0): modulo the largest p^n <= 2^62, else exact.
+   procedure Derivative_Valuation
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      A0     : U64;
+      D      : out U32;
+      Ok     : out Boolean)
+   is
+      type Wide is new Long_Long_Long_Integer;
+      Limit : constant U64 := 2**62;
+      Big   : U64 := 1;
+   begin
+      D := 0;
+      Ok := False;
+      while Big <= Limit / P loop
+         Big := Big * P;
+      end loop;
+      declare
+         Der : U64 :=
+           Evaluate (Reduce (Coeffs, Big), A0 mod Big, Big).Derivative;
+      begin
+         if Der /= 0 then
+            while Der mod P = 0 loop
+               Der := Der / P;
+               D := D + 1;
+            end loop;
+            Ok := True;
+            return;
+         end if;
+      end;
+      declare
+         Value, Der : Wide := 0;
+         Count      : Natural := 0;
+      begin
+         for C of reverse Coeffs loop
+            Der := Der * Wide (A0) + Value;
+            Value := Value * Wide (A0) + Wide (C);
+         end loop;
+         if Der = 0 then
+            return;
+         end if;
+         Der := abs Der;
+         while Der mod Wide (P) = 0 loop
+            Der := Der / Wide (P);
+            Count := Count + 1;
+         end loop;
+         D := U32 (Count);
+         Ok := True;
+      exception
+         when Constraint_Error =>
+            Ok := False;
+      end;
+   end Derivative_Valuation;
 
    --  Newton lift of the simple root A0 modulo M = p^prec.
    function Evaluate (C : Reduced_Array; X, M : U64) return Pair is
@@ -82,6 +136,69 @@ is
       end if;
       return Lift (P, Reduce (Coeffs, M), A0, Prec, M);
    end Hensel_Lift;
+
+   function Hensel_Lift_General
+     (P : U64; Coeffs : Coefficient_Array; A0 : U64; K : U32; Prec : U32)
+      return Result
+   is
+      Bound, Out_M, M, Divisor, Quot, Root : U64;
+      D, Digits_Done                       : U32;
+      Found                                : Boolean;
+   begin
+      if not Is_Prime (P) then
+         return Arith.Bad ("p", "must be a prime");
+      elsif Coeffs'Length < 1 or else Coeffs'Length > Max_Coefficients then
+         return Arith.Bad ("coeffs", "must contain 1 to 33 coefficients");
+      end if;
+      Bound := Modulus (P, K);
+      if Bound = 0 then
+         return Arith.Bad ("k", "p^k must be at most 2^62");
+      elsif A0 >= Bound then
+         return Arith.Bad ("a0", "must be below p^k");
+      end if;
+      Out_M := Modulus (P, Prec);
+      if Prec = 0 or else Out_M = 0 then
+         return Bad_Prec;
+      end if;
+      Derivative_Valuation (P, Coeffs, A0, D, Found);
+      if not Found then
+         return No_Val ("derivative valuation is not available");
+      end if;
+      M := (if D > 62 then 0 else Modulus (P, Prec + 2 * D));
+      if M = 0 then
+         return Bad_Prec;
+      end if;
+      Divisor := Modulus (P, D);
+      if Divisor = 0 then
+         return No_Val ("valuation overflow");
+      end if;
+      declare
+         C : constant Reduced_Array := Reduce (Coeffs, M);
+      begin
+         if Evaluate (C, A0 mod M, M).Value mod (Divisor * Divisor * P) /= 0
+         then
+            return No_Val ("general Hensel condition e > 2d is not satisfied");
+         end if;
+         Quot := M / Divisor;
+         Root := A0 mod Quot;
+         Digits_Done := D + 1;
+         while Digits_Done < Prec + D loop
+            declare
+               E   : constant Pair := Evaluate (C, Root, M);
+               Inv : constant U64 := Inv_Mod (E.Derivative / Divisor, Quot);
+            begin
+               if Inv = 0 then
+                  return No_Val ("divided derivative is not invertible");
+               end if;
+               Root :=
+                 (Root + Quot - Mulmod (E.Value / Divisor, Inv, Quot))
+                 mod Quot;
+               Digits_Done := 2 * Digits_Done - D;
+            end;
+         end loop;
+      end;
+      return Normalize (P, 0, Root mod Out_M, Prec);
+   end Hensel_Lift_General;
 
    function Inv_Mod (A, M : U64) return U64 is
       --  Extended Euclid; 0 when A has no inverse modulo M.
@@ -164,6 +281,70 @@ is
       return Normalize (P, 0, Root, Prec);
    end Lift;
 
+   procedure Newton_Polygon
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      Output : in out Vertex_Array;
+      Status : out Count_Result)
+   is
+      Count : Natural := 0;
+      Index : U32 := 0;
+
+      function Turn (A, B, C : Vertex) return Interfaces.Integer_64
+      is ((Interfaces.Integer_64 (B.Index) - Interfaces.Integer_64 (A.Index))
+          * (Interfaces.Integer_64 (C.Valuation)
+             - Interfaces.Integer_64 (A.Valuation))
+          - (Interfaces.Integer_64 (B.Valuation)
+             - Interfaces.Integer_64 (A.Valuation))
+            * (Interfaces.Integer_64 (C.Index)
+               - Interfaces.Integer_64 (A.Index)));
+   begin
+      if not Is_Prime (P) then
+         Status := Fail (Invalid_Input, "p", "must be a prime");
+         return;
+      end if;
+      Status := Check_Coeffs (Coeffs);
+      if Status.Kind /= Ok then
+         return;
+      elsif (for all C of Coeffs => C = 0) then
+         Status :=
+           Fail (Invalid_Input, "coeffs", "must not be identically zero");
+         return;
+      elsif Output'Length < Coeffs'Length then
+         Status :=
+           Fail (Invalid_Input, "out", "must have room for every coefficient");
+         return;
+      end if;
+      for C of Coeffs loop
+         if C /= 0 then
+            declare
+               Mag   : U64 := (if C < 0 then U64 (-(C + 1)) + 1 else U64 (C));
+               V     : U32 := 0;
+               Point : Vertex;
+            begin
+               while Mag mod P = 0 loop
+                  Mag := Mag / P;
+                  V := V + 1;
+               end loop;
+               Point := (Index, V);
+               while Count >= 2
+                 and then Turn
+                            (Output (Output'First + Count - 2),
+                             Output (Output'First + Count - 1),
+                             Point)
+                          <= 0
+               loop
+                  Count := Count - 1;
+               end loop;
+               Output (Output'First + Count) := Point;
+               Count := Count + 1;
+            end;
+         end if;
+         Index := Index + 1;
+      end loop;
+      Status := (Ok, 0, 0, Count, "", "");
+   end Newton_Polygon;
+
    function Reduce (Coeffs : Coefficient_Array; M : U64) return Reduced_Array
    is
       R : Reduced_Array := [others => 0];
@@ -175,6 +356,51 @@ is
       end loop;
       return R;
    end Reduce;
+
+   procedure Root_Valuations
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      Output : in out Root_Valuation_Array;
+      Status : out Count_Result)
+   is
+      --  The capacity check of Newton_Polygon sees the caller's capacity.
+      Hull  :
+        Vertex_Array (0 .. Natural'Min (Output'Length, Max_Coefficients) - 1);
+      Size  : Count_Result;
+      Count : Natural := 0;
+   begin
+      Newton_Polygon (P, Coeffs, Hull, Size);
+      if Size.Kind /= Ok then
+         Status := Size;
+         return;
+      end if;
+      for K in reverse 0 .. Size.Count - 2 loop
+         declare
+            Num     : constant Interfaces.Integer_64 :=
+              Interfaces.Integer_64 (Hull (K).Valuation)
+              - Interfaces.Integer_64 (Hull (K + 1).Valuation);
+            Width   : constant U64 :=
+              U64 (Hull (K + 1).Index - Hull (K).Index);
+            Divisor : U64 := U64 (abs Num);
+            Rest    : U64 := Width;
+         begin
+            while Rest /= 0 loop
+               declare
+                  T : constant U64 := Divisor mod Rest;
+               begin
+                  Divisor := Rest;
+                  Rest := T;
+               end;
+            end loop;
+            Output (Output'First + Count) :=
+              (Num / Interfaces.Integer_64 (Divisor),
+               Width / Divisor,
+               U32 (Width));
+            Count := Count + 1;
+         end;
+      end loop;
+      Status := (Ok, 0, 0, Count, "", "");
+   end Root_Valuations;
 
    procedure Roots_Mod_P
      (P      : U64;

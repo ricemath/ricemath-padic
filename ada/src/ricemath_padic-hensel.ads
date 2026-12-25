@@ -14,6 +14,19 @@ is
    subtype Count_Result is Expansion.Count_Result;
    type Coefficient_Array is array (Natural range <>) of Interfaces.Integer_64;
    type Root_Array is array (Natural range <>) of Interfaces.Unsigned_64;
+   type Vertex is record
+      Index     : Interfaces.Unsigned_32;
+      Valuation : Interfaces.Unsigned_32;
+   end record;
+   --  A Newton polygon vertex (i, v_p(c_i)): both are exact integers.
+   type Vertex_Array is array (Natural range <>) of Vertex;
+   type Root_Valuation is record
+      Numerator   : Interfaces.Integer_64;
+      Denominator : Interfaces.Unsigned_64;
+      Count       : Interfaces.Unsigned_32;
+   end record;
+   --  A root valuation Numerator/Denominator (reduced) of Count roots.
+   type Root_Valuation_Array is array (Natural range <>) of Root_Valuation;
    Max_Trial_Prime  : constant := 2**20;
    Max_Coefficients : constant := 33;
 
@@ -38,6 +51,19 @@ is
    --  Errors in order: Invalid_Input p (not prime), coeffs, a0 (a0>=p), prec
    --  (zero or p^prec>2^62); No_Value when a0 is not a simple root mod p.
 
+   function Hensel_Lift_General
+     (P      : Interfaces.Unsigned_64;
+      Coeffs : Coefficient_Array;
+      A0     : Interfaces.Unsigned_64;
+      K      : Interfaces.Unsigned_32;
+      Prec   : Interfaces.Unsigned_32) return Result;
+   --  Lift of a0 (a root modulo p^k) when v(f(a0)) > 2 v(f'(a0)), by Newton
+   --  steps on the divided derivative; the result is the root modulo
+   --  p^prec, normalized, with absolute precision prec. Units: p-adic digits.
+   --  Errors in order: Invalid_Input p (not prime), coeffs, k (p^k>2^62),
+   --  a0 (a0>=p^k), prec (zero or p^prec>2^62); No_Value when f'(a0)=0, the
+   --  valuation exceeds the 128-bit range, or e>2d does not hold.
+
    procedure Simple_Roots
      (P      : Interfaces.Unsigned_64;
       Coeffs : Coefficient_Array;
@@ -47,4 +73,23 @@ is
    --  The lifts of every root t mod p with f'(t) /= 0 mod p, ascending by t.
    --  Errors in order: Invalid_Input p (prime, <=2^20), coeffs, prec, out;
    --  No_Value when every coefficient is 0 mod p.
+
+   procedure Newton_Polygon
+     (P      : Interfaces.Unsigned_64;
+      Coeffs : Coefficient_Array;
+      Output : in out Vertex_Array;
+      Status : out Count_Result);
+   --  Lower Newton polygon vertices (i, v_p(c_i)), by increasing i; zero
+   --  coefficients and collinear interior points are omitted. Units: exact
+   --  integer valuations (powers of p). Status.Count vertices are written.
+   --  Errors in order: Invalid_Input p (not prime), coeffs (not 1 to 33
+   --  values, or all zero), out (shorter than coeffs).
+   procedure Root_Valuations
+     (P      : Interfaces.Unsigned_64;
+      Coeffs : Coefficient_Array;
+      Output : in out Root_Valuation_Array;
+      Status : out Count_Result);
+   --  Distinct valuations of the nonzero roots over the closure of Q_p, as
+   --  reduced fractions with multiplicities, ascending. Units: valuation
+   --  in powers of p. Errors as Newton_Polygon.
 end Ricemath_Padic.Hensel;

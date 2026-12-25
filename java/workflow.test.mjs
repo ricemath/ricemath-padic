@@ -22,9 +22,7 @@ test('Maven publishes only version tags from its protected environment after rep
 });
 
 test('Maven native and replay jobs use exactly the C archive runner matrix', () => {
-  // Maven ships the 5 original baseline runners, not Windows on Arm64 or the processor-level builds.
-  const targets = [...archives.matchAll(/- target: (\S+)\n\s+os: (\S+)\n(?:\s+\w+: \S+\n)*?\s+level: baseline\n/g)]
-    .filter(([, target]) => target !== 'aarch64-pc-windows-msvc');
+  const targets = [...archives.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)];
   assert.equal(targets.length, 5);
   for (const [, target, runner] of targets) {
     assert.match(workflow, new RegExp(`target: ${target}\\n\\s+os: ${runner}`));

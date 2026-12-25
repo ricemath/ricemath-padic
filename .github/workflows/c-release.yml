@@ -57,30 +57,30 @@ jobs:
             static: lib
             level: baseline
           - target: aarch64-pc-windows-msvc
+            level: baseline
             os: windows-11-arm
             shared: dll
             static: lib
-            level: baseline
           - target: x86_64-unknown-linux-gnu
+            level: x86-64-v3
             os: ubuntu-24.04
             shared: so
             static: a
-            level: x86-64-v3
           - target: x86_64-unknown-linux-gnu
+            level: x86-64-v4
             os: ubuntu-24.04
             shared: so
             static: a
-            level: x86-64-v4
           - target: x86_64-pc-windows-msvc
-            os: windows-2025
-            shared: dll
-            static: lib
             level: x86-64-v3
-          - target: x86_64-pc-windows-msvc
             os: windows-2025
             shared: dll
             static: lib
+          - target: x86_64-pc-windows-msvc
             level: x86-64-v4
+            os: windows-2025
+            shared: dll
+            static: lib
     runs-on: ${{ matrix.os }}
     defaults:
       run:

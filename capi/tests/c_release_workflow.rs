@@ -131,7 +131,7 @@ mod workflow {
         for level in ["x86-64-v3", "x86-64-v4"] {
             assert_eq!(build.matches(&format!("level: {level}\n")).count(), 2);
         }
-        assert!(build.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+        assert!(build.contains("target: aarch64-pc-windows-msvc\n            level: baseline\n            os: windows-11-arm"));
         assert!(build.contains("RUSTFLAGS=-C target-cpu=${LEVEL} -C target-feature=-fma"));
         assert!(!build.contains("target-cpu=native"));
         assert!(build.contains("-arch=$arch -host_arch=$arch"));
