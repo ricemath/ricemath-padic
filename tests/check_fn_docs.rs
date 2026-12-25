@@ -1,11 +1,19 @@
 //! Tests of the gate script `tools/lint/check_fn_docs.py` (needs `python3`, as the gate does).
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::{fs, io};
 
+mod tool_present;
+
+use tool_present::tool_present;
+
 /// Runs the script on the crate root `root`. Returns `None` after a SKIP line when python3 cannot start.
 fn check(root: &Path) -> Option<Output> {
+    if !tool_present("python3", "--version") {
+        return None;
+    }
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py");
     match Command::new("python3")
         .arg("-I")
@@ -15,7 +23,7 @@ fn check(root: &Path) -> Option<Output> {
     {
         Ok(output) => Some(output),
         Err(error) => {
-            eprintln!("SKIP: python3 cannot start: {error}");
+            let _ = writeln!(io::stderr(), "SKIP: python3 cannot start: {error}");
             None
         }
     }
