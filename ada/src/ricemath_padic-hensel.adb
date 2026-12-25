@@ -418,105 +418,6 @@ is
       Status := (Ok, 0, 0, Count, "", "");
    end Root_Valuations;
 
-   procedure Roots_Mod_P
-     (P      : U64;
-      Coeffs : Coefficient_Array;
-      Output : in out Root_Array;
-      Status : out Count_Result)
-   is
-      Reduced : Reduced_Array;
-      Count   : Natural := 0;
-   begin
-      Status := Check_Trial (P);
-      if Status.Kind /= Ok then
-         return;
-      end if;
-      Status := Check_Coeffs (Coeffs);
-      if Status.Kind /= Ok then
-         return;
-      end if;
-      if Output'Length < Coeffs'Length - 1 then
-         Status := Fail (Invalid_Input, "out", Out_Text);
-         return;
-      end if;
-      Reduced := Reduce (Coeffs, P);
-      if All_Zero (Reduced, P) then
-         Status := Fail (No_Value, "", "every residue is a root");
-         return;
-      end if;
-      for T in 0 .. P - 1 loop
-         if Evaluate (Reduced, T, P).Value = 0 then
-            if Count >= Output'Length then
-               Status := Fail (Invalid_Input, "out", "too short");
-               return;
-            end if;
-            Output (Output'First + Count) := T;
-            Count := Count + 1;
-         end if;
-      end loop;
-      Status := (Ok, 0, 0, Count, "", "");
-   end Roots_Mod_P;
-
-   procedure Simple_Roots
-     (P      : U64;
-      Coeffs : Coefficient_Array;
-      Prec   : U32;
-      Output : in out Expansion.Padic_Array;
-      Status : out Count_Result)
-   is
-      Reduced : Reduced_Array;
-      Count   : Natural := 0;
-      M       : U64;
-   begin
-      Status := Check_Trial (P);
-      if Status.Kind /= Ok then
-         return;
-      end if;
-      Status := Check_Coeffs (Coeffs);
-      if Status.Kind /= Ok then
-         return;
-      end if;
-      M := Modulus (P, Prec);
-      if Prec = 0 or else M = 0 then
-         Status :=
-           Fail
-             (Invalid_Input, "prec", "must be at least 1 with p^prec <= 2^62");
-         return;
-      end if;
-      if Output'Length < Coeffs'Length - 1 then
-         Status := Fail (Invalid_Input, "out", Out_Text);
-         return;
-      end if;
-      Reduced := Reduce (Coeffs, M);
-      if All_Zero (Reduced, P) then
-         Status := Fail (No_Value, "", "every residue is a root");
-         return;
-      end if;
-      for T in 0 .. P - 1 loop
-         declare
-            E : constant Pair := Evaluate (Reduced, T, P);
-         begin
-            if E.Value = 0 and then E.Derivative /= 0 then
-               if Count >= Output'Length then
-                  Status := Fail (Invalid_Input, "out", "too short");
-                  return;
-               end if;
-               declare
-                  L : constant Result := Lift (P, Reduced, T, Prec, M);
-               begin
-                  if L.Kind /= Ok then
-                     Status := Fail (L.Kind, L.Name, L.Reason);
-                     return;
-                  end if;
-                  Output (Output'First + Count) := L.Value;
-               end;
-               Count := Count + 1;
-            end if;
-         end;
-      end loop;
-      Status := (Ok, 0, 0, Count, "", "");
-   end Simple_Roots;
-
    procedure Roots_In_Zp
      (P      : U64;
       Coeffs : Coefficient_Array;
@@ -549,7 +450,8 @@ is
       if Prec = 0 or else M = 0 then
          Status :=
            Fail
-             (Invalid_Input, "prec", "must be at least 1 with p^prec <= 2^62");
+             (Invalid_Input, "prec",
+              "must be at least 1 with p^prec <= 2^62");
          return;
       end if;
       if Output'Length < Coeffs'Length - 1 then
@@ -644,4 +546,105 @@ is
       end loop;
       Status := (Ok, 0, 0, Count, "", "");
    end Roots_In_Zp;
+
+   procedure Roots_Mod_P
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      Output : in out Root_Array;
+      Status : out Count_Result)
+   is
+      Reduced : Reduced_Array;
+      Count   : Natural := 0;
+   begin
+      Status := Check_Trial (P);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Check_Coeffs (Coeffs);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      if Output'Length < Coeffs'Length - 1 then
+         Status := Fail (Invalid_Input, "out", Out_Text);
+         return;
+      end if;
+      Reduced := Reduce (Coeffs, P);
+      if All_Zero (Reduced, P) then
+         Status := Fail (No_Value, "", "every residue is a root");
+         return;
+      end if;
+      for T in 0 .. P - 1 loop
+         if Evaluate (Reduced, T, P).Value = 0 then
+            if Count >= Output'Length then
+               Status := Fail (Invalid_Input, "out", "too short");
+               return;
+            end if;
+            Output (Output'First + Count) := T;
+            Count := Count + 1;
+         end if;
+      end loop;
+      Status := (Ok, 0, 0, Count, "", "");
+   end Roots_Mod_P;
+
+   procedure Simple_Roots
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      Prec   : U32;
+      Output : in out Expansion.Padic_Array;
+      Status : out Count_Result)
+   is
+      Reduced : Reduced_Array;
+      Count   : Natural := 0;
+      M       : U64;
+   begin
+      Status := Check_Trial (P);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Check_Coeffs (Coeffs);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      M := Modulus (P, Prec);
+      if Prec = 0 or else M = 0 then
+         Status :=
+           Fail
+             (Invalid_Input, "prec",
+              "must be at least 1 with p^prec <= 2^62");
+         return;
+      end if;
+      if Output'Length < Coeffs'Length - 1 then
+         Status := Fail (Invalid_Input, "out", Out_Text);
+         return;
+      end if;
+      Reduced := Reduce (Coeffs, M);
+      if All_Zero (Reduced, P) then
+         Status := Fail (No_Value, "", "every residue is a root");
+         return;
+      end if;
+      for T in 0 .. P - 1 loop
+         declare
+            E : constant Pair := Evaluate (Reduced, T, P);
+         begin
+            if E.Value = 0 and then E.Derivative /= 0 then
+               if Count >= Output'Length then
+                  Status := Fail (Invalid_Input, "out", "too short");
+                  return;
+               end if;
+               declare
+                  L : constant Result := Lift (P, Reduced, T, Prec, M);
+               begin
+                  if L.Kind /= Ok then
+                     Status := Fail (L.Kind, L.Name, L.Reason);
+                     return;
+                  end if;
+                  Output (Output'First + Count) := L.Value;
+               end;
+               Count := Count + 1;
+            end if;
+         end;
+      end loop;
+      Status := (Ok, 0, 0, Count, "", "");
+   end Simple_Roots;
+
 end Ricemath_Padic.Hensel;
