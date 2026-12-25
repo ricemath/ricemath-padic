@@ -167,6 +167,25 @@ package body Hensel_Tests is
       end loop;
    end Roots_And_Precision;
 
+   --  Roots_In_Zp: the Rust doc example (x^2-17 at p=2 has two roots in Z_2),
+   --  x^2-2 at p=7 (two roots, 3 and 4 mod 7), and the rejections of p, out.
+   procedure Roots_In_Zp_Cases (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Out_A : Expansion.Padic_Array (0 .. 1);
+      Out_B : Expansion.Padic_Array (0 .. 0);
+      S     : Expansion.Count_Result;
+   begin
+      Roots_In_Zp (2, [-17, 0, 1], 8, Out_A, S);
+      Assert (S.Kind = Ok and then S.Count = 2, "x^2-17 at p=2: two roots");
+      Roots_In_Zp (7, [-2, 0, 1], 3, Out_A, S);
+      Assert (S.Kind = Ok and then S.Count = 2, "x^2-2 at p=7: two roots");
+      Roots_In_Zp (4, [-1, 0, 1], 3, Out_A, S);
+      Assert (S.Kind = Invalid_Input, "p not prime: Invalid_Input");
+      Roots_In_Zp (7, [-2, 0, 1], 3, Out_B, S);
+      Assert (S.Kind = Invalid_Input, "out too short: Invalid_Input");
+   end Roots_In_Zp_Cases;
+
    --  Port of unity_and_rejections.
    procedure Unity_And_Rejections (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
@@ -237,6 +256,7 @@ package body Hensel_Tests is
       Register_Routine (T, Replay_All'Access, "Hensel fixture replay");
       Register_Routine (T, General_Replay'Access, "Hensel general data replay");
       Register_Routine (T, Roots_And_Precision'Access, "Hensel roots and precision");
+      Register_Routine (T, Roots_In_Zp_Cases'Access, "Hensel roots in Z_p");
       Register_Routine (T, Unity_And_Rejections'Access, "Hensel rejections");
    end Register;
 end Hensel_Tests;

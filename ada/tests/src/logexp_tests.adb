@@ -27,7 +27,9 @@ package body Logexp_Tests is
      return Replay.Outcome is
       X : constant Padic := Replay.Parse (P, Args (0));
    begin
-      if Name = "unit_power" then
+      if Name = "exp" then
+         return Replay.Outcome_Of (Exp (X));
+      elsif Name = "unit_power" then
          return Replay.Outcome_Of (Unit_Power (X, Replay.Parse (P, Args (1))));
       elsif Name = "principal_unit" then
          return Replay.Outcome_Of (Principal_Unit (X));
@@ -118,6 +120,26 @@ package body Logexp_Tests is
       Assert (R.Rows = 99, "log row count");
    end Replay_Log;
 
+   function Run_Exp (Name : String; P : U64; Args : Vector)
+     return Replay.Outcome is
+      pragma Unreferenced (Name);
+   begin
+      return Replay.Outcome_Of (Exp (Replay.Parse (P, Args (0))));
+   end Run_Exp;
+
+   --  Given the fixture rows of exp in exact.tsv, when replayed, then all
+   --  112 rows pass (values and NoValue errors, exact equality).
+   procedure Replay_Exp (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/fixtures/exact.tsv");
+      R   : constant Replay.Report := Replay.Run (Tab, "exp", Run_Exp'Access);
+   begin
+      Assert (R.Failures.Is_Empty,
+              "exp" & (if R.Failures.Is_Empty then "" else R.Failures (0)));
+      Assert (R.Rows = 112, "exp row count");
+   end Replay_Exp;
+
    --  Given the rows of unit_power.tsv and nth_root.tsv, when replayed, then
    --  the five functions match the stored values and errors.
    procedure Replay_Power (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -158,6 +180,7 @@ package body Logexp_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Replay_Log'Access, "Log fixture replay");
+      Register_Routine (T, Replay_Exp'Access, "Exp fixture replay");
       Register_Routine (T, Replay_Power'Access,
                         "Unit power and n-th root data replay");
       Register_Routine (T, Invalid_Inputs'Access,
