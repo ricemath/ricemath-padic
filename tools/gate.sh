@@ -274,6 +274,7 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+export RICEMATH_REPO_TESTS=1
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -310,7 +311,6 @@ target/capi/example | diff -u target/capi/example.expected -
 LD_LIBRARY_PATH=target/release target/capi/example-shared | diff -u target/capi/example.expected -
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod

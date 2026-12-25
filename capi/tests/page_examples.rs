@@ -1,9 +1,17 @@
 //! Runs each example block of docs/c-api.md and compares its output with the text block after it.
+#[cfg(all(test, unix, not(target_env = "musl")))]
+mod tool_present;
+
 #[cfg(test)]
 mod page {
+    #[cfg(all(unix, not(target_env = "musl")))]
     use core::fmt::Write as _;
     use std::path::{Path, PathBuf};
+    #[cfg(all(unix, not(target_env = "musl")))]
     use std::process::Command;
+
+    #[cfg(all(unix, not(target_env = "musl")))]
+    use super::tool_present::tool_present;
 
     fn root() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -35,6 +43,7 @@ mod page {
         out
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     fn library() -> PathBuf {
         let lib = root().join("target/release/libricemath_padic_capi.a");
         if !lib.exists() {
@@ -54,6 +63,7 @@ mod page {
         lib
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     #[test]
     fn page_examples_print_what_the_page_shows() {
         // Given docs/c-api.md, when each example block is compiled and run against the static
@@ -82,6 +92,9 @@ mod page {
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("page.c"), program).unwrap();
         let lib = library();
+        if !tool_present("cc", "--version") {
+            return;
+        }
         let compile = Command::new("cc")
             .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
             .arg(root().join("capi/include"))
