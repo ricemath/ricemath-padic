@@ -51,6 +51,7 @@ They also contain the static library if the build produces it.
 
 The archive name is `ricemath-padic-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-padic-capi-<version>-<target>.zip`.
+The archives for a fixed processor level have the level at the end of the name: `ricemath-padic-capi-<version>-<target>-<level>`.
 
 | Target | System |
 |---|---|
@@ -59,10 +60,28 @@ Windows uses `ricemath-padic-capi-<version>-<target>.zip`.
 | `x86_64-apple-darwin` | macOS, Intel |
 | `aarch64-apple-darwin` | macOS, Apple silicon |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+| `aarch64-pc-windows-msvc` | Windows, Arm64, MSVC |
+
+There are 10 archives. The normal archive of each target is the first choice and is recommended.
+It runs on every processor of its target.
+
+| Archive | Processor level | Use |
+|---|---|---|
+| `<target>` (normal) | baseline | Recommended. Runs on every processor of the target. |
+| `x86_64-unknown-linux-gnu-x86-64-v3`, `x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 | Only on processors with AVX2, BMI2 and FMA. |
+| `x86_64-unknown-linux-gnu-x86-64-v4`, `x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 | Only on processors with AVX-512. |
+
+The level builds use `-C target-feature=-fma`, so results are bit-equal to the normal archive.
+A level archive is replayed against the results of the normal build before release.
+If a build machine has no x86-64-v4, the archive is built and not run. The release text then lists it as `built and not run`.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end shows `x86-64-v3 (supported, searched)` and `x86-64-v4 (supported, searched)` for the levels that the processor has.
+A program stops on a processor below the level of its archive.
 
 Download `SHA256SUMS.txt` from the same release.
 Put it and the archives in one directory.
-Run this command with all five archives present:
+Run this command with all ten archives present:
 
 ```sh
 sha256sum -c SHA256SUMS.txt
