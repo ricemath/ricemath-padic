@@ -379,6 +379,7 @@ def main(argv=None):
     if a.write:
         for p, text in expected(t).items():
             if read_text(p) != text:
+                p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(text, encoding="utf-8")
         return 0
     errs = check_register(t)

@@ -8,14 +8,24 @@
    oracle; no text source was read for the formulas). To add a source: check its licence, then add a
    row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code
-   or text), GSL, PARI/GP, Sage, FLINT and any other GPL or LGPL code. Papers, reports, standards and
-   books may be read.
+   or text), GSL, PARI/GP, Sage, FLINT and any other GPL or LGPL code. Papers, reports and books may be read when item 6 allows it.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub
    doc. Do not write code of the crates `padic` or `adic`, of PARI/GP or of Sage from memory.
 4. Dependencies of the library: none. No dependency, no dev-dependency and no other ricemath crate
    without the owner's approval.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
+6. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open
+   source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC,
+   ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or
+   Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a
+   source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+   A function whose only named source is a paid standard stays in `docs/missing-citations.txt` with
+   the reason "only a paid standard; closed by the owner's decision of 2026-12-25". Do not extend it.
+   Write "the formula is published in ..."; never write that a paper makes a work public domain.
+7. A new public function comes with its entry in `docs/bibliography/functions.toml` and its section in
+   `docs/methods/<module>.md`. `tools/bibliography.py --check` (in the gate) fails without them. After
+   a change of the register run `python3 -I tools/bibliography.py --write`.
 
 ## 2. Fixture rule
 
