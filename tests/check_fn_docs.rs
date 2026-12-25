@@ -1,5 +1,6 @@
 //! Tests of the gate script `tools/lint/check_fn_docs.py` (needs `python3`, as the gate does).
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::{fs, io};
@@ -22,7 +23,7 @@ fn check(root: &Path) -> Option<Output> {
     {
         Ok(output) => Some(output),
         Err(error) => {
-            eprintln!("SKIP: python3 cannot start: {error}");
+            let _ = writeln!(std::io::stderr(), "SKIP: python3 cannot start: {error}");
             None
         }
     }

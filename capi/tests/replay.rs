@@ -250,7 +250,7 @@ mod replay {
             }
             assert_eq!(result.error, row.error != "-", "{row:?}");
         }
-        eprintln!(
+        let _ = writeln!(std::io::stderr(), 
             "{} replayed rows, {errors} error rows; counts: {counts:?}",
             rows.len()
         );

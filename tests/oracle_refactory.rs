@@ -4,6 +4,7 @@
 mod common;
 mod tool_present;
 
+use std::io::Write;
 use tool_present::tool_present;
 
 #[test]
@@ -18,7 +19,7 @@ fn oracle_routes_and_seeded_sampling_keep_their_results() {
     {
         Ok(output) => output,
         Err(error) => {
-            eprintln!("SKIP: python3 cannot start: {error}");
+            let _ = writeln!(std::io::stderr(), "SKIP: python3 cannot start: {error}");
             return;
         }
     };

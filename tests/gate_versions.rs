@@ -2,6 +2,7 @@
 //! `python3`, as the gate does). The script under test is read from `tools/gate.sh`. The crates.io
 //! package has no `tools/`: there the tests do nothing.
 
+use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Output};
 use std::{fs, io};
@@ -45,7 +46,7 @@ fn check(name: &str, crate_version: &str, python_version: &str) -> io::Result<Op
     {
         Ok(output) => Ok(Some(output)),
         Err(error) => {
-            eprintln!("SKIP: python3 cannot start: {error}");
+            let _ = writeln!(std::io::stderr(), "SKIP: python3 cannot start: {error}");
             Ok(None)
         }
     }
