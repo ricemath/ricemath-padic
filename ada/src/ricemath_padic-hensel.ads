@@ -74,6 +74,19 @@ is
    --  Errors in order: Invalid_Input p (prime, <=2^20), coeffs, prec, out;
    --  No_Value when every coefficient is 0 mod p.
 
+   procedure Roots_In_Zp
+     (P      : Interfaces.Unsigned_64;
+      Coeffs : Coefficient_Array;
+      Prec   : Interfaces.Unsigned_32;
+      Output : in out Expansion.Padic_Array;
+      Status : out Count_Result);
+   --  Every root in Z_p of f (distinct, each with its lift modulo p^prec),
+   --  found by a depth-first search of the residue classes modulo p^j
+   --  (src/hensel.rs roots_in_zp). Errors in order: Invalid_Input p (prime,
+   --  <=2^20), coeffs, prec, out; No_Value when every coefficient is 0 mod p,
+   --  a class is unresolved at the depth limit, or the valuation exceeds the
+   --  arithmetic capacity.
+
    procedure Newton_Polygon
      (P      : Interfaces.Unsigned_64;
       Coeffs : Coefficient_Array;
