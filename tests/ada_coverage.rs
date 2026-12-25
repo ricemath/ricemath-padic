@@ -9,15 +9,42 @@ use std::path::Path;
 
 /// C names (without `rm_padic_`) that the Ada folder does not offer under the same name, with the reason.
 const NOT_IN_ADA: [(&str, &str); 9] = [
-    ("error_kind", "C enum accessor; Ada uses the Result type and its Name and Reason fields"),
-    ("error_kind_name", "C string lookup of an error kind; Ada uses the Name field of Result"),
-    ("int128_from_i64", "C 128-bit integer helper; Ada uses Interfaces.Integer_64 directly"),
-    ("int128_from_u64", "C 128-bit integer helper; Ada uses Interfaces.Unsigned_64 directly"),
-    ("new", "C constructor of the opaque handle; Ada builds the Padic record in place"),
-    ("zero", "C constructor of the zero value; Ada builds the Padic record in place"),
-    ("version", "C library version string; Ada reports its version in the package spec"),
-    ("digits", "C name; Ada offers the same function as Digits_Of (checked by name mapping below)"),
-    ("padic_abs", "C name; Ada offers the same function as Padic_Abs (checked by name mapping below)"),
+    (
+        "error_kind",
+        "C enum accessor; Ada uses the Result type and its Name and Reason fields",
+    ),
+    (
+        "error_kind_name",
+        "C string lookup of an error kind; Ada uses the Name field of Result",
+    ),
+    (
+        "int128_from_i64",
+        "C 128-bit integer helper; Ada uses Interfaces.Integer_64 directly",
+    ),
+    (
+        "int128_from_u64",
+        "C 128-bit integer helper; Ada uses Interfaces.Unsigned_64 directly",
+    ),
+    (
+        "new",
+        "C constructor of the opaque handle; Ada builds the Padic record in place",
+    ),
+    (
+        "zero",
+        "C constructor of the zero value; Ada builds the Padic record in place",
+    ),
+    (
+        "version",
+        "C library version string; Ada reports its version in the package spec",
+    ),
+    (
+        "digits",
+        "C name; Ada offers the same function as Digits_Of (checked by name mapping below)",
+    ),
+    (
+        "padic_abs",
+        "C name; Ada offers the same function as Padic_Abs (checked by name mapping below)",
+    ),
 ];
 
 fn header_names() -> BTreeSet<String> {
