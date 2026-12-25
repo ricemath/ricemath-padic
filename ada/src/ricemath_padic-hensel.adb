@@ -500,4 +500,142 @@ is
       end loop;
       Status := (Ok, 0, 0, Count, "", "");
    end Simple_Roots;
+
+   --  True when p^n divides v (v = 0 is divisible), by repeated division.
+   function Divisible_By_Power (V, P : U64; N : Natural) return Boolean is
+      Rest : U64 := V;
+   begin
+      if Rest = 0 then
+         return True;
+      end if;
+      for I in 1 .. N loop
+         if Rest mod P /= 0 then
+            return False;
+         end if;
+         Rest := Rest / P;
+      end loop;
+      return True;
+   end Divisible_By_Power;
+
+   procedure Roots_In_Zp
+     (P      : U64;
+      Coeffs : Coefficient_Array;
+      Prec   : U32;
+      Output : in out Expansion.Padic_Array;
+      Status : out Count_Result)
+   is
+      type Frame is record
+         Parent, Step, Digit : U64;
+      end record;
+      type Frame_Array is array (0 .. 188) of Frame;
+
+      Limit   : constant U64 := 2**62;
+      Big     : U64 := 1;
+      Reduced : Reduced_Array;
+      Stack   : Frame_Array := [others => (0, 1, 0)];
+      Depth   : Natural := 0;
+      Count   : Natural := 0;
+      M       : U64;
+   begin
+      Status := Check_Trial (P);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Check_Coeffs (Coeffs);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      M := Modulus (P, Prec);
+      if Prec = 0 or else M = 0 then
+         Status :=
+           Fail
+             (Invalid_Input, "prec", "must be at least 1 with p^prec <= 2^62");
+         return;
+      end if;
+      if Output'Length < Coeffs'Length - 1 then
+         Status := Fail (Invalid_Input, "out", Out_Text);
+         return;
+      end if;
+      if All_Zero (Reduce (Coeffs, P), P) then
+         Status := Fail (No_Value, "", "every residue is a root");
+         return;
+      end if;
+      --  The largest power of p not above 2^62 is the search modulus.
+      while Big <= Limit / P loop
+         Big := Big * P;
+      end loop;
+      Reduced := Reduce (Coeffs, Big);
+      loop
+         if Stack (Depth).Digit = P then
+            exit when Depth = 0;
+            Depth := Depth - 1;
+         else
+            declare
+               Parent : constant U64 := Stack (Depth).Parent;
+               Step   : constant U64 := Stack (Depth).Step;
+               Digit  : constant U64 := Stack (Depth).Digit;
+               A      : constant U64 := Parent + Digit * Step;
+               E      : constant Pair := Evaluate (Reduced, A, Big);
+               J      : constant Natural := Depth + 1;
+               D      : U32 := 0;
+               Ok_D   : Boolean := False;
+            begin
+               Stack (Depth).Digit := Digit + 1;
+               if Step > Big / P then
+                  Status :=
+                    Fail (No_Value, "", "unresolved class exceeds arithmetic capacity");
+                  return;
+               end if;
+               if E.Value mod (Step * P) = 0 then
+                  if E.Derivative = 0 and then E.Value /= 0 then
+                     D := 64;
+                     Ok_D := True;
+                  else
+                     Derivative_Valuation (P, Coeffs, A, D, Ok_D);
+                     if not Ok_D then
+                        Status := Fail (No_Value, "", "derivative is zero at a0");
+                        return;
+                     end if;
+                  end if;
+                  if J > Natural (D) then
+                     --  With d < j the derivative valuation is constant on
+                     --  the class: a root lies here when e >= j + d.
+                     if not Divisible_By_Power (E.Value, P, J + Natural (D)) then
+                        null;
+                     else
+                        if Count >= Output'Length then
+                           Status := Fail (Invalid_Input, "out", "too short");
+                           return;
+                        end if;
+                        declare
+                           L : constant Result :=
+                             Hensel_Lift_General (P, Coeffs, A, U32 (J), Prec);
+                        begin
+                           if L.Kind /= Ok then
+                              Status := Fail (L.Kind, L.Name, L.Reason);
+                              return;
+                           end if;
+                           Output (Output'First + Count) := L.Value;
+                        end;
+                        Count := Count + 1;
+                     end if;
+                  else
+                     if U64 (J) >= 2 * U64 (Prec) + 64 then
+                        Status :=
+                          Fail (No_Value, "", "class unresolved at depth limit");
+                        return;
+                     end if;
+                     if Depth + 1 > 188 then
+                        Status := Fail (No_Value, "", "depth limit");
+                        return;
+                     end if;
+                     Depth := Depth + 1;
+                     Stack (Depth) := (A, Step * P, 0);
+                  end if;
+               end if;
+            end;
+         end if;
+      end loop;
+      Status := (Ok, 0, 0, Count, "", "");
+   end Roots_In_Zp;
 end Ricemath_Padic.Hensel;
