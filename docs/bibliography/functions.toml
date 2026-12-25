@@ -1,0 +1,392 @@
+# One table for each public function. See docs/bibliography/README.md.
+
+["valuation"]
+kind = "definition"
+method = "docs/methods/valuation.md#valuation"
+
+["rational_valuation"]
+kind = "definition"
+method = "docs/methods/valuation.md#rational_valuation"
+
+["factorial_valuation"]
+kind = "derived"
+method = "docs/methods/valuation.md#factorial_valuation"
+
+["binomial_valuation"]
+kind = "derived"
+method = "docs/methods/valuation.md#binomial_valuation"
+
+["padic_abs"]
+kind = "definition"
+method = "docs/methods/valuation.md#padic_abs"
+
+["Padic::new"]
+kind = "definition"
+method = "docs/methods/padic.md#Padic::new"
+
+["Padic::zero"]
+kind = "definition"
+method = "docs/methods/padic.md#Padic::zero"
+
+["Padic::absolute_precision"]
+kind = "definition"
+method = "docs/methods/padic.md#Padic::absolute_precision"
+
+["Padic::*"]
+kind = "definition"
+method = "docs/methods/padic.md#Padic accessors"
+
+["neg"]
+kind = "derived"
+method = "docs/methods/arith.md#neg"
+
+["add"]
+kind = "derived"
+method = "docs/methods/arith.md#add"
+
+["sub"]
+kind = "derived"
+method = "docs/methods/arith.md#sub"
+
+["mul"]
+kind = "derived"
+method = "docs/methods/arith.md#mul"
+
+["div"]
+kind = "algorithm"
+method = "docs/methods/arith.md#div"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["inverse"]
+kind = "algorithm"
+method = "docs/methods/arith.md#inverse"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["pow"]
+kind = "algorithm"
+method = "docs/methods/arith.md#pow"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["from_integer"]
+kind = "algorithm"
+method = "docs/methods/convert.md#from_integer"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["from_rational"]
+kind = "algorithm"
+method = "docs/methods/convert.md#from_rational"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["digits"]
+kind = "definition"
+method = "docs/methods/expansion.md#digits"
+
+["from_digits"]
+kind = "definition"
+method = "docs/methods/expansion.md#from_digits"
+
+["to_rational"]
+kind = "algorithm"
+method = "docs/methods/expansion.md#to_rational"
+refs = [
+  { work = "wang1981", locator = "missing", read = "none", role = "see-also" },
+  { work = "cohen", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["mahler_coefficients"]
+kind = "algorithm"
+method = "docs/methods/expansion.md#mahler_coefficients"
+refs = [
+  { work = "wang1981", locator = "missing", read = "none", role = "see-also" },
+  { work = "cohen", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["mahler_values"]
+kind = "definition"
+method = "docs/methods/expansion.md#mahler_values"
+
+["morita_gamma"]
+kind = "published"
+method = "docs/methods/gamma.md#morita_gamma"
+refs = [
+  { work = "morita1975", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["factorial_unit"]
+kind = "algorithm"
+method = "docs/methods/gamma.md#factorial_unit"
+refs = [
+  { work = "morita1975", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["factorial_padic"]
+kind = "algorithm"
+method = "docs/methods/gamma.md#factorial_padic"
+refs = [
+  { work = "morita1975", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["binomial_padic"]
+kind = "algorithm"
+method = "docs/methods/gamma.md#binomial_padic"
+refs = [
+  { work = "morita1975", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["roots_mod_p"]
+kind = "definition"
+method = "docs/methods/hensel.md#roots_mod_p"
+
+["hensel_lift"]
+kind = "algorithm"
+method = "docs/methods/hensel.md#hensel_lift"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "cohen", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["hensel_lift_general"]
+kind = "algorithm"
+method = "docs/methods/hensel.md#hensel_lift_general"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "cohen", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["simple_roots"]
+kind = "algorithm"
+method = "docs/methods/hensel.md#simple_roots"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "cohen", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["newton_polygon"]
+kind = "algorithm"
+method = "docs/methods/hensel.md#newton_polygon"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "cohen", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["root_valuations"]
+kind = "algorithm"
+method = "docs/methods/hensel.md#root_valuations"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "cohen", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["roots_in_zp"]
+kind = "algorithm"
+method = "docs/methods/hensel.md#roots_in_zp"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "cohen", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["log"]
+kind = "algorithm"
+method = "docs/methods/logexp.md#log"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["exp"]
+kind = "algorithm"
+method = "docs/methods/logexp.md#exp"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["principal_unit"]
+kind = "algorithm"
+method = "docs/methods/logexp.md#principal_unit"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["unit_power"]
+kind = "algorithm"
+method = "docs/methods/logexp.md#unit_power"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["principal_root"]
+kind = "algorithm"
+method = "docs/methods/logexp.md#principal_root"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["nth_root_count"]
+kind = "algorithm"
+method = "docs/methods/logexp.md#nth_root_count"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["is_nth_power"]
+kind = "algorithm"
+method = "docs/methods/logexp.md#is_nth_power"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["nth_root"]
+kind = "algorithm"
+method = "docs/methods/logexp.md#nth_root"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+  { work = "robert", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["sqrt"]
+kind = "algorithm"
+method = "docs/methods/roots.md#sqrt"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "serre", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["is_square"]
+kind = "algorithm"
+method = "docs/methods/roots.md#is_square"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "serre", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["teichmuller"]
+kind = "algorithm"
+method = "docs/methods/roots.md#teichmuller"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "serre", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["hilbert_symbol"]
+kind = "published"
+method = "docs/methods/roots.md#hilbert_symbol"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "serre", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["square_class"]
+kind = "algorithm"
+method = "docs/methods/roots.md#square_class"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "serre", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["form_discriminant"]
+kind = "algorithm"
+method = "docs/methods/roots.md#form_discriminant"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "serre", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["hasse_invariant"]
+kind = "published"
+method = "docs/methods/roots.md#hasse_invariant"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "serre", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."
+
+["is_isotropic"]
+kind = "published"
+method = "docs/methods/roots.md#is_isotropic"
+refs = [
+  { work = "gouvea", locator = "missing", read = "none", role = "see-also" },
+  { work = "serre", locator = "missing", read = "none", role = "see-also" },
+  { work = "koblitz", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The books and papers named by the spec were not read; no formula is taken from them."

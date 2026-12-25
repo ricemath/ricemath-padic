@@ -1,0 +1,56 @@
+# One table for each work. checked = where the data were checked and the date, or "no".
+# Wikipedia pages named in rustdoc are reading hints, not sources.
+
+[gouvea]
+kind = "book"
+authors = ["Gouvea, F. Q."]
+title = "p-adic Numbers: An Introduction"
+year = 1997
+publisher = "Springer"
+checked = "no"
+
+[koblitz]
+kind = "book"
+authors = ["Koblitz, N."]
+title = "p-adic Numbers, p-adic Analysis, and Zeta-Functions"
+year = 1984
+publisher = "Springer"
+checked = "no"
+
+[robert]
+kind = "book"
+authors = ["Robert, A. M."]
+title = "A Course in p-adic Analysis"
+year = 2000
+publisher = "Springer"
+checked = "no"
+
+[cohen]
+kind = "book"
+authors = ["Cohen, H."]
+title = "A Course in Computational Algebraic Number Theory"
+year = 1993
+publisher = "Springer"
+checked = "no"
+
+[serre]
+kind = "book"
+authors = ["Serre, J.-P."]
+title = "A Course in Arithmetic"
+year = 1973
+publisher = "Springer"
+checked = "no"
+
+[morita1975]
+kind = "paper"
+authors = ["Morita, Y."]
+title = "A p-adic analogue of the Gamma function"
+year = 1975
+checked = "no"
+
+[wang1981]
+kind = "paper"
+authors = ["Wang, P. S."]
+title = "A p-adic algorithm for univariate partial fractions"
+year = 1981
+checked = "no"
