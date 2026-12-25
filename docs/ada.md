@@ -1118,7 +1118,7 @@ function Factorial_Padic
 
 ### Binomial_Padic
 
-**In plain words:** Gives the binomial coefficient `C(n, k)` as a p-adic number.
+**In plain words:** Gives "n choose k" as a p-adic number.
 
 **Ada call:** in package `Ricemath_Padic.Gamma`:
 
@@ -1146,7 +1146,7 @@ function Morita_Gamma (X : Padic) return Result;
 
 **Inputs:** `X`: a p-adic number with a prime up to 2^20, a valuation of 0 or more, and an absolute precision of at least 1.
 
-**Result:** A unit of relative precision `B`, where `B` is the smaller of the precision of `X` and a cap set by the prime (the largest `b` with `p^b` at most 2^20; `B` is 1 when `p` is 2 and 2 when `p` is 2 and the precision allows it, as in the source comment).
+**Result:** A unit of relative precision `B`, with `B` = min(A, cap). Here `A` is the absolute precision of `X`, and the cap is the largest `b` with `p^b` at most 2^20. For `p` = 2 the cap is set differently; see the source comment in `ada/src/ricemath_padic-gamma.ads`.
 
 **It fails when:** The prime is above 2^20 (`Invalid_Input`), or the valuation is negative or the precision is below 1 (`No_Value`).
 
@@ -1173,7 +1173,7 @@ procedure Roots_In_Zp
 
 ### Exp
 
-**In plain words:** Gives the exponential of a p-adic number, the inverse of `log` on its disc.
+**In plain words:** Gives the p-adic exponential of a number that is small enough to converge.
 
 **Ada call:** in package `Ricemath_Padic.Logexp`:
 
@@ -1190,7 +1190,7 @@ function Exp (X : Padic) return Result;
 ## Release notes
 
 - 0.1.1: the Ada port has the arithmetic, conversion, expansion, root, Hensel and valuation functions listed above. The log, exp, gamma and polygon functions come in a later release.
-- Unreleased: the Ada port adds `log`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`, `newton_polygon` and `root_valuations`. The functions `hensel_lift_general` is added too. The functions `exp`, `morita_gamma` and `roots_in_zp` stay open.
+- Unreleased: the Ada port adds `log`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`, `newton_polygon` and `root_valuations`. The functions `hensel_lift_general`, `factorial_unit`, `factorial_padic`, `binomial_padic`, `morita_gamma`, `roots_in_zp` and `exp` are added too.
 
 ## Licence
 
