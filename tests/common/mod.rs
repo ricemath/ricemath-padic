@@ -18,6 +18,7 @@
 //! file that uses only some of them.
 
 use std::fs;
+use std::io::Write;
 use std::path::PathBuf;
 
 use ricemath_padic::{Error, Padic};
@@ -195,7 +196,7 @@ pub(crate) fn replay<F: Fn(u64, &[String]) -> Result<Vec<String>, Error>>(
     }
     assert!(report.rows > 0, "exact.tsv: no rows of {function}");
     finish(&failures);
-    eprintln!("exact.tsv {function}: {report:?}");
+    let _ = writeln!(std::io::stderr(), "exact.tsv {function}: {report:?}");
     report
 }
 

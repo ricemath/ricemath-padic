@@ -46,7 +46,7 @@ fn check(name: &str, crate_version: &str, python_version: &str) -> io::Result<Op
     {
         Ok(output) => Ok(Some(output)),
         Err(error) => {
-            let _ = writeln!(std::io::stderr(), "SKIP: python3 cannot start: {error}");
+            let _ = writeln!(io::stderr(), "SKIP: python3 cannot start: {error}");
             Ok(None)
         }
     }
