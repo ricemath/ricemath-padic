@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Write python/pyo3/src/keep.rs from the C header, or check that it is current (--check).
 
@@ -20,7 +19,8 @@ def names() -> list[str]:
     """Return the exported function names in header order."""
     found = DECLARATION.findall(HEADER.read_text(encoding="utf-8"))
     if not found or len(found) != len(set(found)):
-        raise SystemExit("gen_keep: no function found in the header, or a name twice")
+        message = "gen_keep: no function found in the header, or a name twice"
+        raise SystemExit(message)
     return found
 
 
@@ -49,12 +49,14 @@ def main() -> None:
     if sys.argv[1:] == ["--check"]:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
         if current != text:
-            raise SystemExit("gen_keep: python/pyo3/src/keep.rs is out of date; run tools/gen_keep.py")
+            message = "gen_keep: keep.rs is out of date; run tools/gen_keep.py"
+            raise SystemExit(message)
         print("gen_keep: keep.rs is current")
     elif not sys.argv[1:]:
         OUTPUT.write_text(text, encoding="utf-8")
     else:
-        raise SystemExit("usage: gen_keep.py [--check]")
+        message = "usage: gen_keep.py [--check]"
+        raise SystemExit(message)
 
 
 main()
