@@ -375,15 +375,17 @@ def render_page(t: Tree) -> str:
     ]
     for k, w in t.works.items():
         out.extend((f"## {k}", ""))
-        out.append(
-            f"{author_text(w)}. *{w['title']}*, {w['year']}. Kind: {w['kind']}. "
-            f"Checked: {w['checked']}."
+        out.extend(
+            (
+                f"{author_text(w)}. *{w['title']}*, {w['year']}. Kind: {w['kind']}. "
+                f"Checked: {w['checked']}.",
+                "",
+                f"Read state: {state[k]} ({read_words(state[k])}).",
+                "",
+                "Functions: " + (", ".join(f"`{u}`" for u in users[k]) or "none") + ".",
+                "",
+            )
         )
-        out.append("")
-        out.append(f"Read state: {state[k]} ({read_words(state[k])}).")
-        out.append("")
-        out.append("Functions: " + (", ".join(f"`{u}`" for u in users[k]) or "none") + ".")
-        out.append("")
     return "\n".join(out)
 
 
