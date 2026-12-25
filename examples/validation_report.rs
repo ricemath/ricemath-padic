@@ -1,5 +1,5 @@
 //! The validation report: replays every row of `tests/fixtures/exact.tsv` through the root
-//! re-exports of the 26 functions and prints the counts per function as JSON. A result that
+//! re-exports of the 26 functions, and the rows of `tests/data/` for 20 more (exact equality) and prints the counts per function as JSON. A result that
 //! does not equal its fixture prints the row and gives the exit code 1.
 //!
 //! `cargo run --offline --example validation_report > docs/validation-report.json`
@@ -237,6 +237,315 @@ fn call_hensel(function: &str, p: u64, a: &[String]) -> Result<Option<Vec<String
     }?))
 }
 
+/// The 20 functions that have their rows in `tests/data/`, sorted by name. The comparison is
+/// exact (text equality), as in the test of each function, so no tolerance applies.
+const EXTRA_FUNCTIONS: [&str; 20] = [
+    "binomial_padic",
+    "factorial_padic",
+    "factorial_unit",
+    "form_discriminant",
+    "hasse_invariant",
+    "hensel_lift_general",
+    "hilbert_symbol",
+    "is_isotropic",
+    "is_nth_power",
+    "mahler_coefficients",
+    "mahler_values",
+    "newton_polygon",
+    "nth_root",
+    "nth_root_count",
+    "principal_root",
+    "principal_unit",
+    "root_valuations",
+    "roots_in_zp",
+    "square_class",
+    "unit_power",
+];
+
+/// The data file of an extra function.
+fn extra_file(function: &str) -> &'static str {
+    match function {
+        "mahler_coefficients" | "mahler_values" => "mahler.tsv",
+        "binomial_padic" | "factorial_padic" | "factorial_unit" => "factorial.tsv",
+        "hensel_lift_general" => "general_hensel.tsv",
+        "newton_polygon" | "root_valuations" => "newton.tsv",
+        "roots_in_zp" => "roots_in_zp.tsv",
+        "hilbert_symbol" | "square_class" => "hilbert.tsv",
+        "form_discriminant" | "hasse_invariant" | "is_isotropic" => "quadratic_form.tsv",
+        "nth_root" | "nth_root_count" | "is_nth_power" => "nth_root.tsv",
+        _ => "unit_power.tsv",
+    }
+}
+
+fn representative(x: Padic) -> Result<u64, Error> {
+    u32::try_from(x.valuation())
+        .ok()
+        .and_then(|v| x.prime().checked_pow(v))
+        .and_then(|m| m.checked_mul(x.unit()))
+        .ok_or(Error::InvalidInput {
+            name: "fixture",
+            reason: "representative out of range",
+        })
+}
+
+fn join_values(values: &[String]) -> String {
+    values.join(";")
+}
+
+fn coefficients(field: &str) -> Result<Vec<i64>, Error> {
+    field.split(';').filter(|s| *s != "-").map(num).collect()
+}
+
+/// One replayed row of an extra function: the error text, the wanted text, whether a second
+/// route agrees, and the result.
+struct Replayed {
+    error: String,
+    want: String,
+    independent: bool,
+    got: Result<String, Error>,
+}
+
+fn bad_row() -> Error {
+    Error::InvalidInput {
+        name: "fixture",
+        reason: "bad row",
+    }
+}
+
+type Tuple<'a> = (&'a str, &'a str, bool, Result<String, Error>);
+
+/// Mahler and factorial rows.
+fn row_series<'a>(function: &str, p: u64, c: &[&'a str]) -> Result<Option<Tuple<'a>>, Error> {
+    let at = |i: usize| c.get(i).copied().ok_or_else(bad_row);
+    Ok(Some(match function {
+        "mahler_coefficients" | "mahler_values" => {
+            let input = fields(at(4)?)
+                .iter()
+                .map(|x| padic(p, x))
+                .collect::<Result<Vec<_>, _>>()?;
+            let mut out = vec![Padic::zero(p, 0)?; num(at(3)?)?];
+            let f = if function == "mahler_values" {
+                rp::mahler_values
+            } else {
+                rp::mahler_coefficients
+            };
+            let got = f(&input, &mut out).map(|n| {
+                join_values(
+                    &out.iter()
+                        .take(n)
+                        .flat_map(|x| show(*x))
+                        .collect::<Vec<_>>(),
+                )
+            });
+            (at(5)?, at(6)?, false, got)
+        }
+        "factorial_unit" | "factorial_padic" | "binomial_padic" => {
+            let (n, k, prec) = (uint(at(2)?)?, uint(at(3)?)?, num(at(4)?)?);
+            let got = match function {
+                "factorial_unit" => rp::factorial_unit(p, n, prec),
+                "factorial_padic" => rp::factorial_padic(p, n, prec),
+                _ => rp::binomial_padic(p, n, k, prec),
+            };
+            (at(5)?, at(6)?, false, got.map(|x| join_values(&show(x))))
+        }
+        _ => return Ok(None),
+    }))
+}
+
+/// Hensel, Newton polygon and root rows.
+fn row_hensel<'a>(function: &str, p: u64, c: &[&'a str]) -> Result<Option<Tuple<'a>>, Error> {
+    let at = |i: usize| c.get(i).copied().ok_or_else(bad_row);
+    Ok(Some(match function {
+        "hensel_lift_general" => {
+            let cs = coefficients(at(3)?)?;
+            let got = rp::hensel_lift_general(p, &cs, uint(at(4)?)?, num(at(5)?)?, num(at(6)?)?)
+                .and_then(representative)
+                .map(|r| r.to_string());
+            (at(7)?, at(8)?, false, got)
+        }
+        "newton_polygon" => {
+            let mut out = vec![(0, 0); num(at(4)?)?];
+            let got = rp::newton_polygon(p, &coefficients(at(3)?)?, &mut out).map(|n| {
+                join_values(
+                    &out.iter()
+                        .take(n)
+                        .map(|(x, y)| format!("{x}:{y}"))
+                        .collect::<Vec<_>>(),
+                )
+            });
+            (at(5)?, at(6)?, false, got)
+        }
+        "root_valuations" => {
+            let mut out = vec![(0, 0, 0); num(at(4)?)?];
+            let got = rp::root_valuations(p, &coefficients(at(3)?)?, &mut out).map(|n| {
+                join_values(
+                    &out.iter()
+                        .take(n)
+                        .map(|(x, y, z)| format!("{x}:{y}:{z}"))
+                        .collect::<Vec<_>>(),
+                )
+            });
+            (at(5)?, at(6)?, false, got)
+        }
+        "roots_in_zp" => {
+            let mut out = vec![Padic::zero(2, 0)?; num(at(5)?)?];
+            let got =
+                rp::roots_in_zp(p, &coefficients(at(3)?)?, num(at(4)?)?, &mut out).and_then(|n| {
+                    let texts = out
+                        .iter()
+                        .take(n)
+                        .map(|x| representative(*x).map(|r| r.to_string()))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    Ok(if texts.is_empty() {
+                        "-".to_string()
+                    } else {
+                        join_values(&texts)
+                    })
+                });
+            (at(6)?, at(7)?, false, got)
+        }
+        _ => return Ok(None),
+    }))
+}
+
+/// Hilbert symbol, square class and quadratic form rows.
+fn row_forms<'a>(function: &str, p: u64, c: &[&'a str]) -> Result<Option<Tuple<'a>>, Error> {
+    let at = |i: usize| c.get(i).copied().ok_or_else(bad_row);
+    Ok(Some(match function {
+        "hilbert_symbol" | "square_class" => {
+            let args: Vec<&str> = at(3)?.split(';').collect();
+            let x = |i: usize| padic(p, args.get(i).copied().unwrap_or(""));
+            let got = if function == "square_class" {
+                x(0).and_then(|a| rp::square_class(&a))
+                    .map(|v| v.to_string())
+            } else {
+                x(0).and_then(|a| rp::hilbert_symbol(&a, &x(1)?))
+                    .map(|v| v.to_string())
+            };
+            let want = at(5)?;
+            let independent = [at(6)?, at(7)?].iter().any(|r| *r != "-");
+            if independent && [at(6)?, at(7)?].iter().any(|r| *r != "-" && *r != want) {
+                return Err(bad_row());
+            }
+            (at(4)?, want, independent, got)
+        }
+        "form_discriminant" | "hasse_invariant" | "is_isotropic" => {
+            let diag = at(2)?
+                .split(';')
+                .filter(|s| !s.is_empty())
+                .map(|s| padic(p, s))
+                .collect::<Result<Vec<_>, _>>()?;
+            let got = match function {
+                "form_discriminant" => rp::form_discriminant(&diag).map(|v| v.to_string()),
+                "hasse_invariant" => rp::hasse_invariant(&diag).map(|v| v.to_string()),
+                _ => rp::is_isotropic(&diag).map(|v| v.to_string()),
+            };
+            // The second route column must agree with the first for a value row.
+            let independent = at(3)? == "-";
+            if independent && at(4)? != at(5)? {
+                return Err(bad_row());
+            }
+            (at(3)?, at(4)?, independent, got)
+        }
+        _ => return Ok(None),
+    }))
+}
+
+/// Root and power rows.
+fn row_powers<'a>(function: &str, p: u64, c: &[&'a str]) -> Result<Option<Tuple<'a>>, Error> {
+    let at = |i: usize| c.get(i).copied().ok_or_else(bad_row);
+    Ok(Some(match function {
+        "nth_root" | "is_nth_power" | "nth_root_count" | "principal_unit" | "unit_power"
+        | "principal_root" => {
+            let x = padic(p, at(3)?)?;
+            let got = match function {
+                "nth_root" => rp::nth_root(&x, uint(at(4)?)?).map(|y| join_values(&show(y))),
+                "is_nth_power" => {
+                    rp::is_nth_power(&x, uint(at(4)?)?).map(|b| u8::from(b).to_string())
+                }
+                "nth_root_count" => rp::nth_root_count(p, uint(at(4)?)?).map(|k| k.to_string()),
+                "principal_unit" => rp::principal_unit(&x).map(|y| join_values(&show(y))),
+                "unit_power" => padic(p, at(4)?)
+                    .and_then(|a| rp::unit_power(&x, &a))
+                    .map(|y| join_values(&show(y))),
+                _ => rp::principal_root(&x, uint(at(4)?)?).map(|y| join_values(&show(y))),
+            };
+            (at(5)?, at(6)?, false, got)
+        }
+        _ => return Ok(None),
+    }))
+}
+
+/// Replays one data row `c` of `function`; `Err` is a malformed row.
+fn replay_extra_row(function: &str, c: &[&str]) -> Result<Replayed, Error> {
+    let form_like = matches!(
+        function,
+        "binomial_padic"
+            | "factorial_padic"
+            | "factorial_unit"
+            | "form_discriminant"
+            | "hasse_invariant"
+            | "is_isotropic"
+    );
+    let p = uint(
+        c.get(if form_like { 1 } else { 2 })
+            .copied()
+            .ok_or_else(bad_row)?,
+    )?;
+    let found = match row_series(function, p, c)? {
+        Some(t) => Some(t),
+        None => match row_hensel(function, p, c)? {
+            Some(t) => Some(t),
+            None => match row_forms(function, p, c)? {
+                Some(t) => Some(t),
+                None => row_powers(function, p, c)?,
+            },
+        },
+    };
+    let (error, want, independent, got) = found.ok_or_else(bad_row)?;
+    Ok(Replayed {
+        error: error.to_string(),
+        want: want.to_string(),
+        independent,
+        got,
+    })
+}
+
+/// Replays the rows of an extra function from its data file.
+fn replay_extra(function: &str) -> Result<Counts, String> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(extra_file(function));
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut counts = Counts::default();
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<&str> = line.split('\t').collect();
+        if c.first() != Some(&function) {
+            continue;
+        }
+        counts.rows += 1;
+        let r = replay_extra_row(function, &c).map_err(|e| format!("{line}\n{e}"))?;
+        if r.error != "-" {
+            if !error_ok(&r.error, &r.got) {
+                return Err(format!("{line}\ngot {:?}", r.got));
+            }
+            counts.error_rows += 1;
+            continue;
+        }
+        if r.got.as_deref() != Ok(r.want.as_str()) {
+            return Err(format!("{line}\ngot {:?}", r.got));
+        }
+        counts.equal_o += 1;
+        if r.independent {
+            counts.x_rows += 1;
+        }
+    }
+    if counts.rows == 0 {
+        return Err(format!("{}: no rows of {function}", path.display()));
+    }
+    Ok(counts)
+}
+
 /// The counts of one function.
 #[derive(Default)]
 struct Counts {
@@ -303,9 +612,16 @@ fn report(table: &Table) -> Result<String, String> {
     }) {
         return Err(format!("unknown function: {}", row.join("\t")));
     }
-    let mut lines = Vec::new();
+    let mut entries = Vec::new();
     for function in FUNCTIONS {
-        let c = replay(table, function)?;
+        entries.push((function, replay(table, function)?));
+    }
+    for function in EXTRA_FUNCTIONS {
+        entries.push((function, replay_extra(function)?));
+    }
+    entries.sort_by_key(|(function, _)| *function);
+    let mut lines = Vec::new();
+    for (function, c) in entries {
         let mut line = String::new();
         write!(
             line,
