@@ -23,7 +23,7 @@ fn check(root: &Path) -> Option<Output> {
     {
         Ok(output) => Some(output),
         Err(error) => {
-            let _ = writeln!(std::io::stderr(), "SKIP: python3 cannot start: {error}");
+            let _ = writeln!(io::stderr(), "SKIP: python3 cannot start: {error}");
             None
         }
     }

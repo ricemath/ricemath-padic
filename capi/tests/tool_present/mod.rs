@@ -1,6 +1,6 @@
 //! Helper: does a program start? Used by tests that need a program other than Rust.
 
-use std::io::Write;
+use std::io::{self, Write};
 
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
@@ -13,7 +13,7 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        let _ = writeln!(std::io::stderr(), "SKIP: {program} is not installed");
+        let _ = writeln!(io::stderr(), "SKIP: {program} is not installed");
     }
     starts
 }

@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod common;
 
-use std::io::Write;
+use std::io::{self, Write};
 use std::process::Command;
 
 mod tool_present;
@@ -23,7 +23,7 @@ fn conditional_lint_attributes_are_all_checked() {
     {
         Ok(output) => output,
         Err(error) => {
-            let _ = writeln!(std::io::stderr(), "SKIP: python3 cannot start: {error}");
+            let _ = writeln!(io::stderr(), "SKIP: python3 cannot start: {error}");
             return;
         }
     };
@@ -75,7 +75,7 @@ fn this_file_has_no_counted_dead_code_expect() {
     {
         Ok(output) => output,
         Err(error) => {
-            let _ = writeln!(std::io::stderr(), "SKIP: python3 cannot start: {error}");
+            let _ = writeln!(io::stderr(), "SKIP: python3 cannot start: {error}");
             return;
         }
     };

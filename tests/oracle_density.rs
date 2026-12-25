@@ -4,7 +4,7 @@
 mod common;
 mod tool_present;
 
-use std::io::Write;
+use std::io::{self, Write};
 use tool_present::tool_present;
 
 /// Given the generator, expanding grids retains anchors and refuses protected outputs.
@@ -20,7 +20,7 @@ fn density_controls_and_grids() {
     {
         Ok(output) => output,
         Err(error) => {
-            let _ = writeln!(std::io::stderr(), "SKIP: python3 cannot start: {error}");
+            let _ = writeln!(io::stderr(), "SKIP: python3 cannot start: {error}");
             return;
         }
     };
