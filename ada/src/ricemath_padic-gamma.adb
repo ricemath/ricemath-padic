@@ -104,6 +104,22 @@ is
       return Arith.Normalize (P, 0, Unit_Of (P, N, M), Prec);
    end Factorial_Unit;
 
+   --  p^prec, or 0 when prec is zero or p^prec is above 2^20.
+   function Modulus_Of (P : U64; Prec : U32) return U64 is
+      M : U64 := 1;
+   begin
+      if Prec < 1 then
+         return 0;
+      end if;
+      for I in 1 .. Prec loop
+         if M > Limit / P then
+            return 0;
+         end if;
+         M := M * P;
+      end loop;
+      return (if M <= Limit then M else 0);
+   end Modulus_Of;
+
    function Morita_Gamma (X : Padic) return Result
    is
       P   : constant U64 := X.Prime;
@@ -153,22 +169,6 @@ is
          return Arith.Normalize (P, 0, Product, B);
       end;
    end Morita_Gamma;
-
-   --  p^prec, or 0 when prec is zero or p^prec is above 2^20.
-   function Modulus_Of (P : U64; Prec : U32) return U64 is
-      M : U64 := 1;
-   begin
-      if Prec < 1 then
-         return 0;
-      end if;
-      for I in 1 .. Prec loop
-         if M > Limit / P then
-            return 0;
-         end if;
-         M := M * P;
-      end loop;
-      return (if M <= Limit then M else 0);
-   end Modulus_Of;
 
    function No_Val (Reason : String) return Result
    is (Kind          => No_Value,
