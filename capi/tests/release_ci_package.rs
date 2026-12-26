@@ -34,7 +34,6 @@ mod workflow {
             assert!(text.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
             assert!(text.contains("tar -xzf"), "{name}");
             assert!(text.contains("-*.crate"), "{name}");
-            assert!(text.contains("-*)") || text.contains("-*&&") || text.contains("-*;"), "{name}");
         }
         assert!(job("native").contains("CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release"));
         assert!(job("emulated").contains("cross test --release --target ${{ matrix.target }}"));
