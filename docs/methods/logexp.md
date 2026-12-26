@@ -70,7 +70,7 @@ Valid range: `x`: a unit that is 1 modulo `p` (modulo 4 for prime 2). `n`: a who
 
 Errors: it fails when `x` is a zero or not close to 1, or `n` is 0 or divisible by `p`.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: Let x be a principal unit and n not divisible by p, and put m = n^(-1) mod p^prec (it exists because gcd(n, p) = 1). Then n m = 1 + p^prec c for a whole number c. By unit_power, x^(p^k) tends to 1, so x^(p^prec c) = 1 to the stored precision, and (x^m)^n = x^(n m) = x^(1 + p^prec c) = x to the stored precision. So y = x^m is an n-th root of x, and it is a principal unit as a power of one. It is the only n-th root that is 1 mod p, because two such roots y, y' have (y/y')^n = 1 with y/y' principal, and a principal unit of finite order prime to p is 1 (apply the same power m).
 
 ## nth_root_count
 
@@ -84,7 +84,7 @@ Valid range: `p`: a prime up to 2^20. `n`: a whole number from 1 up, not divisib
 
 Errors: it fails when `p` is not prime or is above 2^20, or `n` is 0 or divisible by `p`.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: For p odd, the units of Z_p are the product of the group of Teichmuller values (the roots of t^(p-1) = 1, which map one to one onto the nonzero residues mod p, a cyclic group of order p - 1) and the principal units. An n-th root of 1 with p not dividing n has a principal part that is an n-th root of 1 and so is 1 (see principal_root). So the roots of 1 are in the cyclic group of order p - 1, and in a cyclic group of order N the equation y^n = 1 has exactly gcd(n, N) solutions. The count is gcd(n, p - 1). For p = 2 the group of the roots of 1 in Z_2 prime to 2 is trivial, so the count is 1 for n odd; the code returns gcd(n, 1) = 1. Test: tests/citation_values.rs, `root_of_unity_count_is_gcd`.
 
 ## is_nth_power
 
@@ -98,7 +98,7 @@ Valid range: `x`: a p-adic number that is not zero. The prime is at most 2^20. `
 
 Errors: it fails when `x` is a zero, the prime is above 2^20, or `n` is 0 or divisible by the prime.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: If x = y^n then v(x) = n v(y), so n dividing v(x) is necessary. Write x = p^(n s) u. For p not dividing n, f(t) = t^n - u has f'(t) = n t^(n-1), a unit at every unit t. If the residue of u is an n-th power mod p, say a^n = u mod p, then f(a) = 0 mod p and f'(a) != 0 mod p, so by Hensel's lemma (see hensel_lift) a lifts to a root of f in Z_p, and x = (p^s t)^n. If the residue is not an n-th power, no y has y^n = u, since reducing mod p would give one. So the condition of the equation is also sufficient.
 
 ## nth_root
 
@@ -112,4 +112,4 @@ Valid range: `x`: a p-adic number that is not zero, with a valuation that `n` di
 
 Errors: it fails when `x` is a zero or not an n-th power, the prime is above 2^20, or `n` is 0 or divisible by the prime.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: The valuation must satisfy v(x) = n v(y), so the result has valuation v(x)/n. For the unit u, f(t) = t^n - u has f'(t) = n t^(n-1), a unit when t is a unit and p does not divide n. The code finds a root a of f mod p (the residue of u is an n-th power, see is_nth_power), and a is a simple root. Newton's step t <- t - f(t)/f'(t) doubles the number of right digits, as in hensel_lift (Hensel's lemma), so the code reaches the precision of x after about log_2(prec) steps; the relative precision does not change because f' is a unit. The root is not unique when gcd(n, p - 1) > 1: it is the root that is a mod p, and the other roots are this one times the roots of 1 (see nth_root_count).
