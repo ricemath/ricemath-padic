@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated locally before merge.
 - Source register: `docs/bibliography/` and `docs/methods/` show the source and the method of each public function; `tools/bibliography.py --check` is in the gate. No result changes; 33 functions are listed as open gaps in `docs/missing-citations.txt` because no source text was read.
 - Python: `wheels.yml` builds a source package (`extra-sdist`) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
 - C archives for Windows on Arm64 and for x86-64-v3 and x86-64-v4 (Linux and Windows x86-64), built without FMA and replayed against the baseline results; the normal archive stays recommended.
