@@ -98,4 +98,4 @@ Valid range: `x`: a p-adic number. `e`: a whole number (64 bits), positive, zero
 
 Errors: it fails when `x` is a zero and `e` is 0 or less, or the result power is out of range.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: For x = p^v u and a whole number e >= 0, the product of e factors has the valuation e v and the unit u^e (valuations add, units multiply, see mul); the code computes u^e modulo p^prec by repeated squaring, which uses about log_2(e) products. For e = 0 the result is 1. For e < 0, x^e = (x^(-1))^(-e) = p^(e v) (u^(-1))^(-e) by inverse. So x^e = p^(e v) u^e in all cases. The relative precision does not change: u^e is known modulo p^prec because each product keeps the precision. A zero x with e > 0 gives a zero; a zero with e <= 0 is an error. Test: tests/citation_values.rs, `inverse_and_power_valuations`.
