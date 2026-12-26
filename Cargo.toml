@@ -16,6 +16,8 @@ include = [
     # Tests of the repository, not of the crate (docs/release-checklist-0.1.md, "crates.io package").
     "!/tests/check_fn_docs.rs", "!/tests/doc_examples.rs", "!/tests/lint_standard.rs",
     "!/tests/oracle_density.rs", "!/tests/oracle_refactory.rs", "!/tests/sverif.rs",
+    "!/tests/ada_coverage.rs", "!/tests/gate_versions.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/tool_present/**", "!/tests/sverif/**", "!/tests/bibliography/**",
 ]
 
 [lib]
