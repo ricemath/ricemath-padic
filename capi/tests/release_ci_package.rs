@@ -2,7 +2,8 @@
 #[cfg(test)]
 mod workflow {
     fn jobs() -> Vec<(String, String)> {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml");
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../.github/workflows/release-ci.yml");
         let text = std::fs::read_to_string(path).unwrap();
         let (_, body) = text.split_once("\njobs:\n").unwrap();
         let mut out: Vec<(String, String)> = Vec::new();
@@ -31,11 +32,16 @@ mod workflow {
     fn each_job_tests_the_unpacked_package() {
         for name in ["native", "musl", "emulated"] {
             let text = job(name);
-            assert!(text.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
+            assert!(
+                text.contains("cargo package --no-verify --allow-dirty --locked"),
+                "{name}"
+            );
             assert!(text.contains("tar -xzf"), "{name}");
             assert!(text.contains("-*.crate"), "{name}");
         }
-        assert!(job("native").contains("CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release"));
+        assert!(job("native").contains(
+            "CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release"
+        ));
         assert!(job("emulated").contains("cross test --release --target ${{ matrix.target }}"));
         assert!(job("emulated").contains("CROSS_CONFIG"));
     }
@@ -58,7 +64,11 @@ mod workflow {
         )
         .unwrap();
         let emulated = job("emulated");
-        for target in emulated.lines().filter_map(|l| l.trim().strip_prefix("- ")).filter(|t| t.contains("-unknown-linux-")) {
+        for target in emulated
+            .lines()
+            .filter_map(|l| l.trim().strip_prefix("- "))
+            .filter(|t| t.contains("-unknown-linux-"))
+        {
             assert!(config.contains(&format!("[target.{target}]")), "{target}");
         }
     }
