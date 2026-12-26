@@ -178,7 +178,8 @@ test('release files: real metadata passes', async () => {
 
 test('CI runs setup, prerequisite tests and the gate for pushes and pull requests', () => {
   const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8');
-  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
+  assert.match(workflow, /^concurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}\n/m);
   assert.match(workflow, /permissions:\n  contents: read\n/);
   assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n/);
   const runs = [...workflow.matchAll(/^      - run: (.+)$/gm)].map((match) => match[1]);
