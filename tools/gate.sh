@@ -266,6 +266,9 @@ try:
         script.chmod(0o755)
     env = dict(os.environ)
     env["PATH"] = str(bin_dir)
+    # Tests embed CARGO_MANIFEST_DIR at build time: a binary kept from an earlier unpack points
+    # into a deleted folder, so each run builds in a clean target folder.
+    shutil.rmtree(repo / "target" / "package-test", ignore_errors=True)
     env["CARGO_TARGET_DIR"] = str(repo / "target" / "package-test")
     env["CARGO_HOME"] = os.environ.get("CARGO_HOME", str(pathlib.Path.home() / ".cargo"))
     env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", str(pathlib.Path.home() / ".rustup"))
