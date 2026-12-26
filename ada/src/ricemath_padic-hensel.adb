@@ -59,12 +59,9 @@ is
       Prec       : U32;
       Out_Length : Natural;
       M          : out U64;
-      Status     : out Count_Result)
-   is
+      Status     : out Count_Result) is
    begin
       M := 0;
-      goto Skip;
-      <<Skip>> null;
       Status := Check_Trial (P);
       if Status.Kind /= Ok then
          return;
