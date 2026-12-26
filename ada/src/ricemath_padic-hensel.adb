@@ -53,6 +53,41 @@ is
 
    function Bad_Prec return Result
    is (Arith.Bad ("prec", "must be at least 1 with p^prec <= 2^62"));
+   procedure Check_Zp_Input
+     (P          : U64;
+      Coeffs     : Coefficient_Array;
+      Prec       : U32;
+      Out_Length : Natural;
+      M          : out U64;
+      Status     : out Count_Result) is
+   begin
+      M := 0;
+      Status := Check_Trial (P);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Check_Coeffs (Coeffs);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      M := Modulus (P, Prec);
+      if Prec = 0 or else M = 0 then
+         Status :=
+           Fail
+             (Invalid_Input, "prec", "must be at least 1 with p^prec <= 2^62");
+         return;
+      end if;
+      if Out_Length < Coeffs'Length - 1 then
+         Status := Fail (Invalid_Input, "out", Out_Text);
+         return;
+      end if;
+      if All_Zero (Reduce (Coeffs, P), P) then
+         Status := Fail (No_Value, "", "every residue is a root");
+         return;
+      end if;
+      Status := (Ok, 0, 0, 0, "", "");
+   end Check_Zp_Input;
+
    --  Valuation d of f'(a0): modulo the largest p^n <= 2^62, else exact.
    procedure Derivative_Valuation
      (P      : U64;
@@ -438,27 +473,8 @@ is
       Count   : Natural := 0;
       M       : U64;
    begin
-      Status := Check_Trial (P);
+      Check_Zp_Input (P, Coeffs, Prec, Output'Length, M, Status);
       if Status.Kind /= Ok then
-         return;
-      end if;
-      Status := Check_Coeffs (Coeffs);
-      if Status.Kind /= Ok then
-         return;
-      end if;
-      M := Modulus (P, Prec);
-      if Prec = 0 or else M = 0 then
-         Status :=
-           Fail
-             (Invalid_Input, "prec", "must be at least 1 with p^prec <= 2^62");
-         return;
-      end if;
-      if Output'Length < Coeffs'Length - 1 then
-         Status := Fail (Invalid_Input, "out", Out_Text);
-         return;
-      end if;
-      if All_Zero (Reduce (Coeffs, P), P) then
-         Status := Fail (No_Value, "", "every residue is a root");
          return;
       end if;
       --  The largest power of p not above 2^62 is the search modulus.
