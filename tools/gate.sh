@@ -222,6 +222,71 @@ require(size <= LIMIT, f"crates.io package: archive is {size} bytes, more than {
 print(f"crates.io package: {len(names)} files, archive {size} bytes")
 PY
 
+step "crates.io package: unpack the .crate file and run its tests with no python3, node or git"
+python3 -I - <<'PY'
+import glob
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: {message}")
+
+repo = pathlib.Path.cwd()
+for old in glob.glob("target/package/ricemath-padic-*.crate"):
+    os.remove(old)
+built = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+require(built.returncode == 0, f"cargo package failed (exit {built.returncode}): {built.stderr.strip()}")
+crates = glob.glob("target/package/ricemath-padic-*.crate")
+require(len(crates) == 1, f"expected exactly one .crate file, found {crates}")
+work = pathlib.Path(tempfile.mkdtemp(prefix="padic-package-"))
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work, filter="data")
+    folders = [d for d in work.iterdir() if d.is_dir()]
+    require(len(folders) == 1, "the .crate file has not exactly one folder")
+    bin_dir = work / "bin"
+    bin_dir.mkdir()
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, bin_dir / tool)
+    for tool in ("python3", "node", "git"):
+        script = bin_dir / tool
+        script.write_text(f"#!/bin/sh\necho '{tool} is not available in this test' >&2\nexit 127\n")
+        script.chmod(0o755)
+    env = dict(os.environ)
+    env["PATH"] = str(bin_dir)
+    # Tests embed CARGO_MANIFEST_DIR at build time: a binary kept from an earlier unpack points
+    # into a deleted folder, so each run builds in a clean target folder.
+    shutil.rmtree(repo / "target" / "package-test", ignore_errors=True)
+    env["CARGO_TARGET_DIR"] = str(repo / "target" / "package-test")
+    env["CARGO_HOME"] = os.environ.get("CARGO_HOME", str(pathlib.Path.home() / ".cargo"))
+    env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", str(pathlib.Path.home() / ".rustup"))
+    run = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=folders[0], env=env,
+        capture_output=True, text=True, check=False,
+    )
+    if run.returncode != 0:
+        print(run.stdout)
+        print(run.stderr, file=sys.stderr)
+    require(run.returncode == 0, f"cargo test in the unpacked package failed (exit {run.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    print(f"package tests: {total} passed")
+    require(total > 0, "no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
