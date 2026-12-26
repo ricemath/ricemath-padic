@@ -289,7 +289,6 @@ pub fn mul(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// # References
 ///
 /// Method: `docs/methods/arith.md#div`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
@@ -342,7 +341,6 @@ pub fn div(a: &Padic, b: &Padic) -> Result<Padic, Error> {
 /// # References
 ///
 /// Method: `docs/methods/arith.md#inverse`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
@@ -388,7 +386,6 @@ pub fn inverse(x: &Padic) -> Result<Padic, Error> {
 /// # References
 ///
 /// Method: `docs/methods/arith.md#pow`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
