@@ -70,7 +70,7 @@ Valid range: `a` and `b`: p-adic numbers with the same prime. `b` may not be a z
 
 Errors: it fails when The primes differ, `b` is a zero, or the result power is out of range.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: Let a = p^v1 u1 and b = p^v2 u2 with units u1, u2 stored modulo p^r1 and p^r2, and r = min(r1, r2). The unit u2 has an inverse modulo p^r because gcd(u2, p) = 1 (see inverse). Valuations add and units multiply, so a/b = a b^(-1) = p^(v1 - v2) (u1 u2^(-1)); the code multiplies u1 by the inverse of u2 modulo p^r with a u128 product and stores the valuation v1 - v2. As in mul, the unit of the quotient is known modulo p^r, so the relative precision is the smaller of the two. A zero a gives a zero; b = 0 is an error.
 
 ## inverse
 
@@ -84,7 +84,7 @@ Valid range: `x`: a p-adic number that is not zero.
 
 Errors: it fails when `x` is a zero.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: A nonzero x = p^v u, with u a unit stored modulo p^prec. A unit u has an inverse modulo p^prec because gcd(u, p) = 1: by the extended Euclid algorithm, or by Newton's step w <- w (2 - u w), which doubles the number of right digits since 1 - u w' = (1 - u w)^2 (with w' = w (2 - u w)). Valuations add and units multiply, so (p^v u)(p^(-v) u^(-1)) = 1, and the inverse is p^(-v) u^(-1). If u w = 1 + p^prec c then the inverse unit is known modulo p^prec, so the relative precision does not change. Test: tests/citation_values.rs, `inverse_and_power_valuations`.
 
 ## pow
 
