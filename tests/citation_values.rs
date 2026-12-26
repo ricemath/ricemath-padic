@@ -6,8 +6,8 @@ use ricemath_padic::hensel::{hensel_lift, hensel_lift_general, newton_polygon, r
 use ricemath_padic::logexp::{exp, log, nth_root_count};
 use ricemath_padic::roots::{is_square, sqrt, teichmuller};
 use ricemath_padic::{
-    Padic, binomial_padic, factorial_unit, from_integer, from_rational, inverse, mahler_coefficients, morita_gamma, mul,
-    pow, sub, to_rational,
+    Padic, binomial_padic, factorial_unit, from_integer, from_rational, inverse,
+    mahler_coefficients, morita_gamma, mul, pow, sub, to_rational,
 };
 
 /// The integer `unit` of a unit `x` is checked against `f` modulo `p^prec`.
@@ -17,7 +17,7 @@ fn residue_zero(x: &Padic, f: impl Fn(u128) -> i128) -> bool {
     r == 0
 }
 
-/// Conrad, Hensel's lemma, Theorem 2.1: f(a) = 0 mod p, f'(a) != 0 mod p gives a root of f in Z_p that is a mod p.
+// Conrad, Hensel's lemma, Theorem 2.1: f(a) = 0 mod p, f'(a) != 0 mod p gives a root of f in Z_p that is a mod p.
 #[test]
 fn hensel_lemma_root_of_t2_minus_2_mod_7() {
     // 3^2 = 2 mod 7 and f'(3) = 6 is not 0 mod 7.
@@ -41,15 +41,25 @@ fn stronger_lemma_root_of_t2_minus_17_in_z2() {
     }));
 }
 
-/// Derivation of sqrt and is_square for p = 2: (1 + 2k)^2 = 1 + 8 (k (k + 1) / 2).
+// Derivation of sqrt and is_square for p = 2: (1 + 2k)^2 = 1 + 8 (k (k + 1) / 2).
 #[test]
 fn odd_squares_are_one_mod_eight_and_the_test_agrees() {
     for k in 0..40_u64 {
         let n = (1 + 2 * k) * (1 + 2 * k);
         assert_eq!(n, 1 + 8 * (k * (k + 1) / 2));
     }
-    for (n, want) in [(17_i128, true), (9, true), (5, false), (3, false), (7, false)] {
-        assert_eq!(is_square(&from_integer(2, n, 8).unwrap()).unwrap(), want, "n = {n}");
+    for (n, want) in [
+        (17_i128, true),
+        (9, true),
+        (5, false),
+        (3, false),
+        (7, false),
+    ] {
+        assert_eq!(
+            is_square(&from_integer(2, n, 8).unwrap()).unwrap(),
+            want,
+            "n = {n}"
+        );
     }
     let s = sqrt(&from_integer(7, 2, 6).unwrap()).unwrap();
     assert!(residue_zero(&s, |t| {
@@ -58,7 +68,7 @@ fn odd_squares_are_one_mod_eight_and_the_test_agrees() {
     }));
 }
 
-/// The number of n-th roots of 1 in Z_p is gcd(n, p - 1).
+// The number of n-th roots of 1 in Z_p is gcd(n, p - 1).
 #[test]
 fn root_of_unity_count_is_gcd() {
     assert_eq!(nth_root_count(7, 3).unwrap(), 3);
@@ -106,7 +116,7 @@ fn factorial_unit_matches_stripped_factorial() {
     assert_eq!(u128::from(u.unit()), f % 2401);
 }
 
-/// Binomial: C(n, k) = n! / (k! (n - k)!). C(14, 3) = 364 = 7 * 52 has v_7 = 1 (v(14!) - v(3!) - v(11!) = 2 - 0 - 1).
+// Binomial: C(n, k) = n! / (k! (n - k)!). C(14, 3) = 364 = 7 * 52 has v_7 = 1 (v(14!) - v(3!) - v(11!) = 2 - 0 - 1).
 #[test]
 fn binomial_valuation_and_unit() {
     let b = binomial_padic(7, 14, 3, 3).unwrap();
@@ -115,7 +125,7 @@ fn binomial_valuation_and_unit() {
     assert_eq!(u128::from(b.unit()), c % 343);
 }
 
-/// Morita: Gamma_p(n) = (-1)^n product of j < n with p not dividing j.
+// Morita: Gamma_p(n) = (-1)^n product of j < n with p not dividing j.
 #[test]
 fn morita_gamma_from_definition() {
     let n: u64 = 10;
@@ -153,10 +163,12 @@ fn rational_reconstruction_round_trip() {
     assert_eq!(to_rational(&x).unwrap(), (3, 5));
 }
 
-/// Mahler: for f(n) = n^2 the coefficients are a_k = (D^k f)(0): 0, 1, 2, 0.
+// Mahler: for f(n) = n^2 the coefficients are a_k = (D^k f)(0): 0, 1, 2, 0.
 #[test]
 fn mahler_coefficients_of_squares() {
-    let vals: Vec<Padic> = (0..4_i128).map(|n| from_integer(7, n * n, 6).unwrap()).collect();
+    let vals: Vec<Padic> = (0..4_i128)
+        .map(|n| from_integer(7, n * n, 6).unwrap())
+        .collect();
     let mut out = vals.clone();
     assert_eq!(mahler_coefficients(&vals, &mut out).unwrap(), 4);
     assert!(out[0].is_zero() && out[3].is_zero());
