@@ -1,6 +1,0 @@
-- Plan: add pyright --verifytypes step to tools/gate.sh (Python steps), fix reported gaps in python/ (types only), keep names and behaviour.
-- Started: reading AGENTS.md, gate.sh, python package.
-- _errors.py rewritten as explicit classes with annotations; re-running pyright
-- gate step + pyright tool check added; ruff and syntax checks next
-- 2026-12-27T04:16:01Z launcher: no commit for 60 s; 163 s elapsed. Files changed so far: docs/worker-notes/demand-68c11ac37c2d4b6c81b3c52d6d043efe.md, python/pyrmathpadic/_errors.py, tools/gate.sh.
-- Done: pyright 100%, ruff clean, python tests 6921 passed (1 skipped). Committing. Not run: whole gate (time limit).
