@@ -3,3 +3,4 @@
 - 1st min: wrote tools/third_party_notices.py verbatim; next run --write
 - NOTICE already has section, --write no-op; next: python sdist LICENSE clash, go/fortran NOTICE
 - sdist clash: pyproject license-files (python/LICENSE-MIT) vs root LICENSE-MIT from cargo package; investigating
+- confirmed: sdist clash only with license-files; trying pyproject without license-files + wheel check
