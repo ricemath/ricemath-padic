@@ -27,7 +27,13 @@ fn benchmark_page_says_ratio_depends_on_processor_with_range() {
     let Some(text) = page() else {
         return;
     };
-    assert!(text.contains("The ratio depends on the processor"), "no processor sentence");
+    assert!(
+        text.contains("The ratio depends on the processor"),
+        "no processor sentence"
+    );
     assert!(text.contains("1.9 to 2.2"), "measured range missing");
-    assert!(text.contains("about 1.7 times"), "newer processor range missing");
+    assert!(
+        text.contains("about 1.7 times"),
+        "newer processor range missing"
+    );
 }
