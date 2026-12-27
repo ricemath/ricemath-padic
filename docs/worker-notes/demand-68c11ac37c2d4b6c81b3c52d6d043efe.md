@@ -1,2 +1,3 @@
 - 04:17 Plan: fix vulture 'unused' findings in python/pyrmathpadic/_errors.py by trimming unused constants/params; keep public names; run pyright verifytypes + pytest subset.
 - 04:17 Edited _errors.py: annotations moved into __init__, check() uses Kind-keyed dict. Running focused tests + vulture.
+- 04:18 Removed self-annotations (vulture flagged them). Left: kind_name, position still vulture 60% (public attrs, base had same). pyright verifytypes 93.5%, not 100%. test_part1 4135 passed. Committing; last line next.
