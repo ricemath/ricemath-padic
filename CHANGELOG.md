@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), the Languages line of every page links to them, and the gate has one step for each of the four packages.
 - Benchmarks: `docs/benchmarks.md` names the processor family, rustc, the date and the command beside its table, and says that the ratio of the odd-modulus power depends on the processor (about 1.9 to 2.2 on the measured processor, about 1.7 on a newer x86-64 processor). The result is the same.
 - C library: the shared library names itself (`libricemath_padic_capi.so` on Linux, `@rpath/libricemath_padic_capi.dylib` on macOS), so a program linked with it starts on another machine, not only on the build machine.
 - Tests: the gate and `release-ci.yml` run `cargo test` in the unpacked crate package, as a user gets it. The package leaves out the tests that read the repository or start python3, node or git (`ada_coverage`, `gate_versions`, `validation_report_coverage`, with the support folders `tool_present`, `sverif` and `bibliography`); they still run in the gate.
