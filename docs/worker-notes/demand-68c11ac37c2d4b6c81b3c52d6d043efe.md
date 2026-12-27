@@ -1,0 +1,2 @@
+- 04:17 Plan: fix vulture 'unused' findings in python/pyrmathpadic/_errors.py by trimming unused constants/params; keep public names; run pyright verifytypes + pytest subset.
+- 04:17 Edited _errors.py: annotations moved into __init__, check() uses Kind-keyed dict. Running focused tests + vulture.

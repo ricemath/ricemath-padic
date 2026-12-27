@@ -22,13 +22,6 @@ class Kind(IntEnum):
 class PadicError(Exception):
     """A C failure, including only the numeric fields marked by the detail mask."""
 
-    status: int
-    kind: Kind
-    kind_name: str
-    name: str
-    reason: str
-    position: int | None
-
     def __init__(self, status: int, detail: c.Structure) -> None:
         """Copy the detail so subsequent calls cannot change this exception."""
         self.status = status
@@ -71,5 +64,11 @@ def check(code: int, detail: c.Structure) -> None:
 
     """
     if code:
-        classes = (InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError)
-        raise classes[(code & 255) - 1](code, detail)
+        classes = {
+            Kind.INVALID_INPUT: InvalidInputError,
+            Kind.NO_VALUE: NoValueError,
+            Kind.NULL_POINTER: NullPointerError,
+            Kind.PANIC: PanicError,
+            Kind.UNKNOWN_ERROR: UnknownError,
+        }
+        raise classes[Kind(code & 255)](code, detail)
