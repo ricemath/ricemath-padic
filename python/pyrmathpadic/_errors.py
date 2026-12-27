@@ -7,11 +7,27 @@ from enum import IntEnum
 from ._native import LIB
 
 POSITION_BASE = 1 << 8
-Kind = IntEnum("Kind", "INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR")
+
+
+class Kind(IntEnum):
+    """The kind of a C failure; the value is the low byte of the status."""
+
+    INVALID_INPUT = 1
+    NO_VALUE = 2
+    NULL_POINTER = 3
+    PANIC = 4
+    UNKNOWN_ERROR = 5
 
 
 class PadicError(Exception):
     """A C failure, including only the numeric fields marked by the detail mask."""
+
+    status: int
+    kind: Kind
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
 
     def __init__(self, status: int, detail: c.Structure) -> None:
         """Copy the detail so subsequent calls cannot change this exception."""
@@ -27,11 +43,24 @@ class PadicError(Exception):
         super().__init__(self.reason)
 
 
-InvalidInputError = type("InvalidInputError", (PadicError, ValueError), {})
-NoValueError = type("NoValueError", (PadicError, ArithmeticError), {})
-NullPointerError = type("NullPointerError", (PadicError,), {})
-PanicError = type("PanicError", (PadicError,), {})
-UnknownError = type("UnknownError", (PadicError,), {})
+class InvalidInputError(PadicError, ValueError):
+    """A C failure with kind INVALID_INPUT."""
+
+
+class NoValueError(PadicError, ArithmeticError):
+    """A C failure with kind NO_VALUE."""
+
+
+class NullPointerError(PadicError):
+    """A C failure with kind NULL_POINTER."""
+
+
+class PanicError(PadicError):
+    """A C failure with kind PANIC."""
+
+
+class UnknownError(PadicError):
+    """A C failure with kind UNKNOWN_ERROR."""
 
 
 def check(code: int, detail: c.Structure) -> None:
