@@ -1,0 +1,3 @@
+- Plan: fix gate failure (LICENSE-MIT duplicate in sdist, Cargo.toml manifest path), add tools/third_party_notices.py, NOTICE last section, gate step, libm MIT fix.
+- Keep edits minimal, run only focused checks, no full gate.
+- 1st min: wrote tools/third_party_notices.py verbatim; next run --write
