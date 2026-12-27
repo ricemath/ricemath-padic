@@ -10,11 +10,11 @@ Local bindings, not published to Octave Forge or MATLAB File Exchange. Every cal
 
 The library is in this repository only. It is in no package registry. Build it from a checkout.
 
-Supported versions: Octave 8 or newer, and MATLAB with MEX support (R2018a API). The gate builds and tests on Linux with Octave. MATLAB is a manual build step.
+Supported versions: Octave 8 or newer, and MATLAB with MEX support (R2018a API). It is built and tested on Linux with Octave. MATLAB is a manual build step.
 
 ### Build with Octave
 
-From the repository root, with Rust, Python 3, Octave and its development tools, run the gate's Linux build commands:
+From the repository root, with Rust, Python 3, Octave and its development tools, run the Linux build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-padic-capi
@@ -48,7 +48,7 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-The gate has no MATLAB licence and does not compile with MATLAB. MATLAB `checkcode` and runtime checks are owner steps (D54). The package builder and installation test are Octave-specific; MATLAB uses `addpath` as above.
+MATLAB `checkcode` and runtime checks are steps that you can run by hand. The package builder and installation test are Octave-specific; MATLAB uses `addpath` as above.
 
 The import line is the `addpath` call, and the package name is `ricemath.padic`. You call each function as `ricemath.padic.<function>(...)`.
 

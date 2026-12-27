@@ -19,7 +19,7 @@ Neither add-in is in a registry or in AppSource today. Build them from a checkou
 
 ### Install the Office add-in
 
-These are owner steps. The gate does not run them. Use an Excel host that supports
+Do these steps by hand on your computer. Use an Excel host that supports
 custom functions and the shared runtime. From the repository root:
 
 1. Install the Rust target once: `rustup target add wasm32-unknown-unknown`.
@@ -42,8 +42,8 @@ custom functions and the shared runtime. From the repository root:
 The `https://localhost:3000/` URLs in the manifest are sideload placeholders, not a deployed
 service. The runtime is `/excel/src/functions.html`, the script is `/excel/src/register.js`,
 and the metadata is `/excel/generated/functions.json`. The local manifest check verifies these
-resources and namespace. Online `office-addin-manifest validate` is a separate owner check
-against the built manifest; it is not run by the offline gate. Nothing here publishes the add-in.
+resources and namespace. Online `office-addin-manifest validate` is a check that you can run
+against the built manifest. Nothing here publishes the add-in.
 
 For the XLL, see the [XLL page](https://github.com/ricemath/ricemath-padic/blob/main/docs/excel-xll.md).
 
