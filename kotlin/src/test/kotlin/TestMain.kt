@@ -174,7 +174,7 @@ private fun errors() {
         check(e.kind().name == "INVALID_INPUT") { "Wrong kind ${e.kind()}" }
         check(e.detail().code() != 0) { "No code" }
     }
-    check(Padic.errorKindName(Padic.errorKind(1).ordinal).isNotEmpty())
+    check(Padic.errorKindName(1).isNotEmpty())
     check(Padic.version().isNotEmpty())
     val d = Padic.digits(Padic.fromRational(5, BigInteger.ONE, BigInteger.valueOf(3), 4))
     check(d.toList() == listOf(2L, 3L, 1L, 3L)) { "Wrong default digits $d" }
