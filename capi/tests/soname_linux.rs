@@ -18,7 +18,11 @@ mod linux {
     }
 
     fn readelf(args: &[&str], file: &Path) -> String {
-        let out = Command::new("readelf").args(args).arg(file).output().unwrap();
+        let out = Command::new("readelf")
+            .args(args)
+            .arg(file)
+            .output()
+            .unwrap();
         assert!(out.status.success(), "readelf failed");
         String::from_utf8(out.stdout).unwrap()
     }
@@ -58,7 +62,9 @@ mod linux {
             .filter(|line| line.contains("(NEEDED)"))
             .collect();
         assert!(
-            needed.iter().any(|line| line.contains(&format!("[{SHORT}]"))),
+            needed
+                .iter()
+                .any(|line| line.contains(&format!("[{SHORT}]"))),
             "{dynamic}"
         );
         assert!(
