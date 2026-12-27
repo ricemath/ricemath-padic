@@ -2,3 +2,4 @@
 - Will run: node --test .github/workflows/gate-prerequisites.mjs only (gate.sh is not changed, full gate not run here).
 - ci.yml and gate-setup.sh rewritten; next: gate-prerequisites.mjs tests (drop setupCalls tool-install tests, add image/fetch/safe.directory/no-tool cases)
 - gate-prerequisites.mjs tests updated; running node --test (last step)
+- Final: node --test gate-prerequisites.mjs 65/65 pass; commit 43c19ee1; full gate not run (time budget). Stopping.
