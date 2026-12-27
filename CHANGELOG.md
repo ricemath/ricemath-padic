@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library: the shared library names itself (`libricemath_padic_capi.so` on Linux, `@rpath/libricemath_padic_capi.dylib` on macOS), so a program linked with it starts on another machine, not only on the build machine.
 - Tests: the gate and `release-ci.yml` run `cargo test` in the unpacked crate package, as a user gets it. The package leaves out the tests that read the repository or start python3, node or git (`ada_coverage`, `gate_versions`, `validation_report_coverage`, with the support folders `tool_present`, `sverif` and `bibliography`); they still run in the gate.
 - Ada gate: gnatcheck runs where installed (its folder is put on PATH), a non-zero exit is red and prints the findings, the complexity rule is `Metrics_Cyclomatic_Complexity:20`, and a missing AUnit with gprbuild present is an error. `Roots_In_Zp` input checks moved to a private helper; no result changes.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated locally before merge.

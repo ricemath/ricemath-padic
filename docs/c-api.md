@@ -10,6 +10,8 @@ The C library is the crate `ricemath-padic-capi`. It is a thin layer over the Ru
 
 To build the C library from source, use a checkout of this repository. You need a C compiler (C99 or later) and a Rust toolchain (Rust 1.85 or later). The commands below are for Linux.
 
+The shared library names itself by its file name (`libricemath_padic_capi.so` on Linux, `@rpath/libricemath_padic_capi.dylib` on macOS), not by a folder of the build machine. A program finds it through an rpath set at link time, or through a standard folder such as `/usr/local/lib` after it is installed there.
+
 ```sh
 cargo build --release -p ricemath-padic-capi
 ```
