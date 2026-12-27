@@ -1,3 +1,0 @@
-- Start: gate red on cargo fmt --check in tests/benchmarks_page.rs; page text already meets criteria.
-- Ran rustfmt on tests/benchmarks_page.rs; fmt check ok; benchmarks_page test 2 passed.
-- Last: commit, stop.
