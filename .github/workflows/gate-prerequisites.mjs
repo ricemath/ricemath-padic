@@ -182,8 +182,12 @@ test('CI runs setup, prerequisite tests and the gate for pushes and pull request
   assert.match(workflow, /^concurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}\n/m);
   assert.match(workflow, /permissions:\n  contents: read\n/);
   assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n/);
+  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}\n/m);
+  assert.match(workflow, /^      - uses: actions\/checkout@[0-9a-f]{40} # v\S+\n        with:\n          fetch-depth: 0\n/m);
+  assert.match(workflow, /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/m);
   const runs = [...workflow.matchAll(/^      - run: (.+)$/gm)].map((match) => match[1]);
   assert.deepEqual(runs, [
+    'git config --global --add safe.directory "$GITHUB_WORKSPACE"',
     'bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs',
     'nice -n 10 tools/gate.sh',
