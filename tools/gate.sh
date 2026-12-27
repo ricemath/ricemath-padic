@@ -341,6 +341,8 @@ if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/plannin
 fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
+step "Python: public names have complete types (pyright --verifytypes, must be 100 percent)"
+PYTHONPATH=python pyright --verifytypes pyrmathpadic --ignoreexternal
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 

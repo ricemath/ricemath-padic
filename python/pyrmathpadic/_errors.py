@@ -22,14 +22,21 @@ class Kind(IntEnum):
 class PadicError(Exception):
     """A C failure, including only the numeric fields marked by the detail mask."""
 
+    status: int
+    kind: Kind
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
+
     def __init__(self, status: int, detail: c.Structure) -> None:
         """Copy the detail so subsequent calls cannot change this exception."""
         self.status = status
         self.kind = Kind(status & 255)
-        self.kind_name = LIB.rm_padic_error_kind_name(status).decode()
-        self.name = detail.field.decode()
-        self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= POSITION_BASE else None
+        self.kind_name: str = LIB.rm_padic_error_kind_name(status).decode()
+        self.name: str = detail.field.decode()
+        self.reason: str = detail.reason.decode()
+        self.position: int | None = (status >> 8) - 1 if status >= POSITION_BASE else None
         for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
