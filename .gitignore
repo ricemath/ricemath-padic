@@ -14,3 +14,8 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+
+# Python wheel licence files staged from the repository root; never commit them.
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE
