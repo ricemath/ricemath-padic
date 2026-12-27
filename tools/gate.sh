@@ -46,6 +46,7 @@ if ! Rscript -e 'library(testthat)' >/dev/null 2>&1; then
 fi
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+command -v pyright >/dev/null 2>&1 || fail "required Python tool pyright is missing (pip install pyright): the verifytypes step is not skipped"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
 require_tool java
@@ -340,6 +341,8 @@ if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/plannin
 fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
+step "Python: public names have complete types (pyright --verifytypes, must be 100 percent)"
+PYTHONPATH=python pyright --verifytypes pyrmathpadic --ignoreexternal
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -516,6 +519,14 @@ node --test wasm/tests/readme.mjs
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyright --verifytypes reports 100 percent (the py.typed package is complete)"
+mkdir -p target/python
+PYTHONPATH=python pyright --verifytypes pyrmathpadic --ignoreexternal >target/python/verifytypes.txt 2>&1 || {
+  cat target/python/verifytypes.txt
+  fail "pyright --verifytypes pyrmathpadic failed"
+}
+tail -n 3 target/python/verifytypes.txt
+grep -q '^Type completeness score: 100%$' target/python/verifytypes.txt || fail "pyright --verifytypes: completeness is below 100 percent"
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-padic-wasm --example fixture_results > target/python/fixture_results.tsv
