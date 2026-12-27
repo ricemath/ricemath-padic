@@ -22,17 +22,10 @@ class Kind(IntEnum):
 class PadicError(Exception):
     """A C failure, including only the numeric fields marked by the detail mask."""
 
-    status: int
-    kind: Kind
-    kind_name: str
-    name: str
-    reason: str
-    position: int | None
-
     def __init__(self, status: int, detail: c.Structure) -> None:
         """Copy the detail so subsequent calls cannot change this exception."""
-        self.status = status
-        self.kind = Kind(status & 255)
+        self.status: int = status
+        self.kind: Kind = Kind(status & 255)
         self.kind_name: str = LIB.rm_padic_error_kind_name(status).decode()
         self.name: str = detail.field.decode()
         self.reason: str = detail.reason.decode()
