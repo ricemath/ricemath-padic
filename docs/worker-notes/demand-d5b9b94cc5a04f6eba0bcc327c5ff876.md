@@ -1,3 +1,4 @@
 - Plan: add processor family, rustc, date, command beside each benchmark table in docs/benchmarks.md; add one sentence that ratio depends on processor with measured range (1.7 newer processor, 1.9-2.2 page).
 - Also match same ratio in README/new CHANGELOG entry; leave released CHANGELOG text alone; add tests/test_*.py? no: Rust test under tests/.
 - benchmarks.md edited (env block, ratio sentence 1.7 newer). Next: CHANGELOG Unreleased line, tests/benchmarks_page.rs, run it.
+- Focused test benchmarks_page passed (2). Committed. Gate not run (budget); factory runs it.
