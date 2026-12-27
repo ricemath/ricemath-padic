@@ -1,0 +1,2 @@
+- Plan: add pyright --verifytypes step to tools/gate.sh (Python steps), fix reported gaps in python/ (types only), keep names and behaviour.
+- Started: reading AGENTS.md, gate.sh, python package.
