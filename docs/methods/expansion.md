@@ -42,7 +42,7 @@ Valid range: `x`: a p-adic number with enough digits to hold the fraction.
 
 Errors: it fails when No small enough fraction fits the digits, or the numbers do not fit 128 bits.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: Let m = p^r and u the unit mod m. Uniqueness: suppose a/b = a'/b' = u mod m, with |a|, |a'|, b, b' <= B = floor(sqrt((m - 1)/2)). Then a b' = a' b mod m (both equal u b b'), and |a b' - a' b| <= 2 B^2 <= m - 1, and m divides it, so it is 0: a/b = a'/b'. At most one fraction in lowest terms is the answer. Search: the extended Euclid algorithm on (m, u) gives the pairs (r_k, t_k) with r_k = u t_k mod m, and the products |r_k t_(k+1)| <= m; the first remainder r_k below the bound B gives the candidate a = r_k, b = t_k (sign changed so that b > 0). If the candidate has b <= B and gcd(a, b) = 1, it is the answer; if no remainder gives it, the function fails. The result is multiplied by p^v. Test: tests/citation_values.rs, `rational_reconstruction_round_trip`.
 
 ## mahler_coefficients
 
@@ -56,7 +56,7 @@ Valid range: `values`: 1 to 64 p-adic numbers with one prime. `out`: a list at l
 
 Errors: it fails when `values` is empty, longer than 64, or mixes primes; `out` is too short; or a step overflows the power range.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: Let f(n) = sum over k of a_k C(n, k) (the Mahler series). The forward difference (D f)(n) = f(n + 1) - f(n) acts on the binomials by Pascal's rule C(n + 1, k) - C(n, k) = C(n, k - 1), so D C(n, k) = C(n, k - 1) and D C(n, 0) = 0. Applying D k times and evaluating at n = 0, C(0, j) = 0 for j > 0 and C(0, 0) = 1, so (D^k f)(0) = a_k. Since D = E - 1 with E the shift, D^k = sum over j of (-1)^(k-j) C(k, j) E^j, which gives a_k = sum over j of (-1)^(k-j) C(k, j) f(j). The code builds the forward differences by repeated subtraction, which gives the same numbers, and for each k stops at j = k. Test: tests/citation_values.rs, `mahler_coefficients_of_squares` (f(n) = n^2 has a_0 = 0, a_1 = 1, a_2 = 2, a_3 = 0).
 
 ## mahler_values
 

@@ -14,7 +14,7 @@ Valid range: `x`: a p-adic number that is not zero.
 
 Errors: it fails when `x` is a zero.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: For x = p^v u with u = w (1 + t), w the Teichmuller factor and 1 + t a principal unit (v(t) >= 1), the series log(1 + t) = sum (-1)^(k+1) t^k / k converges: v(t^k/k) >= k v(t) - log_p(k) (since v(k) <= log_p(k)), and this tends to infinity because k v(t) grows linearly and log_p(k) only slowly. The terms are known to the stored precision, so the code sums k = 1, 2, ... until k v(t) - floor(log_p(k)) is at least the precision; both bounds give this number of terms. The functional equation log(ab) = log(a) + log(b) holds as an equality of formal power series in two variables, and the series converge for principal units, so it holds for them. For another unit u, u^(p-1) is principal (u^(p-1) = 1 mod p, because a^(p-1) = 1 mod p), and log(u) = log(u^(p-1))/(p - 1) by the equation just stated; for p = 2 the principal part is taken modulo 4 as in principal_unit. The factors p^v and -1 are of finite order up to the choice of log(p) = 0, so they add 0. Test: tests/citation_values.rs, `log_of_exp_is_identity`.
 
 ## exp
 
@@ -28,7 +28,7 @@ Valid range: `x`: a p-adic number with valuation at least 1 (at least 2 for prim
 
 Errors: it fails when `x` is outside the range where the series converges.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: By Legendre, v(k!) = (k - s(k))/(p - 1) <= (k - 1)/(p - 1), with s(k) the sum of the base-p digits of k. So v(x^k/k!) >= k v(x) - (k - 1)/(p - 1) = k (v(x) - 1/(p - 1)) + 1/(p - 1). This tends to infinity if v(x) > 1/(p - 1), which for whole valuations means v(x) >= 1 for p odd (1/(p - 1) <= 1/2) and v(x) >= 2 for p = 2 (1/(p - 1) = 1). Then the terms tend to 0 and the series converges, and the result is a unit: the term k = 0 is 1 and every other term has valuation at least 1. The functional equation exp(a + b) = exp(a) exp(b) is the equality of the formal power series in two variables, and both sides converge in this range. The number of terms is the least K with K (v(x) - 1/(p - 1)) + 1/(p - 1) at least the precision. Test: tests/citation_values.rs, `log_of_exp_is_identity`.
 
 ## principal_unit
 
@@ -42,7 +42,7 @@ Valid range: `x`: a p-adic number that is not zero.
 
 Errors: it fails when `x` is a zero.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: Let u be the unit of x, and w = omega(u) the Teichmuller factor of its residue (see teichmuller): w^p = w and w = u mod p. Then u/w = 1 mod p, so u = w times a principal unit (1 + p t). The code divides u by w, which is well defined because w is a unit with an inverse modulo p^prec, and the result is 1 mod p. For p = 2 the Teichmuller factor of an odd residue is 1, so the result is u, and the code keeps the part modulo 4 as the principal part (the sign is split off). Relative precision does not change, because the division is by a unit.
 
 ## unit_power
 
@@ -56,7 +56,7 @@ Valid range: `x`: a unit that is 1 modulo `p` (modulo 4 for prime 2). `a`: a p-a
 
 Errors: it fails when `x` is not close to 1, `a` has a negative valuation, or the primes differ.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: For a principal unit x and whole numbers, binomial expansion shows: if y = z mod p^k then y^p = z^p mod p^(k+1). Apply it to y = x and z = 1 (x = 1 mod p): x^p = 1 mod p^2, and by induction x^(p^k) = 1 mod p^(k+1). So if a = b mod p^k, with a - b = p^k m and m whole, then x^a = x^b (x^(p^k))^m = x^b mod p^(k+1): x^a depends only on a modulo p^k for the first k + 1 digits, and so the limit over whole numbers a_n that tend to a exists. The code takes a_n = the digits of a below the needed precision as a whole number, and raises x to it by repeated squaring modulo p^prec. For p = 2 the same argument starts at x = 1 mod 4.
 
 ## principal_root
 
@@ -70,7 +70,7 @@ Valid range: `x`: a unit that is 1 modulo `p` (modulo 4 for prime 2). `n`: a who
 
 Errors: it fails when `x` is a zero or not close to 1, or `n` is 0 or divisible by `p`.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: Let x be a principal unit and n not divisible by p, and put m = n^(-1) mod p^prec (it exists because gcd(n, p) = 1). Then n m = 1 + p^prec c for a whole number c. By unit_power, x^(p^k) tends to 1, so x^(p^prec c) = 1 to the stored precision, and (x^m)^n = x^(n m) = x^(1 + p^prec c) = x to the stored precision. So y = x^m is an n-th root of x, and it is a principal unit as a power of one. It is the only n-th root that is 1 mod p, because two such roots y, y' have (y/y')^n = 1 with y/y' principal, and a principal unit of finite order prime to p is 1 (apply the same power m).
 
 ## nth_root_count
 
@@ -84,7 +84,7 @@ Valid range: `p`: a prime up to 2^20. `n`: a whole number from 1 up, not divisib
 
 Errors: it fails when `p` is not prime or is above 2^20, or `n` is 0 or divisible by `p`.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: For p odd, the units of Z_p are the product of the group of Teichmuller values (the roots of t^(p-1) = 1, which map one to one onto the nonzero residues mod p, a cyclic group of order p - 1) and the principal units. An n-th root of 1 with p not dividing n has a principal part that is an n-th root of 1 and so is 1 (see principal_root). So the roots of 1 are in the cyclic group of order p - 1, and in a cyclic group of order N the equation y^n = 1 has exactly gcd(n, N) solutions. The count is gcd(n, p - 1). For p = 2 the group of the roots of 1 in Z_2 prime to 2 is trivial, so the count is 1 for n odd; the code returns gcd(n, 1) = 1. Test: tests/citation_values.rs, `root_of_unity_count_is_gcd`.
 
 ## is_nth_power
 
@@ -98,7 +98,7 @@ Valid range: `x`: a p-adic number that is not zero. The prime is at most 2^20. `
 
 Errors: it fails when `x` is a zero, the prime is above 2^20, or `n` is 0 or divisible by the prime.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: If x = y^n then v(x) = n v(y), so n dividing v(x) is necessary. Write x = p^(n s) u. For p not dividing n, f(t) = t^n - u has f'(t) = n t^(n-1), a unit at every unit t. If the residue of u is an n-th power mod p, say a^n = u mod p, then f(a) = 0 mod p and f'(a) != 0 mod p, so by Hensel's lemma (see hensel_lift) a lifts to a root of f in Z_p, and x = (p^s t)^n. If the residue is not an n-th power, no y has y^n = u, since reducing mod p would give one. So the condition of the equation is also sufficient.
 
 ## nth_root
 
@@ -112,4 +112,4 @@ Valid range: `x`: a p-adic number that is not zero, with a valuation that `n` di
 
 Errors: it fails when `x` is a zero or not an n-th power, the prime is above 2^20, or `n` is 0 or divisible by the prime.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: The valuation must satisfy v(x) = n v(y), so the result has valuation v(x)/n. For the unit u, f(t) = t^n - u has f'(t) = n t^(n-1), a unit when t is a unit and p does not divide n. The code finds a root a of f mod p (the residue of u is an n-th power, see is_nth_power), and a is a simple root. Newton's step t <- t - f(t)/f'(t) doubles the number of right digits, as in hensel_lift (Hensel's lemma), so the code reaches the precision of x after about log_2(prec) steps; the relative precision does not change because f' is a unit. The root is not unique when gcd(n, p - 1) > 1: it is the root that is a mod p, and the other roots are this one times the roots of 1 (see nth_root_count).

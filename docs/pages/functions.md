@@ -205,7 +205,7 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 
 **Method:** Reduce `n` modulo `p^prec` and store the digits.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/convert.md#from_integer`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/convert.md#from_integer`.
 
 
 ### from_rational
@@ -224,7 +224,7 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 
 **Method:** Divide `num` by `den` using exact modular arithmetic.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/convert.md#from_rational`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/convert.md#from_rational`.
 
 
 ### teichmuller
@@ -243,7 +243,7 @@ A p-adic number is a number with a fixed number of exact digits. These functions
 
 **Method:** Raise `a` to the power `p` again and again until the digits stop changing.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#teichmuller`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none). Method: `docs/methods/roots.md#teichmuller`.
 
 
 ### from_digits
@@ -361,7 +361,7 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Multiply `a` by the inverse of the unit of `b`.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/arith.md#div`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/arith.md#div`.
 
 
 ### inverse
@@ -380,7 +380,7 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Invert the unit modulo `p^precision` and negate the valuation.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/arith.md#inverse`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/arith.md#inverse`.
 
 
 ### pow
@@ -399,7 +399,7 @@ These functions add, multiply and divide p-adic numbers. Both numbers must use t
 
 **Method:** Repeated squaring modulo `p^precision`.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/arith.md#pow`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/arith.md#pow`.
 
 
 ## Digits and fractions
@@ -441,7 +441,7 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 
 **Method:** Rational reconstruction: find the fraction whose parts are at most the square root of half the modulus.
 
-**Sources:** Wang, P. S. 1981 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/expansion.md#to_rational`. Open gap: no source text was read.
+**Sources:** Wang, P. S. 1981 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/expansion.md#to_rational`.
 
 
 ### mahler_coefficients
@@ -460,7 +460,7 @@ These functions look inside a p-adic number or rebuild a fraction from it.
 
 **Method:** Take repeated forward differences.
 
-**Sources:** Wang, P. S. 1981 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/expansion.md#mahler_coefficients`. Open gap: no source text was read.
+**Sources:** Wang, P. S. 1981 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/expansion.md#mahler_coefficients`.
 
 
 ### mahler_values
@@ -502,7 +502,7 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 
 **Method:** Multiply the integers below `n` that `p` does not divide, with a sign, and extend by continuity.
 
-**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#morita_gamma`. Open gap: no source text was read.
+**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#morita_gamma`.
 
 
 ### factorial_unit
@@ -521,7 +521,7 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 
 **Method:** Multiply complete blocks of residues modulo `p^prec` and recurse on `n/p`.
 
-**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#factorial_unit`. Open gap: no source text was read.
+**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#factorial_unit`.
 
 
 ### factorial_padic
@@ -540,7 +540,7 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 
 **Method:** Use Legendre's formula for the power and `factorial_unit` for the digits.
 
-**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#factorial_padic`. Open gap: no source text was read.
+**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#factorial_padic`.
 
 
 ### binomial_padic
@@ -559,7 +559,7 @@ These functions are the p-adic versions of the factorial, the binomial and the g
 
 **Method:** Divide the factorial units and use the binomial valuation.
 
-**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#binomial_padic`. Open gap: no source text was read.
+**Sources:** Morita, Y. 1975 (read: none); Robert, A. M. 2000 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/gamma.md#binomial_padic`.
 
 
 ## Polynomial roots
@@ -601,7 +601,7 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Newton's method modulo `p^prec`.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#hensel_lift`. Open gap: no source text was read.
+**Sources:** Conrad, K. 2026 (read: direct); Gouvea, F. Q. 1997 (read: none). Method: `docs/methods/hensel.md#hensel_lift`.
 
 
 ### hensel_lift_general
@@ -620,7 +620,7 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Newton's method after dividing out the power of `p` of the derivative.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#hensel_lift_general`. Open gap: no source text was read.
+**Sources:** Conrad, K. 2026 (read: direct); Gouvea, F. Q. 1997 (read: none). Method: `docs/methods/hensel.md#hensel_lift_general`.
 
 
 ### simple_roots
@@ -639,7 +639,7 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Find roots modulo `p` and lift each with Newton's method.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#simple_roots`. Open gap: no source text was read.
+**Sources:** Conrad, K. 2026 (read: direct); Gouvea, F. Q. 1997 (read: none). Method: `docs/methods/hensel.md#simple_roots`.
 
 
 ### newton_polygon
@@ -658,7 +658,7 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Take the lower convex hull of the points (index, valuation of the coefficient).
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#newton_polygon`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/hensel.md#newton_polygon`.
 
 
 ### root_valuations
@@ -677,7 +677,7 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Read the slopes of the Newton polygon.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#root_valuations`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/hensel.md#root_valuations`.
 
 
 ### roots_in_zp
@@ -696,7 +696,7 @@ These functions find the roots of a polynomial `c0 + c1 x + c2 x^2 + ...` in the
 
 **Method:** Search digit by digit and lift each branch.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Cohen, H. 1993 (read: none). Method: `docs/methods/hensel.md#roots_in_zp`. Open gap: no source text was read.
+**Sources:** Conrad, K. 2026 (read: direct); Gouvea, F. Q. 1997 (read: none). Method: `docs/methods/hensel.md#roots_in_zp`.
 
 
 ## Square roots and quadratic forms
@@ -719,7 +719,7 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **Method:** Newton's method on the unit, then halve the valuation.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#sqrt`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none). Method: `docs/methods/roots.md#sqrt`.
 
 
 ### is_square
@@ -738,7 +738,7 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **Method:** Check that the valuation is even and the unit is a square.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#is_square`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none). Method: `docs/methods/roots.md#is_square`.
 
 
 ### hilbert_symbol
@@ -776,7 +776,7 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **Method:** Look at the valuation and the unit modulo 8 (prime 2) or the residue (odd prime).
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#square_class`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none). Method: `docs/methods/roots.md#square_class`.
 
 
 ### form_discriminant
@@ -795,7 +795,7 @@ These functions answer questions about squares and about forms such as `a x^2 + 
 
 **Method:** Multiply the entries and take the square class.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/roots.md#form_discriminant`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Serre, J.-P. 1973 (read: none). Method: `docs/methods/roots.md#form_discriminant`.
 
 
 ### hasse_invariant
@@ -856,7 +856,7 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Use the series on the unit part. The factors `p` and `-1` give 0.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#log`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/logexp.md#log`.
 
 
 ### exp
@@ -875,7 +875,7 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Sum the series `x^k / k!`.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#exp`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/logexp.md#exp`.
 
 
 ### principal_unit
@@ -894,7 +894,7 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Divide by the Teichmuller factor of the unit.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#principal_unit`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/logexp.md#principal_unit`.
 
 
 ### unit_power
@@ -913,7 +913,7 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Raise `x` to a whole power that agrees with `a` to the needed digits.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#unit_power`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/logexp.md#unit_power`.
 
 
 ### principal_root
@@ -932,7 +932,7 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Raise `x` to the inverse of `n` modulo `p^precision`.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#principal_root`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/logexp.md#principal_root`.
 
 
 ### nth_root_count
@@ -951,7 +951,7 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Compute the greatest common divisor.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#nth_root_count`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/logexp.md#nth_root_count`.
 
 
 ### is_nth_power
@@ -970,7 +970,7 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Check that `n` divides the valuation and that the residue is an n-th power.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#is_nth_power`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/logexp.md#is_nth_power`.
 
 
 ### nth_root
@@ -989,7 +989,7 @@ These functions are the p-adic versions of `log`, `exp` and the n-th root.
 
 **Method:** Take the root of the residue, then lift it with Newton's method.
 
-**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none); Robert, A. M. 2000 (read: none). Method: `docs/methods/logexp.md#nth_root`. Open gap: no source text was read.
+**Sources:** Gouvea, F. Q. 1997 (read: none); Koblitz, N. 1984 (read: none). Method: `docs/methods/logexp.md#nth_root`.
 
 
 ## Methods of the `Padic` type

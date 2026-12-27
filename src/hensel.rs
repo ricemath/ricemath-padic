@@ -207,11 +207,9 @@ pub fn roots_mod_p(p: u64, coeffs: &[i64], out: &mut [u64]) -> Result<usize, Err
 /// # References
 ///
 /// Method: `docs/methods/hensel.md#hensel_lift`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
+/// - Conrad, K., Hensel's lemma (2026). Role: formula. Locator: Theorem 2.1, p. 1. Read: direct.
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
-/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
-/// - Cohen, H., A Course in Computational Algebraic Number Theory (1993). Role: see-also. Locator: missing. Read: none.
 pub fn hensel_lift(p: u64, coeffs: &[i64], a0: u64, prec: u32) -> Result<Padic, Error> {
     check_prime("p", p)?;
     check_coeffs(coeffs)?;
@@ -282,11 +280,9 @@ fn general_derivative(p: u64, coeffs: &[i64], a0: u64) -> Result<u32, Error> {
 /// # References
 ///
 /// Method: `docs/methods/hensel.md#hensel_lift_general`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
+/// - Conrad, K., Hensel's lemma (2026). Role: formula. Locator: Section 4, stronger version of the lemma, p. 6. Read: direct.
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
-/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
-/// - Cohen, H., A Course in Computational Algebraic Number Theory (1993). Role: see-also. Locator: missing. Read: none.
 pub fn hensel_lift_general(
     p: u64,
     coeffs: &[i64],
@@ -359,11 +355,9 @@ pub fn hensel_lift_general(
 /// # References
 ///
 /// Method: `docs/methods/hensel.md#simple_roots`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
+/// - Conrad, K., Hensel's lemma (2026). Role: formula. Locator: Theorem 2.1, p. 1. Read: direct.
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
-/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
-/// - Cohen, H., A Course in Computational Algebraic Number Theory (1993). Role: see-also. Locator: missing. Read: none.
 pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error> {
     check_trial(p)?;
     check_coeffs(coeffs)?;
@@ -413,11 +407,9 @@ pub fn simple_roots(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Res
 /// # References
 ///
 /// Method: `docs/methods/hensel.md#newton_polygon`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
-/// - Cohen, H., A Course in Computational Algebraic Number Theory (1993). Role: see-also. Locator: missing. Read: none.
 pub fn newton_polygon(p: u64, coeffs: &[i64], out: &mut [(u32, u32)]) -> Result<usize, Error> {
     check_prime("p", p)?;
     check_coeffs(coeffs)?;
@@ -487,11 +479,9 @@ fn turn(a: (u32, u32), b: (u32, u32), c: (u32, u32)) -> i128 {
 /// # References
 ///
 /// Method: `docs/methods/hensel.md#root_valuations`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
 /// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
-/// - Cohen, H., A Course in Computational Algebraic Number Theory (1993). Role: see-also. Locator: missing. Read: none.
 pub fn root_valuations(
     p: u64,
     coeffs: &[i64],
@@ -557,11 +547,9 @@ pub fn root_valuations(
 /// # References
 ///
 /// Method: `docs/methods/hensel.md#roots_in_zp`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
+/// - Conrad, K., Hensel's lemma (2026). Role: formula. Locator: Section 4, stronger version of the lemma, p. 6. Read: direct.
 /// - Gouvea, F. Q., p-adic Numbers: An Introduction (1997). Role: see-also. Locator: missing. Read: none.
-/// - Koblitz, N., p-adic Numbers, p-adic Analysis, and Zeta-Functions (1984). Role: see-also. Locator: missing. Read: none.
-/// - Cohen, H., A Course in Computational Algebraic Number Theory (1993). Role: see-also. Locator: missing. Read: none.
 pub fn roots_in_zp(p: u64, coeffs: &[i64], prec: u32, out: &mut [Padic]) -> Result<usize, Error> {
     check_trial(p)?;
     check_coeffs(coeffs)?;

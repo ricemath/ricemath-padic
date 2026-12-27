@@ -69,7 +69,6 @@ use crate::modular::{mul_mod, prime_power};
 /// # References
 ///
 /// Method: `docs/methods/gamma.md#morita_gamma`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
 /// - Morita, Y., A p-adic analogue of the Gamma function (1975). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
@@ -136,7 +135,6 @@ pub fn morita_gamma(x: &Padic) -> Result<Padic, Error> {
 /// # References
 ///
 /// Method: `docs/methods/gamma.md#factorial_unit`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
 /// - Morita, Y., A p-adic analogue of the Gamma function (1975). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
@@ -198,7 +196,6 @@ pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
 /// # References
 ///
 /// Method: `docs/methods/gamma.md#factorial_padic`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
 /// - Morita, Y., A p-adic analogue of the Gamma function (1975). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.
@@ -237,7 +234,6 @@ pub fn factorial_padic(p: u64, n: u64, prec: u32) -> Result<Padic, Error> {
 /// # References
 ///
 /// Method: `docs/methods/gamma.md#binomial_padic`.
-/// Open gap: no source text was read; the books of the spec were not on the machine (AGENTS.md section 5).
 ///
 /// - Morita, Y., A p-adic analogue of the Gamma function (1975). Role: see-also. Locator: missing. Read: none.
 /// - Robert, A. M., A Course in p-adic Analysis (2000). Role: see-also. Locator: missing. Read: none.

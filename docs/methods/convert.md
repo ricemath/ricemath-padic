@@ -14,7 +14,7 @@ Valid range: `p`: a prime. `n`: a whole number (128 bits). `prec`: how many base
 
 Errors: it fails when `p` is not prime, `prec` is 0, or `p^prec` is more than 2^62.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: A nonzero p-adic number is x = p^v u with u a unit; the code stores v and u mod p^prec. For a whole number n != 0 let v = v_p(n), the number of times p divides n. Then n = p^v (n/p^v), and n/p^v is a whole number that p does not divide, so it is a unit; the code reduces it modulo p^prec. The relative precision is prec: all digits of the unit are known, because n is exact. For n = 0 the result is the zero with the absolute precision given, as the rule of the stub says.
 
 ## from_rational
 
@@ -28,4 +28,4 @@ Valid range: `p`: a prime. `num` and `den`: whole numbers, the top and bottom. `
 
 Errors: it fails when `p` is not prime, `den` is 0, `prec` is 0, or `p^prec` is more than 2^62.
 
-Source: the formula is published in the works listed in docs/bibliography/functions.toml; none of them was read, so the locator is missing and the function stays in docs/missing-citations.txt. No derivation is given here.
+Derivation: Let num = p^a n' and den = p^b d' with p not dividing n' or d'. Both n' and d' are units mod p^prec. A unit d' has an inverse mod p^prec because gcd(d', p) = 1: by the extended Euclid algorithm, or by Newton's step w <- w (2 - d' w), which doubles the number of right digits since 1 - d' w' = (1 - d' w)^2. The valuations subtract and the units multiply: num/den = p^(a-b) (n' (d')^(-1)). The code stores the valuation a - b and the unit n' (d')^(-1) mod p^prec. A zero num gives a zero. The relative precision is prec; the division by a unit does not lose digits.
