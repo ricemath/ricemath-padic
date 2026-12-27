@@ -196,7 +196,7 @@ private fun page(outDir: String) {
     File(dir, "ErrorExample.expected").writeText(text[1])
     val rows = page.lines().filter { it.startsWith("| `") }.map { it.substringAfter("| `").substringBefore("`") }.toSet()
     for (m in Padic::class.java.declaredMethods) {
-        if (java.lang.reflect.Modifier.isPublic(m.modifiers) && m.name !in rows) error("No table line for ${m.name}")
+        if (java.lang.reflect.Modifier.isPublic(m.modifiers) && !m.isSynthetic && m.name !in rows) error("No table line for ${m.name}")
     }
     check("## Release notes" in page) { "No release notes" }
     println("Kotlin page: example files written, every function has a table line: PASS")
