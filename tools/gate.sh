@@ -709,4 +709,16 @@ mkdir -p target/rlib
 "${R_BIN}R" CMD INSTALL --preclean --no-docs -l "$PWD/target/rlib" r
 R_LIBS="$PWD/target/rlib" RICEMATH_PADIC_FIXTURES="$PWD/tests/fixtures/exact.tsv" "${R_BIN}Rscript" -e 'library(testthat); library(ricemathpadic); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
 
+step "Kotlin package tests"
+if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
+
+step "PHP package tests"
+if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
+
+step "Swift package tests"
+if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
+
+step "Visual Basic package tests"
+if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+
 printf '\nGATE GREEN\n'
