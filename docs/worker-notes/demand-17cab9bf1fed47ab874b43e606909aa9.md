@@ -4,3 +4,4 @@
 - NOTICE already has section, --write no-op; next: python sdist LICENSE clash, go/fortran NOTICE
 - sdist clash: pyproject license-files (python/LICENSE-MIT) vs root LICENSE-MIT from cargo package; investigating
 - confirmed: sdist clash only with license-files; trying pyproject without license-files + wheel check
+- done: notes tool added, NOTICE check rc0, go/NOTICE equal, wheel has LICENSE/NOTICE in dist-info, sdist ok with license-files removed. Final commit.
