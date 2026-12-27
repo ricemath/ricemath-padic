@@ -121,6 +121,10 @@ require("uses: pypa/gh-action-pypi-publish@" in publish and "packages-dir: dist"
 print("wheels.yml: publish job and py-v* trigger present")
 PY
 
+step "third-party compiled crate licence notices"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -541,6 +545,7 @@ step "Python: wheel build, install and replay"
 # The skip line text below is the one file guard that .github/workflows/gate-prerequisites.mjs accepts.
 if command -v maturin >/dev/null 2>&1; then
   find target/wheels -name 'pyrmathpadic-*.whl' -delete 2>/dev/null || true
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   (cd python && maturin build --quiet --release --locked --offline -o ../target/wheels)
   wheels=$(find target/wheels -name 'pyrmathpadic-0.1.2-cp311-abi3-*.whl')
   [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one abi3 pyrmathpadic wheel, found: $wheels"
@@ -548,6 +553,20 @@ if command -v maturin >/dev/null 2>&1; then
   wheel_listing=$(python3 -m zipfile -l "$wheels")
   grep -q 'pyrmathpadic/_native_pyo3\.abi3\.so' <<<"$wheel_listing" || fail "the wheel holds no pyo3 module"
   grep -q 'pyrmathpadic/_native\.py' <<<"$wheel_listing" || fail "the wheel holds no ctypes layer"
+  python3 -I - "$wheels" <<'PYWHEEL'
+import pathlib
+import sys
+import zipfile
+
+wheel = pathlib.Path(sys.argv[1])
+with zipfile.ZipFile(wheel) as archive:
+    files = {pathlib.Path(name).name: archive.read(name) for name in archive.namelist()
+             if name.endswith(("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"))}
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if files.get(name) != pathlib.Path(name).read_bytes():
+        raise SystemExit(f"wheel licence file missing or differs from root: {name}")
+print("wheel licence files match the repository root")
+PYWHEEL
   # A fresh virtual environment each run; the system site gives pytest only.
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --force-reinstall --no-deps --no-index "$wheels"

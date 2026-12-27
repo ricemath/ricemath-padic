@@ -98,6 +98,10 @@ test('npm pack tarball installs, and load() with and without bytes matches the f
       const text = readFileSync(path.join(unpacked, 'package', f), 'latin1');
       assert.ok(!text.includes('ricemath-padic-rust'), `tarball file ${f} must not contain the text "ricemath-padic-rust"`);
     }
+    for (const f of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+      assert.deepEqual(readFileSync(path.join(unpacked, 'package', f)), readFileSync(path.join(root, f)),
+        `npm tarball ${f} matches the repository root`);
+    }
 
     const app = path.join(tmp, 'app');
     mkdirSync(app);

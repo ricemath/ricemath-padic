@@ -1,2 +1,4 @@
-LICENSE-APACHE
-LICENSE-MIT
+# Wheel licence files staged from the repository root; never commit them.
+/LICENSE-MIT
+/LICENSE-APACHE
+/NOTICE
