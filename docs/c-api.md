@@ -148,7 +148,7 @@ int32_t code = rm_padic_valuation(2, &zero, &v, &detail);
 code=2 kind=no_value reason=the valuation of 0 is infinite
 ```
 
-The program `capi/examples/example.c` is a longer example. The gate compiles it with the static and the shared library and compares each output with the block below.
+The program `capi/examples/example.c` is a longer example. It prints the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -1819,11 +1819,6 @@ Newest first. Only what a user of C can see. The full list is in [CHANGELOG.md](
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-padic/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-padic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-padic/blob/main/LICENSE-APACHE), at your option.
-
 ## Technical notes
 
 For maintainers.
@@ -1833,5 +1828,10 @@ For maintainers.
 - The gate compiles `capi/examples/example.c` with the static and the shared library and compares its output with the block above. It also compiles `capi/tests/smoke.c` with `-Wall -Wextra -Werror -pedantic`.
 - The test `capi/tests/page_examples.rs` runs each example of this page and compares its output with the text block after it.
 - The library lists 48 functions and 3 status functions. New exports are appended in this order.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-padic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-padic/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

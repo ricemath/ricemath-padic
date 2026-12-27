@@ -1,10 +1,21 @@
 # Excel XLL
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not signed and
-not published. Owner decision D55: the add-in is never code-signed. Actual Excel
-workbook loading remains an owner check; automated tests use a Wine host harness.
+not published. The add-in is never code-signed.
+
+1. Confirm Excel is the 64-bit Windows desktop edition. Close Excel and copy
+   `ricemath_padic.xll` to a trusted folder you control. Keep the file there.
+2. Before adding a downloaded XLL, right-click the file in File Explorer,
+   select **Properties**, tick **Unblock**, then **Apply** and **OK**. If Unblock
+   is absent, Windows has not offered that file flag.
+3. Open Excel and select **File > Options > Add-ins**. Under **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable it.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. This XLL is
+   never signed. Check the file's origin and follow your organization's
+   policy; if it requires signed add-ins, use an approved alternative.
+5. Load only one PADIC route. Try `=PADIC.VALUATION(5,3125)` in a workbook.
 
 ## Which route
 
@@ -128,7 +139,36 @@ or an integer outside the XLL's exact domain. The valuation of zero is one examp
 `#VALUE!` covers other C failures, including null pointer, panic and unknown error.
 Worksheet errors do not carry C error details.
 
-## Build
+## The declarations
+
+`excel-xll/src/xll_abi.h` contains this project's own interoperability declarations
+from public Excel C API reference facts. No Microsoft SDK file is in the tree or
+fetched by the build. No SDK text or implementation was copied. These declarations
+are part of this project's MIT OR Apache-2.0 code; no Microsoft SDK licence is
+bundled. The provenance record covers interoperability facts only; this guide
+adds no external citation.
+
+Compile-time size checks pin `XLOPER12` to 32 bytes and its type field offset to
+24 bytes on 64-bit Windows. The harness checks registration metadata and host
+callback numbers.
+
+## Example
+
+The harness calls arithmetic, conversion and valuation exports, plus one error.
+Numeric output uses `%.12g` (up to 12 significant digits); these small integers
+are displayed exactly. Array separators depend on Excel locale.
+
+<!-- expected output of the XLL harness example -->
+```text
+PADIC.ADD({5,-1,3,4},{5,-1,3,4}) = [5, -1, 6, 4]
+PADIC.FROM_RATIONAL(5,1,3,4) = [5, 0, 417, 4]
+PADIC.VALUATION(5,3125) = 5
+PADIC.VALUATION(5,0) = #NUM!
+```
+
+## Technical notes
+
+### Build
 
 From the repository root, run the declared gate with all tools already installed:
 
@@ -149,34 +189,7 @@ libraries with mingw-w64, `-shared` and `-static-libgcc`. Output:
 `target/xll/ricemath_padic.xll`; host test: `target/xll/harness.exe`.
 There is no signing step or certificate placeholder in the build.
 
-## Install and unblock (owner steps)
-
-1. Confirm Excel is the 64-bit Windows desktop edition. Close Excel and copy
-   `ricemath_padic.xll` to a trusted folder you control. Keep the file there.
-2. Before adding a downloaded XLL, right-click the file in File Explorer,
-   select **Properties**, tick **Unblock**, then **Apply** and **OK**. If Unblock
-   is absent, Windows has not offered that file flag.
-3. Open Excel and select **File > Options > Add-ins**. Under **Manage**, select
-   **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable it.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. This XLL is
-   never signed (D55). Check the file's origin and follow your organization's
-   policy; if it requires signed add-ins, use an approved alternative.
-5. Load only one PADIC route. Try `=PADIC.VALUATION(5,3125)` in a workbook.
-
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains this project's own interoperability declarations
-from public Excel C API reference facts. No Microsoft SDK file is in the tree or
-fetched by the build. No SDK text or implementation was copied. These declarations
-are part of this project's MIT OR Apache-2.0 code; no Microsoft SDK licence is
-bundled. The provenance record covers interoperability facts only; this guide
-adds no external citation.
-
-Compile-time size checks pin `XLOPER12` to 32 bytes and its type field offset to
-24 bytes on 64-bit Windows. The harness checks registration metadata and host
-callback numbers. Actual loading in Excel is still an owner step.
-
-## Lint and tests
+### Lint and tests
 
 The gate uses C11 and `-O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
 -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align
@@ -205,17 +218,3 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The isolated Wine prefix is `target/xll/wine`. The DLL overrides disable
 `mscoree` and `mshtml`, avoiding optional .NET and HTML components and downloads.
 A successful full gate exits zero with its last line `GATE GREEN`.
-
-## Example
-
-The harness calls arithmetic, conversion and valuation exports, plus one error.
-Numeric output uses `%.12g` (up to 12 significant digits); these small integers
-are displayed exactly. Array separators depend on Excel locale.
-
-<!-- expected output of the XLL harness example -->
-```text
-PADIC.ADD({5,-1,3,4},{5,-1,3,4}) = [5, -1, 6, 4]
-PADIC.FROM_RATIONAL(5,1,3,4) = [5, 0, 417, 4]
-PADIC.VALUATION(5,3125) = 5
-PADIC.VALUATION(5,0) = #NUM!
-```

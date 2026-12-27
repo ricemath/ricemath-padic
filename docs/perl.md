@@ -2012,17 +2012,7 @@ Newest first. This is what a Perl user can see. The full list is in [CHANGELOG.m
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-padic/issues).
 
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-padic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-padic/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-## Technical notes
-
-Version 0.1.2 is on CPAN, and `cpanm Math::RiceMath::Padic` installs it. The build and gate do not upload it. The port needs no compiler. It does not load the Rust crate or the C library. Its tests replay the shared reference values and check identities.
-
-### API tables
+## API tables
 
 `use Math::RiceMath::Padic ();` loads all modules. Its `@EXPORT_OK` names the
 packages below; import functions from the individual modules. Use qualified
@@ -2151,23 +2141,7 @@ result: valuation of zero, division by zero, a nonsquare, unresolved roots,
 insufficient precision, or a result outside the supported bounds. Both expose
 `kind`, `message` and `reason`; stringification gives the message.
 
-### Lint and tests
-
-Run `tools/gate.sh` from the repository root. The Perl steps are:
-
-- `perl -Iperl/lib -c` on each Perl source and test, and `podchecker` on modules.
-- `perlcritic --profile perl/.perlcriticrc` at severity 3, when installed.
-- `perltidy --profile=perl/.perltidyrc -st` compared with each file, when installed.
-- `prove -I perl/lib -r perl/t`, when `Test2::V0` is installed.
-
-A lint exception uses `## no critic (Policy::Name) -- reason` on the smallest
-necessary scope. The gate checks that syntax. No runtime dependency is added
-for lint or testing. `20-docs.t` compares the script and each output line with
-this document and checks all export names. `21-dist.t` runs `perl Makefile.PL`,
-`make distcheck` and `make dist` outside the tree; it skips with a reason if
-`make` is absent. Neither test publishes anything.
-
-### Example
+## Example
 
 The following block is exactly `perl/examples/example.pl`:
 
@@ -2214,3 +2188,30 @@ v_5(250): 3
 lift of x^2 - 1: unit=1 precision=4
 caught: NoValue
 ```
+
+## Technical notes
+
+Version 0.1.2 is on CPAN, and `cpanm Math::RiceMath::Padic` installs it. The build and gate do not upload it. The port needs no compiler. It does not load the Rust crate or the C library. Its tests replay the shared reference values and check identities.
+
+### Lint and tests
+
+Run `tools/gate.sh` from the repository root. The Perl steps are:
+
+- `perl -Iperl/lib -c` on each Perl source and test, and `podchecker` on modules.
+- `perlcritic --profile perl/.perlcriticrc` at severity 3, when installed.
+- `perltidy --profile=perl/.perltidyrc -st` compared with each file, when installed.
+- `prove -I perl/lib -r perl/t`, when `Test2::V0` is installed.
+
+A lint exception uses `## no critic (Policy::Name) -- reason` on the smallest
+necessary scope. The gate checks that syntax. No runtime dependency is added
+for lint or testing. `20-docs.t` compares the script and each output line with
+this document and checks all export names. `21-dist.t` runs `perl Makefile.PL`,
+`make distcheck` and `make dist` outside the tree; it skips with a reason if
+`make` is absent. Neither test publishes anything.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-padic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-padic/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

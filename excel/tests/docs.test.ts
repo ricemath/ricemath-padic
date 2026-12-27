@@ -86,7 +86,7 @@ await test("Given the metadata, when the document is checked, then all IDs and u
   for (const { id } of metadata.functions) {
     assert.ok(document.includes(`### \`${id}\`\n`), `missing function section ${id}`);
   }
-  assert.match(document, /owner steps/iu);
+  assert.match(document, /by hand on your computer/iu);
   assert.doesNotMatch(document, /TODO/u);
 });
 
