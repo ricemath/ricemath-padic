@@ -135,6 +135,7 @@
 | `tools/oracle/` | The oracle formulas (Python integers and fractions) and the fixture generator (sympy route X) |
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
+| `kotlin/`, `php/`, `swift/`, `vb/` | Each folder has its package, its tests, its page and its own `gate.sh`; a task of one language changes only its folder and its generator in `tools/` |
 | `docs/` | Generated reports (made by rows) |
 
 ## C library error details
