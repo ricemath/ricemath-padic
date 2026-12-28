@@ -439,7 +439,7 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **Result:** The count of digits written. A zero writes none.
 
-**It fails when:** `out` is too short.
+**It fails when:** `capacity` is too small.
 
 **Method:** Read the unit in base `p`.
 
@@ -463,11 +463,11 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **In plain words:** Turns a list of sample values `f(0), f(1), ...` into the Mahler coefficients, which describe a function on whole numbers.
 
-**Inputs:** `values`: 1 to 64 p-adic numbers with one prime. `out`: a list at least as long.
+**Inputs:** `values`: 1 to 64 p-adic numbers with one prime. `capacity`: at least the number of entries in the result.
 
 **Result:** The count written (same as the input length).
 
-**It fails when:** `values` is empty, longer than 64, or mixes primes; `out` is too short; or a step overflows the power range.
+**It fails when:** `values` is empty, longer than 64, or mixes primes; `capacity` is too small; or a step overflows the power range.
 
 **Method:** Take repeated forward differences.
 
@@ -477,11 +477,11 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **In plain words:** Does the reverse of `mahler_coefficients`: it turns the coefficients back into the sample values.
 
-**Inputs:** `coeffs`: 1 to 64 p-adic numbers with one prime. `out`: a list at least as long.
+**Inputs:** `coeffs`: 1 to 64 p-adic numbers with one prime. `capacity`: at least the number of entries in the result.
 
 **Result:** The count written.
 
-**It fails when:** `coeffs` is empty, longer than 64, or mixes primes; `out` is too short; or a step overflows.
+**It fails when:** `coeffs` is empty, longer than 64, or mixes primes; `capacity` is too small; or a step overflows.
 
 **Method:** Sum with binomial weights, in place.
 
@@ -551,7 +551,7 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **Result:** The count of roots, listed once each in rising order.
 
-**It fails when:** `p` is out of range, `coeffs` is empty or too long, `out` is too short, or every coefficient is divisible by `p`.
+**It fails when:** `p` is out of range, `coeffs` is empty or too long, `capacity` is too small, or every coefficient is divisible by `p`.
 
 **Method:** Test every residue.
 
@@ -607,7 +607,7 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **Result:** The count of corner points written. Each is a pair (index, valuation).
 
-**It fails when:** `p` is not prime, `coeffs` is empty, too long or all zero, or `out` is too short.
+**It fails when:** `p` is not prime, `coeffs` is empty, too long or all zero, or `capacity` is too small.
 
 **Method:** Take the lower convex hull of the points (index, valuation of the coefficient).
 
@@ -621,7 +621,7 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **Result:** The count of triples (top, bottom, count): a size as a fraction and how many roots have it.
 
-**It fails when:** `p` is not prime, `coeffs` is empty, too long or all zero, or `out` is too short.
+**It fails when:** `p` is not prime, `coeffs` is empty, too long or all zero, or `capacity` is too small.
 
 **Method:** Read the slopes of the Newton polygon.
 
@@ -884,9 +884,9 @@ Return zero known modulo `p^absolutePrecision`. The precision is a base-p expone
 
 ### errorKind
 
-**Call:** `Padic::errorKind(int $code): int`. Map an encoded C failure to its enum.
-Use `PadicException.kind()` for failures from Kotlin calls. Code 0 is not a failure;
-this method maps it to `UNKNOWN_ERROR`.
+**Call:** `Padic::errorKind(int $code): int`. Map an encoded C failure code to its kind number (1 to 5).
+Use `PadicException::$kind` for failures from PHP calls. Code 0 is not a failure;
+this method gives 5 (`UnknownError`) for it.
 
 ### errorKindName
 
