@@ -45,18 +45,21 @@ public struct PadicValue: Sendable, Equatable {
 public struct PadicRational: Sendable, Equatable {
     public let numerator: Int128
     public let denominator: Int128
+    public init(numerator: Int128, denominator: Int128) { self.numerator = numerator; self.denominator = denominator }
 }
 
 /// The p-adic absolute value as an exact fraction of two unsigned 128-bit integers.
 public struct PadicAbsolute: Sendable, Equatable {
     public let numerator: UInt128
     public let denominator: UInt128
+    public init(numerator: UInt128, denominator: UInt128) { self.numerator = numerator; self.denominator = denominator }
 }
 
 /// A vertex of a Newton polygon.
 public struct PadicVertex: Sendable, Equatable {
     public let degree: UInt32
     public let valuation: UInt32
+    public init(degree: UInt32, valuation: UInt32) { self.degree = degree; self.valuation = valuation }
 }
 
 /// The valuation of a root, as `numerator / denominator`, with its multiplicity.
@@ -64,6 +67,7 @@ public struct PadicRootValuation: Sendable, Equatable {
     public let numerator: Int64
     public let denominator: UInt64
     public let multiplicity: UInt32
+    public init(numerator: Int64, denominator: UInt64, multiplicity: UInt32) { self.numerator = numerator; self.denominator = denominator; self.multiplicity = multiplicity }
 }
 
 typealias CValue = rm_padic_value

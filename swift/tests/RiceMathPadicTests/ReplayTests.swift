@@ -154,7 +154,8 @@ final class ReplayTests: XCTestCase {
                     let bits = try Self.run(number, &slots)
                     XCTAssertEqual(status, 0, "Expected native failure in \(line)")
                     XCTAssertEqual(bits, Self.slots(row[5]), "Different result bits in \(line)")
-                } catch let e as PadicError {
+                } catch {
+                    let e = error
                     let field = e.detail.field.isEmpty ? "-" : e.detail.field
                     XCTAssertTrue(status != 0 && e.detail.code == status && field == row[7], "Different error \(e) in \(line)")
                 }
