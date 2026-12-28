@@ -1,0 +1,5 @@
+module CRiceMathPadic [system] {
+    header "../../../capi/include/ricemath_padic.h"
+    link "ricemath_padic_capi"
+    export *
+}

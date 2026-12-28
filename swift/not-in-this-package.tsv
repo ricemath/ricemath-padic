@@ -1,0 +1,3 @@
+# function<TAB>reason. Only functions with no Swift call are listed.
+int128_from_i64	Swift has the native Int128 type; the package takes and gives Int128
+int128_from_u64	Swift has the native UInt128 type; the package takes and gives UInt128
