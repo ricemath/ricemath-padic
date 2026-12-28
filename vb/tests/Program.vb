@@ -192,7 +192,7 @@ Module Program
         tests.Add(New KeyValuePair(Of String, Action)("replay", Sub() Replay(tsv)))
         For Each t As KeyValuePair(Of String, Action) In tests
             Try
-                t.Value()
+                t.Value.Invoke()
                 Console.WriteLine("ok " & t.Key)
             Catch e As Exception
                 failed += 1
