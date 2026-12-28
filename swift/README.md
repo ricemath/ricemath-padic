@@ -17,7 +17,8 @@ cargo build --release -p ricemath-padic-capi
 
 In the `Package.swift` of your program, add the package and the library:
 
-```text
+```sh
+# in Package.swift
 dependencies: [.package(path: "path/to/ricemath-padic/swift")],
 targets: [.executableTarget(name: "App", dependencies: [.product(name: "RiceMathPadic", package: "swift")])]
 ```
