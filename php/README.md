@@ -435,7 +435,7 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **In plain words:** Writes the digits of a p-adic number into your list, lowest digit first.
 
-**Inputs:** `x`: a p-adic number. `out`: a list with room for at least `x.precision()` digits (at most 62).
+**Inputs:** `x`: a p-adic number. `capacity`: the largest number of digits to return (at most 62).
 
 **Result:** The count of digits written. A zero writes none.
 
@@ -547,7 +547,7 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **In plain words:** Finds every whole number from 0 to `p - 1` that makes the polynomial divisible by `p`. These are the starting points for exact roots.
 
-**Inputs:** `p`: a prime up to 2^20. `coeffs`: 1 to 33 whole numbers (64 bits). `out`: room for at least `coeffs.len() - 1` roots.
+**Inputs:** `p`: a prime up to 2^20. `coeffs`: 1 to 33 whole numbers (64 bits). `capacity`: the largest number of entries in the result (at least the number that the function returns).len() - 1` roots.
 
 **Result:** The count of roots, listed once each in rising order.
 
@@ -589,7 +589,7 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **In plain words:** Finds every simple root in the p-adic whole numbers, with many digits.
 
-**Inputs:** `p`: a prime up to 2^20. `coeffs`: 1 to 33 whole numbers. `prec`: digits, at least 1, `p^prec` at most 2^62. `out`: room for `coeffs.len() - 1` roots.
+**Inputs:** `p`: a prime up to 2^20. `coeffs`: 1 to 33 whole numbers. `prec`: digits, at least 1, `p^prec` at most 2^62. `capacity`: the largest number of entries in the result (at least the number that the function returns).len() - 1` roots.
 
 **Result:** The count of roots, in order modulo `p`. Double roots are skipped.
 
@@ -603,7 +603,7 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **In plain words:** Draws the "Newton polygon" of a polynomial: a lower outline that shows how big the roots are.
 
-**Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers, not all 0. `out`: room for `coeffs.len()` corner points.
+**Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers, not all 0. `capacity`: the largest number of entries in the result (at least the number that the function returns).len()` corner points.
 
 **Result:** The count of corner points written. Each is a pair (index, valuation).
 
@@ -617,7 +617,7 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **In plain words:** Tells you the sizes of the roots of a polynomial without finding them.
 
-**Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers, not all 0. `out`: room for `coeffs.len()` triples.
+**Inputs:** `p`: a prime. `coeffs`: 1 to 33 whole numbers, not all 0. `capacity`: the largest number of entries in the result (at least the number that the function returns).len()` triples.
 
 **Result:** The count of triples (top, bottom, count): a size as a fraction and how many roots have it.
 
@@ -631,7 +631,7 @@ Each function is a static method of `Padic`, except the two `Int128` lines. The 
 
 **In plain words:** Finds every root in the p-adic whole numbers, even double roots.
 
-**Inputs:** `p`: a prime up to 2^20. `coeffs`: 1 to 33 whole numbers, degree at most 32. `prec`: digits, at least 1. `out`: room for the degree many roots.
+**Inputs:** `p`: a prime up to 2^20. `coeffs`: 1 to 33 whole numbers, degree at most 32. `prec`: digits, at least 1. `capacity`: the largest number of entries in the result (at least the number that the function returns).
 
 **Result:** The count of roots found.
 

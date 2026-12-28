@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # PHP package gate: build the C library, check the declarations, run the tests and the page examples.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+here="${BASH_SOURCE[0]%/*}"
+[ "$here" != "${BASH_SOURCE[0]}" ] || here=.
+cd "$(cd -- "$here" && pwd)/.."
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "error: PHP: PHP 8.2 or later is needed, found $(php -r 'echo PHP_VERSION;')" >&2; exit 1; }
 php -r 'exit(extension_loaded("ffi") ? 0 : 1);' || { echo "error: PHP: the ffi extension is not loaded" >&2; exit 1; }
