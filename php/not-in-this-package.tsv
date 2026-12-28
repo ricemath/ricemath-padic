@@ -1,0 +1,2 @@
+rm_padic_int128_from_i64	static inline C helper that makes an int128 in C; Int128::fromInt does the same in PHP
+rm_padic_int128_from_u64	static inline C helper that makes an int128 in C; Int128::fromU64 does the same in PHP
