@@ -14,7 +14,7 @@
 - Ada: new function `roots_in_zp` (`Roots_In_Zp`, native port of `src/hensel.rs`, tested in `hensel_tests.adb`); `binomial_padic`, `exp`, `factorial_padic`, `factorial_unit` and `morita_gamma` were already there as `Binomial_Padic`, `Exp`, `Factorial_Padic`, `Factorial_Unit` and `Morita_Gamma`.
 - Ada: new functions `log`, `principal_unit`, `unit_power`, `principal_root`, `nth_root_count`, `is_nth_power`, `nth_root`, `hensel_lift_general`, `newton_polygon` and `root_valuations`, checked against the reference data of `tests/data/`.
 - R package: 20 more functions of the C library (`padic_factorial_unit`, `padic_hilbert_symbol`, `padic_mahler_values`, `padic_newton_polygon`, `padic_roots_in_zp` and the rest of the list on the R page), with a replay of `tests/data/` in `r/tests/testthat/test-data-replay.R`.
-- NuGet package `RiceMath.Padic` for .NET, with the C library for Linux, macOS and Windows x64 and for Linux and macOS arm64. It is built by `.github/workflows/nuget.yml` and published from a `v*` tag.
+- NuGet package `RiceMath.Padic` for .NET, with the C library for Linux, macOS and Windows x64 and for Linux and macOS arm64. `.github/workflows/nuget.yml` builds and tests it and uploads the artifact `nuget-package`; it is not yet on nuget.org and publishes nothing from this repository.
 
 ## 0.1.2 (2026-12-14)
 
