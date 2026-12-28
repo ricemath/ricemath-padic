@@ -842,6 +842,19 @@ Each function is a shared function of the class `RiceMath.Padic.Padic`.
 
 **Method:** Store the zero with no digits.
 
+### Valuation
+
+
+**Call:** `Function Valuation(p As ULong, n As Int128) As UInteger`
+
+**In plain words:** Reads the power of `p` that stands in front of the digits. For a zero it gives the power of the error term.
+
+**Inputs:** None (called on a value).
+
+**Result:** A whole number.
+
+**It fails when:** It never fails.
+
 ## Release notes
 
 No release yet.
