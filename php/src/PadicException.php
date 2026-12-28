@@ -17,11 +17,11 @@ final class PadicException extends \RuntimeException
      * Hold the kind and the detail fields of a failed call.
      *
      * `expected`, `found` and `index` are raw 64-bit values: PHP shows them as signed integers.
-     * The bits of `set` tell which of the optional fields the library wrote.
+     * `getCode()` returns the code of the C detail. The bits of `set` tell which of the optional fields the library wrote.
      */
     public function __construct(
         public readonly ErrorKind $kind,
-        public readonly int $code = 0,
+        int $code = 0,
         public readonly int $set = 0,
         public readonly int $expected = 0,
         public readonly int $found = 0,
@@ -31,13 +31,10 @@ final class PadicException extends \RuntimeException
         public readonly string $field = '',
         public readonly string $reason = '',
     ) {
-        parent::__construct(sprintf(
-            '%s (code %d, field "%s"): %s',
-            $kind->name,
+        parent::__construct(
+            sprintf('%s (code %d, field "%s"): %s', $kind->name, $code, $field, $reason),
             $code,
-            $field,
-            $reason,
-        ));
+        );
     }
 
     /** Make the exception for an argument that PHP found wrong before the C call. */
