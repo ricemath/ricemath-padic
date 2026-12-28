@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Visual Basic package gate: build the C library, build the VB projects offline, run the tests and the page example.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "${0%/*}/.."
 command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
 
 export DOTNET_CLI_HOME="$PWD/target/dotnet" DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
