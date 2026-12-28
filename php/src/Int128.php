@@ -35,7 +35,7 @@ final readonly class Int128
         $hi = ~$this->hi;
         $lo += 1;
         if ($lo === 0) {
-            $hi += 1;
+            $hi = $hi === PHP_INT_MAX ? PHP_INT_MIN : $hi + 1;
         }
         return '-' . (new self($lo, $hi))->toUnsignedString();
     }
