@@ -511,7 +511,7 @@ test('gate job runs in the shared image with a full checkout and safe.directory'
   const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8');
   const image = workflow.match(/image: ghcr\.io\/ricemath\/ricemath-gate@sha256:([0-9a-f]{64})\n/);
   assert.ok(image, 'the job uses the image by its sha256 digest');
-  assert.equal(image[1], 'a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046');
+  assert.equal(image[1], 'ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9');
   assert.doesNotMatch(workflow, /dtolnay|setup-node|setup-go|apt-get|rustup|npm install|pip install|go install/);
 });
 
