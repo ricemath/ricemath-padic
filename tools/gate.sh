@@ -494,22 +494,24 @@ RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" \
 step "C#: NuGet package with the C library, version of Cargo.toml, replay from the local package"
 bash csharp/pack.sh target/release/libricemath_padic_capi.so
 cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-test -s "target/nuget/RiceMath.Padic.$cargo_version.nupkg"
-nuspec=$(unzip -p "target/nuget/RiceMath.Padic.$cargo_version.nupkg" RiceMath.Padic.nuspec)
+test -s "target/csharp/pkg/RiceMath.Padic.$cargo_version.nupkg"
+nuspec=$(unzip -p "target/csharp/pkg/RiceMath.Padic.$cargo_version.nupkg" RiceMath.Padic.nuspec)
 for field in "<id>RiceMath.Padic</id>" "<version>$cargo_version</version>" '<license type="expression">MIT OR Apache-2.0</license>' "<readme>README.md</readme>" "<repository type=\"git\" url=\"https://github.com/ricemath/ricemath-padic\"" "<projectUrl>https://ricemath.com"; do
   grep -qF -- "$field" <<<"$nuspec" || { echo "nuspec lacks $field" >&2; exit 1; }
 done
 ! grep -q '<dependency ' <<<"$nuspec"
 # The listing goes to a file first: grep -q in a pipe would close it early and unzip would die of SIGPIPE.
-unzip -l "target/nuget/RiceMath.Padic.$cargo_version.nupkg" > target/nuget/nupkg.listing
-grep -q 'runtimes/linux-x64/native/libricemath_padic_capi.so' target/nuget/nupkg.listing
+unzip -l "target/csharp/pkg/RiceMath.Padic.$cargo_version.nupkg" > target/csharp/pkg/nupkg.listing
+grep -q 'runtimes/linux-x64/native/libricemath_padic_capi.so' target/csharp/pkg/nupkg.listing
 bash csharp/replay/run.sh target/wasm/fixture_results.tsv
-# nuget.yml: only a v* tag publishes, every action has a full commit id, no workflow of another repository.
+# nuget.yml: publishes nothing (no key, no push, no environment), starts on nuget/** too, uploads nuget-package,
+# every action has a full commit id, no workflow of another repository.
 ! grep -E '^\s*-?\s*uses:' .github/workflows/nuget.yml | grep -vE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}( |$)'
 ! grep -qE 'uses:\s*ricemath/' .github/workflows/nuget.yml
-grep -qF "tags: ['v*']" .github/workflows/nuget.yml
-grep -qF "startsWith(github.ref, 'refs/tags/v')" .github/workflows/nuget.yml
-grep -qF 'environment: nuget' .github/workflows/nuget.yml
+! grep -qE 'NUGET_API_KEY|dotnet nuget push|environment: nuget|secrets\.' .github/workflows/nuget.yml
+grep -qF "branches: ['nuget/**']" .github/workflows/nuget.yml
+grep -qF 'name: nuget-package' .github/workflows/nuget.yml
+! grep -qF 'refs/tags/v' .github/workflows/nuget.yml
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/padic.wasm > target/wasm/example.actual

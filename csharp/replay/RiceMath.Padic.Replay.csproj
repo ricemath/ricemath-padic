@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Runs the console tests against the built package, not the project: the product comes only from target/nuget. -->
+  <!-- Runs the console tests against the built package, not the project: the product comes only from target/csharp/pkg. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>RiceMath.Padic.Replay</AssemblyName>
