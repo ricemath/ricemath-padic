@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- Ada gate: a missing `gprbuild` is an error; AUnit output must include the successful test count, and `pipefail` preserves test-runner failures.
 - Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), the Languages line of every page links to them, and the gate has one step for each of the four packages.
 - Benchmarks: `docs/benchmarks.md` names the processor family, rustc, the date and the command beside its table, and says that the ratio of the odd-modulus power depends on the processor (about 1.9 to 2.2 on the measured processor, about 1.7 on a newer x86-64 processor). The result is the same.
 - C library: the shared library names itself (`libricemath_padic_capi.so` on Linux, `@rpath/libricemath_padic_capi.dylib` on macOS), so a program linked with it starts on another machine, not only on the build machine.
