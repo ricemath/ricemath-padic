@@ -20,7 +20,7 @@ if command -v gprbuild >/dev/null 2>&1; then
   RICEMATH_PADIC_BUILD=release RICEMATH_ADA_OBJ="$PWD/target/ada/user" \
     gprbuild -q -p -j2 -P ada/tests/consumer/consumer.gpr
   "$PWD/target/ada/user/consumer/consumer_main"
-else echo "SKIPPED: gprbuild"; fi
+else fail "required tool gprbuild is missing; the Ada package gprbuild must be installed"; fi
 step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
   gnatformat --check -P ada/ricemath_padic.gpr
@@ -48,17 +48,15 @@ aunit_found() {
     *'project file "aunit" not found'*) return 1 ;;
   esac
 }
-if command -v gprbuild >/dev/null 2>&1 && ! aunit_found; then
+if ! aunit_found; then
   fail "AUnit is missing (aunit.gpr not found) and gprbuild is installed"
 fi
-if command -v gprbuild >/dev/null 2>&1; then
-  gprbuild -q -p -j2 -P ada/tests/ricemath_padic_tests.gpr
-  mkdir -p target/ada
-  "$RICEMATH_ADA_OBJ/tests/test_runner" | tee target/ada/test.out
-  grep -q 'Successful Tests' target/ada/test.out || fail "Ada tests did not report"
-  if grep -q -E '(Failed Assertions|Unexpected Errors): *[1-9]' target/ada/test.out; then
-    fail "Ada tests failed"
-  fi
-else echo "SKIPPED: aunit"; fi
+gprbuild -q -p -j2 -P ada/tests/ricemath_padic_tests.gpr
+mkdir -p target/ada
+"$RICEMATH_ADA_OBJ/tests/test_runner" | tee target/ada/test.out
+grep -q 'Successful Tests' target/ada/test.out || fail "Ada tests did not report"
+if grep -q -E '(Failed Assertions|Unexpected Errors): *[1-9]' target/ada/test.out; then
+  fail "Ada tests failed"
+fi
 step "Ada: the build left no file under ada/"
 test -z "$(find ada \( -name '*.ali' -o -name '*.o' -o -name obj -o -name gnatprove -o -name '*.out' \) -print)"
