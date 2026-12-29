@@ -54,7 +54,7 @@ fi
 gprbuild -q -p -j2 -P ada/tests/ricemath_padic_tests.gpr
 mkdir -p target/ada
 "$RICEMATH_ADA_OBJ/tests/test_runner" | tee target/ada/test.out
-grep -q 'Successful Tests' target/ada/test.out || fail "Ada tests did not report"
+grep -q -E 'Successful Tests: *[0-9]+' target/ada/test.out || fail "Ada tests did not report a test count"
 if grep -q -E '(Failed Assertions|Unexpected Errors): *[1-9]' target/ada/test.out; then
   fail "Ada tests failed"
 fi
