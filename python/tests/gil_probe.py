@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Print the state of the GIL before and after the import of the package, as two words."""
 
@@ -25,7 +26,7 @@ def main() -> None:
     before = gil_enabled()
     importlib.import_module("pyrmathpadic")
 
-    print(before, gil_enabled())
+    sys.stdout.write(f"{before} {gil_enabled()}\n")
 
 
 if __name__ == "__main__":
