@@ -28,7 +28,11 @@ fn jobs(text: &str) -> Vec<(String, Vec<String>)> {
 }
 
 fn calls(line: &str, prog: &str) -> bool {
-    let t = line.trim_start().trim_start_matches("- ").trim_start_matches("run:").trim_start();
+    let t = line
+        .trim_start()
+        .trim_start_matches("- ")
+        .trim_start_matches("run:")
+        .trim_start();
     if t.starts_with('#') {
         return false;
     }
@@ -38,8 +42,10 @@ fn calls(line: &str, prog: &str) -> bool {
         if prev_ok && *w == prog {
             return true;
         }
-        prev_ok = matches!(*w, "&&" | "||" | ";" | "|" | "then" | "do" | "sudo" | "run:" | "$(" )
-            || w.ends_with(';')
+        prev_ok = matches!(
+            *w,
+            "&&" | "||" | ";" | "|" | "then" | "do" | "sudo" | "run:" | "$("
+        ) || w.ends_with(';')
             || w.starts_with('(')
             || w.starts_with("$(");
         if w.starts_with('(') && &w[1..] == prog {
@@ -57,7 +63,10 @@ fn check(name: &str, text: &str) -> Vec<String> {
         let mut rest = line;
         while let Some(i) = rest.find("LIB_") {
             let tail = &rest[i..];
-            let n: String = tail.chars().take_while(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == '_').collect();
+            let n: String = tail
+                .chars()
+                .take_while(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == '_')
+                .collect();
             let before_colon = rest[..i].trim().is_empty() && tail[n.len()..].starts_with(':');
             if !before_colon && !used.contains(&n) {
                 used.push(n.clone());
@@ -66,7 +75,9 @@ fn check(name: &str, text: &str) -> Vec<String> {
         }
     }
     for n in used {
-        let defined = text.lines().any(|l| l.trim_start().starts_with(&format!("{n}:")));
+        let defined = text
+            .lines()
+            .any(|l| l.trim_start().starts_with(&format!("{n}:")));
         if !defined {
             errs.push(format!("{name}: {n} is used and not defined"));
         }
@@ -80,17 +91,25 @@ fn check(name: &str, text: &str) -> Vec<String> {
                     && before.contains("PERL5LIB=")
                     && before.contains("GITHUB_ENV");
                 if !ok {
-                    errs.push(format!("{name}: job {job} calls cpanm with no earlier install and PERL5LIB"));
+                    errs.push(format!(
+                        "{name}: job {job} calls cpanm with no earlier install and PERL5LIB"
+                    ));
                 }
             }
-            if calls(l, "pytest") || l.contains("-m pytest") {
-                if !before.lines().any(|b| b.contains("pip install") && b.contains("pytest")) {
-                    errs.push(format!("{name}: job {job} calls pytest with no earlier install"));
-                }
+            if (calls(l, "pytest") || l.contains("-m pytest"))
+                && !before
+                    .lines()
+                    .any(|b| b.contains("pip install") && b.contains("pytest"))
+            {
+                errs.push(format!(
+                    "{name}: job {job} calls pytest with no earlier install"
+                ));
             }
             for p in ["javac", "java", "mvn"] {
                 if calls(l, p) && !before.contains("actions/setup-java@") {
-                    errs.push(format!("{name}: job {job} calls {p} with no earlier setup-java"));
+                    errs.push(format!(
+                        "{name}: job {job} calls {p} with no earlier setup-java"
+                    ));
                 }
             }
         }
@@ -136,5 +155,5 @@ fn missing_installs_are_found() {
     let bad = "jobs:\n  t:\n    steps:\n      - run: cpanm --notest X\n      - run: python -m pytest -q\n      - run: mvn -B package\n";
     assert_eq!(check("bad.yml", bad).len(), 3);
     let good = "jobs:\n  t:\n    steps:\n      - run: |\n          sudo apt-get install -y cpanminus\n          echo \"PERL5LIB=x\" >> \"$GITHUB_ENV\"\n      - run: cpanm X\n";
-    assert!(check("good.yml", good).is_empty());
+    assert_eq!(check("good.yml", good).len(), 0);
 }
