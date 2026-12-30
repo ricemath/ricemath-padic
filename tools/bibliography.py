@@ -451,7 +451,7 @@ def write_files(files: dict) -> None:
 
 def expected(t: Tree) -> dict:
     """Return the text that --write gives, for each written file."""
-    files = dict(render_rustdoc(t))
+    files = render_rustdoc(t).copy()
     fp = t.root / "docs/pages/functions.md"
     if fp.exists():
         files[fp] = render_functions_page(t, fp.read_text(encoding="utf-8"))
