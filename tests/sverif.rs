@@ -429,7 +429,14 @@ fn plan_scope_claim() {
 /// Proof that two spec citations have no provenance inventory entries.
 #[test]
 fn citation_inventory_claim() {
-    let inventory = include_str!("../PROVENANCE.md");
+    // PROVENANCE.md is joined from PROVENANCE.d/: a fresh clone has no such file.
+    let shown = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "PROVENANCE.md"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs tools/parts.py");
+    assert!(shown.status.success(), "tools/parts.py --show failed");
+    let inventory = String::from_utf8_lossy(&shown.stdout);
     for name in ["Mahler", "Granville"] {
         assert!(inventory.contains(name), "missing citation source: {name}");
     }

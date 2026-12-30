@@ -182,7 +182,15 @@ fn readme_and_guide_links_resolve() {
                     || file.starts_with("https://github.com/ricemath/ricemath-padic/issues");
                 assert!(known, "external link in {}: {file}", page.display());
                 if let Some(local) = file.strip_prefix(base) {
-                    assert!(root.join(local).is_file(), "broken link {file}");
+                    // A joined file (NAME.d/ holds its parts) or a file made by tools/bibliography.py
+                    // is not in a fresh clone: it is there after `tools/parts.py --write`.
+                    let stem = local.rsplit_once('.').map_or(local, |(stem, _)| stem);
+                    let joined = root.join(format!("{stem}.d")).is_dir();
+                    let made = local == "docs/pages/bibliography.md";
+                    assert!(
+                        root.join(local).is_file() || joined || made,
+                        "broken link {file}"
+                    );
                 }
                 continue;
             }

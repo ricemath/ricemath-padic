@@ -3,7 +3,8 @@
 python3 -I tools/bibliography.py --check   fail when the register is wrong or a written file is old
 python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, the rustdoc
                                            "# References" parts, the "Sources" lines of
-                                           docs/pages/functions.md and the README line
+                                           docs/pages/functions.md
+--check writes works.bib and the bibliography page: they are not in git and are not compared.
 Standard library only. Use --root DIR to run on another tree (the tests do this).
 """
 
@@ -14,8 +15,6 @@ import tomllib
 from pathlib import Path
 
 READ_RANK = {"none": 0, "via": 1, "direct": 2}
-BEGIN = "<!-- bibliography:begin -->"
-END = "<!-- bibliography:end -->"
 SIMPLE_KINDS = ("definition", "derived")
 ALL_KINDS = ("published", "textbook", "derived", "definition", "algorithm", "constants", "same-as")
 ROLES = ("formula", "algorithm", "constants", "range", "see-also")
@@ -402,25 +401,6 @@ def counts(t: Tree) -> tuple[int, int]:
     return len(keys), done
 
 
-def render_readme(t: Tree, text: str) -> str:
-    """Return the README text with the register line."""
-    n, done = counts(t)
-    line = (
-        f"{BEGIN}\n**Sources:** {n} public functions; {done} have a complete source or derivation, "
-        f"{n - done} are open gaps. See [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/bibliography.md).\n{END}"
-    )
-    if BEGIN in text and END in text:
-        return re.sub(
-            re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, text, flags=re.DOTALL
-        )
-    lines = text.split("\n")
-    for i, ln in enumerate(lines):
-        if ln.startswith("**Ada install:**"):
-            lines[i + 1 : i + 1] = ["", line]
-            return "\n".join(lines)
-    return text.rstrip("\n") + "\n\n" + line + "\n"
-
-
 def page_key(t: Tree, name: str, nth: int) -> str | None:
     """Return the key of the public function that a page heading names."""
     if name in t.pub and nth == 1:
@@ -453,17 +433,28 @@ def render_functions_page(t: Tree, text: str) -> str:
     return "\n".join(out)
 
 
+def made(t: Tree) -> dict:
+    """Return the two files that are not in git: works.bib and the bibliography page."""
+    return {
+        t.root / "docs/bibliography/works.bib": render_bib(t),
+        t.root / "docs/pages/bibliography.md": render_page(t),
+    }
+
+
+def write_files(files: dict) -> None:
+    """Write each file whose text is old."""
+    for p, text in files.items():
+        if read_text(p) != text:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+
+
 def expected(t: Tree) -> dict:
     """Return the text that --write gives, for each written file."""
-    files = {}
-    files[t.root / "docs/bibliography/works.bib"] = render_bib(t)
-    files[t.root / "docs/pages/bibliography.md"] = render_page(t)
-    files.update(render_rustdoc(t))
+    files = render_rustdoc(t).copy()
     fp = t.root / "docs/pages/functions.md"
     if fp.exists():
         files[fp] = render_functions_page(t, fp.read_text(encoding="utf-8"))
-    rp = t.root / "README.md"
-    files[rp] = render_readme(t, read_text(rp))
     return files
 
 
@@ -477,13 +468,11 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     t = Tree(a.root)
     if a.write:
-        for p, text in expected(t).items():
-            if read_text(p) != text:
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text(text, encoding="utf-8")
+        write_files(made(t) | expected(t))
         return 0
     errs = check_register(t)
     if not errs:
+        write_files(made(t))
         for p, text in expected(t).items():
             if read_text(p) != text:
                 errs.append(
