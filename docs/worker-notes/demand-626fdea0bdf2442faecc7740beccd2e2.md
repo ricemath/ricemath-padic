@@ -2,3 +2,4 @@
 - gate_scope.py + gate.sh hook written; running self-test
 - rust test tests/gate_scope.rs + changelog written; next: commit, then perl blank-line scoped run
 - temp commit on perl/examples/example.pl; running scoped gate in background to /tmp? no: work/target/scoped.log
+- scoped run started 10:31:39 log work/target/scoped.log
