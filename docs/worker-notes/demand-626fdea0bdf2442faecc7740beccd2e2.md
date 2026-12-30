@@ -1,9 +1,0 @@
-- start: add tools/gate_scope.py, hook into tools/gate.sh, rust test, changelog line; then self-test and scoped run
-- gate_scope.py + gate.sh hook written; running self-test
-- rust test tests/gate_scope.rs + changelog written; next: commit, then perl blank-line scoped run
-- temp commit on perl/examples/example.pl; running scoped gate in background to /tmp? no: work/target/scoped.log
-- scoped run started 10:31:39 log work/target/scoped.log
-- fixed missing-docs in tests/gate_scope.rs; rerunning scoped gate
-- 2026-12-30T16:33:38Z launcher: no commit for 60 s; 208 s elapsed. Files changed so far: CHANGELOG.d/gate-scope.md, docs/worker-notes/demand-626fdea0bdf2442faecc7740beccd2e2.md, perl/examples/example.pl, tests/gate_scope.rs, tools/gate.sh, tools/gate_scope.py.
-- fmt fixed; scoped rerun 3
-- 2026-12-30T16:35:45Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: CHANGELOG.d/gate-scope.md, docs/worker-notes/demand-626fdea0bdf2442faecc7740beccd2e2.md, perl/examples/example.pl, tests/gate_scope.rs, tools/gate.sh, tools/gate_scope.py.
