@@ -171,8 +171,8 @@ class Check(unittest.TestCase):
     def test_stale_written_file_fails(self) -> None:
         """Stale written file fails."""
         d = self.tree()
-        with (d / "src/m.rs").open("a") as f:
-            f.write("\n")
+        text = (d / "src/m.rs").read_text()
+        (d / "src/m.rs").write_text(text.replace("# References", "# Refs", 1))
         self.fails(d, "src/m.rs: differs from what --write gives")
 
     def test_check_writes_the_files_that_are_not_in_git(self) -> None:
