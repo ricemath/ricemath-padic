@@ -1,0 +1,2 @@
+- Repository basics: `tools/check_basics.py` (in the gate) checks files, one version, workflows, links, words and the crate package. `.gitattributes` sets LF line ends, `rust-toolchain.toml` pins Rust 1.100.1, and the versions of `fortran/fpm.toml` and `r/DESCRIPTION` follow the crate.
+- Releases: the crate file and the C archives get a parts list (SBOM, `tools/make_sbom.py`) and a build proof; the C archives get a pkg-config file (`tools/c_pkg_config.py`). The crate release checks that it is compatible with the version on crates.io.

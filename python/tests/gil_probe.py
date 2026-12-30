@@ -1,7 +1,7 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Print the state of the GIL before and after the import of the package, as two words."""
 
+import importlib
 import sys
 
 
@@ -23,7 +23,7 @@ def compare(*, before: bool, after: bool, free_threaded: bool) -> str:
 def main() -> None:
     """Read the state, import the package, read the state again, print both."""
     before = gil_enabled()
-    import pyrmathpadic  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathpadic")
 
     print(before, gil_enabled())
 
