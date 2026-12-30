@@ -1,4 +1,4 @@
-//! The plain calls and their results do not change: `tests/data/plain_api.tsv` has each call and its result.
+//! The plain calls and their results do not change: `tests/pins/plain_api.tsv` has each call and its result.
 //! `{:?}` of a value is the same text on each computer. The gate runs this test on each processor of its
 //! steps, so the file also proves the same results on both. After a wanted change run it with `WRITE_PINS=1`.
 
@@ -187,7 +187,7 @@ fn calls() -> String {
 
 #[test]
 fn the_plain_calls_and_their_bits_are_unchanged() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/plain_api.tsv");
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/pins/plain_api.tsv");
     if std::env::var_os("WRITE_PINS").is_some() {
         std::fs::write(path, calls()).unwrap();
     }
@@ -197,10 +197,7 @@ fn the_plain_calls_and_their_bits_are_unchanged() {
 
 #[test]
 fn a_changed_or_absent_call_is_named() {
-    assert_eq!(
-        changes("f(1)\t2\n", "f(1)\t2\ng(1)\t3\n"),
-        [""; 0]
-    );
+    assert_eq!(changes("f(1)\t2\n", "f(1)\t2\ng(1)\t3\n"), [""; 0]);
     for new in ["f(1)\t3\n", ""] {
         assert!(changes("f(1)\t2\n", new)[0].starts_with("f(1): was 2"));
     }

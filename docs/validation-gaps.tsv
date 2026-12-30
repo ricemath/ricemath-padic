@@ -1,0 +1,10 @@
+# function	reason
+int128_from_i64	C header helper for a 128-bit integer; not a function of the crate
+int128_from_u64	C header helper for a 128-bit integer; not a function of the crate
+error_kind	C header function that reads an error code; not a function of the crate
+error_kind_name	gives a text
+version	gives a text
+prime	accessor that returns a stored field; checked in tests/plain_api.rs
+unit	accessor that returns a stored field; checked in tests/plain_api.rs
+precision	accessor that returns a stored field; checked in tests/plain_api.rs
+is_zero	accessor that returns a stored flag; checked in tests/plain_api.rs

@@ -144,6 +144,10 @@ fn hensel_functions() {
     edge!("roots_mod_p"; []; { let mut out = vec![0; n]; roots_mod_p(p, c, &mut out) }; p in PRIMES, c in COEFFS, n in LENS);
     edge!("hensel_lift"; []; hensel_lift(p, c, a, r); p in PRIMES, c in COEFFS, a in U64S, r in PRECS);
     edge!("hensel_lift_general"; []; hensel_lift_general(p, c, a, k, r); p in PRIMES, c in COEFFS, a in U64S, k in PRECS, r in PRECS);
+}
+
+#[test]
+fn hensel_root_functions() {
     edge!("simple_roots"; []; { let mut out = vec![Padic::zero(7, 0).unwrap(); n]; simple_roots(p, c, r, &mut out) }; p in PRIMES, c in COEFFS, r in PRECS, n in LENS);
     edge!("newton_polygon"; []; { let mut out = vec![(0, 0); n]; newton_polygon(p, c, &mut out) }; p in PRIMES, c in COEFFS, n in LENS);
     edge!("root_valuations"; []; { let mut out = vec![(0, 0, 0); n]; root_valuations(p, c, &mut out) }; p in PRIMES, c in COEFFS, n in LENS);
@@ -179,7 +183,9 @@ fn empty_and_short_lists_are_errors_or_values() {
     let x = Padic::zero(7, 0).unwrap();
     run("digits", &[], || digits(&x, &mut []));
     run("mahler_values", &[], || mahler_values(&[], &mut []));
-    run("mahler_coefficients", &[], || mahler_coefficients(&[x, x], &mut [x]));
+    run("mahler_coefficients", &[], || {
+        mahler_coefficients(&[x, x], &mut [x])
+    });
     run("form_discriminant", &[], || form_discriminant(&[]));
     run("roots_mod_p", &[], || roots_mod_p(7, &[], &mut []));
     run("newton_polygon", &[], || newton_polygon(7, &[1], &mut []));

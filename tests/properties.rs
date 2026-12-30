@@ -70,42 +70,65 @@ fn legendre_formula_and_binomial_valuation() {
             digit_sum += rest % p;
             rest /= p;
         }
-        assert_eq!(factorial_valuation(p, n).unwrap(), (n - digit_sum) / (p - 1));
+        assert_eq!(
+            factorial_valuation(p, n).unwrap(),
+            (n - digit_sum) / (p - 1)
+        );
         let want = factorial_valuation(p, n).unwrap()
             - factorial_valuation(p, m).unwrap()
             - factorial_valuation(p, n - m).unwrap();
-        assert_eq!(binomial_valuation(p, n, m).unwrap(), want, "p={p} n={n} m={m}");
+        assert_eq!(
+            binomial_valuation(p, n, m).unwrap(),
+            want,
+            "p={p} n={n} m={m}"
+        );
     });
 }
 
 #[test]
 fn addition_and_multiplication_have_inverses() {
-    law(3, [(0, 6), (-100_000, 100_000), (-100_000, 100_000)], |[k, a, b]| {
-        let p = prime(k);
-        let (x, y) = (int(p, a, 12), int(p, b, 12));
-        let sum = add(&x, &y).unwrap();
-        agree("sub after add", &sub(&sum, &y).unwrap(), &x);
-        agree("add commutes", &sum, &add(&y, &x).unwrap());
-        agree("neg", &add(&x, &neg(&x)).unwrap(), &Padic::zero(p, 0).unwrap());
-        if b % i64::try_from(p).unwrap() != 0 {
-            let product = mul(&x, &y).unwrap();
-            agree("div after mul", &div(&product, &y).unwrap(), &x);
-            agree("inverse", &mul(&y, &inverse(&y).unwrap()).unwrap(), &int(p, 1, 12));
-        }
-    });
+    law(
+        3,
+        [(0, 6), (-100_000, 100_000), (-100_000, 100_000)],
+        |[k, a, b]| {
+            let p = prime(k);
+            let (x, y) = (int(p, a, 12), int(p, b, 12));
+            let sum = add(&x, &y).unwrap();
+            agree("sub after add", &sub(&sum, &y).unwrap(), &x);
+            agree("add commutes", &sum, &add(&y, &x).unwrap());
+            agree(
+                "neg",
+                &add(&x, &neg(&x)).unwrap(),
+                &Padic::zero(p, 0).unwrap(),
+            );
+            if b % i64::try_from(p).unwrap() != 0 {
+                let product = mul(&x, &y).unwrap();
+                agree("div after mul", &div(&product, &y).unwrap(), &x);
+                agree(
+                    "inverse",
+                    &mul(&y, &inverse(&y).unwrap()).unwrap(),
+                    &int(p, 1, 12),
+                );
+            }
+        },
+    );
 }
 
 #[test]
 fn powers_add_their_exponents() {
-    law(4, [(0, 6), (1, 10_000), (-6, 7), (-6, 7)], |[k, a, e, f]| {
-        let p = prime(k);
-        let x = int(p, a, 10);
-        if a % i64::try_from(p).unwrap() == 0 {
-            return;
-        }
-        let both = mul(&pow(&x, e).unwrap(), &pow(&x, f).unwrap()).unwrap();
-        agree("x^e x^f", &both, &pow(&x, e + f).unwrap());
-    });
+    law(
+        4,
+        [(0, 6), (1, 10_000), (-6, 7), (-6, 7)],
+        |[k, a, e, f]| {
+            let p = prime(k);
+            let x = int(p, a, 10);
+            if a % i64::try_from(p).unwrap() == 0 {
+                return;
+            }
+            let both = mul(&pow(&x, e).unwrap(), &pow(&x, f).unwrap()).unwrap();
+            agree("x^e x^f", &both, &pow(&x, e + f).unwrap());
+        },
+    );
 }
 
 #[test]
@@ -140,7 +163,11 @@ fn gamma_reflection_has_the_sign_of_the_residue() {
         let p = prime(k);
         let x = int(p, n, 6);
         let one_minus = sub(&int(p, 1, 6), &x).unwrap();
-        let product = mul(&morita_gamma(&x).unwrap(), &morita_gamma(&one_minus).unwrap()).unwrap();
+        let product = mul(
+            &morita_gamma(&x).unwrap(),
+            &morita_gamma(&one_minus).unwrap(),
+        )
+        .unwrap();
         let p_signed = i64::try_from(p).unwrap();
         let residue = match n.rem_euclid(p_signed) {
             0 => p_signed,
@@ -210,20 +237,28 @@ fn teichmuller_has_order_dividing_p_minus_one() {
             return;
         }
         let t = teichmuller(p, a, 8).unwrap();
-        agree("teichmuller order", &pow(&t, i64::try_from(p - 1).unwrap()).unwrap(), &int(p, 1, 8));
+        agree(
+            "teichmuller order",
+            &pow(&t, i64::try_from(p - 1).unwrap()).unwrap(),
+            &int(p, 1, 8),
+        );
         assert_eq!(t.unit() % p, a % p, "residue of the lift");
     });
 }
 
 #[test]
 fn hilbert_symbol_is_symmetric_and_bimultiplicative() {
-    law(13, [(0, 6), (1, 200), (1, 200), (1, 200)], |[k, a, b, c]| {
-        let p = prime(k);
-        let (x, y, z) = (int(p, a, 10), int(p, b, 10), int(p, c, 10));
-        let s = |u: &Padic, v: &Padic| hilbert_symbol(u, v).unwrap();
-        assert_eq!(s(&x, &y), s(&y, &x), "symmetry p={p} a={a} b={b}");
-        let yz = mul(&y, &z).unwrap();
-        assert_eq!(s(&x, &yz), s(&x, &y) * s(&x, &z), "p={p} a={a} b={b} c={c}");
-        assert_eq!(s(&x, &neg(&x)), 1, "(a,-a) p={p} a={a}");
-    });
+    law(
+        13,
+        [(0, 6), (1, 200), (1, 200), (1, 200)],
+        |[k, a, b, c]| {
+            let p = prime(k);
+            let (x, y, z) = (int(p, a, 10), int(p, b, 10), int(p, c, 10));
+            let s = |u: &Padic, v: &Padic| hilbert_symbol(u, v).unwrap();
+            assert_eq!(s(&x, &y), s(&y, &x), "symmetry p={p} a={a} b={b}");
+            let yz = mul(&y, &z).unwrap();
+            assert_eq!(s(&x, &yz), s(&x, &y) * s(&x, &z), "p={p} a={a} b={b} c={c}");
+            assert_eq!(s(&x, &neg(&x)), 1, "(a,-a) p={p} a={a}");
+        },
+    );
 }
