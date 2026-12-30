@@ -1,0 +1,2 @@
+- start: add tools/gate_scope.py, hook into tools/gate.sh, rust test, changelog line; then self-test and scoped run
+- gate_scope.py + gate.sh hook written; running self-test
