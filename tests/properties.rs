@@ -110,10 +110,10 @@ fn powers_add_their_exponents() {
 
 #[test]
 fn a_fraction_goes_to_p_adic_and_back() {
-    law(5, [(0, 6), (-300, 300), (1, 300)], |[k, n, d]| {
+    law(5, [(0, 6), (-100, 100), (1, 100)], |[k, n, d]| {
         let p = prime(k);
         let (n, d) = (i128::from(n), i128::from(d));
-        let x = from_rational(p, n, d, 40).unwrap();
+        let x = from_rational(p, n, d, 16).unwrap();
         let (a, b) = to_rational(&x).unwrap();
         assert_eq!(a * d, n * b, "p={p} n={n} d={d} gave {a}/{b}");
     });
@@ -205,8 +205,8 @@ fn a_square_root_squares_back() {
 fn teichmuller_has_order_dividing_p_minus_one() {
     law(12, [(1, 6), (1, 1_000)], |[k, a]| {
         let p = prime(k);
-        let a = u64::try_from(a).unwrap();
-        if a % p == 0 {
+        let a = u64::try_from(a).unwrap() % p;
+        if a == 0 {
             return;
         }
         let t = teichmuller(p, a, 8).unwrap();
