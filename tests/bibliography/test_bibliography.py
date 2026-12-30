@@ -173,8 +173,16 @@ class Check(unittest.TestCase):
         d = self.tree()
         with (d / "src/m.rs").open("a") as f:
             f.write("\n")
+        self.fails(d, "src/m.rs: differs from what --write gives")
+
+    def test_check_writes_the_files_that_are_not_in_git(self) -> None:
+        """--check writes works.bib and the bibliography page and does not compare them."""
+        d = self.tree()
         (d / "docs/pages/bibliography.md").write_text("old\n")
-        self.fails(d, "docs/pages/bibliography.md: differs from what --write gives")
+        code, err = run(d)
+        assert code == 0, err
+        assert (d / "docs/pages/bibliography.md").read_text().startswith("# Bibliography")
+        assert (d / "docs/bibliography/works.bib").is_file()
 
     def test_spec_read_more_than_register_fails(self) -> None:
         """Spec read more than register fails."""
