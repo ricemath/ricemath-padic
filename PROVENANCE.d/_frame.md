@@ -11,6 +11,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Mahler (1958); Granville, Binomial coefficients modulo prime powers | as published | papers (cite) | text | the Mahler interpolation series (`spec/mahler.yaml`); binomial and factorial residues modulo prime powers (`spec/factorial_padic.yaml`); not read (`read: none`) |
 | crates `padic`, `adic` | not checked | not checked | documentation only, after a licence check | named by the plan as prior work; not on the machine of the seed (no network action), not read |
 | PARI/GP, Sage, FLINT | not installed | GPL / LGPL | nothing | named as other p-adic software; GPL or LGPL: do not read or run (owner decision D9) |
+<!-- parts -->
 
 | Microsoft Excel C API reference (public documentation on Microsoft Learn) | public reference | interoperability facts only (owner-approved) | no source fetched or read in this row | used for interoperability facts only; no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
 
