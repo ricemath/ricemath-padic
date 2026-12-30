@@ -1,3 +1,4 @@
 - start: add tools/gate_scope.py, hook into tools/gate.sh, rust test, changelog line; then self-test and scoped run
 - gate_scope.py + gate.sh hook written; running self-test
 - rust test tests/gate_scope.rs + changelog written; next: commit, then perl blank-line scoped run
+- temp commit on perl/examples/example.pl; running scoped gate in background to /tmp? no: work/target/scoped.log
