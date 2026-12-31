@@ -74,6 +74,9 @@ fn examples_page_results_and_code_match() {
         assert_eq!(code, body_of(&source, name), "code differs: {name}");
         let printed = block(section, "```text\n").expect("a printed result");
         assert_eq!(printed, output, "printed result differs: {name}");
-        assert!(block(section, "```python\n").is_some(), "a Python block: {name}");
+        assert!(
+            block(section, "```python\n").is_some(),
+            "a Python block: {name}"
+        );
     }
 }
