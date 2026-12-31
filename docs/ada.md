@@ -8,8 +8,7 @@ An error is a value, not an exception. Each call returns a record with a `Kind` 
 
 ## Install
 
-The crate is not in the Alire index yet, so `alr with ricemath_padic` does not work without a local copy.
-With Alire, use a copy of this repository. In your crate folder:
+Install with `alr with ricemath_padic`. If the registry does not have this version, build it from the source. With Alire, use a copy of this repository. In your crate folder:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-padic /path/to/ricemath-padic

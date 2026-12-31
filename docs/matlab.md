@@ -6,9 +6,9 @@
 
 ## Install
 
-Local bindings, not published to Octave Forge or MATLAB File Exchange. Every call uses the C library through one MEX gateway. Binary packages require Octave >= 8 and match the build platform.
+Every call uses the C library through one MEX gateway. Binary packages require Octave >= 8 and match the build platform.
 
-The library is in this repository only. It is in no package registry. Build it from a checkout.
+If the registry does not have this version, build it from the source checkout.
 
 Supported versions: Octave 8 or newer, and MATLAB with MEX support (R2018a API). It is built and tested on Linux with Octave. MATLAB is a manual build step.
 

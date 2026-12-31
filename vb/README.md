@@ -10,7 +10,7 @@ This page is for VB.NET with .NET 10 or newer. VBA in Office is not covered here
 
 ## Install
 
-The package is not on a package index. Use these steps from a copy of this repository:
+Install with `dotnet add package RiceMath.Padic`. If the registry does not have this version, build it from the source. Use these steps from a copy of this repository:
 
 ```sh
 cargo build --release -p ricemath-padic-capi

@@ -18,7 +18,7 @@ npm install @ricemath/padic
 
 Use Node 22 or later. The package is an ES module. It holds the module `padic.wasm`, so `await load()` is enough.
 The npm page is https://www.npmjs.com/package/@ricemath/padic and its text is `wasm/js/README.md`.
-The next section tells how to build the module from source.
+If the registry does not have this version, build it from the source using the next section.
 
 ## Build
 

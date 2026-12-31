@@ -11,7 +11,7 @@ There are no third-party packages.
 
 ## Install
 
-This package is not on a package index. Build it from the source folder with `javac` and `kotlinc`.
+The source build uses `javac` and `kotlinc`. If the registry does not have this version, build it from the source folder.
 You need the Rust toolchain, a JDK 22 or later, and `kotlinc`. Run these commands in the root of the repository:
 
 ```sh
