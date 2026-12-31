@@ -2,8 +2,7 @@
 
 ## Install
 
-The XLL supports **64-bit Excel for Windows desktop only**. It is not signed and
-not published. The add-in is never code-signed.
+The XLL supports **64-bit Excel for Windows desktop only**. The add-in is never code-signed.
 
 1. Confirm Excel is the 64-bit Windows desktop edition. Close Excel and copy
    `ricemath_padic.xll` to a trusted folder you control. Keep the file there.

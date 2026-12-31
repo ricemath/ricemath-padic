@@ -4,7 +4,7 @@
 
 **Perl install:** run `cpanm Math::RiceMath::Padic`. See [docs/perl.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/perl.md) for details.
 
-**Ada install:** the crate is not in the Alire index yet. The steps from the source are in [docs/ada.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/ada.md).
+**Ada install:** use `alr with ricemath_padic`. If the registry does not have this version, build it from the source; steps are in [docs/ada.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/ada.md).
 
 The [bibliography](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/bibliography.md) names the source of each function.
 

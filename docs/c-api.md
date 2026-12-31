@@ -1814,7 +1814,7 @@ The tests compare each C function with the Rust function on the same inputs. The
 Newest first. Only what a user of C can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-padic/blob/main/CHANGELOG.md).
 
 - **Unreleased:** no user-visible change after 0.1.1 yet.
-- **0.1.1 (2026-12-08):** the C library is in this repository and in no package registry. Build it from a checkout. The functions are the same as in 0.1.0.
+- **0.1.1 (2026-12-08):** the C library source is in this repository. If the registry does not have this version, build it from the source checkout. The functions are the same as in 0.1.0.
 - **0.1.0 (2026-12-08):** first release of the Rust crate. The C library gives its functions to C.
 
 ## Help

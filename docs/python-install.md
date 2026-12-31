@@ -41,6 +41,8 @@ import pyrmathpadic as padic
 assert padic.valuation(5, 250) == 3
 ```
 
+If the registry does not have this version, build it from the source using the steps below.
+
 ## Build from source
 
 Use these steps when no wheel matches your platform.
