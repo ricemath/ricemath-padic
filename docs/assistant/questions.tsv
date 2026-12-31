@@ -1,0 +1,46 @@
+What is the sum of these two numbers?	add
+What is the difference between these two numbers?	sub
+How can I flip the sign of this number?	neg
+What is the product of these numbers?	mul
+What is the quotient of these numbers?	div
+What is one over this number?	inverse
+How can I raise this number to a negative integer exponent?	pow
+How can I turn a whole number into a p-adic number?	from_integer
+How can I turn a fraction into a p-adic number?	from_rational
+How can I build a number from its base seven expansion?	from_digits
+Which root of unity has this last base seven digit?	teichmuller
+What is the base five expansion of this number?	digits
+Which small fraction does this p-adic expansion represent?	to_rational
+How can I express sampled function values using successive differences?	mahler_coefficients
+How can I recover sampled values from binomial expansion coefficients?	mahler_values
+How many times does five divide this whole number?	valuation
+What is the exponent of five in this fraction?	rational_valuation
+How many factors of five are in a factorial?	factorial_valuation
+How many factors of five divide the number of ways to choose three items from ten?	binomial_valuation
+How big is this fraction in the five-adic norm?	padic_abs
+What is the p-adic analogue of the gamma function?	morita_gamma
+What remains of a factorial after removing all factors of five?	factorial_unit
+What is ten factorial as a five-adic number?	factorial_padic
+What is the number of combinations as a five-adic number?	binomial_padic
+Which residues make this polynomial divisible by seven?	roots_mod_p
+How can I improve a known polynomial root when its derivative is nonzero modulo seven?	hensel_lift
+How can I improve a polynomial root whose derivative is divisible by the prime?	hensel_lift_general
+Which polynomial solutions have a nonzero derivative modulo seven?	simple_roots
+What is the lower convex hull of the coefficient sizes?	newton_polygon
+What sizes do the polynomial roots have without finding them?	root_valuations
+What are all the polynomial solutions in the seven-adic integers?	roots_in_zp
+What number squared gives this value?	sqrt
+Does this p-adic number have a square root?	is_square
+Can a times x squared plus b times y squared equal one?	hilbert_symbol
+Which class does this number belong to up to multiplication by a square?	square_class
+What is the square class of the product of the diagonal entries?	form_discriminant
+What sign comes from the pairwise Hilbert symbols of this diagonal form?	hasse_invariant
+Can this quadratic form vanish at a vector that is not all zeros?	is_isotropic
+What is the inverse of the p-adic exponential for this nonzero number?	log
+What is the p-adic analogue of e raised to this number?	exp
+What remains close to one after removing the prime power and root of unity?	principal_unit
+How can I raise a unit close to one to a p-adic exponent?	unit_power
+Which cube root of a number close to one is also close to one?	principal_root
+How many cube roots of one exist over the seven-adic numbers?	nth_root_count
+Is this number a perfect cube in the seven-adic numbers?	is_nth_power
+What is a cube root of this seven-adic number?	nth_root

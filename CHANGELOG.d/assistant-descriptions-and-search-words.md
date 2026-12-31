@@ -1,0 +1,1 @@
+- Add descriptions, examples and search words for every Python function, with question search checks and an assistant.json resource in the wheel.
