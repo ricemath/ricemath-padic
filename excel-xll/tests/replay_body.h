@@ -100,6 +100,31 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, XLOPER12 *args) {
         if (strcmp(name, invocations[i].name) == 0) { char symbol[80]; (void)snprintf(symbol, sizeof(symbol), "xll_%s", name); FARPROC address = GetProcAddress(dll, symbol); if (address != NULL) { return invocations[i].call(address, args); } }
     }
     return NULL; }
+/* Given invalid constructor fields, when called, then return #NUM! before narrowing. */
+static void constructor_boundaries(HMODULE dll) {
+    const double bad[] = {-9007199254740994.0, 9007199254740994.0, 1.5, (double)NAN, (double)INFINITY};
+    const double valid[] = {5, -1, 3, 4};
+    XLOPER12 args[4] = {0};
+    for (size_t field = 0; field < 4; ++field) {
+        for (size_t i = 0; i < sizeof(bad) / sizeof(*bad); ++i) {
+            for (size_t j = 0; j < 4; ++j) { num_cell(&args[j], valid[j]); }
+            num_cell(&args[field], bad[i]);
+            const XLOPER12 *got = invoke(dll, "new", args);
+            check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
+            if (field < 2) {
+                got = invoke(dll, "zero", args);
+                check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
+            }
+        }
+    }
+    const double invalid[][4] = {{4, 0, 1, 4}, {5, 0, 5, 4}, {5, 0, 625, 4},
+        {5, 0, 0, 4}, {5, 0, 1, 0}, {2, 0, 1, 63}, {2, -1073741825, 1, 2}, {2, 1073741825, 1, 2}};
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) {
+        for (size_t j = 0; j < 4; ++j) { num_cell(&args[j], invalid[i][j]); }
+        const XLOPER12 *got = invoke(dll, "new", args);
+        check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
+    }
+}
 static int equal_cell(const XLOPER12 *a, const XLOPER12 *b) {
     if (a->xltype != b->xltype) { return 0; }
     if (b->xltype == xltypeStr) { size_t n = b->val.str[0]; return a->val.str != NULL && memcmp(a->val.str, b->val.str, (n + 1) * sizeof(XCHAR)) == 0; }

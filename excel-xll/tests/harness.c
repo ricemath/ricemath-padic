@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open; FARPROC address = GetProcAddress(dll, "xlAutoOpen");
     memcpy((void *)&open, (const void *)&address, sizeof(open));
-    check(open != NULL && open() == 1); coverage(dll); scalar_boundaries(dll);
+    check(open != NULL && open() == 1); coverage(dll); scalar_boundaries(dll); constructor_boundaries(dll);
     XLOPER12 no_args = {0}; const XLOPER12 *version = invoke(dll, "version", &no_args);
     check(version != NULL && text_is(version, rm_padic_version()));
     XLOPER12 cells[4] = {0}; XLOPER12 input = {0}; row(&input, cells);
