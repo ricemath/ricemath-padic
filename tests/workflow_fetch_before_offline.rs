@@ -34,7 +34,8 @@ fn offline_jobs_without_fetch(text: &str) -> Vec<String> {
         if s.contains("cargo fetch") {
             fetched = true;
         }
-        let offline = (s.contains("cargo") && s.contains("--offline")) || s.contains("csharp/pack.sh");
+        let offline =
+            (s.contains("cargo") && s.contains("--offline")) || s.contains("csharp/pack.sh");
         if offline && !fetched {
             needs_fetch = true;
         }
@@ -56,7 +57,7 @@ fn offline_job_without_fetch_fails() {
     let bad = "jobs:\n  pack:\n    steps:\n      - run: cargo build --offline --locked\n";
     assert_eq!(offline_jobs_without_fetch(bad), vec!["pack".to_string()]);
     let good = "jobs:\n  pack:\n    steps:\n      - run: cargo fetch --locked\n      - run: cargo build --offline\n";
-    assert!(offline_jobs_without_fetch(good).is_empty());
+    assert_eq!(offline_jobs_without_fetch(good), Vec::<String>::new());
 }
 
 #[test]
@@ -88,5 +89,8 @@ fn all_workflows_fetch_before_offline_calls() {
             failures.push(format!("{}: {}", path.display(), job));
         }
     }
-    assert!(failures.is_empty(), "jobs with offline cargo and no earlier fetch: {failures:?}");
+    assert!(
+        failures.is_empty(),
+        "jobs with offline cargo and no earlier fetch: {failures:?}"
+    );
 }
