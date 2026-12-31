@@ -17,8 +17,8 @@ ABSENCE = re.compile(
 
 def user_pages() -> list[Path]:
     paths = [ROOT / "README.md"]
-    for folder in ("docs", "csharp", "vb", "java", "kotlin", "perl", "wasm", "python", "excel"):
-        paths.extend((ROOT / folder).rglob("*.md"))
+    paths.extend((ROOT / "docs").rglob("*.md"))
+    paths.extend(ROOT.glob("*/README.md"))
     return sorted(set(path for path in paths if path.is_file()))
 
 
