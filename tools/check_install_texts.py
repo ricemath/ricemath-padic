@@ -19,7 +19,7 @@ def user_pages() -> list[Path]:
     paths = [ROOT / "README.md"]
     paths.extend((ROOT / "docs").rglob("*.md"))
     paths.extend(ROOT.glob("*/README.md"))
-    return sorted(set(path for path in paths if path.is_file()))
+    return sorted({path for path in paths if path.is_file()})
 
 
 def violations(pages: list[tuple[str, str]]) -> list[str]:
