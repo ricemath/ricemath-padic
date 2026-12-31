@@ -3,3 +3,9 @@
 +RAbort_Statements
 +RRecursive_Subprograms
 +RMetrics_Cyclomatic_Complexity:20
++RNon_Short_Circuit_Operators
++RUnassigned_OUT_Parameters
++RExceptions_As_Control_Flow
++RGlobal_Variables
++RRaising_Predefined_Exceptions
++RDeeply_Nested_Generics:3
