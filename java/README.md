@@ -9,7 +9,9 @@ It needs Java 22 or later. There are no third-party Java packages.
 
 ## Install
 
-Until then, build it from the source. In a copy of this repository:
+Install with Maven: `com.ricemath:ricemath-padic:0.1.2`. With Gradle: `implementation 'com.ricemath:ricemath-padic:0.1.2'`.
+
+If the registry does not have this version, build it from the source. In a copy of this repository:
 
 ```sh
 cargo build --release -p ricemath-padic-capi
@@ -20,8 +22,6 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.padic.lib=$PWD/target/release
 ```
 
 The system property `ricemath.padic.lib` names the C library file. The environment variable `RICEMATH_PADIC_LIB` does the same.
-
-When the package is on Maven Central, this command installs it:
 
 With Maven, add the dependency:
 

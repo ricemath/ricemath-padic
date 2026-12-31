@@ -3,7 +3,7 @@
 # Run from the repository root. The native library must be built: cargo build --release -p ricemath-padic-capi
 set -euo pipefail
 cd "${0%/*}/.."
-command -v dotnet >/dev/null 2>&1 || { echo "csharp: dotnet is not installed" >&2; exit 1; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 export DOTNET_CLI_HOME="$PWD/target/dotnet" DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 export DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 mkdir -p target/csharp

@@ -19,7 +19,11 @@ The assembly looks for that file in this order:
 When none works, the error message names `RICEMATH_PADIC_LIB` and the file name it expected.
 ### Build from the source
 
-The package is not on NuGet yet. Use these steps today, from a copy of this repository:
+```text
+dotnet add package RiceMath.Padic
+```
+
+If the registry does not have this version, build it from the source: use a copy of this repository and run:
 
 ```sh
 cargo build --release -p ricemath-padic-capi
@@ -29,14 +33,6 @@ export RICEMATH_PADIC_LIB=$PWD/target/release/libricemath_padic_capi.so
 ```
 
 On macOS, the file is `libricemath_padic_capi.dylib`. On Windows, it is `ricemath_padic_capi.dll`.
-
-### From NuGet (later)
-
-When the package is on NuGet, this command installs it:
-
-```text
-dotnet add package RiceMath.Padic
-```
 
 The package holds the native library in `runtimes/<rid>/native/` for these platforms:
 

@@ -7,7 +7,7 @@
     <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoToml), '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value)</Version>
     <PackageId>RiceMath.Padic</PackageId>
     <Description>Exact p-adic arithmetic for .NET: valuations, expansions, Hensel lifting, roots, Teichmuller, log, exp and Morita gamma. The package holds the native C library for each platform.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-padic</RepositoryUrl>

@@ -9,6 +9,7 @@ source tree the pyo3 module is not present.
 """
 
 import importlib
+import importlib.resources
 import inspect
 import os
 import sys
@@ -84,6 +85,12 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     expect(pyrmathpadic.PadicError is compiled.PadicError, pyrmathpadic.PadicError)
     expect(Path(compiled.__file__).parent == Path(pyrmathpadic.__file__).parent, compiled.__file__)
     expect(describe("open")["module"] == COMPILED)
+
+
+def test_assistant_resource_matches_documentation() -> None:
+    """Given the package, when its assistant resource is opened, then it equals the docs."""
+    resource = importlib.resources.files("pyrmathpadic").joinpath("assistant.json")
+    expect(resource.read_bytes() == (ROOT / "docs/assistant/functions.json").read_bytes())
 
 
 def test_ctypes_layer_without_the_compiled_module() -> None:

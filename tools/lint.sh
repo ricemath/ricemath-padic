@@ -15,6 +15,29 @@ trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-fixed
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel"
 
+# Each selected language reports absent programs before invoking its linters.
+require_language_tools() {
+    case "$1" in
+        capi) needed="cc c++" ;;
+        wasm) needed="node tsc" ;;
+        go) needed="gofmt go golangci-lint" ;;
+        ada) needed="gnatcheck" ;;
+        r) needed="Rscript" ;;
+        java) needed="javac" ;;
+        csharp) needed="dotnet" ;;
+        fortran) needed="gfortran" ;;
+        cobol) needed="cobc" ;;
+        perl) needed="perlcritic podchecker" ;;
+        matlab) needed="mh_lint mh_style" ;;
+        excel) needed="tsc node" ;;
+    esac
+    absent=0
+    for program in $needed; do
+        command -v "$program" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$program" >&2; absent=1; }
+    done
+    test "$absent" -eq 0
+}
+
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
 changed() {
     git log --format= --name-only HEAD --not --exclude='origin/task/*' --remotes=origin
@@ -116,7 +139,7 @@ esac
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
-    (lint_"$language") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
+    (require_language_tools "$language" && lint_"$language") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
     echo "lint: $language is done"
 done
 test ! -e "$OUT/red"

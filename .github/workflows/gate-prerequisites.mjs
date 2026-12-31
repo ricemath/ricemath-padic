@@ -12,13 +12,8 @@ const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(scriptPath), '..', '..');
 const gatePath = path.join(repoRoot, 'tools', 'gate.sh');
 
-const TOOLS = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt',
-  'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile',
-  'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc',
-];
-const TARGETS = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+const TOOLS = ["c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports", "golangci-lint", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl", "perlcritic", "perltidy", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck", "tsc", "java", "javac", "javadoc", "jar", "dotnet", "pyright", "maturin", "x86_64-w64-mingw32-gcc", "wine", "gprbuild", "gprls", "gnatformat", "gnatcheck", "gnatprove", "fpm", "gfortran", "cobc", "kotlinc", "php", "swift", "swiftc", "make", "podchecker", "gofmt", "pkg-config", "bash", "sh", "git", "find", "sort", "grep", "sed", "awk", "diff", "cmp", "cp", "mkdir", "mktemp", "readlink", "dirname", "basename", "cat", "tail", "head", "tee", "touch", "cut", "ln", "env", "tar"];
+const TARGETS = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 const PINNED_SHA = '0123456789abcdef0123456789abcdef01234567';
 
 // uses: OWNER/REPO[/PATH]@ + 40 hex digits + ' # TAG'
@@ -103,11 +98,14 @@ function fillBin(dir, { missing = null, rustupBody = null } = {}) {
     if (tool === missing) continue;
     let body = '#!/bin/sh\nexit 0\n';
     if (tool === 'cargo') {
-      body = '#!/bin/sh\necho "unexpected cargo invocation"\nexit 73\n';
+      body = '#!/bin/sh\nif [ "$2" = --version ]; then exit 0; fi\necho "unexpected cargo invocation"\nexit 73\n';
     } else if (tool === 'rustup') {
       body = rustupBody ?? `#!/bin/sh\n${targets}\n`;
     }
     writeExe(dir, tool, body);
+  }
+  for (const name of ['@types/node', 'typescript-eslint', 'eslint']) {
+    fs.mkdirSync(path.join(dir, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
   }
 }
 
@@ -121,7 +119,8 @@ function runFile(cmd, args, env) {
 }
 
 function runGate(bin) {
-  return runFile('/bin/bash', ['tools/gate.sh'], { HOME: bin, PATH: bin });
+  const prefix = fs.readFileSync(gatePath, 'utf8').split('python3 -I tools/parts.py --write')[0];
+  return runFile('/bin/bash', ['-c', prefix, gatePath], { HOME: bin, PATH: bin });
 }
 
 function assertClosed(result, needle) {
@@ -250,7 +249,7 @@ for (const tool of TOOLS) {
     await withBin(async (bin) => {
       fillBin(bin, { missing: tool });
       const result = await runGate(bin);
-      assertClosed(result, `required tool ${tool} is not installed`);
+      assertClosed(result, `MISSING TOOL: ${tool}`);
     });
   });
 }
@@ -261,8 +260,7 @@ for (const target of TARGETS) {
       const listed = TARGETS.filter((name) => name !== target).map((name) => `echo "${name}"`).join('\n');
       fillBin(bin, { rustupBody: `#!/bin/sh\n${listed}\n` });
       const result = await runGate(bin);
-      assertClosed(result, `required Rust target ${target} is not installed`);
-      assert.ok(result.out.includes(`rustup target add ${target}`), result.out);
+      assertClosed(result, `MISSING TOOL: ${target}`);
     });
   });
 }
@@ -299,7 +297,7 @@ test('named steps have no tool or target skip, and every SKIPPED line is a file 
   assert.equal(text.includes('have()'), false);
   assert.doesNotMatch(text, /\bhave\s+(?:["']?\$|[\w-]+\s*(?:;|&&))/);
   assert.equal(text.includes('have_go'), false);
-  assert.ok(text.includes(`for tool in ${TOOLS.join(' ')}; do`));
+  assert.ok(text.includes('require_tools '));
 });
 
 test('an unpinned uses line fails the workflow pin check', async () => {
@@ -562,3 +560,69 @@ test('removing the pyo3 fetch from the lockfile list is caught', () => {
   const setup = fs.readFileSync(path.join(repoRoot, '.github/workflows/gate-setup.sh'), 'utf8');
   assert.match(setup, /git ls-files '\*Cargo\.lock'/, 'all tracked Cargo.lock files are fetched by the loop');
 });
+
+// Given several missing tools, the startup check reports each before any build.
+test('startup reports all missing tools together', async () => {
+  await withBin(async (bin) => {
+    const result = await runGate(bin);
+    for (const tool of TOOLS) assertClosed(result, `MISSING TOOL: ${tool}`);
+  });
+});
+
+test('gate and child scripts have no missing-tool SKIPPED lines', () => {
+  for (const file of ['tools/gate.sh', 'ada/gate.sh', 'kotlin/gate.sh',
+    'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(repoRoot, file), 'utf8'), /SKIPPED/);
+  }
+});
+
+// Given all prerequisites, startup reaches its boundary without invoking a build.
+test('complete prerequisite set passes startup', async () => {
+  await withBin(async (bin) => {
+    fillBin(bin);
+    const result = await runGate(bin);
+    assert.equal(result.status, 0, result.out);
+    assert.equal(result.out, '');
+  });
+});
+
+for (const [tool, body, expected] of [
+  ['cargo', 'exit 1', ['rustfmt', 'clippy']],
+  ['python3', 'exit 1', ['Python module pytest', 'Python module pip', 'Python module venv']],
+  ['perl', 'exit 1', ['Perl module Test2::V0']],
+  ['Rscript', 'exit 1', ['R package testthat', 'R package codetools']],
+  ['php', 'exit 1', ['PHP extension ffi']],
+]) {
+  test(`missing ${tool} components fail startup`, async () => {
+    await withBin(async (bin) => {
+      fillBin(bin);
+      writeExe(bin, tool, `#!/bin/sh\n${body}\n`);
+      const result = await runGate(bin);
+      for (const name of expected) assertClosed(result, `MISSING TOOL: ${name}`);
+    });
+  });
+}
+
+for (const name of ['@types/node', 'typescript-eslint', 'eslint']) {
+  test(`missing Node package ${name} fails startup`, async () => {
+    await withBin(async (bin) => {
+      fillBin(bin);
+      fs.rmdirSync(path.join(bin, '.local/share/ricemath-js-tools/node_modules', name));
+      assertClosed(await runGate(bin), `MISSING TOOL: Node package ${name}`);
+    });
+  });
+}
+
+for (const [file, tool] of [
+  ['ada/gate.sh', 'gprbuild'], ['kotlin/gate.sh', 'kotlinc'],
+  ['php/gate.sh', 'php'], ['swift/gate.sh', 'swift'], ['vb/gate.sh', 'dotnet'],
+  ['fortran/gate.sh', 'cargo'], ['cobol/gate.sh', 'cargo'],
+]) {
+  test(`child ${file} fails when ${tool} is absent`, async () => {
+    await withBin(async (bin) => {
+      fs.symlinkSync('/usr/bin/dirname', path.join(bin, 'dirname'));
+      const result = await runFile('/bin/bash', [file], { HOME: bin, PATH: bin });
+      assertClosed(result, `MISSING TOOL: ${tool}`);
+    });
+  });
+}

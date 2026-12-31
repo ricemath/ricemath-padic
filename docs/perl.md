@@ -14,7 +14,7 @@ cpanm Math::RiceMath::Padic
 
 The module page is at <https://metacpan.org/pod/Math::RiceMath::Padic>.
 
-To build version 0.1.2 from a checkout instead, read the steps below.
+If the registry does not have this version, build it from the source. To build version 0.1.2 from a checkout, read the steps below.
 
 - **Perl:** version 5.20 or newer.
 - **Platforms:** any platform where Perl runs. The module is plain Perl. It needs no compiler and no other library, only the Perl core modules.
