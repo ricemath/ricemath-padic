@@ -190,6 +190,9 @@ mod tests {
 
     #[test]
     fn a_ratio_is_rounded_one_time() {
+        let third = Fraction::new(1, 3).unwrap();
+        assert_eq!(ratio((1_i64, 3_i64), "x"), Ok(third));
+        assert_eq!(ratio(third, "x"), Ok(third));
         for n in -40_i32..40 {
             for d in [1, 3, 7, 10, 49, 1000, 999_983, 2_147_483_647] {
                 let expected = f64::from(n) / f64::from(d);
