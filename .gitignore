@@ -27,5 +27,4 @@ vb/**/obj/
 /tools/lint/baseline.txt
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
-/.tmpgen/gate.out
-/.tmpgen/gate2.out
+/.tmpgen/
