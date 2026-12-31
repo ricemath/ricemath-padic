@@ -2018,7 +2018,7 @@ The crate uses capped relative precision. A sum is known to the smaller absolute
 - The list is in `docs/number-forms.tsv`.
 - A limit on a size is an error, never a silent cut: `p^prec` is at most 2^62 and a valuation is within +-2^30.
 
-For example, `valuation(5, 250)` returns `3`, `valuation_f32(5, 250)` returns `3.0_f32`, `valuation_u(5, 250)` returns `3`, and `valuation_ratio(5, 250)` returns exact ratio `3/1`.
+This checkout currently has no function with these generated forms. The list shows the supported forms for each function.
 
 ## Accuracy
 
