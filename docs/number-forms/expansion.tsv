@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+digits	-	-	-	-	-			no real number
+from_digits	-	-	-	-	-			no real number
+to_rational	-	-	-	-	-			no real number
+mahler_coefficients	-	-	-	-	-			no real number
+mahler_values	-	-	-	-	-			no real number

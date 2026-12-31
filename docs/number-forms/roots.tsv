@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+sqrt	-	-	-	-	-			no real number
+is_square	-	-	-	-	-			no real number
+teichmuller	-	-	-	-	-			no real number
+hilbert_symbol	-	-	-	-	-			no real number
+square_class	-	-	-	-	-			no real number
+form_discriminant	-	-	-	-	-			no real number
+hasse_invariant	-	-	-	-	-			no real number
+is_isotropic	-	-	-	-	-			no real number

@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+add	-	-	-	-	-			no real number
+sub	-	-	-	-	-			no real number
+neg	-	-	-	-	-			no real number
+mul	-	-	-	-	-			no real number
+div	-	-	-	-	-			no real number
+inverse	-	-	-	-	-			no real number
+pow	-	-	-	-	-			no real number

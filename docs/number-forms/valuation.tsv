@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+valuation	-	-	-	-	-			no real number
+rational_valuation	-	-	-	-	-			no real number
+factorial_valuation	-	-	-	-	-			no real number
+binomial_valuation	-	-	-	-	-			no real number
+padic_abs	-	-	-	-	-			no real number
