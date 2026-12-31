@@ -53,6 +53,7 @@ ricemath-padic = "0.1"
 - Platforms: every platform that Rust supports. The crate has no platform code.
 - Feature `std`: on by default. For `no_std`, set `default-features = false` on the dependency.
 - Import: `use ricemath_padic::{valuation, from_rational, to_rational, Padic, Error};`
+- Worked examples from daily work: [docs/pages/examples.md](https://github.com/ricemath/ricemath-padic/blob/main/docs/pages/examples.md).
 
 ## Quick start
 
