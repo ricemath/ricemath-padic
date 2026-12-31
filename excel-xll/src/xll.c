@@ -160,6 +160,33 @@ typedef int32_t (*S27_Core)(uint64_t, const rm_padic_int128 *, const rm_padic_in
 #define S27(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2); XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2) { return shape_S27(rm_padic_##c, a0, a1, a2); }
 typedef int32_t (*S28_Core)(uint64_t, uint64_t, uint64_t, uint32_t, rm_padic_value *, rm_padic_error_detail *); static XLOPER12 *shape_S28(S28_Core fn, double a0, double a1, double a2, double a3) { int64_t t0 = 0; if (!scalar(a0, 0, UINT64_C(9007199254740992), &t0)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t1 = 0; if (!scalar(a1, 0, UINT64_C(9007199254740992), &t1)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t2 = 0; if (!scalar(a2, 0, UINT64_C(9007199254740992), &t2)) { return error_result(RM_PADIC_INVALID_INPUT); } int64_t t3 = 0; if (!scalar(a3, 0, UINT32_MAX, &t3)) { return error_result(RM_PADIC_INVALID_INPUT); } rm_padic_value out = {0}; int32_t code = fn((uint64_t)t0, (uint64_t)t1, (uint64_t)t2, (uint32_t)t3, &out, NULL); return value_result(code, &out); }
 #define S28(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2, double a3); XLOPER12 *WINAPI xll_##c(double a0, double a1, double a2, double a3) { return shape_S28(rm_padic_##c, a0, a1, a2, a3); }
+/* Constructors validate the scalar domain before narrowing to C arguments. */
+typedef int32_t (*S29_Core)(uint64_t, int32_t, uint64_t, uint32_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S29(S29_Core fn, double p, double val, double unit, double prec) {
+    int64_t prime = 0; int64_t valuation = 0; int64_t residue = 0; int64_t precision = 0;
+    if (!scalar(p, 0, UINT64_C(9007199254740992), &prime) ||
+        !scalar(val, -RM_PADIC_MAX_VALUATION, RM_PADIC_MAX_VALUATION, &valuation) ||
+        !scalar(unit, 0, UINT64_C(9007199254740992), &residue) ||
+        !scalar(prec, 0, 62, &precision)) { return error_result(RM_PADIC_INVALID_INPUT); }
+    rm_padic_value out = {0};
+    int32_t code = fn((uint64_t)prime, (int32_t)valuation, (uint64_t)residue, (uint32_t)precision, &out, NULL);
+    return value_result(code, &out);
+}
+#define S29(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double p, double val, double unit, double prec); XLOPER12 *WINAPI xll_##c(double p, double val, double unit, double prec) { return shape_S29(rm_padic_##c, p, val, unit, prec); }
+typedef int32_t (*S30_Core)(uint64_t, int32_t, rm_padic_value *, rm_padic_error_detail *);
+static XLOPER12 *shape_S30(S30_Core fn, double p, double absolute_precision) {
+    int64_t prime = 0; int64_t precision = 0;
+    if (!scalar(p, 0, UINT64_C(9007199254740992), &prime) ||
+        !scalar(absolute_precision, -RM_PADIC_MAX_VALUATION, RM_PADIC_MAX_VALUATION, &precision)) {
+        return error_result(RM_PADIC_INVALID_INPUT);
+    }
+    rm_padic_value out = {0};
+    int32_t code = fn((uint64_t)prime, (int32_t)precision, &out, NULL);
+    return value_result(code, &out);
+}
+#define S30(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(double p, double absolute_precision); XLOPER12 *WINAPI xll_##c(double p, double absolute_precision) { return shape_S30(rm_padic_##c, p, absolute_precision); }
+static void text_value(XLOPER12 *out, XCHAR *buffer, const char *text);
+#define S31(c) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(void); XLOPER12 *WINAPI xll_##c(void) { static _Thread_local XCHAR text[256]; text_value(&result, text, rm_padic_##c()); return &result; }
 #define UDF(c, id, shape, help) shape(c)
 #include "udf_list.h"
 #undef UDF

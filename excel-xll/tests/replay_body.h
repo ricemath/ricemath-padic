@@ -70,6 +70,12 @@ static void scalar_boundaries(HMODULE dll) {
     num_cell(&args[1], 9007199254740992.0); check(invoke_S3(address, args)->xltype == xltypeMulti);
     num_cell(&args[1], -9007199254740992.0); check(invoke_S3(address, args)->xltype == xltypeMulti);
     double n = 0; check(!scalar_bits('u', (uint64_t[]){UINT64_C(9007199254740993)}, &n)); check(!scalar_bits('i', (uint64_t[]){(uint64_t)-INT64_C(9007199254740993)}, &n)); }
+#define invoke_S29 invoke_S4
+#define invoke_S30 invoke_S22
+static XLOPER12 *invoke_S31(FARPROC address, XLOPER12 *args) {
+    typedef XLOPER12 *(WINAPI *Call)(void); Call call;
+    (void)args; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call();
+}
 static const struct { const char *name; const char *layout; char output; } replay_functions[] = {
 {"add", "vv", 'v'}, {"sub", "vv", 'v'}, {"mul", "vv", 'v'}, {"div", "vv", 'v'},
 {"neg", "v", 'v'}, {"inverse", "v", 'v'}, {"log", "v", 'v'}, {"exp", "v", 'v'},
@@ -117,6 +123,18 @@ static int compare_result(const XLOPER12 *got, char kind, const uint64_t *bits, 
     if (kind == 'b' || kind == 's' || kind == 'u' || kind == 'j') { return count == 1 && equal_cell(got, expected); }
     if (got->xltype != xltypeMulti || got->val.array.rows != 1 || got->val.array.columns != (int32_t)count || got->val.array.lparray == NULL) { return 0; }
     for (size_t i = 0; i < count; ++i) { if (!equal_cell(&got->val.array.lparray[i], &expected[i])) { return 0; } } return 1; }
+/* Given fixture output values, when reconstructed, then constructors preserve their fields. */
+static void replay_constructors(HMODULE dll, const uint64_t *bits, size_t n) {
+    if (n != 4 || bits[0] > UINT64_C(9007199254740992) || bits[1] > UINT64_C(9007199254740992)) { return; }
+    XLOPER12 args[4] = {0};
+    num_cell(&args[0], (double)bits[0]); num_cell(&args[1], floating(bits[2]));
+    num_cell(&args[2], (double)bits[1]); num_cell(&args[3], floating(bits[3]));
+    const XLOPER12 *got = invoke(dll, "new", args);
+    check(got != NULL && compare_result(got, 'v', bits, n));
+    rm_padic_value expected = {0};
+    check(rm_padic_zero(bits[0], (int32_t)floating(bits[2]), &expected, NULL) == RM_PADIC_OK);
+    got = invoke(dll, "zero", args); if (got != NULL) { same(got, &expected); } else { check(0); }
+}
 struct Replay { unsigned rows; unsigned skipped; unsigned unregistered; unsigned differences; unsigned valid[48]; };
 static int mapped_error(const XLOPER12 *got, int status) { int kind = status & 255; return got->xltype == xltypeErr && got->val.err == ((kind == 1 || kind == 2) ? xlerrNum : xlerrValue); }
 static void reorder_polynomial(const char *layout, XLOPER12 *args) {
@@ -130,7 +148,7 @@ static void replay_fields(HMODULE dll, char **fields, struct Replay *r) {
     reorder_polynomial(replay_functions[f].layout, args);
     const XLOPER12 *got = invoke(dll, name, args); int status = (int)strtol(fields[6], NULL, 10); int ok = 0;
     if (got != NULL) { ok = status == 0 ? compare_result(got, replay_functions[f].output, output, no) : mapped_error(got, status); }
-    if (ok && status == 0) { ++r->valid[f]; }
+    if (ok && status == 0) { ++r->valid[f]; if (replay_functions[f].output == 'v') { replay_constructors(dll, output, no); } }
     if (ok) { return; }
     if (r->differences < 10) { (void)printf("replay difference %s case %s status %d\n", name, fields[3], status); } ++r->differences; }
 static void replay_line(HMODULE dll, char *line, struct Replay *r) {

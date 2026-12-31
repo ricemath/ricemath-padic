@@ -113,16 +113,18 @@ int main(int argc, char **argv) {
     Lifecycle open; FARPROC address = GetProcAddress(dll, "xlAutoOpen");
     memcpy((void *)&open, (const void *)&address, sizeof(open));
     check(open != NULL && open() == 1); coverage(dll); scalar_boundaries(dll);
+    XLOPER12 no_args = {0}; const XLOPER12 *version = invoke(dll, "version", &no_args);
+    check(version != NULL && text_is(version, rm_padic_version()));
     XLOPER12 cells[4] = {0}; XLOPER12 input = {0}; row(&input, cells);
     rm_padic_value x = {5, 3, -1, 4}; rm_padic_value expected = {0};
     BINARY_FN call; address = GetProcAddress(dll, "xll_add"); memcpy((void *)&call, (const void *)&address, sizeof(call));
     check(call != NULL); if (call != NULL) { invalid_cases(call); check(rm_padic_add(&x, &x, &expected, NULL) == 0); same(call(&input, &input), &expected); }
     UNARY_FN neg; address = GetProcAddress(dll, "xll_neg"); memcpy((void *)&neg, (const void *)&address, sizeof(neg)); if (neg != NULL) { large_result(neg); }
-    check(registrations == (UINT64_C(1) << 46) - 1); check(coerces > 0 && frees == coerces + 1);
+    check(registrations == (UINT64_C(1) << 49) - 1); check(coerces > 0 && frees == coerces + 1);
     if (argc < 3) { check(0); } else { replay(dll, argv[2]); }
     failures += docs_check(dll);
     Lifecycle close; address = GetProcAddress(dll, "xlAutoClose"); memcpy((void *)&close, (const void *)&address, sizeof(close));
     check(close != NULL && close() == 1); check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: 46 registrations and fixture checks, %d failures\n", failures);
+    (void)printf("XLL: 49 registrations and fixture checks, %d failures\n", failures);
     return failures != 0;
 }
