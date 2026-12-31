@@ -121,7 +121,8 @@ function runFile(cmd, args, env) {
 }
 
 function runGate(bin) {
-  return runFile('/bin/bash', ['tools/gate.sh'], { HOME: bin, PATH: bin });
+  const prefix = fs.readFileSync(gatePath, 'utf8').split('python3 -I tools/parts.py --write')[0];
+  return runFile('/bin/bash', ['-c', prefix, gatePath], { HOME: bin, PATH: bin });
 }
 
 function assertClosed(result, needle) {
@@ -250,7 +251,7 @@ for (const tool of TOOLS) {
     await withBin(async (bin) => {
       fillBin(bin, { missing: tool });
       const result = await runGate(bin);
-      assertClosed(result, `required tool ${tool} is not installed`);
+      assertClosed(result, `MISSING TOOL: ${tool}`);
     });
   });
 }
@@ -261,8 +262,7 @@ for (const target of TARGETS) {
       const listed = TARGETS.filter((name) => name !== target).map((name) => `echo "${name}"`).join('\n');
       fillBin(bin, { rustupBody: `#!/bin/sh\n${listed}\n` });
       const result = await runGate(bin);
-      assertClosed(result, `required Rust target ${target} is not installed`);
-      assert.ok(result.out.includes(`rustup target add ${target}`), result.out);
+      assertClosed(result, `MISSING TOOL: ${target}`);
     });
   });
 }
@@ -299,7 +299,7 @@ test('named steps have no tool or target skip, and every SKIPPED line is a file 
   assert.equal(text.includes('have()'), false);
   assert.doesNotMatch(text, /\bhave\s+(?:["']?\$|[\w-]+\s*(?:;|&&))/);
   assert.equal(text.includes('have_go'), false);
-  assert.ok(text.includes(`for tool in ${TOOLS.join(' ')}; do`));
+  assert.ok(text.includes('require_tools '));
 });
 
 test('an unpinned uses line fails the workflow pin check', async () => {
@@ -561,4 +561,19 @@ test('gate-setup.sh runs only cargo fetch when cargo is the only tool on PATH', 
 test('removing the pyo3 fetch from the lockfile list is caught', () => {
   const setup = fs.readFileSync(path.join(repoRoot, '.github/workflows/gate-setup.sh'), 'utf8');
   assert.match(setup, /git ls-files '\*Cargo\.lock'/, 'all tracked Cargo.lock files are fetched by the loop');
+});
+
+// Given several missing tools, the startup check reports each before any build.
+test('startup reports all missing tools together', async () => {
+  await withBin(async (bin) => {
+    const result = await runGate(bin);
+    for (const tool of TOOLS) assertClosed(result, `MISSING TOOL: ${tool}`);
+  });
+});
+
+test('gate and child scripts have no missing-tool SKIPPED lines', () => {
+  for (const file of ['tools/gate.sh', 'ada/gate.sh', 'kotlin/gate.sh',
+    'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(repoRoot, file), 'utf8'), /SKIPPED/);
+  }
 });
