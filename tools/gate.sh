@@ -89,7 +89,7 @@ require_tools() {
 }
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-require_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc java javac javadoc jar dotnet pyright maturin x86_64-w64-mingw32-gcc wine gprbuild gprls gnatformat gnatcheck gnatprove gfortran cobc kotlinc php swift swiftc make podchecker gofmt pkg-config bash sh git find sort grep sed awk diff cmp cp mkdir mktemp readlink dirname basename cat tail tee touch cut ln env tar
+require_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc java javac javadoc jar dotnet pyright maturin x86_64-w64-mingw32-gcc wine gprbuild gprls gnatformat gnatcheck gnatprove fpm gfortran cobc kotlinc php swift swiftc make podchecker gofmt pkg-config bash sh git find sort grep sed awk diff cmp cp mkdir mktemp readlink dirname basename cat tail head tee touch cut ln env tar
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
