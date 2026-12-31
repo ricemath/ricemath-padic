@@ -47,3 +47,4 @@ module-name = "pyrmathpadic._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathpadic"]
+include = ["pyrmathpadic/assistant.json"]
