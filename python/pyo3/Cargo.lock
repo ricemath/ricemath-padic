@@ -103,6 +103,7 @@ name = "pyrmathpadic-native-pyo3"
 version = "0.1.2"
 dependencies = [
  "pyo3",
+ "ricemath-core",
  "ricemath-padic",
  "ricemath-padic-capi",
 ]
