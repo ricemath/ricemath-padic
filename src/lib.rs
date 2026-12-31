@@ -16,7 +16,8 @@
 //! function reproduces.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing, has no
-//! dependency and uses no floating point.
+//! external runtime dependency and uses no floating point in its p-adic functions.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! ```
 //! use ricemath_padic::{from_rational, valuation};
@@ -56,6 +57,7 @@
 
 mod error;
 mod modular;
+mod number;
 mod padic;
 
 pub mod arith;
@@ -68,6 +70,7 @@ pub mod roots;
 pub mod valuation;
 
 pub use error::Error;
+pub use number::{ExactNumber, Fraction};
 pub use padic::{MAX_MODULUS, MAX_VALUATION, Padic};
 
 // Root-level re-exports of every public function of the function modules.
