@@ -41,6 +41,24 @@ def self_test() -> int:
     return 0
 
 
+def install_order_errors() -> list[str]:
+    required = {
+        "csharp/README.md": ("dotnet add package RiceMath.Padic", "If the registry does not have this version, build it from the source:"),
+        "java/README.md": ("com.ricemath:ricemath-padic:0.1.2", "If the registry does not have this version, build it from the source."),
+        "vb/README.md": ("dotnet add package RiceMath.Padic", "If the registry does not have this version, build it from the source."),
+        "kotlin/README.md": ("com.ricemath:ricemath-padic:0.1.2", "If the registry does not have this version, build it from the source"),
+        "docs/ada.md": ("alr with ricemath_padic", "If the registry does not have this version, build it from the source."),
+        "docs/perl.md": ("cpanm Math::RiceMath::Padic", "If the registry does not have this version, build it from the source."),
+        "docs/wasm.md": ("npm install @ricemath/padic", "If the registry does not have this version, build it from the source"),
+    }
+    errors = []
+    for name, (command, source) in required.items():
+        text = (ROOT / name).read_text(encoding="utf-8")
+        if command not in text or source not in text or text.find(command) > text.find(source):
+            errors.append(f"{name}: install command must precede conditional source build instructions")
+    return errors
+
+
 def main() -> int:
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
@@ -48,6 +66,7 @@ def main() -> int:
         print("usage: check_install_texts.py [--self-test]", file=sys.stderr)
         return 2
     errors = violations([(str(path.relative_to(ROOT)), path.read_text(encoding="utf-8")) for path in user_pages()])
+    errors.extend(install_order_errors())
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
