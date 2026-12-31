@@ -77,8 +77,9 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return JSON results, including the frozen records of both Python backends."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    asdict = getattr(value, "_asdict", None)
+    if callable(asdict):
+        return {k: simple(v) for k, v in asdict().items()}
     for fields in (
         ("p", "unit", "val", "prec"),
         ("degree", "valuation"),
@@ -109,7 +110,10 @@ def run(function: Function, entry: Entry) -> object:
     built = {k: build(kinds.get(k), v) for k, v in arguments.items()}
     result = simple(function(**built))
     if "out" in built:
-        return {"count": result, "out": simple(built["out"][:result])}
+        output = built["out"]
+        assert isinstance(output, list)
+        assert isinstance(result, int)
+        return {"count": result, "out": simple(output[:result])}
     return result
 
 
