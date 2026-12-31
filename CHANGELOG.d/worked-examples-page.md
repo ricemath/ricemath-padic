@@ -1,0 +1,1 @@
+- Adds the worked examples page, its checking test, and a link from README.md after Install.
