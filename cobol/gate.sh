@@ -4,7 +4,7 @@ set -euo pipefail
 step() { printf "\n== %s\n" "$*"; }
 fail() { printf "gate: ERROR: %s\n" "$*" >&2; exit 1; }
 for tool in cargo cobc; do
-  command -v "$tool" >/dev/null 2>&1 || fail "required tool $tool is not installed"
+  command -v "$tool" >/dev/null 2>&1 || fail "MISSING TOOL: $tool"
 done
 version=$(cobc --version | head -n 1 | sed -n 's/.* \([0-9][0-9]*\)\.[0-9][0-9]*.*/\1/p')
 test -n "$version" && test "$version" -ge 3 || fail "cobc must be GnuCOBOL 3 or later"

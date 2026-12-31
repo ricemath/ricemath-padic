@@ -31,8 +31,11 @@ case "$out" in *"lint: wasm has findings"*) ;; *) echo "language not named: $out
 # Given a tool that is not installed, the script fails (a small PATH with the basic tools and no node).
 mkdir "$work/small"
 for t in git mktemp sort cut grep rm dirname touch cat tee printf test; do
-    p=$(command -v "$t") && ln -s "$p" "$work/small/$t"
+    p=$(command -v "$t") || continue
+    # A wrapper may need helpers beside its original path; prefer the system utility.
+    [ ! -x "/usr/bin/$t" ] || p="/usr/bin/$t"
+    ln -s "$p" "$work/small/$t"
 done
 if out=$(PATH="$work/small" HOME="$work/home" /bin/sh tools/lint.sh wasm 2>&1); then echo "missing tool must fail: $out"; exit 1; fi
-case "$out" in *"lint: wasm has findings"*) ;; *) echo "missing tool not named: $out"; exit 1;; esac
+case "$out" in *"MISSING TOOL: node"*) ;; *) echo "missing tool not named: $out"; exit 1;; esac
 echo "lint script test passed"

@@ -105,3 +105,34 @@ assert 'tests/lint_standard.rs' not in baseline
 full, _total = checker['check'](root)
 assert full == [], full
 ";
+
+/// Given no Ruff on PATH, when the checker resolves it, then it records a failure.
+#[test]
+fn missing_ruff_is_a_fault() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
+    let output = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r"
+import os
+import pathlib
+import runpy
+checker = runpy.run_path('tools/lint/check_lints.py')
+os.environ['PATH'] = ''
+faults = []
+assert checker['ruff_pairs'](pathlib.Path('.'), faults) is None
+assert faults == ['MISSING TOOL: ruff'], faults
+",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 starts");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
