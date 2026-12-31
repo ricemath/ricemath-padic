@@ -1,0 +1,1 @@
+- The gate reports missing tools, Rust targets and language modules together before building; child gates fail instead of skipping absent tools.

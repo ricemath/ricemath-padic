@@ -1,5 +1,5 @@
 //! Runs the self-test of the review gate scope (`tools/gate_scope.py`). The crate package has no
-//! `tools/`, so the test passes with a message when python3 or the file is not there.
+//! `tools/`; standalone package users may run without repository tools.
 use std::path::Path;
 use std::process::Command;
 
@@ -9,7 +9,8 @@ fn gate_scope_self_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let script = root.join("tools/gate_scope.py");
     if !script.is_file() {
-        eprintln!("skipped: tools/gate_scope.py is not in this package");
+        assert_ne!(std::env::var("RICEMATH_REPO_TESTS").as_deref(), Ok("1"), "gate requires tools/gate_scope.py");
+        eprintln!("tools/gate_scope.py is not in this package");
         return;
     }
     let Ok(out) = Command::new("python3")
@@ -19,7 +20,8 @@ fn gate_scope_self_test_passes() {
         .current_dir(root)
         .output()
     else {
-        eprintln!("skipped: python3 is not installed");
+        assert_ne!(std::env::var("RICEMATH_REPO_TESTS").as_deref(), Ok("1"), "MISSING TOOL: python3");
+        eprintln!("python3 is not installed");
         return;
     };
     assert!(

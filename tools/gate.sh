@@ -7,6 +7,90 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${0%/*}/.."
+# Keep tool caches in the build tree for restricted hosts.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/cache}"
+export STATICCHECK_CACHE="${STATICCHECK_CACHE:-$PWD/target/cache/staticcheck}"
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/cache/golangci-lint}"
+export CARGO_NET_OFFLINE=true
+J="-j 2"
+
+step() { printf '\n== %s\n' "$*"; }
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+# Check every prerequisite before building, and report all missing items together.
+require_tools() {
+  local name missing=0 targets="" line found module
+  for name in "$@"; do
+    if ! command -v "$name" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$name" >&2
+      missing=1
+    fi
+  done
+  if command -v rustup >/dev/null 2>&1; then
+    if ! targets=$(rustup target list --installed); then
+      printf 'MISSING TOOL: rustup (cannot list installed Rust targets)\n' >&2
+      missing=1
+    else
+      for name in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+        found=0
+        while IFS= read -r line; do
+          if [ "$line" = "$name" ]; then found=1; fi
+        done <<<"$targets"
+        if [ "$found" -eq 0 ]; then
+          printf 'MISSING TOOL: %s\n' "$name" >&2
+          missing=1
+        fi
+      done
+    fi
+  fi
+  if command -v cargo >/dev/null 2>&1; then
+    for name in rustfmt clippy; do
+      module=fmt
+      if [ "$name" = clippy ]; then module=clippy; fi
+      if ! cargo "$module" --version >/dev/null 2>&1; then
+        printf 'MISSING TOOL: %s\n' "$name" >&2
+        missing=1
+      fi
+    done
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    for name in pytest pip venv; do
+      if ! python3 -c "import $name" >/dev/null 2>&1; then
+        printf 'MISSING TOOL: Python module %s\n' "$name" >&2
+        missing=1
+      fi
+    done
+  fi
+  if command -v perl >/dev/null 2>&1 && ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+    printf 'MISSING TOOL: Perl module Test2::V0\n' >&2
+    missing=1
+  fi
+  R_BIN=""
+  if command -v Rscript >/dev/null 2>&1; then
+    if ! Rscript -e 'library(testthat); library(codetools)' >/dev/null 2>&1; then
+      if "$HOME/.local/rlang/bin/Rscript" -e 'library(testthat); library(codetools)' >/dev/null 2>&1; then
+        R_BIN="$HOME/.local/rlang/bin/"
+      else
+        printf 'MISSING TOOL: R packages testthat/codetools\n' >&2
+        missing=1
+      fi
+    fi
+  fi
+  for name in @types/node typescript-eslint eslint; do
+    if [ ! -d "$JS_TOOLS/node_modules/$name" ]; then
+      printf 'MISSING TOOL: Node package %s\n' "$name" >&2
+      missing=1
+    fi
+  done
+  if command -v php >/dev/null 2>&1 && ! php -r 'exit(extension_loaded("ffi") ? 0 : 1);' >/dev/null 2>&1; then
+    printf 'MISSING TOOL: PHP extension ffi\n' >&2
+    missing=1
+  fi
+  [ "$missing" -eq 0 ] || exit 1
+}
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+require_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc java javac javadoc jar dotnet pyright maturin x86_64-w64-mingw32-gcc wine gprbuild gprls gnatformat gnatcheck gnatprove gfortran cobc kotlinc php swift swiftc make podchecker gofmt pkg-config bash sh git find sort grep sed awk diff cmp cp mkdir mktemp readlink dirname basename cat tail tee touch cut ln env tar
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -18,53 +102,6 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   fi
   unset SKYBUILD_REVIEW_BASE
 fi
-# Keep tool caches in the build tree for restricted hosts.
-export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/cache}"
-export STATICCHECK_CACHE="${STATICCHECK_CACHE:-$PWD/target/cache/staticcheck}"
-export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/cache/golangci-lint}"
-export CARGO_NET_OFFLINE=true
-J="-j 2"
-
-step() { printf '\n== %s\n' "$*"; }
-fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
-require_target() {
-  local name="$1" list line found=0
-  if ! list=$(rustup target list --installed); then
-    fail "cannot list installed Rust targets"
-  fi
-  while IFS= read -r line; do
-    if [ "$line" = "$name" ]; then
-      found=1
-      break
-    fi
-  done <<<"$list"
-  if [ "$found" -ne 1 ]; then
-    fail "required Rust target $name is not installed (rustup target add $name)"
-  fi
-}
-
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc; do
-  require_tool "$tool"
-done
-require_target thumbv7em-none-eabihf
-require_target wasm32-unknown-unknown
-# A system R without testthat must not hide the one in $HOME/.local/rlang/bin.
-R_BIN=""
-if ! Rscript -e 'library(testthat)' >/dev/null 2>&1; then
-  R_BIN="$HOME/.local/rlang/bin/"
-  "${R_BIN}Rscript" -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-fi
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-command -v pyright >/dev/null 2>&1 || fail "required Python tool pyright is missing (pip install pyright): the verifytypes step is not skipped"
-cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
-require_tool java
-require_tool javac
-require_tool javadoc
-require_tool jar
-require_tool dotnet
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -334,7 +371,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "No C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -346,7 +383,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+if [ -z "$JS_FILES" ]; then echo "No JavaScript files"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
@@ -558,8 +595,7 @@ cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests python/tests/test_pyo3_parity.py
 step "Python: wheel build, install and replay"
 # The wheel is built by maturin (python/pyproject.toml): the pyo3 module and the ctypes layer.
-# The skip line text below is the one file guard that .github/workflows/gate-prerequisites.mjs accepts.
-if command -v maturin >/dev/null 2>&1; then
+command -v maturin >/dev/null 2>&1 || { echo "MISSING TOOL: maturin" >&2; exit 1; }
   find target/wheels -name 'pyrmathpadic-*.whl' -delete 2>/dev/null || true
   cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   (cd python && maturin build --quiet --release --locked --offline -o ../target/wheels)
@@ -596,13 +632,13 @@ PYWHEEL
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_EXPECT_PYO3=1 RICEMATH_PADIC_LIB="$OLDPWD/target/release/libricemath_padic_capi.so" "$wheel_python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
-else echo "SKIPPED: setuptools or wheel is not installed"; fi
+
 
 step "Python: keep.rs matches the C header, free-threaded feature checks"
 python3 -I tools/gen_keep.py --check
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 step "Python: source package contents, install without a C library, replay"
-if command -v maturin >/dev/null 2>&1; then
+command -v maturin >/dev/null 2>&1 || { echo "MISSING TOOL: maturin" >&2; exit 1; }
   rm -rf target/sdist-out
   (cd python && maturin sdist --out ../target/sdist-out)
   python3 -I - <<'PY'
@@ -622,7 +658,7 @@ for need in ("python/pyo3/src/lib.rs", "python/pyo3/Cargo.lock", "capi/src/lib.r
 print("source package: contents ok")
 PY
   bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
-else echo "SKIPPED: setuptools or wheel is not installed"; fi
+
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
@@ -651,17 +687,17 @@ printf 'MATLAB steps: %s seconds\n' "$((SECONDS - matlab_start))"
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 excel_start=$SECONDS
-excel_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+excel_tool() { command -v "$1" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$1" >&2; exit 1; }; }
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   if excel_tool node; then node excel/tools/addin.mjs functions-json --check; fi
-else echo "SKIPPED: excel/tools/addin.mjs is missing"; fi
+else echo "No file: excel/tools/addin.mjs is missing"; fi
 step "Excel: tsc --strict --noEmit"
 if excel_tool tsc; then
   tsc -p excel/tsconfig.json --noEmit
   if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
     tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-  else fail "required package @types/node is missing under $JS_TOOLS"; fi
+  else fail "MISSING TOOL: Node package @types/node"; fi
 fi
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 find excel -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' \) -exec awk '
@@ -673,13 +709,13 @@ find excel -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' \) -exec awk
 if excel_tool eslint; then
   if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
     eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-  else fail "required package typescript-eslint is missing under $JS_TOOLS"; fi
+  else fail "MISSING TOOL: Node package typescript-eslint"; fi
 fi
 if excel_tool prettier; then prettier --config excel/package.json --check excel; fi
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   if excel_tool node; then node excel/tools/addin.mjs check-manifest; fi
-else echo "SKIPPED: excel/manifest.xml is missing"; fi
+else echo "No file: excel/manifest.xml is missing"; fi
 step "Excel: custom functions under Node over the wasm module"
 if excel_tool node; then
   if [ -f target/wasm/padic.wasm ]; then
@@ -689,14 +725,12 @@ fi
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   if excel_tool node && excel_tool tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
-else echo "SKIPPED: excel/tools/addin.mjs is missing"; fi
+else echo "No file: excel/tools/addin.mjs is missing"; fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
 
 # Native Excel add-in: required Windows toolchain; no downloads.
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-for tool in "$XLL_CC" wine clang-tidy cppcheck; do require_tool "$tool"; done
-require_target "$XLL_TARGET"
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror -Icapi/include -Iexcel-xll/src"
 xll_start=$SECONDS
 step "XLL: capi static library (windows-gnu)"

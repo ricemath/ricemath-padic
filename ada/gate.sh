@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Optional Ada checks. Run from the repository root.
+# Ada checks. Run from the repository root.
 set -euo pipefail
 step() { printf "\n== %s\n" "$*"; }
 fail() { printf "gate: ERROR: %s\n" "$*" >&2; exit 1; }
@@ -20,11 +20,11 @@ if command -v gprbuild >/dev/null 2>&1; then
   RICEMATH_PADIC_BUILD=release RICEMATH_ADA_OBJ="$PWD/target/ada/user" \
     gprbuild -q -p -j2 -P ada/tests/consumer/consumer.gpr
   "$PWD/target/ada/user/consumer/consumer_main"
-else fail "required tool gprbuild is missing; the Ada package gprbuild must be installed"; fi
+else fail "MISSING TOOL: gprbuild; must be installed"; fi
 step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
   gnatformat --check -P ada/ricemath_padic.gpr
-else echo "SKIPPED: gnatformat"; fi
+else fail "MISSING TOOL: gnatformat"; fi
 step "Ada: gnatcheck with ada/gnatcheck.rules"
 if command -v gnatcheck >/dev/null 2>&1; then
   gnatcheck_rc=0
@@ -34,11 +34,11 @@ if command -v gnatcheck >/dev/null 2>&1; then
     if [ -f "$RICEMATH_ADA_OBJ/gnatcheck.out" ]; then cat "$RICEMATH_ADA_OBJ/gnatcheck.out"; fi
     fail "gnatcheck exit code $gnatcheck_rc"
   fi
-else echo "SKIPPED: gnatcheck"; fi
+else fail "MISSING TOOL: gnatcheck"; fi
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
   gnatprove -P ada/ricemath_padic.gpr --level=2 --checks-as-errors=on --report=fail -j2
-else echo "SKIPPED: gnatprove"; fi
+else fail "MISSING TOOL: gnatprove"; fi
 step "Ada: AUnit tests"
 aunit_found() {
   mkdir -p target/ada/probe
@@ -49,7 +49,7 @@ aunit_found() {
   esac
 }
 if ! aunit_found; then
-  fail "AUnit is missing (aunit.gpr not found) and gprbuild is installed"
+  fail "MISSING TOOL: AUnit (aunit.gpr)"
 fi
 gprbuild -q -p -j2 -P ada/tests/ricemath_padic_tests.gpr
 mkdir -p target/ada

@@ -263,9 +263,10 @@ class RuffCheck(subprocess.Popen[str]):
 
 
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
-    """Return the (file, code) pairs of ruff over tools/ and tests/, or None without ruff."""
+    """Return the (file, code) pairs of ruff over tools/ and tests/, or None with a fault without ruff."""
     ruff = shutil.which("ruff")
     if ruff is None:
+        faults.append("MISSING TOOL: ruff")
         return None
     targets = [str(p.relative_to(root)) for p in files(root, {".py"})
                if p.relative_to(root).parts[0] in {"tools", "tests"}]

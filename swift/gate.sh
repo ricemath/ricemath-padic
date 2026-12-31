@@ -2,7 +2,7 @@
 # Swift package gate: build the C library, run the XCTest tests, run the page examples and compare.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 
 root="$PWD"
 lib="$root/target/release"
