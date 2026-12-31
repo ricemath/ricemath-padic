@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+log	-	-	-	-	-			no real number
+exp	-	-	-	-	-			no real number
+principal_unit	-	-	-	-	-			no real number
+unit_power	-	-	-	-	-			no real number
+principal_root	-	-	-	-	-			no real number
+nth_root_count	-	-	-	-	-			no real number
+is_nth_power	-	-	-	-	-			no real number
+nth_root	-	-	-	-	-			no real number

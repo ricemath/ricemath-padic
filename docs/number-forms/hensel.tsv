@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+roots_mod_p	-	-	-	-	-			no real number
+hensel_lift	-	-	-	-	-			no real number
+hensel_lift_general	-	-	-	-	-			no real number
+simple_roots	-	-	-	-	-			no real number
+newton_polygon	-	-	-	-	-			no real number
+root_valuations	-	-	-	-	-			no real number
+roots_in_zp	-	-	-	-	-			no real number
