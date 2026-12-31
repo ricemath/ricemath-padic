@@ -79,7 +79,9 @@ def simple(value: object) -> object:
     """Return JSON results, including the frozen records of both Python backends."""
     asdict = getattr(value, "_asdict", None)
     if callable(asdict):
-        return {k: simple(v) for k, v in asdict().items()}
+        record = asdict()
+        assert isinstance(record, dict)
+        return {k: simple(v) for k, v in record.items()}
     for fields in (
         ("p", "unit", "val", "prec"),
         ("degree", "valuation"),
