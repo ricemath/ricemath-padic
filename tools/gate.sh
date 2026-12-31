@@ -218,7 +218,10 @@ def allowed(name):
     return any(name == extra or (extra.endswith("/") and name.startswith(extra)) for extra in EXTRA)
 
 run = subprocess.run(
-    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    [
+        "cargo", "package", "--list", "--allow-dirty", "--offline",
+        "--config", f"patch.crates-io.ricemath-core.path='{pathlib.Path.cwd() / 'vendor/generated/num-core'}'",
+    ],
     capture_output=True, text=True, check=False,
 )
 require(run.returncode == 0, f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
@@ -261,7 +264,10 @@ repo = pathlib.Path.cwd()
 for old in glob.glob("target/package/ricemath-padic-*.crate"):
     os.remove(old)
 built = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    [
+        "cargo", "package", "--no-verify", "--allow-dirty", "--offline",
+        "--config", f"patch.crates-io.ricemath-core.path='{repo / 'vendor/generated/num-core'}'",
+    ],
     capture_output=True, text=True, check=False,
 )
 require(built.returncode == 0, f"cargo package failed (exit {built.returncode}): {built.stderr.strip()}")
@@ -292,7 +298,10 @@ try:
     env["CARGO_HOME"] = os.environ.get("CARGO_HOME", str(pathlib.Path.home() / ".cargo"))
     env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", str(pathlib.Path.home() / ".rustup"))
     run = subprocess.run(
-        ["cargo", "test", "--offline"], cwd=folders[0], env=env,
+        [
+            "cargo", "test", "--offline", "--config",
+            f"patch.crates-io.ricemath-core.path='{repo / 'vendor/generated/num-core'}'",
+        ], cwd=folders[0], env=env,
         capture_output=True, text=True, check=False,
     )
     if run.returncode != 0:
