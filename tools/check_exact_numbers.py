@@ -185,6 +185,8 @@ def self_test() -> None:
         "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.2",
         "1..0.1", "1..=0.1", '"#[cfg(test)]"; 0.1',
         "/* #[cfg(test)] */ 0.1", "0.1; // note: cited: x",
+        'r#"0.1"#; 0.2', '"0.1"; 0.2', "/* outer /* inner */ */ 0.1",
+        '0.1; "// cited: fake"', "0.1; /* cited: fake */",
     )
     for source in passes:
         if errors := check_text("case.rs", source):
