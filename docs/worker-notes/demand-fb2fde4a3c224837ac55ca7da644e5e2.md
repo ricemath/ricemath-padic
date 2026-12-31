@@ -5,3 +5,5 @@ The vendor snapshot exists and matches the requested 0.1.3 package. The root and
 I am now adding `src/number.rs`, wiring the root exports, and updating dependency, changelog, and licence metadata.
 The number unit tests pass, the changelog and gate parts are joined, and lint baseline plus third-party NOTICE checks pass.
 I added the explicit pair-versus-Fraction equality assertion; next I am running clippy and checking package behavior and exports.
+The package archive unpacked with the absolute `ricemath-core` patch and its Rust suite is progressing without failures.
+I am waiting for the package run to finish, then I will inspect only the task diff and finalize evidence.
