@@ -98,6 +98,51 @@ Each call returns a number, the status, in `RETURNING`. The status 0 (`RM-PADIC-
 
 Each function is called as `CALL "rm_padic_<name>"`, with the inputs in the order of the C header.
 
+### new
+
+**In plain words:** Builds a checked normal-form value from its fields.
+
+**Inputs:** `K-P` and `K-UNIT`: `UNSIGNED-LONG` (64 bits).
+`K-VAL`: `BINARY-LONG SIGNED` (32 bits), from -2^30 to 2^30.
+`K-PREC`: `BINARY-LONG UNSIGNED` (32 bits).
+For a nonzero value, `K-PREC` is at least 1, `p^prec <= 2^62`,
+and `0 < unit < p^prec` with unit not divisible by p.
+For zero, unit and precision must both be 0; valuation is its absolute precision.
+
+**Result:** `O-VALUE`, from `COPY RMVALUE REPLACING LEADING ==RMV-== BY ==O-==`.
+`RMD-DETAIL` comes from `COPY RMDETAIL`; `RC` is `BINARY-LONG SIGNED`.
+
+```cobol
+           CALL "rm_padic_new" USING BY VALUE K-P K-VAL K-UNIT K-PREC
+               BY REFERENCE O-VALUE RMD-DETAIL RETURNING RC
+```
+
+**It fails when:** The prime or any normal-form field is invalid.
+The result record stays unchanged on failure.
+
+**Method:** Validate the fields without changing their normal form.
+The existing direct tests in `cobol/test/replay.cob` check valid input,
+a composite prime, and an optional null detail pointer.
+
+### version
+
+**In plain words:** Gives the version of the linked C library.
+
+**Inputs:** None. This call has no status or error detail argument.
+
+**Result:** A pointer to a static, null-terminated C string. Declare
+`VERSION-PTR USAGE POINTER` in working storage; use a linkage item based
+at this address to read the text up to its first `X"00"`. Do not free it.
+
+```cobol
+           CALL "rm_padic_version" RETURNING VERSION-PTR
+```
+
+**It fails when:** It never fails.
+
+**Method:** Return the library's static version text. The existing direct
+test in `cobol/test/replay.cob` checks that the returned pointer is not null.
+
 ### add
 
 **In plain words:** Adds two p-adic numbers. The answer is only as exact as the less exact input.
