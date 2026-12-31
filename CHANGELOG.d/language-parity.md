@@ -1,0 +1,1 @@
+- Each language is compared with the C header and the C library by tools/check_language_functions.py; the functions still absent are in tools/language_gaps.txt.
