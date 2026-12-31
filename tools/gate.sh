@@ -66,14 +66,16 @@ require_tools() {
   fi
   R_BIN=""
   if command -v Rscript >/dev/null 2>&1; then
-    if ! Rscript -e 'library(testthat); library(codetools)' >/dev/null 2>&1; then
-      if "$HOME/.local/rlang/bin/Rscript" -e 'library(testthat); library(codetools)' >/dev/null 2>&1; then
-        R_BIN="$HOME/.local/rlang/bin/"
-      else
-        printf 'MISSING TOOL: R packages testthat/codetools\n' >&2
+    if ! Rscript -e 'library(testthat); library(codetools)' >/dev/null 2>&1 &&
+       "$HOME/.local/rlang/bin/Rscript" -e 'library(testthat); library(codetools)' >/dev/null 2>&1; then
+      R_BIN="$HOME/.local/rlang/bin/"
+    fi
+    for name in testthat codetools; do
+      if ! "${R_BIN}Rscript" -e "library($name)" >/dev/null 2>&1; then
+        printf 'MISSING TOOL: R package %s\n' "$name" >&2
         missing=1
       fi
-    fi
+    done
   fi
   for name in @types/node typescript-eslint eslint; do
     if [ ! -d "$JS_TOOLS/node_modules/$name" ]; then

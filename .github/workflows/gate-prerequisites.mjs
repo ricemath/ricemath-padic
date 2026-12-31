@@ -590,7 +590,7 @@ for (const [tool, body, expected] of [
   ['cargo', 'exit 1', ['rustfmt', 'clippy']],
   ['python3', 'exit 1', ['Python module pytest', 'Python module pip', 'Python module venv']],
   ['perl', 'exit 1', ['Perl module Test2::V0']],
-  ['Rscript', 'exit 1', ['R packages testthat/codetools']],
+  ['Rscript', 'exit 1', ['R package testthat', 'R package codetools']],
   ['php', 'exit 1', ['PHP extension ffi']],
 ]) {
   test(`missing ${tool} components fail startup`, async () => {
