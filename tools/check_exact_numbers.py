@@ -62,6 +62,9 @@ def tokens(source: str) -> Iterator[tuple[str, str, int]]:
             yield "comment", source[start + 2:position].strip(), line
         elif (end := quoted_end(source, start)) is not None:
             position = end
+        elif source.startswith("..", start):
+            position += 3 if source.startswith("..=", start) else 2
+            yield "code", source[start:position], line
         elif match := NUMBER.match(source, start):
             position = match.end()
             yield "number", match[0], line
@@ -78,6 +81,8 @@ def tokens(source: str) -> Iterator[tuple[str, str, int]]:
 def decimal_value(literal: str) -> Fraction | None:
     """Return a decimal token's exact value, or None for an integer token."""
     if literal.startswith(("0x", "0o", "0b")):
+        return None
+    if re.fullmatch(r"[0-9][0-9_]*(?:[iu](?:8|16|32|64|128|size))?", literal):
         return None
     has_suffix = literal.endswith(("f32", "f64"))
     value = literal[:-3] if has_suffix else literal
@@ -127,7 +132,8 @@ def check_text(path: str, source: str) -> list[str]:
             previous = text
     for literal, line in numbers:
         value = decimal_value(literal)
-        if value is not None and value.denominator & (value.denominator - 1) and line not in allowed:
+        if (value is not None and value.denominator & (value.denominator - 1)
+                and line not in allowed):
             errors.append(f"{path}:{line}: literal {literal} is not exact; use a fraction or mark")
     return errors
 
@@ -155,17 +161,30 @@ def self_test() -> None:
         "// cited-begin: Smith 1990\n0.1\n0.2\n// cited-end",
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
-        "7; 0xFF; 0b1; 0o7; 1_000",
+        "7; 0xFF; 0b1; 0o7; 1_000; 0usize; 1isize; 2_u128; 3i64",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
-        '\"0.1\"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
+        '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
+        "1.; 1.evil(); 1_0f64; 0xdead_beef_u64; 1..=2",
+        '\'x\'; \'\\n\'; b\'x\'; "escaped \\" 0.1"',
+        'r###"0.1 " more"###; br#"0.2"#; c"0.3"',
+        "// 0.1\n1.0",
+        '"0.1"',
+        "/* 0.1 /* 0.2 */ 0.3 */",
+        'r#"0.3"#',
+        "/* #[cfg(test)] */ 1.0",
+        '"#[cfg(test)]"; 1.0',
         "fn f<'a>(x: &'a f64) {}",
     )
     failures = (
         "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
         "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:", "0.1; // exact-ok:",
-        "// cited-begin:", "// cited-end\n0.1", "0.1; // note: cited: x",
+        "// cited-begin:", "// exact-ok-begin:", "// cited-end\n0.1",
+        "// exact-ok-end\n0.1", "// cited-begin: x\n0.1\n// cited-end\n0.2",
+        "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.2",
+        "1..0.1", "1..=0.1", '"#[cfg(test)]"; 0.1',
+        "/* #[cfg(test)] */ 0.1", "0.1; // note: cited: x",
     )
     for source in passes:
         if errors := check_text("case.rs", source):
@@ -175,7 +194,7 @@ def self_test() -> None:
             raise AssertionError(source)
     expected = "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
     if check_text("case.rs", "\n0.3333333333333333") != [expected]:
-        raise AssertionError("diagnostic must include file, line and literal")
+        raise AssertionError(expected)
     print("check_exact_numbers self-test: ok")
 
 
