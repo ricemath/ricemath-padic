@@ -1013,7 +1013,7 @@ The library uses exact integers. It does not use floating point. A test compares
 - Rust crate `ricemath-padic` 0.1.1 on crates.io. The functions are the same as in 0.1.0.
 - Python package `pyrmathpadic` 0.1.1 (released 2026-12-10).
 - JavaScript and TypeScript package `@ricemath/padic` 0.1.1 (released 2026-12-11).
-- The C library, the Go package, the Perl module, the MATLAB and Octave code and the Excel add-in are in this repository. They are in no package registry. Build them from a checkout.
+- The C library, the Go package, the Perl module, the MATLAB and Octave code and the Excel add-in have source builds in this repository. If a registry does not have a version, build it from the source checkout.
 ### 0.1.0 (2026-12-08)
 - First release of the Rust crate `ricemath-padic` on crates.io.
 - The `Padic` type: a p-adic number with an exact count of known digits. The valuation limit is 2^30 and the modulus limit is 2^62.

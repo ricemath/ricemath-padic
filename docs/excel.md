@@ -1231,7 +1231,7 @@ Every result is exact. There is no rounding error in the whole-number results, s
 Newest first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-padic/blob/main/CHANGELOG.md).
 
 - **Unreleased:** no change that you can see after 0.1.1.
-- **0.1.1 (2026-12-08):** the Excel add-in is in the repository. It is in no package registry. Build it from a checkout. The functions are the same as in 0.1.0.
+- **0.1.1 (2026-12-08):** the Excel add-in source is in this repository. If the registry does not have this version, build it from the source checkout. The functions are the same as in 0.1.0.
 - **0.1.0 (2026-12-08):** first release of the library. It has the valuation, make, arithmetic, digit, special, polynomial-root, square, quadratic-form, logarithm and root functions that this page lists.
 
 ## Help
