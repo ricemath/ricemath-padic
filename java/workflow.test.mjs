@@ -16,7 +16,7 @@ test('Maven publishes only version tags from its protected environment after rep
   assert.match(publish, /environment: maven-central/);
   assert.match(publish, /node java\/publish.mjs/);
   for (const line of workflow.split('\n').filter((line) => line.includes('uses:'))) {
-    assert.match(line, /uses: (actions\/(checkout|upload-artifact|download-artifact)|dtolnay\/rust-toolchain)@[0-9a-f]{40} # /);
+    assert.match(line, /uses: (actions\/(checkout|upload-artifact|download-artifact|setup-java)|dtolnay\/rust-toolchain)@[0-9a-f]{40} # /);
   }
   assert.doesNotMatch(workflow, /uses: ricemath\//);
 });
