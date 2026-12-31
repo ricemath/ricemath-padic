@@ -1,0 +1,1 @@
+- Add exact number inputs for 32-bit and 64-bit integers, ratios, and checked conversion to `f64`.

@@ -12,8 +12,9 @@
    may be read only as item 6 allows.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub
    doc. Do not write code of the crates `padic` or `adic`, of PARI/GP or of Sage from memory.
-4. Dependencies of the library: none. No dependency, no dev-dependency and no other ricemath crate
-   without the owner's approval.
+4. Dependencies of the library: no dev-dependencies and no other ricemath crate without the owner's
+   approval. The library may also depend on the shared number crate (alias `num_core`), the checked
+   copy in `vendor/generated/num-core/`.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
 6. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open
