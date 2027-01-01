@@ -1,4 +1,4 @@
-//! Static checks of the Blood replay files (tests/features/padic_blood_replay.feature).
+//! Static checks of the Blood replay files (`tests/features/padic_blood_replay.feature`).
 //! The crate file has no `blood/` folder: each test ends early then. No program is started.
 
 use std::fs;

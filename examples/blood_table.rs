@@ -262,6 +262,45 @@ fn plain<T: core::fmt::Display>(r: Result<T, Error>) -> String {
     r.map_or_else(err, |v| v.to_string())
 }
 
+fn error_text(e: Error) -> String {
+    match e {
+        Error::InvalidInput { name, reason } => format!("InvalidInput:{name}:{reason}"),
+        Error::NoValue { reason } => format!("NoValue:{reason}"),
+        _ => "Unknown".to_string(),
+    }
+}
+
+fn valuation_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
+    for &(p, n) in VALUATION {
+        line(
+            "valuation",
+            &[p.to_string(), n.to_string()],
+            plain(valuation(p, n)),
+        );
+    }
+    for &(p, a, b) in RATIONAL_VALUATION {
+        line(
+            "rational_valuation",
+            &[p.to_string(), a.to_string(), b.to_string()],
+            plain(rational_valuation(p, a, b)),
+        );
+    }
+    for &(p, n) in FACTORIAL_VALUATION {
+        line(
+            "factorial_valuation",
+            &[p.to_string(), n.to_string()],
+            plain(factorial_valuation(p, n)),
+        );
+    }
+    for &(p, n, k) in BINOMIAL_VALUATION {
+        line(
+            "binomial_valuation",
+            &[p.to_string(), n.to_string(), k.to_string()],
+            plain(binomial_valuation(p, n, k)),
+        );
+    }
+}
+
 fn main() {
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
@@ -310,34 +349,7 @@ fn main() {
             r,
         );
     }
-    for &(p, n) in VALUATION {
-        line(
-            "valuation",
-            &[p.to_string(), n.to_string()],
-            plain(valuation(p, n)),
-        );
-    }
-    for &(p, a, b) in RATIONAL_VALUATION {
-        line(
-            "rational_valuation",
-            &[p.to_string(), a.to_string(), b.to_string()],
-            plain(rational_valuation(p, a, b)),
-        );
-    }
-    for &(p, n) in FACTORIAL_VALUATION {
-        line(
-            "factorial_valuation",
-            &[p.to_string(), n.to_string()],
-            plain(factorial_valuation(p, n)),
-        );
-    }
-    for &(p, n, k) in BINOMIAL_VALUATION {
-        line(
-            "binomial_valuation",
-            &[p.to_string(), n.to_string(), k.to_string()],
-            plain(binomial_valuation(p, n, k)),
-        );
-    }
+    valuation_cases(&mut line);
     for &(p, a, b) in PADIC_ABS {
         let r = padic_abs(p, a, b).map_or_else(err, |(n, d)| format!("{n},{d}"));
         line(
@@ -347,11 +359,7 @@ fn main() {
         );
     }
     for &e in ERRORS {
-        let text = match e {
-            Error::InvalidInput { name, reason } => format!("InvalidInput:{name}:{reason}"),
-            Error::NoValue { reason } => format!("NoValue:{reason}"),
-            _ => "Unknown".to_string(),
-        };
+        let text = error_text(e);
         line("Error_display", &[text], e.to_string());
     }
     let total: usize = counts.iter().map(|c| c.1).sum();
