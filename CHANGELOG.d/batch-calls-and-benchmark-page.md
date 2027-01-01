@@ -1,0 +1,1 @@
+- Document why the exact p-adic API has no plain f64 table-batch candidates, with SIMD decisions for every mathematical function and no new speed claims.
