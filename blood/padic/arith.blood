@@ -1,5 +1,8 @@
 namespace ricemath_padic
 
+// Rust reports "valuation does not fit" on i128-to-i64 conversion. The preceding
+// +-MAX_VALUATION check guarantees that conversion; Blood computes the bounded value in i64.
+
 // Field arithmetic with precision tracking; the checks and their order follow src/arith.rs.
 // Valuation sums need no 128-bit type: two i32 values fit i64, and a product e * v is bounded by
 // a division before it is formed.

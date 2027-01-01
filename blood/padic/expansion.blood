@@ -1,5 +1,9 @@
 namespace ricemath_padic
 
+// Rust reports "cannot hold the relative precision" on u32-to-usize conversion;
+// Blood slice lengths are u64, which holds every u32. Difference loops keep their indexes
+// within the loaded table, so the private Rust failure "index outside the table" is unreachable.
+
 // Digit and difference tables follow src/expansion.rs, including partial output on failure.
 pub fn digits(x: Padic, mut out: [u64]) -> u64 fails { Error } {
     let count = x.precision().to_u64()
