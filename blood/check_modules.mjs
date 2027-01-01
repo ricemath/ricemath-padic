@@ -89,6 +89,6 @@ export function validateRepository(root) {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const count = validateRepository(root);
-  if (process.argv[2] === '--summary') validateSummary(readFileSync(process.argv[3], 'utf8'), count);
+  if (process.argv[2] === '--summary') validateSummary(readFileSync(0, 'utf8'), count);
   console.log(`Blood source tests: ${count}`);
 }

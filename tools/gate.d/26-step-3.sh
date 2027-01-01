@@ -13,26 +13,36 @@ shutil.copytree('blood', root / 'work', ignore=shutil.ignore_patterns('.blood'))
 PY
 nice -n 10 cargo run --offline --locked -j 2 --quiet --example blood_table > target/blood/table.tsv
 blood_target="$PWD/target/blood"
+blood_checker="$PWD/blood/check_modules.mjs"
 (
     cd target/blood/work
     ulimit -v 8388608
     export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
     nice -n 10 blood check
-    nice -n 10 blood test --timeout 45 | tee "$blood_target/test-output.txt"
+    if ! blood_test_output=$(nice -n 10 blood test --timeout 45); then
+        printf '%s\n' "$blood_test_output" >&2
+        exit 1
+    fi
+    printf '%s\n' "$blood_test_output"
+    printf '%s\n' "$blood_test_output" | node "$blood_checker" --summary
     nice -n 10 blood lint
     nice -n 10 blood build check.main -o "$blood_target/check-bin"
 )
-node blood/check_modules.mjs --summary "$blood_target/test-output.txt"
-"$blood_target/check-bin" "$blood_target/table.tsv" | tee "$blood_target/replay-output.txt"
-python3 -I - <<'PY'
+if ! blood_replay_output=$("$blood_target/check-bin" "$blood_target/table.tsv"); then
+    printf '%s\n' "$blood_replay_output" >&2
+    exit 1
+fi
+printf '%s\n' "$blood_replay_output"
+python3 -I - "$blood_replay_output" <<'PY'
 from pathlib import Path
 import re
+import sys
 root = Path('target/blood')
 lines = (root / 'table.tsv').read_text().splitlines(keepends=True)
 rows = [i for i, line in enumerate(lines) if line.strip() and not line.startswith('#')]
 total = [int(line.split('\t')[1]) for line in lines if line.startswith('#total\t')]
 assert total == [len(rows)] and rows, 'Blood: inconsistent table total'
-assert (root / 'replay-output.txt').read_text().strip() == f'compared {len(rows)} lines', 'Blood: wrong replay count'
+assert sys.argv[1].strip() == f'compared {len(rows)} lines', 'Blood: wrong replay count'
 first = rows[0]
 (root / 'removed.tsv').write_text(''.join(lines[:first] + lines[first + 1:]))
 (root / 'repeated.tsv').write_text(''.join(lines + [lines[first]]))
