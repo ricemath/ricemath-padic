@@ -10,8 +10,8 @@
 
 use std::io::Write;
 
-use ricemath_padic::gamma::{binomial_padic, factorial_padic, factorial_unit};
 use ricemath_padic::arith::{add, div, inverse, mul, neg, pow, sub};
+use ricemath_padic::gamma::{binomial_padic, factorial_padic, factorial_unit};
 use ricemath_padic::morita_gamma;
 use ricemath_padic::{
     Error, MAX_VALUATION, Padic, binomial_valuation, factorial_valuation, from_integer,
@@ -421,6 +421,8 @@ fn gamma_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
     }
 }
 
+type Binary = fn(&Padic, &Padic) -> Result<Padic, Error>;
+
 fn value_inputs(x: (u64, i32, u64, u32)) -> [String; 4] {
     [
         x.0.to_string(),
@@ -432,11 +434,12 @@ fn value_inputs(x: (u64, i32, u64, u32)) -> [String; 4] {
 
 fn arith_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
     let make = |x: (u64, i32, u64, u32)| Padic::new(x.0, x.1, x.2, x.3);
-    type Binary = fn(&Padic, &Padic) -> Result<Padic, Error>;
     let binary: [(&'static str, Binary); 4] =
         [("add", add), ("sub", sub), ("mul", mul), ("div", div)];
     for &(i, j) in ARITH_PAIRS {
-        let (x, y) = (ARITH_VALUES[i], ARITH_VALUES[j]);
+        let (Some(&x), Some(&y)) = (ARITH_VALUES.get(i), ARITH_VALUES.get(j)) else {
+            continue;
+        };
         let mut inputs = value_inputs(x).to_vec();
         inputs.extend(value_inputs(y));
         for &(name, f) in &binary {
@@ -453,7 +456,9 @@ fn arith_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
         line("inverse", &value_inputs(x), padic(inverse(&a)));
     }
     for &(i, e) in ARITH_POW {
-        let x = ARITH_VALUES[i];
+        let Some(&x) = ARITH_VALUES.get(i) else {
+            continue;
+        };
         let mut inputs = value_inputs(x).to_vec();
         inputs.push(e.to_string());
         let r = make(x).map_or_else(err, |a| padic(pow(&a, e)));
