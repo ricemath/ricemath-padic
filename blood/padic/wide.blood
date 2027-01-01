@@ -3,8 +3,13 @@ namespace ricemath_padic
 // Two-word storage: signed inputs use two's complement, unsigned outputs use magnitude.
 @derive(Copy, Eq, Show)
 priv struct Wide { hi: u64, lo: u64 }
-pub type i128 = Wide where true
-pub type u128 = Wide where true
+@derive(Copy, Eq, Show)
+pub struct i128 { pub hi: u64, pub lo: u64 }
+@derive(Copy, Eq, Show)
+pub struct u128 { pub hi: u64, pub lo: u64 }
+priv fn signed(n: Wide) -> i128 { i128 { hi: n.hi, lo: n.lo } }
+priv fn unsigned(n: Wide) -> u128 { u128 { hi: n.hi, lo: n.lo } }
+priv fn signed_bits(n: i128) -> Wide { Wide { hi: n.hi, lo: n.lo } }
 
 priv fn wide(n: u64) -> Wide { Wide { hi: 0, lo: n } }
 priv fn wide_zero(n: Wide) -> bool { n.hi == 0 && n.lo == 0 }

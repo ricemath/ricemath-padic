@@ -2,12 +2,12 @@ namespace ricemath_padic
 
 pub fn valuation(p: u64, n: i128) -> u32 fails { Error } {
     check_prime("p", p)?
-    if wide_zero(n) { fail no_value("the valuation of 0 is infinite") }
-    split_valuation(p, wide_abs(n)).0
+    if wide_zero(signed_bits(n)) { fail no_value("the valuation of 0 is infinite") }
+    split_valuation(p, wide_abs(signed_bits(n))).0
 }
 pub fn rational_valuation(p: u64, num: i128, den: i128) -> i32 fails { Error } {
     check_prime("p", p)?
-    if wide_zero(den) { fail invalid("den", "must not be 0") }
+    if wide_zero(signed_bits(den)) { fail invalid("den", "must not be 0") }
     let v = valuation(p, num)?.to_i32()
     let w = valuation(p, den)?.to_i32()
     v - w
@@ -33,10 +33,10 @@ pub fn binomial_valuation(p: u64, n: u64, k: u64) -> u64 fails { Error } {
 }
 pub fn padic_abs(p: u64, num: i128, den: i128) -> (u128, u128) fails { Error } {
     check_prime("p", p)?
-    if wide_zero(den) { fail invalid("den", "must not be 0") }
-    if wide_zero(num) { return (u128(wide(0)), u128(wide(1))) }
+    if wide_zero(signed_bits(den)) { fail invalid("den", "must not be 0") }
+    if wide_zero(signed_bits(num)) { return (unsigned(wide(0)), unsigned(wide(1))) }
     let v = rational_valuation(p, num, den)?
     let exponent = if v < 0 { (-v).to_u32() } else { v.to_u32() }
     let .Some(pk) = wide_power(p, exponent) else { fail no_value("p^|v| does not fit u128") }
-    if v >= 0 { (u128(wide(1)), u128(pk)) } else { (u128(pk), u128(wide(1))) }
+    if v >= 0 { (unsigned(wide(1)), unsigned(pk)) } else { (unsigned(pk), unsigned(wide(1))) }
 }
