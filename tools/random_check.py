@@ -6,6 +6,7 @@ import argparse
 import ast
 import csv
 import ctypes
+import importlib.util
 import io
 import math
 import os
@@ -15,7 +16,7 @@ import secrets
 import struct
 import sys
 import tempfile
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
@@ -33,6 +34,8 @@ REAL_FACTOR_LOW = 1 / 4
 REAL_FACTOR_HIGH = 4
 UNCERTAINTY_LOW = 1 / 1000000
 UNCERTAINTY_HIGH = 1 / 100
+MPMATH_VERSION = "1.3.0"
+REFERENCE_DIGITS = 50
 TYPES = {
     "double": ctypes.c_double,
     "float": ctypes.c_float,
@@ -467,6 +470,168 @@ class Session:
         return 0
 
 
+def load_mpmath() -> object:
+    """Return mpmath at the pinned version; a missing or other version is an error, never a skip."""
+    try:
+        import mpmath  # noqa: PLC0415
+    except ImportError:
+        mpmath = None
+    if mpmath is None or mpmath.__version__ != MPMATH_VERSION:
+        print(f"MISSING TOOL: mpmath (version {MPMATH_VERSION})", file=sys.stderr)
+        sys.exit(1)
+    mpmath.mp.dps = REFERENCE_DIGITS
+    return mpmath
+
+
+def import_program(root: Path, relative: str) -> object:
+    """Import an oracle program as a module, proving that the import writes no table."""
+    path = root / relative
+    data = root / "tests/data"
+    before = {p: p.read_bytes() for p in data.glob("*")} if data.is_dir() else {}
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec = importlib.util.spec_from_file_location("reference_" + path.stem, path)
+        if spec is None or spec.loader is None:
+            msg = f"cannot import reference program {relative}"
+            raise ValueError(msg)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    finally:
+        sys.path.remove(str(path.parent))
+    after = {p: p.read_bytes() for p in data.glob("*")} if data.is_dir() else {}
+    if before != after:
+        msg = f"importing {relative} wrote a file"
+        raise ValueError(msg)
+    return module
+
+
+@dataclass
+class Reference:
+    """One line of tools/random_reference.d/: an independent calculation or a reason for none."""
+
+    function: str
+    program: str
+    callable: str
+    arguments: list[str]
+    relative: float
+    absolute: float
+    source: str
+
+
+def references(root: Path) -> dict[str, Reference]:
+    """Read each PROGRAM.tsv of the reference folder."""
+    found = {}
+    for path in sorted((root / "tools/random_reference.d").glob("*.tsv")):
+        for r in rows(path):
+            if r["callable"] == "none":
+                found[r["function"]] = Reference(r["function"], r["program"], "none", [], 0, 0, r["source"])
+            else:
+                found[r["function"]] = Reference(
+                    r["function"],
+                    r["program"],
+                    r["callable"],
+                    r["arguments"].split(","),
+                    number(r["relative_limit"]),
+                    number(r["absolute_limit"]),
+                    r["source"],
+                )
+    return found
+
+
+@dataclass
+class ReferenceSession:
+    """Compare drawn Rust results with the reference of each listed function."""
+
+    lib: object
+    functions: list[Function]
+    types: dict
+    root: Path
+    seed: int
+    count: int
+    mpmath: object
+    failures: int = 0
+    cases: int = 0
+
+    def check(self, f: Function, ref: Reference, func: object, specs: list, rng: DrawRandom) -> None:
+        """Draw retry-bounded inputs, calculate again at 50 digits and compare within the limit."""
+        for _attempt in range(MAX_ATTEMPTS):
+            values = draw(f, specs, rng, self.types)
+            actual = invoke(self.lib, f, values, self.types)
+            if actual is not None:
+                break
+        else:
+            self.fail(f, values, "no valid case", "success", "n/a", MAX_ATTEMPTS)
+            return
+        named = {p.name: scalar(v) for p, v in zip(f.inputs, values, strict=True)}
+        expected = self.mpmath.mpf(func(*(named[a] for a in ref.arguments)))
+        got = self.mpmath.mpf(scalar(actual))
+        difference = abs(got - expected)
+        limit = max(ref.absolute, ref.relative * abs(expected))
+        self.cases += 1
+        if not difference <= limit:
+            self.fail(f, values, actual, expected, difference, limit)
+
+    def fail(self, f: Function, values: list, actual: object, expected: object, *rest: object) -> None:
+        """Print the seed, function, inputs, both results, difference and limit."""
+        inputs = ",".join(
+            f"{scalar(v):.17g}[{cell(v, p.type, self.types)}]"
+            for p, v in zip(f.inputs, values, strict=True)
+        )
+        print(
+            f"FAIL seed {self.seed} {f.name} inputs {inputs} rust {actual!s} "
+            f"reference {expected!s} difference {rest[0]} limit {rest[1]}"
+        )
+        self.failures += 1
+
+    def run(self) -> int:
+        """Run every function that has a reference line and count the others."""
+        rng = DrawRandom(self.seed)
+        directory = self.root / "tools/random_inputs.d"
+        ranges, lists = [], examples(self.root)
+        for path in sorted(directory.glob("ranges*.tsv")):
+            ranges.extend(rows(path))
+        findings = {r["function"] for r in rows(directory / "findings.tsv")}
+        lines = references(self.root)
+        modules: dict[str, object] = {}
+        compared = none = missing = 0
+        for f in self.functions:
+            name = f.name.removeprefix(PREFIX)
+            if name in findings or f.name in findings:
+                continue
+            ref = lines.get(name)
+            if ref is None:
+                missing += f.reason == ""
+                continue
+            none += ref.callable == "none"
+            if ref.callable == "none" or f.reason:
+                continue
+            specs = source(f, self.root, ranges, lists)
+            if specs is None:
+                msg = f"no input source for reference of {name}"
+                raise ValueError(msg)
+            if ref.program not in modules:
+                modules[ref.program] = import_program(self.root, ref.program)
+            func = getattr(modules[ref.program], ref.callable)
+            compared += 1
+            for _ in range(self.count):
+                self.check(f, ref, func, specs, rng)
+        print(
+            f"reference: {compared} functions, none: {none}, no line: {missing}, "
+            f"open findings: {len(findings)}"
+        )
+        if not self.cases:
+            self.failures += 1
+            print("FAIL reference run has no case")
+        if self.failures:
+            print(
+                f"random check: {self.failures} failures; "
+                f"repeat with RICEMATH_RANDOM_SEED={self.seed}"
+            )
+            return 1
+        print(f"random check: {self.cases} reference cases, {compared} functions, 0 failures")
+        return 0
+
+
 def library(path: Path) -> ctypes.CDLL:
     """Load the gate-built library, failing when absent or unloadable."""
     if not path.is_file():
@@ -484,9 +649,11 @@ def main(argv: list[str] | None = None) -> int:
         "--library", type=Path, default=ROOT / "target/release/libricemath_padic_capi.so"
     )
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--reference", action="store_true")
     args = parser.parse_args(argv)
     if args.self_test:
         self_test()
+        self_test_reference()
         return 0
     seed = (
         int(os.environ["RICEMATH_RANDOM_SEED"])
@@ -498,6 +665,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"random check: seed {seed}")
     functions, types = header((ROOT / "capi/include/ricemath_padic.h").read_text(encoding="utf-8"))
     lib = library(args.library)
+    if args.reference:
+        return ReferenceSession(lib, functions, types, ROOT, seed, args.count, load_mpmath()).run()
     if args.table:
         with args.table.open("w", encoding="utf-8", newline="\n") as table:
             return Session(lib, functions, types, ROOT, seed, args.count, table).run()
@@ -595,6 +764,55 @@ def self_test() -> None:
             assert state.calls == 2 * MAX_ATTEMPTS
         self_test_coverage(root, functions, types, lib)
     print("random check: self-test passed")
+
+
+def self_test_reference() -> None:
+    """Prove the reference mode: replay, a wrong reference, an import that writes, a missing tool."""
+    fake_header = "double rm_padic_square(double x);\n"
+    functions, types = header(fake_header)
+    lib = SimpleNamespace(rm_padic_square=lambda x: x * x)
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        (root / "tools/random_inputs.d").mkdir(parents=True)
+        (root / "tools/random_reference.d").mkdir(parents=True)
+        (root / "tools/random_inputs.d/ranges.tsv").write_text(
+            "function\tinput\tlow\thigh\tkind\nsquare\tx\t1\t10\treal\n", encoding="utf-8"
+        )
+        columns = "function\tprogram\tcallable\targuments\trelative_limit\tabsolute_limit\tsource\n"
+        line = "square\tprog.py\tsquare\tx\t1e-9\t0\tself-test\n"
+        (root / "tools/random_reference.d/prog.tsv").write_text(columns + line, encoding="utf-8")
+        mpmath = load_mpmath()
+
+        def run(program: str, seed: int) -> tuple[int, str]:
+            (root / "prog.py").write_text(program, encoding="utf-8")
+            output = io.StringIO()
+            with redirect_stdout(output):
+                status = ReferenceSession(lib, functions, types, root, seed, 3, mpmath).run()
+            return status, output.getvalue()
+
+        good = "def square(x):\n    return x * x\n"
+        assert run(good, 5)[0] == 0
+        assert run(good, 5) == run(good, 5), "fixed seed must replay bytes"
+        status, output = run("def square(x):\n    return x * x + 1\n", 5)
+        assert status == 1
+        for text in ("seed 5", "square", "inputs", "rust", "reference", "difference", "limit"):
+            assert text in output, text
+        assert output.splitlines()[-1].endswith("repeat with RICEMATH_RANDOM_SEED=5")
+        (root / "tests/data").mkdir(parents=True)
+        writer = good + "from pathlib import Path\nPath(__file__).with_name('tests').joinpath('data/x').write_text('x')\n"
+        assert "wrote a file" in str(_error(lambda: run(writer, 5)))
+    with patch.dict(sys.modules, {"mpmath": None}), redirect_stderr(io.StringIO()):
+        assert _error(load_mpmath, SystemExit) is not None
+    print("random check: reference self-test passed")
+
+
+def _error(call: object, kind: type = ValueError) -> BaseException | None:
+    """Return the exception of kind that a call raises, or None."""
+    try:
+        call()
+    except kind as error:
+        return error
+    return None
 
 
 def exercise_main(root: Path, seed: str | None) -> tuple[int, str, bytes]:
