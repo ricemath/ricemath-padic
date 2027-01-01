@@ -2013,8 +2013,12 @@ The crate uses capped relative precision. A sum is known to the smaller absolute
 
 - `u64`: primes, counts, residues and digits. `i64`: polynomial coefficients and exponents. `i128`: integers, numerators and denominators. `u32` and `i32`: precisions and valuations.
 - `Padic`: a p-adic number. See the section of `from_integer`.
-- `f32` and `f64`: not used. The crate has no floating point.
+- Each function `name` takes `f64`. `name_f32` takes `f32` and rounds one time. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios.
+- A ratio result is exact when its list entry says `exact`; otherwise the form rounds ratios one time to `f64`. A 64-bit integer that `f64` cannot hold is an error.
+- The list is in `docs/number-forms.tsv`.
 - A limit on a size is an error, never a silent cut: `p^prec` is at most 2^62 and a valuation is within +-2^30.
+
+This checkout currently has no function with these generated forms. The list shows the supported forms for each function.
 
 ## Accuracy
 
