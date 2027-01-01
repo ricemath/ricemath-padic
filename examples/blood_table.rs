@@ -10,6 +10,7 @@
 
 use std::io::Write;
 
+use ricemath_padic::arith::{add, div, inverse, mul, neg, pow, sub};
 use ricemath_padic::gamma::{binomial_padic, factorial_padic, factorial_unit};
 use ricemath_padic::morita_gamma;
 use ricemath_padic::{
@@ -211,6 +212,54 @@ const BINOMIAL: &[(u64, u64, u64, u32)] = &[
     (3, 2, 1, 0),
 ];
 
+/// Inputs of the arithmetic functions: `(p, val, unit, prec)`; a zero has unit 0 and prec 0.
+const ARITH_VALUES: &[(u64, i32, u64, u32)] = &[
+    (5, 0, 7, 4),
+    (5, 0, 18, 4),
+    (5, 0, 2, 4),
+    (5, 1, 2, 4),
+    (5, 0, 3, 4),
+    (5, 2, 0, 0),
+    (5, 0, 624, 4),
+    (2, -2, 153, 10),
+    (2, 0, 1, 3),
+    (7, 0, 1, 2),
+    (5, 1 << 30, 1, 1),
+    (5, -(1 << 30), 1, 1),
+    (5, 1, 1, 1),
+    (5, 2, 1, 2),
+    (5, 0, 1, 3),
+];
+/// Pairs of indexes into `ARITH_VALUES` for the two-argument functions.
+const ARITH_PAIRS: &[(usize, usize)] = &[
+    (0, 1),
+    (0, 2),
+    (3, 4),
+    (5, 3),
+    (3, 5),
+    (0, 9),
+    (10, 12),
+    (11, 12),
+    (7, 8),
+    (2, 6),
+];
+/// Exponents of `pow`: `(index into ARITH_VALUES, e)`.
+const ARITH_POW: &[(usize, i64)] = &[
+    (2, 3),
+    (2, 0),
+    (2, -1),
+    (7, 7),
+    (7, -3),
+    (5, 2),
+    (5, 0),
+    (5, -3),
+    (13, (1 << 29) + 1),
+    (13, 1 << 29),
+    (12, i64::MIN),
+    (2, i64::MIN),
+    (14, i64::MAX),
+];
+
 /// The edge inputs of the unit tests of `Padic::new`: `(p, val, unit, prec)`.
 const PADIC_NEW: &[(u64, i32, u64, u32)] = &[
     (5, 0, 1, 1),
@@ -372,6 +421,51 @@ fn gamma_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
     }
 }
 
+type Binary = fn(&Padic, &Padic) -> Result<Padic, Error>;
+
+fn value_inputs(x: (u64, i32, u64, u32)) -> [String; 4] {
+    [
+        x.0.to_string(),
+        x.1.to_string(),
+        x.2.to_string(),
+        x.3.to_string(),
+    ]
+}
+
+fn arith_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
+    let make = |x: (u64, i32, u64, u32)| Padic::new(x.0, x.1, x.2, x.3);
+    let binary: [(&'static str, Binary); 4] =
+        [("add", add), ("sub", sub), ("mul", mul), ("div", div)];
+    for &(i, j) in ARITH_PAIRS {
+        let (Some(&x), Some(&y)) = (ARITH_VALUES.get(i), ARITH_VALUES.get(j)) else {
+            continue;
+        };
+        let mut inputs = value_inputs(x).to_vec();
+        inputs.extend(value_inputs(y));
+        for &(name, f) in &binary {
+            let r = match (make(x), make(y)) {
+                (Ok(a), Ok(b)) => padic(f(&a, &b)),
+                (Err(e), _) | (_, Err(e)) => err(e),
+            };
+            line(name, &inputs, r);
+        }
+    }
+    for &x in ARITH_VALUES {
+        let Ok(a) = make(x) else { continue };
+        line("neg", &value_inputs(x), padic(Ok(neg(&a))));
+        line("inverse", &value_inputs(x), padic(inverse(&a)));
+    }
+    for &(i, e) in ARITH_POW {
+        let Some(&x) = ARITH_VALUES.get(i) else {
+            continue;
+        };
+        let mut inputs = value_inputs(x).to_vec();
+        inputs.push(e.to_string());
+        let r = make(x).map_or_else(err, |a| padic(pow(&a, e)));
+        line("pow", &inputs, r);
+    }
+}
+
 fn main() {
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
@@ -430,6 +524,7 @@ fn main() {
         );
     }
     gamma_cases(&mut line);
+    arith_cases(&mut line);
     for &e in ERRORS {
         let text = error_text(e);
         line("Error_display", &[text], e.to_string());

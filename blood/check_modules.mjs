@@ -62,7 +62,8 @@ export function validateRepository(root) {
       return entry.isDirectory() ? files(path) : [path];
     });
   }
-  const forbidden = /\b(?:exp|exp2|expm1|ln|log1p|log2|log10|pow|sin|cos|sin_cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|cbrt|hypot|erf|erfc)\s*\(/;
+  // `pow` is also the name of the ported p-adic function, so it is forbidden only as a std.math name.
+  const forbidden = /\b(?:exp|exp2|expm1|ln|log1p|log2|log10|sin|cos|sin_cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|cbrt|hypot|erf|erfc)\s*\(|\bstd\s*\.\s*math\s*\.\s*pow\b/;
   for (const path of files('blood').filter((path) => path.endsWith('.blood'))) {
     const code = uncomment(read(path), false);
     assert(!/\bextern\b|\bffi\s*:/.test(code), path);
