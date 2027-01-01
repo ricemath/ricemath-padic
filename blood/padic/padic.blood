@@ -1,0 +1,56 @@
+namespace ricemath_padic
+
+pub const MAX_MODULUS: u64 = 1 << 62
+pub const MAX_VALUATION: i32 = 1 << 30
+@derive(Copy, Eq, Show)
+pub struct Padic { priv p: u64, priv val: i32, priv unit: u64, priv prec: u32 }
+
+pub fn Padic.new(p: u64, val: i32, unit: u64, prec: u32) -> Padic fails { Error } {
+    check_prime("p", p)?
+    if val.to_i64() < -MAX_VALUATION.to_i64() || val > MAX_VALUATION {
+        fail invalid("val", "must be at most MAX_VALUATION in absolute value")
+    }
+    if unit == 0 {
+        if prec != 0 { fail invalid("prec", "must be 0 for a zero") }
+        return Padic { p, val, unit, prec }
+    }
+    let m = match prime_power(p, prec) {
+        .Some(m) if prec >= 1 => m,
+        _ => { fail invalid("prec", "must be at least 1 with p^prec <= 2^62") }
+    }
+    if unit >= m || unit % p == 0 { fail invalid("unit", "must be below p^prec and not divisible by p") }
+    Padic { p, val, unit, prec }
+}
+pub fn Padic.zero(p: u64, absolute_precision: i32) -> Padic fails { Error } {
+    Padic.new(p, absolute_precision, 0, 0) catch {
+        Error.InvalidInput { name, reason } => {
+            fail invalid(if name == "val" { "absolute_precision" } else { name }, reason)
+        },
+        _ => ?
+    }
+}
+priv fn Padic.normalized(p: u64, valuation: i64, residue: u64, precision: u32) -> Padic fails { Error } {
+    let .Some(m) = prime_power(p, precision) else { fail no_value("p^prec is above 2^62") }
+    let val = valuation
+    let unit = residue % m
+    let prec = precision
+    if unit == 0 { val = val + prec.to_i64()
+        prec = 0 }
+    else {
+        while unit % p == 0 {
+            unit = unit / p
+            val = val + 1
+            prec = prec - 1
+        }
+    }
+    if val < -MAX_VALUATION.to_i64() || val > MAX_VALUATION.to_i64() {
+        fail no_value("the valuation is outside +-MAX_VALUATION")
+    }
+    Padic { p, val: val.to_i32(), unit, prec }
+}
+pub fn Padic.prime(s: Padic) -> u64 { s.p }
+pub fn Padic.valuation(s: Padic) -> i32 { s.val }
+pub fn Padic.unit(s: Padic) -> u64 { s.unit }
+pub fn Padic.precision(s: Padic) -> u32 { s.prec }
+pub fn Padic.absolute_precision(s: Padic) -> i64 { s.val.to_i64() + s.prec.to_i64() }
+pub fn Padic.is_zero(s: Padic) -> bool { s.unit == 0 }

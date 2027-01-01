@@ -3,8 +3,8 @@ namespace ricemath_padic
 // Two-word storage: signed inputs use two's complement, unsigned outputs use magnitude.
 @derive(Copy, Eq, Show)
 priv struct Wide { hi: u64, lo: u64 }
-pub type i128 = Wide
-pub type u128 = Wide
+pub type i128 = Wide where true
+pub type u128 = Wide where true
 
 priv fn wide(n: u64) -> Wide { Wide { hi: 0, lo: n } }
 priv fn wide_zero(n: Wide) -> bool { n.hi == 0 && n.lo == 0 }
@@ -44,7 +44,8 @@ priv fn wide_checked_mul(a: Wide, b: u64) -> Option<Wide> {
 }
 priv fn wide_signed_mul(a: Wide, b: u64) -> Wide {
     let magnitude = wide_abs(a)
-    let .Some(product) = wide_checked_mul(magnitude, b) else { panic("signed product overflow") }
+    let .Some(product) = wide_checked_mul(magnitude, b) else { assert(false)
+        return wide(0) }
     if wide_negative(a) { wide_sub(wide(0), product) } else { product }
 }
 @overflow(wrap)
