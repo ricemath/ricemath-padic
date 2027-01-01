@@ -1,0 +1,15 @@
+namespace ricemath_padic
+
+test "wide carry borrow and largest product" {
+    let max = std.u64.MAX
+    assert(wide_add(Wide { hi: 0, lo: max }, wide(1)) == Wide { hi: 1, lo: 0 })
+    assert(wide_sub(Wide { hi: 1, lo: 0 }, wide(1)) == Wide { hi: 0, lo: max })
+    assert(wide_mul64(max, max) == Wide { hi: max - 1, lo: 1 })
+}
+
+test "wide division including largest operands" {
+    let max = std.u64.MAX
+    assert(wide_div(Wide { hi: max, lo: max }, max) == (Wide { hi: 1, lo: 1 }, 0))
+    assert(wide_div(Wide { hi: 1, lo: 0 }, 2) == (wide(9223372036854775808), 0))
+    assert(wide_div(wide(96), 5) == (wide(19), 1))
+}

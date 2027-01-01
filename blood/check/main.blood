@@ -1,0 +1,4 @@
+namespace check
+
+// The table replay program is extended by the next port row.
+pub fn main() { }
