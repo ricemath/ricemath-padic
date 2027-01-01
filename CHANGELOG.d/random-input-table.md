@@ -1,0 +1,1 @@
+- Add a seeded random C input table and number-form comparison tool, explicit header coverage, and a gate step with replayable failure diagnostics.
