@@ -17,11 +17,12 @@ import secrets
 import struct
 import sys
 import tempfile
+from collections.abc import Callable
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TextIO, cast
+from typing import Any, TextIO, cast
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -412,6 +413,7 @@ class Session:
         """Retry rejected inputs at most twenty times, then check a valid form."""
         by_name = {p.name: p for p in self.functions}
         values = []
+        values: list = []
         for _attempt in range(MAX_ATTEMPTS):
             values = draw(f, specs, rng, self.types)
             actual = invoke(self.lib, f, values, self.types)
@@ -506,7 +508,7 @@ class Session:
         return 0
 
 
-def load_mpmath() -> object:
+def load_mpmath() -> Any:
     """Return mpmath at the pinned version; a missing or other version is an error, never a skip."""
     try:
         mpmath = importlib.import_module("mpmath")
@@ -515,7 +517,7 @@ def load_mpmath() -> object:
     if mpmath is None or mpmath.__version__ != MPMATH_VERSION:
         print(f"MISSING TOOL: mpmath (version {MPMATH_VERSION})", file=sys.stderr)
         sys.exit(1)
-    mpmath.mp.dps = REFERENCE_DIGITS
+    mpmath.mp.__setattr__("dps", REFERENCE_DIGITS)
     return mpmath
 
 
@@ -545,7 +547,6 @@ def import_program(root: Path, relative: str) -> object:
 class Reference:
     """One line of tools/random_reference.d/: an independent calculation or a reason for none."""
 
-    function: str
     program: str
     callable: str
     arguments: list[str]
@@ -561,11 +562,10 @@ def references(root: Path) -> dict[str, Reference]:
         for r in rows(path):
             if r["callable"] == "none":
                 found[r["function"]] = Reference(
-                    r["function"], r["program"], "none", [], 0, 0, r["source"]
+                    r["program"], "none", [], 0, 0, r["source"]
                 )
             else:
                 found[r["function"]] = Reference(
-                    r["function"],
                     r["program"],
                     r["callable"],
                     r["arguments"].split(","),
@@ -586,14 +586,20 @@ class ReferenceSession:
     root: Path
     seed: int
     count: int
-    mpmath: object
+    mpmath: Any
     failures: int = 0
     cases: int = 0
 
     def check(
-        self, f: Function, ref: Reference, func: object, specs: list, rng: DrawRandom
+        self,
+        f: Function,
+        ref: Reference,
+        func: Callable[..., Any],
+        specs: list,
+        rng: DrawRandom,
     ) -> None:
         """Draw retry-bounded inputs, calculate again at 50 digits and compare within the limit."""
+        values: list = []
         for _attempt in range(MAX_ATTEMPTS):
             values = draw(f, specs, rng, self.types)
             actual = invoke(self.lib, f, values, self.types)
@@ -882,7 +888,9 @@ def self_test_reference() -> None:
     print("random check: reference self-test passed")
 
 
-def _error(call: object, kind: type = ValueError) -> BaseException | None:
+def _error(
+    call: Callable[[], object], kind: type[BaseException] = ValueError
+) -> BaseException | None:
     """Return the exception of kind that a call raises, or None."""
     try:
         call()
