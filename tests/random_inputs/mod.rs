@@ -1,6 +1,7 @@
 //! Random-input checker contract tests, exercised through its standard-library self-test.
 
 #[cfg(test)]
+#[path = "../common/mod.rs"]
 mod common;
 
 use std::process::Command;

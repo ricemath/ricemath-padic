@@ -104,16 +104,25 @@ def header(text: str) -> tuple[list[Function], dict]:
                 {"_fields_": [(p.name, TYPES[p.type]) for p in fields]},
             )
     functions = []
-    pattern = r"(?m)^\s*([\w \t*]+?)\s+(rm_padic_\w+)\s*\(([^;{}]*)\)\s*;"
+    pattern = r"(?m)^\s*([\w \t*]+?)\b(rm_padic_\w+)\s*\(([^;{}]*)\)\s*;"
     for match in re.finditer(pattern, text):
         args = parameters(match[3])
         status = bool(args and args[-1].type == "rm_padic_error_detail")
         args = args[:-1] if status else args
         outputs = [p for p in args if p.name == "out" or p.name.startswith("out_")]
-        result = outputs[0] if status and len(outputs) == 1 else Param("return", match[1])
+        result = (
+            outputs[0]
+            if status and len(outputs) == 1
+            else Param("return", " ".join(match[1].split()))
+        )
         inputs = [p for p in args if p not in outputs]
         reason = exclusion(inputs, result, args, types, status=status)
         functions.append(Function(match[2], inputs, result, status, reason))
+    declared = set(re.findall(r"\b(rm_padic_\w+)\s*\([^;{}]*\)\s*;", text))
+    parsed = {f.name for f in functions}
+    if declared != parsed:
+        msg = f"unparsed C exports: {sorted(declared - parsed)}"
+        raise ValueError(msg)
     if not functions:
         msg = "C header has no exported prototypes"
         raise ValueError(msg)
@@ -589,6 +598,8 @@ def self_test_coverage(root: Path, functions: list, types: dict, lib: object) ->
     """Require explicit exclusions, finite uncertainty and a nonempty table."""
     text = (ROOT / "capi/include/ricemath_padic.h").read_text(encoding="utf-8")
     real, _ = header(text)
+    assert any(f.name == "rm_padic_version" for f in real)
+    assert any(f.name == "rm_padic_error_kind_name" for f in real)
     excluded = {
         r["function"]: r["reason"] for r in rows(ROOT / "tools/random_inputs.d/not-drawn.tsv")
     }

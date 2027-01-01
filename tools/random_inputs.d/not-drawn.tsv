@@ -25,6 +25,8 @@ to_rational	multiple outputs or array output
 roots_mod_p	multiple outputs or array output
 hensel_lift	result is text or other structure: rm_padic_value
 simple_roots	multiple outputs or array output
+error_kind_name	result is text or other structure: const char *
+version	result is text or other structure: const char *
 mahler_coefficients	multiple outputs or array output
 mahler_values	multiple outputs or array output
 hensel_lift_general	result is text or other structure: rm_padic_value

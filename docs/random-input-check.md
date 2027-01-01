@@ -76,5 +76,5 @@ Failures identify seed, function, decimal inputs with hexadecimal bits, both
 results, difference and limit. They end with the repeat command and exit 1.
 The self-test checks deterministic replay, fresh entropy, bounded retries,
 intentional wrong results, form tolerances, exclusion coverage, missing library
-and empty-table behavior. `tests/random_inputs.rs::random_input_contract` runs
+and empty-table behavior. `tests/lint_standard.rs::random_inputs::random_input_contract` runs
 this contract without third-party Python modules.
