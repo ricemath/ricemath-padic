@@ -1,0 +1,109 @@
+namespace ricemath_padic
+
+priv fn mul_mod(a: u64, b: u64, m: u64) -> u64 { wide_div(wide_mul64(a, b), m).1 }
+@derive(Copy)
+priv struct Montgomery { modulus: u64, inverse: u64, r_mod: u64, r_squared: u64 }
+@overflow(wrap)
+priv fn Montgomery.new(modulus: u64) -> Montgomery {
+    let inverse: u64 = 1
+    for _ in 0..6 { inverse = inverse * (2 - modulus * inverse) }
+    let r_mod = (0u64 - modulus) % modulus
+    Montgomery { modulus, inverse, r_mod, r_squared: mul_mod(r_mod, r_mod, modulus) }
+}
+@overflow(wrap)
+priv fn Montgomery.reduce(s: Montgomery, value: Wide) -> u64 {
+    let q = value.lo * s.inverse
+    let sub = wide_mul64(q, s.modulus).hi
+    let diff = value.hi - sub
+    diff + (s.modulus & (0u64 - if value.hi < sub { 1 } else { 0 }))
+}
+priv fn Montgomery.multiply(s: Montgomery, a: u64, b: u64) -> u64 { s.reduce(wide_mul64(a, b)) }
+priv fn Montgomery.encode(s: Montgomery, value: u64) -> u64 { s.multiply(value % s.modulus, s.r_squared) }
+priv fn Montgomery.decode(s: Montgomery, value: u64) -> u64 { s.reduce(wide(value)) }
+priv fn pow_mod(b: u64, exponent: u64, m: u64) -> u64 {
+    if m > 1 && m & 1 == 1 {
+        let mont = Montgomery.new(m)
+        let base = mont.encode(b % m)
+        let e = exponent
+        let acc = mont.r_mod
+        while e > 0 {
+            let product = mont.multiply(acc, base)
+            acc = if e & 1 == 1 { product } else { acc }
+            e = e >> 1
+            if e > 0 { base = mont.multiply(base, base) }
+        }
+        return mont.decode(acc)
+    }
+    let base = b % m
+    let e = exponent
+    let acc = 1 % m
+    while e > 0 {
+        if e & 1 == 1 { acc = mul_mod(acc, base, m) }
+        base = mul_mod(base, base, m)
+        e = e >> 1
+    }
+    acc
+}
+priv fn inv_mod(a: u64, m: u64) -> Option<u64> {
+    let r0 = m
+    let r1 = a % m
+    let t0 = wide(0)
+    let t1 = wide(1)
+    while r1 != 0 {
+        let q = r0 / r1
+        let r = r0 - q * r1
+        r0 = r1
+        r1 = r
+        let t = wide_sub(t0, wide_signed_mul(t1, q))
+        t0 = t1
+        t1 = t
+    }
+    if r0 != 1 { return if m == 1 { .Some(0) } else { .None } }
+    let rem = wide_div(wide_abs(t0), m).1
+    .Some(if wide_negative(t0) && rem != 0 { m - rem } else { rem })
+}
+priv fn is_prime(n: u64) -> bool {
+    let bases: [u64; 12] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
+    if n < 2 { return false }
+    for b in bases { if n % b == 0 { return n == b } }
+    let s: u32 = 0
+    let d = n - 1
+    while d & 1 == 0 { s = s + 1
+        d = d >> 1 }
+    for b in bases {
+        let y = pow_mod(b, d, n)
+        if y == 1 || y == n - 1 { continue }
+        let passed = false
+        for _ in 1..s {
+            y = mul_mod(y, y, n)
+            if y == n - 1 { passed = true; break }
+        }
+        if !passed { return false }
+    }
+    true
+}
+priv fn check_prime(name: str, p: u64) fails { Error } {
+    if !is_prime(p) { fail invalid(name, "must be a prime") }
+}
+priv fn prime_power(p: u64, n: u32) -> Option<u64> {
+    let acc: u64 = 1
+    for _ in 0..n {
+        if p != 0 && acc > std.u64.MAX / p { return .None }
+        acc = acc * p
+        if acc > MAX_MODULUS { return .None }
+    }
+    .Some(acc)
+}
+priv fn residue(n: i128, m: u64) -> u64 {
+    let r = wide_div(wide_abs(n), m).1
+    if wide_negative(n) && r != 0 { m - r } else { r }
+}
+priv fn split_valuation(p: u64, input: u128) -> (u32, u128) {
+    let v: u32 = 0
+    let n = input
+    while !wide_zero(n) && wide_div(n, p).1 == 0 {
+        n = wide_div(n, p).0
+        v = v + 1
+    }
+    (v, n)
+}
