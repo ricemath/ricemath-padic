@@ -94,11 +94,11 @@ priv fn prime_power(p: u64, n: u32) -> Option<u64> {
     }
     .Some(acc)
 }
-priv fn residue(n: i128, m: u64) -> u64 {
+priv fn residue(n: Wide, m: u64) -> u64 {
     let r = wide_div(wide_abs(n), m).1
     if wide_negative(n) && r != 0 { m - r } else { r }
 }
-priv fn split_valuation(p: u64, input: u128) -> (u32, u128) {
+priv fn split_valuation(p: u64, input: Wide) -> (u32, Wide) {
     let v: u32 = 0
     let n = input
     while !wide_zero(n) && wide_div(n, p).1 == 0 {

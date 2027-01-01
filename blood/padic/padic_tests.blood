@@ -29,9 +29,9 @@ test "Padic accessors and normalization" {
     assert(x.absolute_precision() == 0 && !x.is_zero())
     let z = Padic.zero(7, -3)?
     assert(z.is_zero() && z.absolute_precision() == -3)
-    assert(Padic.normalized(5, 1, 75, 4)? == Padic.new(5, 3, 3, 2)?)
-    assert(Padic.normalized(5, 1, 625, 4)? == Padic.zero(5, 5)?)
-    assert(Padic.normalized(5, 1, 626, 4)? == Padic.new(5, 1, 1, 4)?)
-    assert((try Padic.normalized(5, MAX_VALUATION.to_i64(), 5, 4)) == .Err(no_value("the valuation is outside +-MAX_VALUATION")))
-    assert((try Padic.normalized(2, 0, 1, 63)) == .Err(no_value("p^prec is above 2^62")))
+    assert(normalized(5, 1, 75, 4)? == Padic.new(5, 3, 3, 2)?)
+    assert(normalized(5, 1, 625, 4)? == Padic.zero(5, 5)?)
+    assert(normalized(5, 1, 626, 4)? == Padic.new(5, 1, 1, 4)?)
+    assert((try normalized(5, MAX_VALUATION.to_i64(), 5, 4)) == .Err(no_value("the valuation is outside +-MAX_VALUATION")))
+    assert((try normalized(2, 0, 1, 63)) == .Err(no_value("p^prec is above 2^62")))
 }

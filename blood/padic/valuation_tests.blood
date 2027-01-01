@@ -1,16 +1,16 @@
 namespace ricemath_padic
 
 test "valuation normal and errors" {
-    assert(valuation(2, wide(96))? == 5)
-    assert(valuation(2, Wide { hi: 1u64 << 63, lo: 0 })? == 127)
-    assert(valuation(2, Wide { hi: (1u64 << 63) - 1, lo: std.u64.MAX })? == 0)
-    assert((try valuation(4, wide(0))) == .Err(invalid("p", "must be a prime")))
-    assert((try valuation(2, wide(0))) == .Err(no_value("the valuation of 0 is infinite")))
-    assert(rational_valuation(2, wide(8), wide_signed(-4))? == 1)
-    assert(rational_valuation(2, wide(1), wide(8))? == -3)
-    assert((try rational_valuation(4, wide(0), wide(0))) == .Err(invalid("p", "must be a prime")))
-    assert((try rational_valuation(2, wide(0), wide(0))) == .Err(invalid("den", "must not be 0")))
-    assert((try rational_valuation(2, wide(0), wide(1))) == .Err(no_value("the valuation of 0 is infinite")))
+    assert(valuation(2, i128(wide(96)))? == 5)
+    assert(valuation(2, i128(Wide { hi: 1u64 << 63, lo: 0 }))? == 127)
+    assert(valuation(2, i128(Wide { hi: (1u64 << 63) - 1, lo: std.u64.MAX }))? == 0)
+    assert((try valuation(4, i128(wide(0)))) == .Err(invalid("p", "must be a prime")))
+    assert((try valuation(2, i128(wide(0)))) == .Err(no_value("the valuation of 0 is infinite")))
+    assert(rational_valuation(2, i128(wide(8)), i128(wide_signed(-4)))? == 1)
+    assert(rational_valuation(2, i128(wide(1)), i128(wide(8)))? == -3)
+    assert((try rational_valuation(4, i128(wide(0)), i128(wide(0)))) == .Err(invalid("p", "must be a prime")))
+    assert((try rational_valuation(2, i128(wide(0)), i128(wide(0)))) == .Err(invalid("den", "must not be 0")))
+    assert((try rational_valuation(2, i128(wide(0)), i128(wide(1)))) == .Err(no_value("the valuation of 0 is infinite")))
 }
 test "factorial binomial errors and largest n" {
     assert(factorial_valuation(2, 0)? == 0)
@@ -27,14 +27,14 @@ test "factorial binomial errors and largest n" {
     }
 }
 test "absolute value exact boundaries and errors" {
-    assert(padic_abs(5, wide(0), wide(1))? == (wide(0), wide(1)))
-    assert(padic_abs(2, wide(8), wide(1))? == (wide(1), wide(8)))
-    assert(padic_abs(2, wide(1), wide(8))? == (wide(8), wide(1)))
+    assert(abs_words(5, i128(wide(0)), i128(wide(1)))? == (wide(0), wide(1)))
+    assert(abs_words(2, i128(wide(8)), i128(wide(1)))? == (wide(1), wide(8)))
+    assert(abs_words(2, i128(wide(1)), i128(wide(8)))? == (wide(8), wide(1)))
     let min = Wide { hi: 1u64 << 63, lo: 0 }
-    assert(padic_abs(2, min, wide(1))? == (wide(1), min))
-    assert(padic_abs(2, wide(1), min)? == (min, wide(1)))
-    assert((try padic_abs(4, wide(0), wide(0))) == .Err(invalid("p", "must be a prime")))
-    assert((try padic_abs(2, wide(0), wide(0))) == .Err(invalid("den", "must not be 0")))
+    assert(abs_words(2, i128(min), i128(wide(1)))? == (wide(1), min))
+    assert(abs_words(2, i128(wide(1)), i128(min))? == (min, wide(1)))
+    assert((try abs_words(4, i128(wide(0)), i128(wide(0)))) == .Err(invalid("p", "must be a prime")))
+    assert((try abs_words(2, i128(wide(0)), i128(wide(0)))) == .Err(invalid("den", "must not be 0")))
     // A signed 128-bit numerator/denominator cannot have |v| large enough to overflow u128.
     assert(wide_power(2, 128) == .None)
 }
@@ -42,13 +42,18 @@ test "valuation product and sum identities" {
     for p in [2u64, 3, 5, 7] {
         for a in 1u64..60 {
             for b in [1u64, 6, 25, 98, 1024] {
-                let va = valuation(p, wide(a))?
-                let vb = valuation(p, wide(b))?
-                assert(valuation(p, wide(a * b))? == va + vb)
-                let vs = valuation(p, wide(a + b))?
+                let va = valuation(p, i128(wide(a)))?
+                let vb = valuation(p, i128(wide(b)))?
+                assert(valuation(p, i128(wide(a * b)))? == va + vb)
+                let vs = valuation(p, i128(wide(a + b)))?
                 assert(vs >= std.num.min(va, vb))
                 if va != vb { assert(vs == std.num.min(va, vb)) }
             }
         }
     }
+}
+
+priv fn abs_words(p: u64, num: i128, den: i128) -> (Wide, Wide) fails { Error } {
+    let pair = padic_abs(p, num, den)?
+    (pair.0, pair.1)
 }

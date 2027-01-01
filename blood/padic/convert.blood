@@ -6,21 +6,21 @@ priv fn modulus(p: u64, prec: u32) -> u64 fails { Error } {
         _ => { fail invalid("prec", "must be at least 1 with p^prec <= 2^62") }
     }
 }
-priv fn split(p: u64, n: i128, m: u64) -> (u32, u64) {
+priv fn split(p: u64, n: Wide, m: u64) -> (u32, u64) {
     let parts = split_valuation(p, wide_abs(n))
     let r = residue(wide(wide_div(parts.1, m).1), m)
     (parts.0, if wide_negative(n) { (m - r) % m } else { r })
 }
 pub fn from_integer(p: u64, n: i128, prec: u32) -> Padic fails { Error } {
-    from_rational(p, n, wide(1), prec)?
+    from_rational(p, n, i128(wide(1)), prec)?
 }
 pub fn from_rational(p: u64, num: i128, den: i128, prec: u32) -> Padic fails { Error } {
     check_prime("p", p)?
     if wide_zero(den) { fail invalid("den", "must not be 0") }
     let m = modulus(p, prec)?
-    if wide_zero(num) { return Padic.normalized(p, 0, 0, prec)? }
+    if wide_zero(num) { return normalized(p, 0, 0, prec)? }
     let a = split(p, num, m)
     let b = split(p, den, m)
     let unit = mul_mod(a.1, inv_mod(b.1, m) ?? 0, m)
-    Padic.normalized(p, a.0.to_i64() - b.0.to_i64(), unit, prec)?
+    normalized(p, a.0.to_i64() - b.0.to_i64(), unit, prec)?
 }
