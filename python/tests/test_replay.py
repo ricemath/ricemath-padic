@@ -4,6 +4,7 @@
 
 import os
 import struct
+import sys
 from collections import deque
 from collections.abc import Callable
 from dataclasses import astuple
@@ -315,9 +316,16 @@ def fresh_text(value: object) -> str:
 def fresh_call(name: str, p: int, args: str) -> str:
     """Run one fresh row through the public package and render its result."""
     a = args.split(";")
-    v = lambda i: fresh_value(p, a[i])  # noqa: E731
-    ints = lambda s: [int(c) for c in s.split(",")]  # noqa: E731
-    vals = lambda s: [fresh_value(p, c) for c in s.split(",")]  # noqa: E731
+
+    def v(i: int) -> object:
+        return fresh_value(p, a[i])
+
+    def ints(s: str) -> list[int]:
+        return [int(c) for c in s.split(",")]
+
+    def vals(s: str) -> list[object]:
+        return [fresh_value(p, c) for c in s.split(",")]
+
     fn = getattr(padic, name)
     lists = {
         "digits": lambda: (v(0), int(a[1])),
@@ -332,6 +340,8 @@ def fresh_call(name: str, p: int, args: str) -> str:
         *front, size = lists[name]()
         out: list = [None] * size
         count = fn(*front, out)
+        if name == "roots_in_zp":  # the file writes each root as its integer representative
+            return ";".join(str(r.unit * p**r.val) for r in out[:count]) or "-"
         return fresh_text(out[:count])
     plain = {
         "hensel_lift": lambda: (p, ints(a[0]), int(a[1]), int(a[2])),
@@ -361,7 +371,7 @@ def test_fresh_points_replay() -> None:
     """Given fresh_points.tsv, when replayed, then results and errors equal the file."""
     path = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
     if not path.is_file():
-        print("fresh_points.tsv absent: replay skipped")  # noqa: T201
+        sys.stderr.write("fresh_points.tsv absent: replay skipped\n")
         return
     lines = [x for x in path.read_text().splitlines() if not x.startswith("#")]
     require(lines[0].startswith("function\t"), "fresh_points.tsv header")
@@ -375,9 +385,10 @@ def test_fresh_points_replay() -> None:
         try:
             got, fault = fresh_call(name, int(p), args), "-"
         except padic.PadicError as e:
-            got, fault = "-", e.kind_name + (f":{e.name}" if e.name else "")
+            kind = "".join(w.title() for w in e.kind_name.split("_"))
+            got, fault = "-", kind + (f":{e.name}" if e.name else "")
         if (got, fault) != (want, error):
             differences.append(f"{name} {case} {args}: {(got, fault)} != {(want, error)}")
-    print(f"{replayed} fresh rows replayed; skipped functions: {sorted(skipped)}")  # noqa: T201
+    sys.stderr.write(f"{replayed} fresh rows replayed; skipped: {sorted(skipped)}\n")
     require(replayed > 0, "no fresh row replayed")
     require(not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10]))
