@@ -2,7 +2,8 @@ namespace check
 
 // Replay of the Rust reference table (target/blood/table.tsv): each line names a function, its inputs
 // and the text of its result. The table holds the only expected values; none is stored here.
-pub enum Failure { Mismatch { count: u64 } }
+@derive(Show)
+pub enum Failure { Mismatch { message: str } }
 
 priv const SPLIT: u64 = 4294967296
 
@@ -218,8 +219,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, Failure } {
         }
         if bad > 0 {
             std.sys.Stdio.eprintln("ERROR: the Blood functions and the table differ ($bad problems): $first")
-            provide { std.os.Libc } { std.os.exit(1) }
-            fail .Mismatch { count: bad }
+            fail .Mismatch { message: "ERROR: the Blood functions and the table differ" }
         }
         std.sys.Stdio.write_out(std.bytes.of_str("compared $compared lines\n"))?
     }
