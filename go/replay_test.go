@@ -1,9 +1,9 @@
 package padic
 
 import (
-	"math"
 	"errors"
 	"fmt"
+	"math"
 	"math/big"
 	"os"
 	"path/filepath"
