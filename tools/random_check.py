@@ -507,19 +507,24 @@ def self_test() -> None:
     int32_t rm_padic_retry(double x, double *out, rm_padic_error_detail *detail);
     """
     functions, types = header(fake_header)
-    state = SimpleNamespace(wrong=False, calls=0, rejects=0)
+    state = SimpleNamespace(wrong="", calls=0, rejects=0)
 
     def square(x: float) -> float:
         return x * x
 
     def single(x: float) -> float:
-        return ctypes.c_float(x * x + int(state.wrong)).value
+        return ctypes.c_float(x * x + int(state.wrong == "f32")).value
 
     def uncertain(x: object) -> object:
-        return types["uncertain"](x.value * x.value, x.standard_uncertainty)
+        return types["uncertain"](
+            x.value * x.value + int(state.wrong == "u"), x.standard_uncertainty
+        )
 
     def ratio(x: object) -> float:
-        return (x.numerator / x.denominator) ** 2
+        return (x.numerator / x.denominator) ** 2 + int(state.wrong == "ratio")
+
+    def whole(x: int) -> float:
+        return x * x + int(state.wrong == "i64")
 
     def retry(x: float, out: object, _detail: object) -> int:
         state.calls += 1
@@ -533,7 +538,7 @@ def self_test() -> None:
         rm_padic_square_f32=single,
         rm_padic_square_u=uncertain,
         rm_padic_square_ratio=ratio,
-        rm_padic_square_i64=square,
+        rm_padic_square_i64=whole,
         rm_padic_retry=retry,
     )
     with tempfile.TemporaryDirectory() as temporary:
@@ -556,21 +561,22 @@ def self_test() -> None:
                 assert c[1].splitlines()[0] == "random check: seed 102"
                 assert b[2] != c[2]
                 assert entropy.call_args_list[0].args == (63,)
-            state.wrong = True
-            status, output, _ = exercise_main(root, "17")
-            assert status == 1
-            for text in (
-                "seed 17",
-                "square_f32",
-                "inputs",
-                "actual",
-                "expected",
-                "difference",
-                "limit",
-                "repeat with RICEMATH_RANDOM_SEED=17",
-            ):
-                assert text in output, text
-            state.wrong = False
+            for form in ("f32", "u", "ratio", "i64"):
+                state.wrong = form
+                status, output, _ = exercise_main(root, "17")
+                assert status == 1
+                for text in (
+                    "seed 17",
+                    f"square_{form}",
+                    "inputs",
+                    "actual",
+                    "expected",
+                    "difference",
+                    "limit",
+                    "repeat with RICEMATH_RANDOM_SEED=17",
+                ):
+                    assert text in output, text
+            state.wrong = ""
             state.calls, state.rejects = 0, MAX_ATTEMPTS - 1
             assert exercise_main(root, "17")[0] == 0
             assert state.calls == MAX_ATTEMPTS + 1  # two requested cases
