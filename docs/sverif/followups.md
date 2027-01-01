@@ -24,6 +24,9 @@ and row count. Its Row omits the oracle result column, and run/compare checks th
 core result instead. Complete exported-function coverage and compare C results and
 errors directly with the independent fresh draw, rather than using core as the
 expected-value source. Retain null-detail and unchanged-output checks.
+WASM replay passes for 1411 fresh rows and 6823 canonical rows; its 39 skipped
+rows are InvalidInput:out capacity errors that the JS surface cannot express.
+No mathematical WASM mismatch was found.
 The existing fresh_draw_every_surface_claim checks source text only and is not
 sufficient proof. F1's canonical oracle replay remains closed and passed separately.
 

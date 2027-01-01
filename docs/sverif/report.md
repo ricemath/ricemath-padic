@@ -133,7 +133,7 @@ Grades distinguish verification/documentation gaps (B) from incorrect mathematic
 - F4 (closed by fix R2-2: yes; evidence: test plan_scope_claim passes without `#[ignore]`; statement D5.11; originally grade B): PLAN.md adjustment 6 lists Hilbert, Newton and Mahler as implemented, and the binding rows are done. The remaining part of D1.15 is F8.
 - F5 (closed by fix R2-2: yes; evidence: test citation_inventory_claim passes without `#[ignore]`; statement D6.6; originally grade B): PROVENANCE.md lists Mahler and Granville.
 - F6 (grade B, open in part, independently rechecked 2027-01-01): D1.12 remains an offline source limit: no approved upstream documentation inventory or read locators, and upstream_inventory_claim fails. D7.8 remains open: the recorded mutation run is incomplete and full_mutation_run_claim fails. D5.12 remains a replay-coverage gap: C skips 365 fresh rows for 14 functions that are exported, and checks core agreement rather than the oracle result column even for its 1085 executed rows; pure Go skips all 32 padic_abs rows despite the public PadicAbs function. Python and Go cgo each replay all 1450 fresh rows successfully. The boundary matrices, completed fresh-family coverage, and Go cgo data replay remain closed with passing tests. No numerical counterexample was observed. See the current reproduction table for commands and counts.
-- F7 (closed, independently confirmed by literal_relative_precision_claim and report inspection in recheck 4; originally grade B): D4.4 states the absolute precision rule and D7.7 excepts infallible functions. exp at p=5, val=1, unit=1, prec=2 returns relative precision 3 with absolute precision still 3. neg is infallible, so no error fixture is required. Neither proof is ignored, and no arithmetic defect is implied.
+- F7 (closed, independently confirmed by literal_relative_precision_claim and report inspection in recheck 4; originally grade B): D4.4 states the absolute precision rule and D7.7 excepts infallible functions. exp at p=5, val=1, unit=1, prec=2 returns relative precision 3 with absolute precision still 3. neg is infallible, so no error fixture is required. The precision proof is active and passes; no arithmetic defect is implied.
 - F8 (closed by fix R3-1: yes, confirmed in recheck 3; evidence: test plan_later_list_claim passes without `#[ignore]`; statement D1.15; originally grade B, new in recheck 2): PLAN.md line 53 calls square classes later work and line 57 calls roots that are not simple later work, but roots::square_class, roots_in_zp and hensel_lift_general are public. Ignored failing proof: plan_later_list_claim. Documentation only, not a numerical defect.
 
 - F9 (grade B, current-base verification limit): D7.9 is unverified on this base. Session instructions prohibit running the full gate, so historical GATE GREEN results are retained as history only. The factory must run tools/gate.sh and confirm exit 0 and final line GATE GREEN. This is pending validation, not a demonstrated gate failure.
@@ -173,6 +173,8 @@ Historical recheck paragraphs above describe their own bases; this section gives
 | `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-padic-capi --test replay -- --nocapture` | 32 passed, 0 failed, including all oracle_replay tests for F1 and replay_fresh_points. Fresh replay: 1085 checked, 365 skipped. Canonical replay: 4315 rows including 968 errors. |
 | `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" nice -n 10 python3 -m pytest -q -s -p no:cacheprovider python/tests/test_replay.py -k fresh` | 1 passed, 3 deselected; 1450 fresh rows, no skips. |
 | In go/: `nice -n 10 go test -p 2 -count=1 -v -run '^(TestReplayFreshPoints\|TestDataReplay\|TestFreshPointsReplay)$' -tags ricemath_capi ./...` | All selected tests passed. Pure Go: 1418 fresh rows, skipped padic_abs. Go cgo: 1450 fresh rows and all 9 tests/data files (2508 data rows) equal. |
+| `node wasm/tests/replay.mjs target/wasm/padic.wasm target/wasm/fixture_results.tsv` | Exit 0: 6823 canonical fixture rows with equal bits; 1411 fresh rows, with the 39 capacity-only error rows of digits/newton_polygon skipped because the JS surface has no output-capacity argument. |
+| `node wasm/tests/check-types.mjs target/wasm/padic.wasm` | 4 value exports and 49 function entries agree with padic.d.ts. |
 | `python3 -I tools/check_fixtures.py` | 3 files match MANIFEST. |
 | `python3 -I tools/check_specs.py` | 17 specs, 46 functions, 46 implemented, all consistent. |
 | `python3 -I tools/bibliography.py --check` | 54 functions, 51 complete, 3 open citation gaps; no new citation claimed. |
@@ -192,6 +194,24 @@ Pure Go source evidence: go/replay_test.go::freshCall explicitly returns false f
 padic_abs, while go/valuation.go exposes PadicAbs. The 32 skipped rows therefore
 cannot be justified by a missing export. The source-presence SVERIF proof
 fresh_draw_every_surface_claim passes but cannot close either of these coverage gaps.
+
+WASM reproduction prerequisites, run sequentially before the Node replay:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-padic-capi -p ricemath-padic-wasm
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-padic-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_padic_wasm.wasm target/wasm/padic.wasm
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-padic-wasm --example fixture_results > target/wasm/fixture_results.tsv
+```
+
+All these prerequisites completed successfully. An initial Node replay was started
+before its fixture-results producer completed, so it read an incomplete file and
+reported missing functions. That invocation is invalid evidence. The sequential
+rerun above passed after the producer exited 0. None of the 39 fresh skips is a
+missing export: each skipped row expects InvalidInput:out, a caller-buffer error
+that the JS interface cannot express. This qualifies the full-row replay claim;
+it does not establish an incorrect mathematical result.
 
 The `mw-test` wrapper was attempted first. It constructed unsupported Cargo arguments
 (`test` or `--collect-only`); focused commands above were run directly instead.
