@@ -59,6 +59,15 @@ test "rational reconstruction bounds and signed scaling" {
     assert((try to_rational(Padic.new(2, 126, 3, 6)?)) == .Err(no_value("numerator does not fit i128")))
 }
 
+test "rational denominator overflow and integer sqrt boundaries" {
+    assert((try to_rational(Padic.new(2, -126, 43, 6)?)) == .Err(no_value("denominator does not fit i128")))
+    for n in [0u64, 1, 2, 3, 4, 15, 16, 17, std.u64.MAX] {
+        let r = integer_sqrt(n)
+        assert(r == 0 || r <= n / r)
+        assert(r == std.u32.MAX.to_u64() || r + 1 > n / (r + 1))
+    }
+}
+
 test "Mahler differences inverse and output tail" {
     let z = Padic.zero(5, 3)?
     let values = [z, Padic.new(5, 0, 1, 3)?, Padic.new(5, 0, 4, 3)?]

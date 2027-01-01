@@ -13,7 +13,7 @@ test "morita gamma normal cases" {
 test "morita gamma functional equation" {
     for p in [3u64, 5, 7] {
         let m = if p == 3 { 81u64 } else if p == 5 { 625 } else { 2401 }
-        for n in 1u64..120 {
+        for n in 1u64..200 {
             let g = morita_gamma(from_integer(p, signed(wide(n)), 4)?)?
             let h = morita_gamma(from_integer(p, signed(wide(n + 1)), 4)?)?
             let factor = if n % p == 0 { 1 } else { n }
@@ -45,4 +45,23 @@ test "factorial unit padic and binomial" {
     assert((try factorial_unit(2, 1, 21)) == .Err(invalid("prec", "must be positive with p^prec <= 2^20")))
     assert((try binomial_padic(3, 2, 6, 3)) == .Err(invalid("k", "must be at most n")))
     assert(factorial_unit(3, 0, 3)? == Padic.new(3, 0, 1, 3)?)
+}
+
+
+test "factorial propagated errors and largest input" {
+    assert((try factorial_padic(2, std.u64.MAX, 3)) == .Err(no_value("factorial valuation exceeds 2^30")))
+    assert((try factorial_padic(4, 1, 1)) == .Err(invalid("p", "must be a prime")))
+    assert((try binomial_padic(4, 0, 1, 0)) == .Err(invalid("p", "must be a prime")))
+    assert((try binomial_padic(3, 0, 1, 0)) == .Err(invalid("prec", "must be positive with p^prec <= 2^20")))
+    assert(binomial_padic(7, std.u64.MAX, 0, 2)? == Padic.new(7, 0, 1, 2)?)
+    for p in [5u64, 7] {
+        let m: u64 = if p == 5 { 625 } else { 2401 }
+        for n in -10i64..10 {
+            let g = morita_gamma(from_integer(p, signed(wide_signed(n)), 4)?)?
+            let h = morita_gamma(from_integer(p, signed(wide_signed(1 - n)), 4)?)?
+            let rem = (n - 1) % p.to_i64()
+            let a = (if rem < 0 { rem + p.to_i64() } else { rem }) + 1
+            assert(mul_mod(g.unit(), h.unit(), m) == if a % 2 == 0 { 1 } else { m - 1 })
+        }
+    }
 }
