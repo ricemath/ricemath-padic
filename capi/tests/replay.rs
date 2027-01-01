@@ -260,6 +260,54 @@ mod replay {
         assert_eq!((rows.len(), errors, counts.len()), (4315, 968, 26));
     }
 
+    // Given the rows of tests/sverif/generated/fresh_points.tsv, when C and core run the
+    // functions that have a C export, then values, errors and details agree; others are listed.
+    #[test]
+    fn replay_fresh_points() {
+        const EXPORTED: [&str; 26] = [
+            "add", "sub", "mul", "div", "neg", "inverse", "sqrt", "log", "exp", "morita_gamma",
+            "pow", "is_square", "teichmuller", "from_integer", "from_rational", "valuation",
+            "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs",
+            "to_rational", "digits", "from_digits", "roots_mod_p", "hensel_lift", "simple_roots",
+        ];
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../tests/sverif/generated/fresh_points.tsv"
+        );
+        let Ok(text) = std::fs::read_to_string(path) else {
+            let _ = writeln!(io::stderr(), "fresh_points.tsv absent: replay skipped");
+            return;
+        };
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        assert!(lines.next().is_some_and(|h| h.starts_with("function\t")));
+        let mut skipped = std::collections::BTreeSet::new();
+        let (mut n, mut failures) = (0, Vec::new());
+        for line in lines {
+            let c: Vec<_> = line.split('\t').collect();
+            assert_eq!(c.len(), 7, "bad row {line:?}");
+            if !EXPORTED.contains(&c[0]) {
+                skipped.insert(c[0].to_string());
+                continue;
+            }
+            let row = Row {
+                function: c[0],
+                case: c[1],
+                p: parse(c[2]),
+                args: c[3],
+                error: c[4],
+            };
+            let result = run(&row);
+            n += 1;
+            assert_eq!(result.error, row.error != "-", "{row:?}");
+            if !result.good && failures.len() < 20 {
+                failures.push(format!("{} case={} args={}: {:?}", c[0], c[1], c[3], result.seen));
+            }
+        }
+        let _ = writeln!(io::stderr(), "{n} fresh rows replayed; skipped functions: {skipped:?}");
+        assert!(n > 0);
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
+
     // Given a sequential baseline, when four threads repeat it, then all call bits agree.
     #[test]
     fn stateless_threads() {
