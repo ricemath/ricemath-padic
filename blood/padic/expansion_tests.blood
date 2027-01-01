@@ -98,3 +98,23 @@ test "Mahler shared errors singleton and maximum table" {
     assert(mahler_coefficients([z; 64], mut out)? == 64)
     assert(mahler_values([z; 64], mut out)? == 64)
 }
+
+
+test "Mahler Rust polynomial lengths and precision loss" {
+    for p in [2u64, 3, 5, 7, 101] {
+        for n in [1u64, 2, 5, 17, 40, 64] {
+            let values: Vec<Padic> = []
+            let coeffs: Vec<Padic> = []
+            let back: Vec<Padic> = []
+            for j in 0..n {
+                let x = from_integer(p, signed(wide_signed((j * j * 7 + j).to_i64() - 11)), 8)?
+                values.push(x)
+                coeffs.push(x)
+                back.push(x)
+            }
+            assert(mahler_coefficients(values, mut coeffs)? == n)
+            assert(mahler_values(coeffs, mut back)? == n)
+            for i in 0..n { assert(sub(values[i], back[i])?.is_zero()) }
+        }
+    }
+}
