@@ -588,7 +588,7 @@ test('complete prerequisite set passes startup', async () => {
 
 for (const [tool, body, expected] of [
   ['cargo', 'exit 1', ['rustfmt', 'clippy']],
-  ['python3', 'exit 1', ['Python module pytest', 'Python module pip', 'Python module venv']],
+  ['python3', 'exit 1', ['Python module pytest', 'Python module pip', 'Python module venv', 'mpmath (version 1.3.0)']],
   ['perl', 'exit 1', ['Perl module Test2::V0']],
   ['Rscript', 'exit 1', ['R package testthat', 'R package codetools']],
   ['php', 'exit 1', ['PHP extension ffi']],

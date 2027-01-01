@@ -1,0 +1,5 @@
+function	program	callable	arguments	relative_limit	absolute_limit	source
+square_class	tools/oracle/gen_quadratic_form.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_int128); the stored table of the program is its own check with no scalar reference
+form_discriminant	tools/oracle/gen_quadratic_form.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_int128); the stored table of the program is its own check with no scalar reference
+hasse_invariant	tools/oracle/gen_quadratic_form.py	none	-	-	-	not drawn by the C table (input is text or other structure); the stored table of the program is its own check with no scalar reference
+is_isotropic	tools/oracle/gen_quadratic_form.py	none	-	-	-	not drawn by the C table (input is text or other structure); the stored table of the program is its own check with no scalar reference

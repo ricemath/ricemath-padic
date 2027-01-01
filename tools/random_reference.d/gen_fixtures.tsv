@@ -1,0 +1,27 @@
+function	program	callable	arguments	relative_limit	absolute_limit	source
+add	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+sub	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+mul	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+div	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+neg	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+inverse	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+log	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+exp	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+morita_gamma	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+sqrt	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+pow	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+is_square	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (input is text or other structure); the stored table of the program is its own check with no scalar reference
+teichmuller	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+from_integer	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+from_rational	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+new	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+zero	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+valuation	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (input is text or other structure); the stored table of the program is its own check with no scalar reference
+rational_valuation	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (input is text or other structure); the stored table of the program is its own check with no scalar reference
+padic_abs	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (multiple outputs or array output); the stored table of the program is its own check with no scalar reference
+digits	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (multiple outputs or array output); the stored table of the program is its own check with no scalar reference
+from_digits	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+to_rational	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (multiple outputs or array output); the stored table of the program is its own check with no scalar reference
+roots_mod_p	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (multiple outputs or array output); the stored table of the program is its own check with no scalar reference
+hensel_lift	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference
+simple_roots	tools/oracle/gen_fixtures.py	none	-	-	-	not drawn by the C table (multiple outputs or array output); the stored table of the program is its own check with no scalar reference

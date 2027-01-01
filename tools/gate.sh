@@ -59,6 +59,10 @@ require_tools() {
         missing=1
       fi
     done
+    if [ "$(python3 -c 'import mpmath; print(mpmath.__version__)' 2>/dev/null)" != 1.3.0 ]; then
+      printf 'MISSING TOOL: mpmath (version 1.3.0)\n' >&2
+      missing=1
+    fi
   fi
   if command -v perl >/dev/null 2>&1 && ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
     printf 'MISSING TOOL: Perl module Test2::V0\n' >&2
