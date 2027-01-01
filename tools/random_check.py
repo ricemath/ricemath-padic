@@ -19,7 +19,7 @@ from contextlib import redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, TextIO
+from typing import Protocol, TextIO, cast
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +48,12 @@ TYPES = {
     "int": ctypes.c_int,
     "unsigned int": ctypes.c_uint,
 }
+
+
+class IntegerValue(Protocol):
+    """The scalar value shared by the supported ctypes integer fields."""
+
+    value: int
 
 
 @dataclass
@@ -164,7 +170,11 @@ def number(text: str) -> float:
 
 def expression(node: ast.expr) -> float:
     """Evaluate just literal numbers and their four elementary operations."""
-    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+    if (
+        isinstance(node, ast.Constant)
+        and isinstance(node.value, (int, float))
+        and not isinstance(node.value, bool)
+    ):
         return node.value
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
         return expression(node.operand) * (-1 if isinstance(node.op, ast.USub) else 1)
@@ -250,7 +260,7 @@ def draw(f: Function, specs: list, rng: random.Random, types: dict) -> list:
             if fields[0][0] == "value":
                 value = ctype(value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH))
             else:
-                low_num = -1000 if getattr(fields[0][1](-1), "value") < 0 else 0
+                low_num = -1000 if cast(IntegerValue, fields[0][1](-1)).value < 0 else 0
                 value = ctype(rng.randint(low_num, 1000), rng.randint(1, 1000))
         elif ctype not in (ctypes.c_double, ctypes.c_float):
             value = int(value)
@@ -524,7 +534,7 @@ def self_test() -> None:
 
     def uncertain(x: ctypes.Structure) -> object:
         return types["uncertain"](
-            scalar(x) ** 2 + int(state.wrong == "u"), getattr(x, "standard_uncertainty")
+            scalar(x) ** 2 + int(state.wrong == "u"), getattr(x, x._fields_[1][0])
         )
 
     def ratio(x: ctypes.Structure) -> float:
@@ -533,7 +543,7 @@ def self_test() -> None:
     def whole(x: int) -> float:
         return x * x + int(state.wrong == "i64")
 
-    def retry(x: float, out: Any, _detail: object) -> int:
+    def retry(x: float, out: ctypes.c_void_p, _detail: object) -> int:
         state.calls += 1
         if state.calls <= state.rejects:
             return 2
