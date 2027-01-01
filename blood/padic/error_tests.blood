@@ -1,0 +1,8 @@
+namespace ricemath_padic
+
+test "error constructors and display" {
+    let e = invalid("p", "must be a prime")
+    assert(e == Error.InvalidInput { name: "p", reason: "must be a prime" })
+    assert(e.display() == "invalid input p: must be a prime")
+    assert(no_value("r").display() == "no value: r")
+}

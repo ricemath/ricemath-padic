@@ -1,0 +1,37 @@
+namespace ricemath_padic
+
+priv fn input_name(p: u64, val: i32, unit: u64, prec: u32) -> str {
+    let result = try Padic.new(p, val, unit, prec)
+    match result {
+        .Err(.InvalidInput { name, .. }) => name.clone(),
+        _ => "ok"
+    }
+}
+test "Padic checks in Rust order and edge precisions" {
+    assert(input_name(4, 0, 1, 1) == "p")
+    assert(input_name(4, MAX_VALUATION + 1, 0, 9) == "p")
+    assert(input_name(5, MAX_VALUATION + 1, 1, 1) == "val")
+    assert(input_name(5, -MAX_VALUATION, 1, 1) == "ok")
+    assert(input_name(5, std.i32.MIN, 1, 1) == "val")
+    assert(input_name(5, 0, 0, 1) == "prec")
+    assert(input_name(5, 0, 1, 0) == "prec")
+    assert(input_name(2, 0, 1, 63) == "prec")
+    assert(input_name(2, 0, 1, 62) == "ok")
+    assert(input_name(5, 0, 25, 2) == "unit")
+    assert(input_name(5, 0, 10, 3) == "unit")
+    let z = try Padic.zero(5, MAX_VALUATION + 1)
+    assert(z == .Err(invalid("absolute_precision", "must be at most MAX_VALUATION in absolute value")))
+    assert((try Padic.zero(6, 1)) == .Err(invalid("p", "must be a prime")))
+}
+test "Padic accessors and normalization" {
+    let x = Padic.new(7, -2, 48, 2)?
+    assert((x.prime(), x.valuation(), x.unit(), x.precision()) == (7, -2, 48, 2))
+    assert(x.absolute_precision() == 0 && !x.is_zero())
+    let z = Padic.zero(7, -3)?
+    assert(z.is_zero() && z.absolute_precision() == -3)
+    assert(Padic.normalized(5, 1, 75, 4)? == Padic.new(5, 3, 3, 2)?)
+    assert(Padic.normalized(5, 1, 625, 4)? == Padic.zero(5, 5)?)
+    assert(Padic.normalized(5, 1, 626, 4)? == Padic.new(5, 1, 1, 4)?)
+    assert((try Padic.normalized(5, MAX_VALUATION.to_i64(), 5, 4)) == .Err(no_value("the valuation is outside +-MAX_VALUATION")))
+    assert((try Padic.normalized(2, 0, 1, 63)) == .Err(no_value("p^prec is above 2^62")))
+}

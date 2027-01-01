@@ -1,0 +1,68 @@
+namespace ricemath_padic
+
+test "primes and strong pseudoprimes" {
+    let count: u64 = 0
+    for n in 0..30 { if is_prime(n) { count = count + 1 } }
+    assert(count == 10)
+    assert(is_prime((1u64 << 61) - 1))
+    assert(is_prime(18446744073709551557))
+    assert(!is_prime(std.u64.MAX))
+    assert(!is_prime(3215031751))
+    assert(!is_prime(3825123056546413051))
+    assert((try check_prime("p", 4)) == .Err(invalid("p", "must be a prime")))
+    check_prime("p", 7)?
+}
+test "modular boundaries" {
+    let m = (1u64 << 61) - 1
+    assert(mul_mod(m - 1, m - 1, m) == 1)
+    assert(pow_mod(3, 0, 1) == 0)
+    assert(pow_mod(2, 10, 1000) == 24)
+    assert(inv_mod(3, 625) == .Some(417))
+    assert(inv_mod(5, 625) == .None)
+    assert(inv_mod(4, 1) == .Some(0))
+    assert(prime_power(2, 62) == .Some(1u64 << 62))
+    assert(prime_power(2, 63) == .None)
+    assert(prime_power(3, 0) == .Some(1))
+    assert(residue(wide_signed(-1), 9) == 8)
+    assert(residue(Wide { hi: 1u64 << 63, lo: 0 }, 7) == 5)
+    assert(split_valuation(2, wide(96)) == (5, wide(3)))
+    assert(split_valuation(3, Wide { hi: 1u64 << 36, lo: 0 }) == (0, Wide { hi: 1u64 << 36, lo: 0 }))
+    assert(pow_mod(std.u64.MAX, 1, 2) == 1)
+    assert(pow_mod(std.u64.MAX, 3, 7) == 1)
+    assert(pow_mod(std.u64.MAX, 0, 2) == 1)
+    assert(inv_mod(std.u64.MAX, 2) == .Some(1))
+    assert(inv_mod(std.u64.MAX, 4) == .Some(3))
+    assert(inv_mod(std.u64.MAX, 5) == .None)
+}
+priv fn pow_remainder(b: u64, exponent: u64, m: u64) -> u64 {
+    let base = b % m
+    let e = exponent
+    let acc = 1 % m
+    while e > 0 {
+        if e & 1 == 1 { acc = mul_mod(acc, base, m) }
+        base = mul_mod(base, base, m)
+        e = e >> 1
+    }
+    acc
+}
+@overflow(wrap)
+test "Montgomery equals remainder for each bit length" {
+    let state: u64 = 0x123456789abcdef1
+    for bits in 2..=64 {
+        for _ in 0..8 {
+            state = state * 6364136223846793005 + 1442695040888963407
+            let m = (state >> (64 - bits)) | 1 | (1u64 << (bits - 1))
+            for _ in 0..8 {
+                state = state * 6364136223846793005 + 1442695040888963407
+                let b = state
+                state = state * 6364136223846793005 + 1442695040888963407
+                assert(pow_mod(b, state, m) == pow_remainder(b, state, m))
+            }
+        }
+    }
+    for m in [std.u64.MAX, std.u64.MAX - 2, (1u64 << 62) - 1, (1u64 << 62) + 1] {
+        for pair in [(0u64, 0u64), (0, 5), (1, std.u64.MAX), (m - 1, std.u64.MAX), (std.u64.MAX, 12345)] {
+            assert(pow_mod(pair.0, pair.1, m) == pow_remainder(pair.0, pair.1, m))
+        }
+    }
+}
