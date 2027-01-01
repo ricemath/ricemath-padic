@@ -193,6 +193,7 @@ const MORITA_GAMMA: &[(u64, i32, u64, u32)] = &[
 ];
 /// Inputs of `factorial_unit` and `factorial_padic`: `(p, n, prec)`.
 const FACTORIAL: &[(u64, u64, u32)] = &[
+    (2, u64::MAX, 20),
     (3, 6, 3),
     (3, 0, 3),
     (2, 1000, 2),
@@ -206,6 +207,7 @@ const FACTORIAL: &[(u64, u64, u32)] = &[
 ];
 /// Inputs of `binomial_padic`: `(p, n, k, prec)`.
 const BINOMIAL: &[(u64, u64, u64, u32)] = &[
+    (2, u64::MAX, 0, 20),
     (3, 6, 2, 3),
     (5, 10, 0, 2),
     (2, 1000, 500, 3),
@@ -333,7 +335,9 @@ const ERRORS: &[Error] = &[
 ];
 
 // All applicable exact.tsv inputs, without expected outputs.
-const MODULE_INPUTS: &str = "add|2|-2:153:10;5:2756481364555852603:62 sub|2|-2:153:10;5:2756481364555852603:62
+const MODULE_INPUTS: &str = "pow|2|0:1:62;-9223372036854775808 pow|2|0:1:62;1000000000000
+add|3|-2:2:4;-1:0:0 add|3|-2:2:4;-2:79:4
+add|2|-2:153:10;5:2756481364555852603:62 sub|2|-2:153:10;5:2756481364555852603:62
 mul|2|-2:153:10;5:2756481364555852603:62 div|2|-2:153:10;5:2756481364555852603:62
 add|2|-2:153:10;5:0:0 sub|2|-2:153:10;5:0:0
 mul|2|-2:153:10;5:0:0 div|2|-2:153:10;5:0:0
