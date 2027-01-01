@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TextIO
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "rm_padic_"
@@ -111,7 +112,7 @@ def header(text: str) -> tuple[list[Function], dict]:
         outputs = [p for p in args if p.name == "out" or p.name.startswith("out_")]
         result = outputs[0] if status and len(outputs) == 1 else Param("return", match[1])
         inputs = [p for p in args if p not in outputs]
-        reason = exclusion(inputs, result, args, types, status=status, outputs=outputs)
+        reason = exclusion(inputs, result, args, types, status=status)
         functions.append(Function(match[2], inputs, result, status, reason))
     if not functions:
         msg = "C header has no exported prototypes"
@@ -119,10 +120,9 @@ def header(text: str) -> tuple[list[Function], dict]:
     return functions, types
 
 
-def exclusion(
-    inputs: list, result: Param, args: list, types: dict, *, status: bool, outputs: list
-) -> str:
+def exclusion(inputs: list, result: Param, args: list, types: dict, *, status: bool) -> str:
     """Give each ineligible ABI an explicit reason."""
+    outputs = [p for p in args if p.name == "out" or p.name.startswith("out_")]
     if status and (len(outputs) != 1 or not result.pointer):
         return "multiple outputs or array output"
     if result.type not in types or (not status and "*" in result.type):
@@ -263,13 +263,19 @@ def invoke(lib: object, f: Function, values: list, types: dict) -> object | None
     args = [ctypes.byref(v) if p.pointer else v for p, v in zip(f.inputs, values, strict=True)]
     if not f.status:
         result = call(*args)
-        return result.value if hasattr(result, "value") else result
+        return (
+            result
+            if isinstance(result, ctypes.Structure)
+            else result.value
+            if hasattr(result, "value")
+            else result
+        )
     output = types[f.result.type]()
     call.argtypes += [ctypes.POINTER(types[f.result.type]), ctypes.c_void_p]
     code = call(*args, ctypes.byref(output), None)
     if code:
         return None
-    return output.value if hasattr(output, "value") else output
+    return output if isinstance(output, ctypes.Structure) else output.value
 
 
 def scalar(value: object) -> float:
@@ -477,8 +483,6 @@ def main(argv: list[str] | None = None) -> int:
 
 def self_test() -> None:
     """Prove replay, fresh seeds, retry bounds, failures and all form rules."""
-    from unittest.mock import patch
-
     fake_header = """
     typedef struct ratio { int64_t numerator; int64_t denominator; } ratio;
     typedef struct uncertain { double value; double standard_uncertainty; } uncertain;
@@ -566,8 +570,6 @@ def self_test() -> None:
 
 def exercise_main(root: Path, seed: str | None) -> tuple[int, str, bytes]:
     """Capture the actual CLI path and table bytes under a temporary environment."""
-    from unittest.mock import patch
-
     env = dict(os.environ)
     env.pop("RICEMATH_RANDOM_SEED", None)
     if seed is not None:
@@ -598,13 +600,12 @@ def self_test_coverage(root: Path, functions: list, types: dict, lib: object) ->
     assert not compare(functions[1], 5, 4, "native")[0]
     assert compare(functions[3], 4 + 1e-10, 4, "exact")[0]
     assert not compare(functions[3], 5, 4, "exact")[0]
+    error_text = ""
     try:
         library(root / "absent-library")
     except ValueError as error:
-        assert "missing C library" in str(error)
-    else:
-        msg = "missing C library must fail"
-        raise AssertionError(msg)
+        error_text = str(error)
+    assert "missing C library" in error_text
 
 
 if __name__ == "__main__":
