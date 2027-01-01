@@ -1,8 +1,9 @@
 // Replays the R lines of fixture_results (native build) through the module; bits must be equal.
 // Usage: node replay.mjs <padic.wasm> <fixture_results.tsv>
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { load } from '../js/padic.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { load, PadicError } from '../js/padic.js';
 
 const [wasmPath, tsvPath] = process.argv.slice(2);
 const bytes = readFileSync(wasmPath);
@@ -68,6 +69,88 @@ for (const [member, name, args] of [['add', 'add', [x, y]], ['valuation', 'valua
   } catch (e) {
     diffs.push(`member ${member} differs from call: ${e.message.split('\n')[0]}`);
   }
+}
+
+// The fresh draw: tests/sverif/generated/fresh_points.tsv, replayed by function name with exact equality.
+// The module has no output capacity, so a row whose expected error is a too-small `out` is counted as
+// skipped, and so is a function that the module does not export.
+const freshPath = fileURLToPath(new URL('../../tests/sverif/generated/fresh_points.tsv', import.meta.url));
+if (!existsSync(freshPath)) {
+  console.log('fresh_points.tsv absent: replay skipped');
+} else {
+  const int = t => BigInt(t);
+  const nums = t => t.split(',').map(int);
+  const mkPadic = (p, t) => {
+    const [body, q] = t.split('@');
+    const [val, unit, prec] = body.split(':');
+    return { p: q ? int(q) : p, unit: int(unit), val: Number(val), prec: Number(prec) };
+  };
+  const shape = {
+    valuation: (p, a) => [p, int(a[0])],
+    rational_valuation: (p, a) => [p, int(a[0]), int(a[1])],
+    factorial_valuation: (p, a) => [p, int(a[0])],
+    binomial_valuation: (p, a) => [p, int(a[0]), int(a[1])],
+    padic_abs: (p, a) => [p, int(a[0]), int(a[1])],
+    nth_root_count: (p, a) => [p, int(a[0])],
+    from_integer: (p, a) => [p, int(a[0]), Number(a[1])],
+    from_rational: (p, a) => [p, int(a[0]), int(a[1]), Number(a[2])],
+    teichmuller: (p, a) => [p, int(a[0]), Number(a[1])],
+    factorial_unit: (p, a) => [p, int(a[0]), Number(a[1])],
+    pow: (p, a) => [mkPadic(p, a[0]), int(a[1])],
+    is_nth_power: (p, a) => [mkPadic(p, a[0]), int(a[1])],
+    nth_root: (p, a) => [mkPadic(p, a[0]), int(a[1])],
+    digits: (p, a) => [mkPadic(p, a[0])],
+    from_digits: (p, a) => [p, Number(a[0]), a.slice(1).map(int)],
+    roots_mod_p: (p, a) => [p, nums(a[0])],
+    hensel_lift: (p, a) => [p, int(a[1]), Number(a[2]), nums(a[0])],
+    hensel_lift_general: (p, a) => [p, int(a[1]), Number(a[2]), Number(a[3]), nums(a[0])],
+    simple_roots: (p, a) => [p, Number(a[1]), nums(a[0])],
+    roots_in_zp: (p, a) => [p, Number(a[1]), nums(a[0])],
+    newton_polygon: (p, a) => [p, nums(a[0])],
+    mahler_coefficients: (p, a) => [a[0].split(',').map(t => mkPadic(p, t))],
+    mahler_values: (p, a) => [a[0].split(',').map(t => mkPadic(p, t))],
+    form_discriminant: (p, a) => [a[0].split(',').map(t => mkPadic(p, t))],
+    hasse_invariant: (p, a) => [a[0].split(',').map(t => mkPadic(p, t))],
+    is_isotropic: (p, a) => [a[0].split(',').map(t => mkPadic(p, t))],
+  };
+  const padicText = v => `${v.val}:${v.unit}:${v.prec}`;
+  const show = (name, v) => {
+    if (typeof v === 'boolean') return v ? '1' : '0';
+    if (Array.isArray(v)) {
+      if (name === 'padic_abs' || name === 'to_rational') return v.join(';');
+      const rows = v.map(x => (typeof x === 'object' ? (x.degree === undefined ? padicText(x) : `${x.degree}:${x.valuation}`) : String(x)));
+      if (name === 'roots_in_zp') {
+        return v.map(x => String(x.unit * (x.p ** BigInt(x.val)))).join(';') || '-';
+      }
+      return rows.join(';') || '-';
+    }
+    if (v && typeof v === 'object') return padicText(v);
+    return String(v);
+  };
+  const camel = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join('');
+  const names = new Set(m.functionNames);
+  const skipped = new Set();
+  let fresh = 0;
+  for (const line of readFileSync(freshPath, 'utf8').split('\n')) {
+    if (!line || line.startsWith('#') || line.startsWith('function\t')) continue;
+    const [name, , p, args, error, want] = line.split('\t');
+    if (!names.has(name) || error.endsWith(':out')) { skipped.add(name); continue; }
+    const a = args.split(';');
+    const prime = int(p);
+    let input;
+    if (shape[name]) input = shape[name](prime, a);
+    else if (a[0].includes(':')) input = a.map(t => mkPadic(prime, t));
+    else { skipped.add(name); continue; }
+    fresh++;
+    let got = '-', fault = '-';
+    try { got = show(name, f.call(name, input)); } catch (e) {
+      if (!(e instanceof PadicError)) throw e;
+      fault = camel(e.code) + (e.input ? `:${e.input}` : '');
+    }
+    if (got !== want || fault !== error) diffs.push(`fresh ${name} ${args}: ${got}/${fault} != ${want}/${error}`);
+  }
+  if (fresh === 0) diffs.push('no fresh row replayed');
+  console.log(`wasm fresh replay: ${fresh} rows; skipped functions or capacity rows: ${[...skipped].join(',')}`);
 }
 if (diffs.length) {
   console.error(diffs.slice(0, 20).join('\n'));
