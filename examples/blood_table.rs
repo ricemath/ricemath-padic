@@ -174,8 +174,15 @@ fn plain<T: core::fmt::Display>(r: Result<T, Error>) -> String {
 
 fn main() {
     let mut counts: Vec<(&str, usize)> = Vec::new();
+    let mut seen: Vec<String> = Vec::new();
     let mut line = |name: &'static str, inputs: &[String], result: String| {
-        println!("{name}\t{}\t{result}", inputs.join("\t"));
+        let text = format!("{name}\t{}\t{result}", inputs.join("\t"));
+        // A repeated case adds nothing: print each line once.
+        if seen.contains(&text) {
+            return;
+        }
+        println!("{text}");
+        seen.push(text);
         match counts.iter_mut().find(|c| c.0 == name) {
             Some(c) => c.1 += 1,
             None => counts.push((name, 1)),

@@ -2,8 +2,6 @@ namespace check
 
 // Replay of the Rust reference table (target/blood/table.tsv): each line names a function, its inputs
 // and the text of its result. The table holds the only expected values; none is stored here.
-@derive(Show)
-pub enum Failure { Mismatch { message: str } }
 
 priv const SPLIT: u64 = 4294967296
 
@@ -147,8 +145,20 @@ priv fn find(names: Vec<str>, name: str) -> Option<u64> {
     .None
 }
 
-pub fn main() fails { std.sys.IoError, std.Malformed, Failure } {
+pub fn main() -> u8 {
     provide { std.sys.Host } {
+        let r: Option<u8> = try run()
+        match r {
+            .Some(code) => code,
+            .None => {
+                std.sys.Stdio.eprintln("ERROR: the Blood functions and the table cannot be read")
+                1
+            }
+        }
+    }
+}
+priv fn run() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    {
         let args = std.os.args()
         let path = if args.len() > 0 { args[0].clone() } else { "../table.tsv" }
         let text = std.sys.Fs.read_text(path)?
@@ -219,8 +229,9 @@ pub fn main() fails { std.sys.IoError, std.Malformed, Failure } {
         }
         if bad > 0 {
             std.sys.Stdio.eprintln("ERROR: the Blood functions and the table differ ($bad problems): $first")
-            fail .Mismatch { message: "ERROR: the Blood functions and the table differ" }
+            return 1
         }
         std.sys.Stdio.write_out(std.bytes.of_str("compared $compared lines\n"))?
+        0
     }
 }
