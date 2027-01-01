@@ -1,0 +1,1 @@
+- Test only: the C API tests now replay the rows of the fresh draw (`tests/sverif/generated/fresh_points.tsv`) with exact equality. No result of the library changes.

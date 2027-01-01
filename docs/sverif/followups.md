@@ -38,3 +38,10 @@ CRITERIA:
 1. Given docs/sverif/upstream.md, when it is read, then it has a section Overlap with one row per upstream public function and its matching function or none.
 2. Given each row of the Overlap table, when it is read, then it has a citation locator of documentation that was read.
 3. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then upstream_inventory_claim has no `#[ignore]` and passes.
+
+## Status after SVERIF-FIX-OPEN-FINDINGS (offline run, no mutation run, no fetch)
+
+- SVERIF-FIX-R4-1-FULL-MUTATION-RUN: open. It needs a long `cargo-mutants --shard k/4` run with a larger `--timeout` on docs/mutants/2-hensel-modular.md; this run is offline and has no such run. `full_mutation_run_claim` stays `#[ignore]`.
+- SVERIF-FIX-R4-2-C-WASM-FRESH-REPLAY: repaired. C: `cargo test --offline -p ricemath-padic-capi --test replay replay_fresh_points` replays 1085 rows of fresh_points.tsv with exact equality and prints the skipped functions (no entry in the C row table). WASM: `node wasm/tests/replay.mjs target/wasm/padic.wasm target/wasm/fixture_results.tsv` replays 1411 fresh rows with exact text equality; `digits` and `newton_polygon` rows that expect a too-small `out` are listed as skipped, because the module has no output capacity.
+- SVERIF-FIX-R4-3-PY-GO-FRESH-REPLAY: repaired. Python: `test_fresh_points_replay` in python/tests/test_replay.py replays 1450 rows (`python3 -m pytest python/tests/test_replay.py -k fresh`). Go: `go test -run TestReplayFreshPoints` in go/ replays 1418 rows; `padic_abs` is listed as skipped because the pure Go package has no such function. `fresh_draw_every_surface_claim` in tests/sverif.rs has no `#[ignore]` now and passes.
+- SVERIF-FIX-R4-4-UPSTREAM-INVENTORY: open, cannot be closed here. It needs upstream published documentation with citation locators that were read; this run is offline and must not invent them. `upstream_inventory_claim` stays `#[ignore]`.
