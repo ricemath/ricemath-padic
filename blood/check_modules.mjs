@@ -37,7 +37,7 @@ export function validateRepository(root) {
     'blood/check/package.blood');
   console.log('Workspace manifests: pass');
 
-  for (const module of ['error', 'padic', 'modular', 'convert', 'valuation']) {
+  for (const module of ['error', 'padic', 'modular', 'convert', 'valuation', 'gamma', 'arith', 'expansion']) {
     const rust = read(`src/${module}.rs`).split('#[cfg(test)]')[0];
     const blood = read(`blood/padic/${module}.blood`);
     assert(blood.startsWith('namespace ricemath_padic\n'));

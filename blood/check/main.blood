@@ -111,14 +111,15 @@ priv fn join_from(parts: Vec<str>, from: u64) -> str {
     out
 }
 
-pub const KNOWN: [str; 21] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
+pub const KNOWN: [str; 26] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
     "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "Error_display",
     "morita_gamma", "factorial_unit", "factorial_padic", "binomial_padic",
-    "add", "sub", "neg", "mul", "div", "inverse", "pow"]
+    "add", "sub", "neg", "mul", "div", "inverse", "pow", "digits", "from_digits", "to_rational", "mahler_coefficients", "mahler_values"]
 priv fn arity(name: str) -> u64 {
     match name {
         "Padic_new" => 4, "from_rational" => 4, "Error_display" => 1, "morita_gamma" => 4, "neg" => 4, "inverse" => 4, "pow" => 5,
         "add" => 8, "sub" => 8, "mul" => 8, "div" => 8, "binomial_padic" => 4,
+        "digits" => 5, "to_rational" => 4, "from_digits" => 3,
         "factorial_unit" => 3, "factorial_padic" => 3,
         "from_integer" => 3, "rational_valuation" => 3, "binomial_valuation" => 3, "padic_abs" => 3,
         _ => 2
@@ -149,10 +150,85 @@ priv fn binary_text(name: str, a: Vec<str>) -> str fails { std.Malformed } {
         (_, .Err(e)) => error_text(e)
     }
 }
+
+priv fn rational_text(r: Result<(ricemath_padic.i128, ricemath_padic.i128), ricemath_padic.Error>, want: str) -> str fails { std.Malformed } {
+    match r {
+        .Ok(x) => {
+            let parts = want.split(",")
+            if parts.len() != 2 { return "?" }
+            if x.0 == signed_words(parts[0])? && x.1 == signed_words(parts[1])? { want.clone() } else { "different" }
+        },
+        .Err(e) => error_text(e)
+    }
+}
+priv fn digits_text(x: ricemath_padic.Padic, len: u64) -> str {
+    let out: Vec<u64> = []
+    for _ in 0..len { out.push(99) }
+    match try ricemath_padic.digits(x, mut out) {
+        .Ok(n) => {
+            let text = "$n:"
+            for i in 0..out.len() {
+                if i > 0 { text.push(",") }
+                let d = out[i]
+                text.push("$d")
+            }
+            text
+        },
+        .Err(e) => error_text(e)
+    }
+}
+priv fn digit_list(s: str) -> Vec<u64> fails { std.Malformed } {
+    let out: Vec<u64> = []
+    if !s.is_empty() { for d in s.split(",") { out.push(u64_of(d)?) } }
+    out
+}
+priv fn mahler_text(name: str, a: Vec<str>) -> str fails { std.Malformed } {
+    let values: Vec<ricemath_padic.Padic> = []
+    if !a[0].is_empty() {
+        let fields = a[0].split(",")
+        if fields.len() % 4 != 0 { fail std.Malformed { at: 0 } }
+        let i: u64 = 0
+        while i < fields.len() {
+            match value_at(fields, i)? {
+                .Ok(x) => values.push(x),
+                .Err(e) => { return error_text(e) }
+            }
+            i = i + 4
+        }
+    }
+    let out: Vec<ricemath_padic.Padic> = []
+    let zero = try ricemath_padic.Padic.zero(5, 0)
+    let .Ok(z) = zero else { return "?" }
+    for _ in 0..u64_of(a[1])? { out.push(z) }
+    let r = if name == "mahler_coefficients" { try ricemath_padic.mahler_coefficients(values, mut out) }
+        else { try ricemath_padic.mahler_values(values, mut out) }
+    match r {
+        .Ok(n) => {
+            let text = "$n:"
+            for i in 0..out.len() {
+                if i > 0 { text.push(",") }
+                text.push(padic_text(.Ok(out[i])))
+            }
+            text
+        },
+        .Err(e) => error_text(e)
+    }
+}
+
 // The result text that the Blood function gives for the inputs a (the table fields between name and result).
 priv fn replay(name: str, a: Vec<str>, want: str) -> str fails { std.Malformed } {
+    if name == "mahler_coefficients" || name == "mahler_values" { return mahler_text(name, a)? }
     let p = u64_of(a[0])?
     match name {
+        "from_digits" => padic_text(try ricemath_padic.from_digits(p, i32_of(a[1])?, digit_list(a[2])?)),
+        "digits" => match value_at(a, 0)? {
+            .Ok(x) => digits_text(x, u64_of(a[4])?),
+            .Err(e) => error_text(e)
+        },
+        "to_rational" => match value_at(a, 0)? {
+            .Ok(x) => rational_text(try ricemath_padic.to_rational(x), want)?,
+            .Err(e) => error_text(e)
+        },
         "Padic_new" => padic_text(try ricemath_padic.Padic.new(p, i32_of(a[1])?, u64_of(a[2])?, u32_of(a[3])?)),
         "Padic_zero" => padic_text(try ricemath_padic.Padic.zero(p, i32_of(a[1])?)),
         "from_integer" => padic_text(try ricemath_padic.from_integer(p, signed_words(a[1])?, u32_of(a[2])?)),

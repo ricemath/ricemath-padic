@@ -2364,7 +2364,7 @@ fn list<T: core::fmt::Display>(xs: &[T]) -> String {
 fn module_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
     for row in MODULE_INPUTS.lines() {
         let fields: Vec<&str> = row.split('|').collect();
-        let p = number(fields[1]);
+        let p: u64 = number(fields[1]);
         let a: Vec<&str> = fields[2].split(';').collect();
         let name = match fields[0] {
             "add" => "add", "sub" => "sub", "mul" => "mul", "div" => "div",
