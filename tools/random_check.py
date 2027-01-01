@@ -26,13 +26,13 @@ ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "rm_padic_"
 DEFAULT_COUNT = 200
 MAX_ATTEMPTS = 20
-NATIVE_RELATIVE_LIMIT = 1e-4
-EXACT_RELATIVE_LIMIT = 1e-9
-EXACT_ABSOLUTE_LIMIT = 1e-12
+NATIVE_RELATIVE_LIMIT = 1 / 10000
+EXACT_RELATIVE_LIMIT = 1 / 1000000000
+EXACT_ABSOLUTE_LIMIT = 1 / 1000000000000
 REAL_FACTOR_LOW = 1 / 4
 REAL_FACTOR_HIGH = 4
-UNCERTAINTY_LOW = 1e-6
-UNCERTAINTY_HIGH = 1e-2
+UNCERTAINTY_LOW = 1 / 1000000
+UNCERTAINTY_HIGH = 1 / 100
 TYPES = {
     "double": ctypes.c_double,
     "float": ctypes.c_float,
@@ -617,9 +617,9 @@ def self_test_coverage(root: Path, functions: list, types: dict, lib: object) ->
     f = functions[2]
     assert not compare(f, types["uncertain"](4, -1), 4, "rounded")[0]
     assert not compare(f, types["uncertain"](4, float("nan")), 4, "rounded")[0]
-    assert compare(functions[1], 4 + 1e-5, 4, "native")[0]
+    assert compare(functions[1], 4 + (1 / 100000), 4, "native")[0]
     assert not compare(functions[1], 5, 4, "native")[0]
-    assert compare(functions[3], 4 + 1e-10, 4, "exact")[0]
+    assert compare(functions[3], 4 + (1 / 10000000000), 4, "exact")[0]
     assert not compare(functions[3], 5, 4, "exact")[0]
     error_text = ""
     try:
