@@ -28,3 +28,6 @@ vb/**/obj/
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
 /.tmpgen/
+# Blood compiler stores stay outside the source checkout.
+blood/.blood/
+blood/*/.blood/
