@@ -1,0 +1,54 @@
+namespace ricemath_padic
+
+test "valuation normal and errors" {
+    assert(valuation(2, wide(96))? == 5)
+    assert(valuation(2, Wide { hi: 1u64 << 63, lo: 0 })? == 127)
+    assert(valuation(2, Wide { hi: (1u64 << 63) - 1, lo: std.u64.MAX })? == 0)
+    assert((try valuation(4, wide(0))) == .Err(invalid("p", "must be a prime")))
+    assert((try valuation(2, wide(0))) == .Err(no_value("the valuation of 0 is infinite")))
+    assert(rational_valuation(2, wide(8), wide_signed(-4))? == 1)
+    assert(rational_valuation(2, wide(1), wide(8))? == -3)
+    assert((try rational_valuation(4, wide(0), wide(0))) == .Err(invalid("p", "must be a prime")))
+    assert((try rational_valuation(2, wide(0), wide(0))) == .Err(invalid("den", "must not be 0")))
+    assert((try rational_valuation(2, wide(0), wide(1))) == .Err(no_value("the valuation of 0 is infinite")))
+}
+test "factorial binomial errors and largest n" {
+    assert(factorial_valuation(2, 0)? == 0)
+    assert(factorial_valuation(2, 10)? == 8)
+    assert(factorial_valuation(2, std.u64.MAX)? == std.u64.MAX - 64)
+    assert((try factorial_valuation(4, 10)) == .Err(invalid("p", "must be a prime")))
+    assert(binomial_valuation(2, 5, 2)? == 1)
+    assert((try binomial_valuation(4, 1, 2)) == .Err(invalid("p", "must be a prime")))
+    assert((try binomial_valuation(2, 1, 2)) == .Err(no_value("C(n, k) = 0 for k > n")))
+    for p in [2u64, 3, 5, 7, 11, 13] {
+        for n in 0..=30 {
+            for k in 0..=n { assert(binomial_valuation(p, n, k)? == binomial_valuation(p, n, n - k)?) }
+        }
+    }
+}
+test "absolute value exact boundaries and errors" {
+    assert(padic_abs(5, wide(0), wide(1))? == (wide(0), wide(1)))
+    assert(padic_abs(2, wide(8), wide(1))? == (wide(1), wide(8)))
+    assert(padic_abs(2, wide(1), wide(8))? == (wide(8), wide(1)))
+    let min = Wide { hi: 1u64 << 63, lo: 0 }
+    assert(padic_abs(2, min, wide(1))? == (wide(1), min))
+    assert(padic_abs(2, wide(1), min)? == (min, wide(1)))
+    assert((try padic_abs(4, wide(0), wide(0))) == .Err(invalid("p", "must be a prime")))
+    assert((try padic_abs(2, wide(0), wide(0))) == .Err(invalid("den", "must not be 0")))
+    // A signed 128-bit numerator/denominator cannot have |v| large enough to overflow u128.
+    assert(wide_power(2, 128) == .None)
+}
+test "valuation product and sum identities" {
+    for p in [2u64, 3, 5, 7] {
+        for a in 1u64..60 {
+            for b in [1u64, 6, 25, 98, 1024] {
+                let va = valuation(p, wide(a))?
+                let vb = valuation(p, wide(b))?
+                assert(valuation(p, wide(a * b))? == va + vb)
+                let vs = valuation(p, wide(a + b))?
+                assert(vs >= std.num.min(va, vb))
+                if va != vb { assert(vs == std.num.min(va, vb)) }
+            }
+        }
+    }
+}

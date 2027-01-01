@@ -46,16 +46,17 @@ priv fn pow_remainder(b: u64, exponent: u64, m: u64) -> u64 {
     acc
 }
 @overflow(wrap)
+priv fn next(state: u64) -> u64 { state * 6364136223846793005 + 1442695040888963407 }
 test "Montgomery equals remainder for each bit length" {
     let state: u64 = 0x123456789abcdef1
     for bits in 2..=64 {
         for _ in 0..8 {
-            state = state * 6364136223846793005 + 1442695040888963407
+            state = next(state)
             let m = (state >> (64 - bits)) | 1 | (1u64 << (bits - 1))
             for _ in 0..8 {
-                state = state * 6364136223846793005 + 1442695040888963407
+                state = next(state)
                 let b = state
-                state = state * 6364136223846793005 + 1442695040888963407
+                state = next(state)
                 assert(pow_mod(b, state, m) == pow_remainder(b, state, m))
             }
         }

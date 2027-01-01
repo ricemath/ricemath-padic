@@ -1,4 +1,7 @@
 namespace check
 
-// The table replay program is extended by the next port row.
-pub fn main() { }
+// Importer smoke check; table replay is added by the subsequent module row.
+pub fn main() fails { ricemath_padic.Error } {
+    let value = ricemath_padic.from_integer(5, .{ hi: 0, lo: 2 }, 3)?
+    assert(value.unit() == 2 && value.precision() == 3)
+}

@@ -13,3 +13,16 @@ test "wide division including largest operands" {
     assert(wide_div(Wide { hi: 1, lo: 0 }, 2) == (wide(9223372036854775808), 0))
     assert(wide_div(wide(96), 5) == (wide(19), 1))
 }
+
+test "wide checked multiplication and signed minimum" {
+    let max = Wide { hi: std.u64.MAX, lo: std.u64.MAX }
+    assert(wide_checked_mul(max, 1) == .Some(max))
+    assert(wide_checked_mul(max, 2) == .None)
+    assert(wide_checked_mul(max, 0) == .Some(wide(0)))
+    let min = Wide { hi: 1u64 << 63, lo: 0 }
+    assert(wide_abs(min) == min)
+    assert(wide_abs(wide_signed(std.i64.MIN)) == wide(1u64 << 63))
+    assert(wide_div(max, 1) == (max, 0))
+    assert(wide_div(wide(0), std.u64.MAX) == (wide(0), 0))
+    assert(wide_div(max, 1u64 << 63) == (Wide { hi: 1, lo: std.u64.MAX }, (1u64 << 63) - 1))
+}
