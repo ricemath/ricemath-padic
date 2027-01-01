@@ -17,13 +17,15 @@ import secrets
 import struct
 import sys
 import tempfile
-from collections.abc import Callable
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Any, TextIO, cast
+from types import ModuleType, SimpleNamespace
+from typing import TYPE_CHECKING, Any, TextIO, cast
 from unittest.mock import patch
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "rm_padic_"
@@ -508,7 +510,7 @@ class Session:
         return 0
 
 
-def load_mpmath() -> Any:
+def load_mpmath() -> ModuleType:
     """Return mpmath at the pinned version; a missing or other version is an error, never a skip."""
     try:
         mpmath = importlib.import_module("mpmath")
