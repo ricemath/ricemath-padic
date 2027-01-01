@@ -47,7 +47,7 @@ export function validateRepository(root) {
     for (const [, name] of rust.matchAll(/pub (?:const )?fn (\w+)\(/g)) {
       if (['gamma', 'arith', 'expansion'].includes(module)) {
         assert(knownNames.includes(name), `blood/check/main.blood: missing ${name}`);
-        assert(replay.includes(`"${name}" =>`), `blood/check/main.blood: no call for ${name}`);
+        assert(replay.includes(`ricemath_padic.${name}(`), `blood/check/main.blood: no call for ${name}`);
       }
       assert(new RegExp(`pub fn (?:Padic\\.)?${name}\\(`).test(blood), `${module}: ${name}`);
     }

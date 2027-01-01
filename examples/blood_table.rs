@@ -1413,14 +1413,27 @@ fn arith_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
     }
 }
 
-fn number<T: std::str::FromStr>(s: &str) -> T {
-    s.parse().ok().expect("constant input")
+fn number<T: core::str::FromStr>(s: &str) -> Result<T, &'static str> {
+    s.parse().map_err(|_| "invalid constant input")
+}
+fn field<'a>(xs: &[&'a str], i: usize) -> Result<&'a str, &'static str> {
+    xs.get(i).copied().ok_or("missing input field")
 }
 
-fn input_value(p: u64, s: &str) -> Padic {
-    let (s, p) = s.split_once('@').map_or((s, p), |(s, q)| (s, number(q)));
+fn input_value(p: u64, s: &str) -> Result<Padic, &'static str> {
+    let (s, p) = if let Some((s, q)) = s.split_once('@') {
+        (s, number(q)?)
+    } else {
+        (s, p)
+    };
     let v: Vec<&str> = s.split(':').collect();
-    Padic::new(p, number(v[0]), number(v[1]), number(v[2])).expect("constant value")
+    Padic::new(
+        p,
+        number(field(&v, 0)?)?,
+        number(field(&v, 1)?)?,
+        number(field(&v, 2)?)?,
+    )
+    .map_err(|_| "invalid constant value")
 }
 
 fn list<T: core::fmt::Display>(xs: &[T]) -> String {
@@ -1430,12 +1443,14 @@ fn list<T: core::fmt::Display>(xs: &[T]) -> String {
         .join(",")
 }
 
-fn module_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
+fn module_cases(
+    line: &mut impl FnMut(&'static str, &[String], String),
+) -> Result<(), &'static str> {
     for row in MODULE_INPUTS.split_whitespace() {
         let fields: Vec<&str> = row.split('|').collect();
-        let p: u64 = number(fields[1]);
-        let a: Vec<&str> = fields[2].split(';').collect();
-        let name = match fields[0] {
+        let p: u64 = number(field(&fields, 1)?)?;
+        let a: Vec<&str> = field(&fields, 2)?.split(';').collect();
+        let name = match field(&fields, 0)? {
             "add" => "add",
             "sub" => "sub",
             "mul" => "mul",
@@ -1447,22 +1462,26 @@ fn module_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
             "digits" => "digits",
             "from_digits" => "from_digits",
             "to_rational" => "to_rational",
-            _ => unreachable!(),
+            _ => return Err("unknown constant function"),
         };
         if name == "from_digits" {
-            let ds: Vec<u64> = a.iter().skip(1).map(|s| number(s)).collect();
+            let ds: Vec<u64> = a
+                .iter()
+                .skip(1)
+                .map(|s| number(s))
+                .collect::<Result<_, _>>()?;
             line(
                 name,
-                &[p.to_string(), a[0].to_string(), list(&ds)],
-                padic(from_digits(p, number(a[0]), &ds)),
+                &[p.to_string(), field(&a, 0)?.to_string(), list(&ds)],
+                padic(from_digits(p, number(field(&a, 0)?)?, &ds)),
             );
             continue;
         }
-        let x = input_value(p, a[0]);
+        let x = input_value(p, field(&a, 0)?)?;
         let mut inputs = value_inputs((x.prime(), x.valuation(), x.unit(), x.precision())).to_vec();
         let result = match name {
             "add" | "sub" | "mul" | "div" => {
-                let y = input_value(p, a[1]);
+                let y = input_value(p, field(&a, 1)?)?;
                 inputs.extend(value_inputs((
                     y.prime(),
                     y.valuation(),
@@ -1480,13 +1499,13 @@ fn module_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
             "neg" => padic(Ok(neg(&x))),
             "inverse" => padic(inverse(&x)),
             "pow" => {
-                inputs.push(a[1].to_string());
-                padic(pow(&x, number(a[1])))
+                inputs.push(field(&a, 1)?.to_string());
+                padic(pow(&x, number(field(&a, 1)?)?))
             }
             "morita_gamma" => padic(morita_gamma(&x)),
             "digits" => {
-                let mut out = vec![99; number(a[1])];
-                inputs.push(a[1].to_string());
+                let mut out = vec![99; number(field(&a, 1)?)?];
+                inputs.push(field(&a, 1)?.to_string());
                 digits(&x, &mut out).map_or_else(err, |n| format!("{n}:{}", list(&out)))
             }
             _ => to_rational(&x).map_or_else(err, |(a, b)| format!("{a},{b}")),
@@ -1496,31 +1515,40 @@ fn module_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
     for p in [2, 3, 5, 7, 101] {
         for n in [0, 1, 2, 5, 17, 40, 64, 65] {
             let values: Vec<_> = (0..n)
-                .map(|j| from_integer(p, j * j * 7 + j - 11, 8).unwrap())
-                .collect();
-            mahler_case(line, &values, usize::try_from(n).unwrap());
+                .map(|j| from_integer(p, j * j * 7 + j - 11, 8))
+                .collect::<Result<_, _>>()
+                .map_err(|_| "invalid polynomial input")?;
+            mahler_case(
+                line,
+                &values,
+                usize::try_from(n).map_err(|_| "invalid length")?,
+            )?;
         }
     }
     mahler_case(
         line,
-        &[Padic::zero(5, 3).unwrap(), Padic::zero(7, 3).unwrap()],
+        &[
+            Padic::zero(5, 3).map_err(|_| "invalid zero")?,
+            Padic::zero(7, 3).map_err(|_| "invalid zero")?,
+        ],
         0,
-    );
-    mahler_case(line, &[Padic::zero(5, 3).unwrap()], 0);
+    )?;
+    mahler_case(line, &[Padic::zero(5, 3).map_err(|_| "invalid zero")?], 0)?;
+    Ok(())
 }
 
 fn mahler_case(
     line: &mut impl FnMut(&'static str, &[String], String),
     values: &[Padic],
     len: usize,
-) {
+) -> Result<(), &'static str> {
     let input = values
         .iter()
         .map(|x| padic(Ok(*x)))
         .collect::<Vec<_>>()
         .join(",");
     for name in ["mahler_coefficients", "mahler_values"] {
-        let mut out = vec![Padic::zero(5, 0).unwrap(); len];
+        let mut out = vec![Padic::zero(5, 0).map_err(|_| "invalid zero")?; len];
         let r = if name == "mahler_coefficients" {
             mahler_coefficients(values, &mut out)
         } else {
@@ -1537,9 +1565,10 @@ fn mahler_case(
         });
         line(name, &[input.clone(), len.to_string()], text);
     }
+    Ok(())
 }
 
-fn main() {
+fn main() -> Result<(), &'static str> {
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
     let mut counts: Vec<(&str, usize)> = Vec::new();
@@ -1598,7 +1627,7 @@ fn main() {
     }
     gamma_cases(&mut line);
     arith_cases(&mut line);
-    module_cases(&mut line);
+    module_cases(&mut line)?;
     for &e in ERRORS {
         let text = error_text(e);
         line("Error_display", &[text], e.to_string());
@@ -1608,4 +1637,5 @@ fn main() {
         let _ = writeln!(out, "#count\t{name}\t{n}");
     }
     let _ = writeln!(out, "#total\t{total}");
+    Ok(())
 }

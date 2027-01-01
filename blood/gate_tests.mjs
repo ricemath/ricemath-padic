@@ -52,7 +52,7 @@ test('native package enforcement names every offending file', () => {
     ['check/package.blood', (s) => s.replace('name: "check"', 'name: "check", ffi: []')],
     ['padic/convert.blood', (s) => `${s}\nextern fn foreign()\n`],
     ['check/main.blood', (s) => s.replace('"to_rational",', '')],
-    ['check/main.blood', (s) => s.replace('"digits" => match', '"digits_omitted" => match')],
+    ['check/main.blood', (s) => s.replace('ricemath_padic.digits(', 'ricemath_padic.digits_omitted(')],
     ['check/main.blood', (s) => `${s}\nextern service Foreign {}\n`],
     ['padic/convert.blood', (s) => `${s}\nneeds { std.sys.Fs }\n`],
     ...'exp exp2 expm1 ln log1p log2 log10 pow sin cos sin_cos tan asin acos atan atan2 sinh cosh tanh cbrt hypot erf erfc'.split(' ').map((name) =>
