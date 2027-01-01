@@ -111,12 +111,14 @@ priv fn join_from(parts: Vec<str>, from: u64) -> str {
     out
 }
 
-pub const KNOWN: [str; 14] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
+pub const KNOWN: [str; 21] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
     "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "Error_display",
-    "morita_gamma", "factorial_unit", "factorial_padic", "binomial_padic"]
+    "morita_gamma", "factorial_unit", "factorial_padic", "binomial_padic",
+    "add", "sub", "neg", "mul", "div", "inverse", "pow"]
 priv fn arity(name: str) -> u64 {
     match name {
-        "Padic_new" => 4, "from_rational" => 4, "Error_display" => 1, "morita_gamma" => 4, "binomial_padic" => 4,
+        "Padic_new" => 4, "from_rational" => 4, "Error_display" => 1, "morita_gamma" => 4, "neg" => 4, "inverse" => 4, "pow" => 5,
+        "add" => 8, "sub" => 8, "mul" => 8, "div" => 8, "binomial_padic" => 4,
         "factorial_unit" => 3, "factorial_padic" => 3,
         "from_integer" => 3, "rational_valuation" => 3, "binomial_valuation" => 3, "padic_abs" => 3,
         _ => 2
@@ -125,6 +127,27 @@ priv fn arity(name: str) -> u64 {
 priv fn known(name: str) -> bool {
     for k in KNOWN { if k == name { return true } }
     false
+}
+// A value of the table: four fields starting at a[i] (prime, valuation, unit, precision).
+priv fn value_at(a: Vec<str>, i: u64) -> Result<ricemath_padic.Padic, ricemath_padic.Error> fails { std.Malformed } {
+    try ricemath_padic.Padic.new(u64_of(a[i])?, i32_of(a[i + 1])?, u64_of(a[i + 2])?, u32_of(a[i + 3])?)
+}
+priv fn i64_of(s: str) -> i64 fails { std.Malformed } {
+    let x: Option<i64> = try std.num.parse_i64(s)
+    let .Some(v) = x else { fail std.Malformed { at: 0 } }
+    v
+}
+priv fn binary_text(name: str, a: Vec<str>) -> str fails { std.Malformed } {
+    match (value_at(a, 0)?, value_at(a, 4)?) {
+        (.Ok(x), .Ok(y)) => match name {
+            "add" => padic_text(try ricemath_padic.add(x, y)),
+            "sub" => padic_text(try ricemath_padic.sub(x, y)),
+            "mul" => padic_text(try ricemath_padic.mul(x, y)),
+            _ => padic_text(try ricemath_padic.div(x, y))
+        },
+        (.Err(e), _) => error_text(e),
+        (_, .Err(e)) => error_text(e)
+    }
 }
 // The result text that the Blood function gives for the inputs a (the table fields between name and result).
 priv fn replay(name: str, a: Vec<str>, want: str) -> str fails { std.Malformed } {
@@ -149,6 +172,22 @@ priv fn replay(name: str, a: Vec<str>, want: str) -> str fails { std.Malformed }
         "factorial_unit" => padic_text(try ricemath_padic.factorial_unit(p, u64_of(a[1])?, u32_of(a[2])?)),
         "factorial_padic" => padic_text(try ricemath_padic.factorial_padic(p, u64_of(a[1])?, u32_of(a[2])?)),
         "binomial_padic" => padic_text(try ricemath_padic.binomial_padic(p, u64_of(a[1])?, u64_of(a[2])?, u32_of(a[3])?)),
+        "add" => binary_text(name, a)?,
+        "sub" => binary_text(name, a)?,
+        "mul" => binary_text(name, a)?,
+        "div" => binary_text(name, a)?,
+        "neg" => match value_at(a, 0)? {
+            .Ok(x) => padic_text(.Ok(ricemath_padic.neg(x))),
+            .Err(e) => error_text(e)
+        },
+        "inverse" => match value_at(a, 0)? {
+            .Ok(x) => padic_text(try ricemath_padic.inverse(x)),
+            .Err(e) => error_text(e)
+        },
+        "pow" => match value_at(a, 0)? {
+            .Ok(x) => padic_text(try ricemath_padic.pow(x, i64_of(a[4])?)),
+            .Err(e) => error_text(e)
+        },
         _ => "?"
     }
 }
