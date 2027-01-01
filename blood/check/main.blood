@@ -8,7 +8,7 @@ priv const SPLIT: u64 = 4294967296
 
 priv fn digit(s: str, i: u64) -> u64 fails { std.Malformed } {
     let c = s.byte(i).to_u64()
-    if c < 48 || c > 57 { fail std.Malformed }
+    if c < 48 || c > 57 { fail std.Malformed { at: 0 } }
     c - 48
 }
 // Decimal text to two 64-bit words (magnitude), without native 128-bit integers.
@@ -16,7 +16,7 @@ priv fn parse_words(s: str) -> (u64, u64) fails { std.Malformed } {
     let hi: u64 = 0
     let lo: u64 = 0
     let i: u64 = 0
-    if s.is_empty() { fail std.Malformed }
+    if s.is_empty() { fail std.Malformed { at: 0 } }
     while i < s.len() {
         let d = digit(s, i)?
         let low = (lo % SPLIT) * 10 + d
@@ -37,9 +37,22 @@ priv fn signed_words(s: str) -> ricemath_padic.i128 fails { std.Malformed } {
     let w = parse_words(s)?
     ricemath_padic.i128 { hi: w.0, lo: w.1 }
 }
-priv fn u64_of(s: str) -> u64 fails { std.Malformed, std.Overflow } { std.num.parse_u64(s)? }
-priv fn u32_of(s: str) -> u32 fails { std.Malformed, std.Overflow } { u64_of(s)?.to_u32() }
-priv fn i32_of(s: str) -> i32 fails { std.Malformed, std.Overflow } { std.num.parse_i64(s)?.to_i32() }
+priv fn u64_of(s: str) -> u64 fails { std.Malformed } {
+    let x: Option<u64> = try std.num.parse_u64(s)
+    let .Some(v) = x else { fail std.Malformed { at: 0 } }
+    v
+}
+priv fn u32_of(s: str) -> u32 fails { std.Malformed } {
+    let v = u64_of(s)?
+    if v > 4294967295 { fail std.Malformed { at: 0 } }
+    v.to_u32()
+}
+priv fn i32_of(s: str) -> i32 fails { std.Malformed } {
+    let x: Option<i64> = try std.num.parse_i64(s)
+    let .Some(v) = x else { fail std.Malformed { at: 0 } }
+    if v < -2147483648 || v > 2147483647 { fail std.Malformed { at: 0 } }
+    v.to_i32()
+}
 
 priv fn error_text(e: ricemath_padic.Error) -> str {
     match e {
@@ -113,7 +126,7 @@ priv fn known(name: str) -> bool {
     false
 }
 // The result text that the Blood function gives for the inputs a (the table fields between name and result).
-priv fn replay(name: str, a: Vec<str>, want: str) -> str fails { std.Malformed, std.Overflow } {
+priv fn replay(name: str, a: Vec<str>, want: str) -> str fails { std.Malformed } {
     let p = u64_of(a[0])?
     match name {
         "Padic_new" => padic_text(try ricemath_padic.Padic.new(p, i32_of(a[1])?, u64_of(a[2])?, u32_of(a[3])?)),
@@ -204,7 +217,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, Failure } {
             if first.is_empty() { first = "the table counts $total lines, $compared were compared" }
         }
         if bad > 0 {
-            std.sys.Stdio.eprintln("ERROR: the Blood functions and the table differ ($bad problems): $first")?
+            std.sys.Stdio.eprintln("ERROR: the Blood functions and the table differ ($bad problems): $first")
             fail .Mismatch { count: bad }
         }
         std.sys.Stdio.write_out(std.bytes.of_str("compared $compared lines\n"))?
