@@ -1,0 +1,46 @@
+function	reason
+add	result is text or other structure: rm_padic_value
+sub	result is text or other structure: rm_padic_value
+mul	result is text or other structure: rm_padic_value
+div	result is text or other structure: rm_padic_value
+neg	result is text or other structure: rm_padic_value
+inverse	result is text or other structure: rm_padic_value
+log	result is text or other structure: rm_padic_value
+exp	result is text or other structure: rm_padic_value
+morita_gamma	result is text or other structure: rm_padic_value
+sqrt	result is text or other structure: rm_padic_value
+pow	result is text or other structure: rm_padic_value
+is_square	input is text or other structure
+teichmuller	result is text or other structure: rm_padic_value
+from_integer	result is text or other structure: rm_padic_value
+from_rational	result is text or other structure: rm_padic_value
+new	result is text or other structure: rm_padic_value
+zero	result is text or other structure: rm_padic_value
+valuation	input is text or other structure
+rational_valuation	input is text or other structure
+padic_abs	multiple outputs or array output
+digits	multiple outputs or array output
+from_digits	result is text or other structure: rm_padic_value
+to_rational	multiple outputs or array output
+roots_mod_p	multiple outputs or array output
+hensel_lift	result is text or other structure: rm_padic_value
+simple_roots	multiple outputs or array output
+mahler_coefficients	multiple outputs or array output
+mahler_values	multiple outputs or array output
+hensel_lift_general	result is text or other structure: rm_padic_value
+newton_polygon	multiple outputs or array output
+root_valuations	multiple outputs or array output
+roots_in_zp	multiple outputs or array output
+factorial_unit	result is text or other structure: rm_padic_value
+factorial_padic	result is text or other structure: rm_padic_value
+binomial_padic	result is text or other structure: rm_padic_value
+principal_unit	result is text or other structure: rm_padic_value
+unit_power	result is text or other structure: rm_padic_value
+principal_root	result is text or other structure: rm_padic_value
+is_nth_power	input is text or other structure
+nth_root	result is text or other structure: rm_padic_value
+hilbert_symbol	input is text or other structure
+square_class	result is text or other structure: rm_padic_int128
+form_discriminant	result is text or other structure: rm_padic_int128
+hasse_invariant	input is text or other structure
+is_isotropic	input is text or other structure

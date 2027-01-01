@@ -1,0 +1,9 @@
+function	input	low	high	kind	reason
+factorial_valuation	p	2	3	integer	both endpoints and all integers between are prime
+factorial_valuation	n	0	100000	integer	bounded work with zero included
+binomial_valuation	p	2	3	integer	both possible values are prime
+binomial_valuation	n	1000	100000	integer	ensures k <= n
+binomial_valuation	k	0	1000	integer	ensures k <= n
+nth_root_count	p	2	3	integer	both possible values are prime
+nth_root_count	n	1	1000	integer	n must be positive
+error_kind	code	0	1285	integer	success and encoded error positions

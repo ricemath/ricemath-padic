@@ -19,6 +19,7 @@ from contextlib import redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "rm_padic_"
@@ -88,6 +89,8 @@ def header(text: str) -> tuple[list[Function], dict]:
     types = dict(TYPES)
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     for match in re.finditer(r"typedef struct (\w+)\s*\{([^}]+)\}\s*\w+\s*;", text):
+        if "[" in match[2]:
+            continue
         fields = parameters(match[2].strip().rstrip(";").replace(";", ","))
         names = [p.name for p in fields]
         if names in (["numerator", "denominator"], ["num", "den"]) or names in (
@@ -107,22 +110,28 @@ def header(text: str) -> tuple[list[Function], dict]:
         outputs = [p for p in args if p.name == "out" or p.name.startswith("out_")]
         result = outputs[0] if status and len(outputs) == 1 else Param("return", match[1])
         inputs = [p for p in args if p not in outputs]
-        reason = ""
-        if status and (len(outputs) != 1 or not result.pointer):
-            reason = "multiple outputs or array output"
-        elif result.type not in types or (not status and "*" in result.type):
-            reason = f"result is text or other structure: {result.type}"
-        elif any(p.type not in types for p in inputs):
-            reason = "input is text or other structure"
-        elif any(p.pointer and not issubclass(types[p.type], ctypes.Structure) for p in inputs):
-            reason = "array or scalar pointer input"
-        elif any(p.name in ("out_len", "count", "len") or p.name.endswith("_len") for p in args):
-            reason = "array or batch call"
+        reason = exclusion(inputs, result, args, status, types, outputs=outputs)
         functions.append(Function(match[2], inputs, result, status, reason))
     if not functions:
         msg = "C header has no exported prototypes"
         raise ValueError(msg)
     return functions, types
+
+
+def exclusion(inputs: list, result: Param, args: list, status: bool, types: dict,
+              *, outputs: list) -> str:
+    """Give each ineligible ABI an explicit reason."""
+    if status and (len(outputs) != 1 or not result.pointer):
+        return "multiple outputs or array output"
+    if result.type not in types or (not status and "*" in result.type):
+        return f"result is text or other structure: {result.type}"
+    if any(p.type not in types for p in inputs):
+        return "input is text or other structure"
+    if any(p.pointer and not issubclass(types[p.type], ctypes.Structure) for p in inputs):
+        return "array or scalar pointer input"
+    if any(p.name in ("out_len", "count", "len") or p.name.endswith("_len") for p in args):
+        return "array or batch call"
+    return ""
 
 
 def rows(path: Path) -> list[dict[str, str]]:
@@ -281,7 +290,7 @@ def table_row(f: Function, values: list, result: object, types: dict) -> str:
     return "\t".join([f.name.removeprefix(PREFIX), *cells, cell(result, f.result.type, types)])
 
 
-def compare(f: Function, actual: object, expected: object, mode: str, types: dict) -> tuple:
+def compare(f: Function, actual: object, expected: object, mode: str) -> tuple:
     """Apply the specified form-specific bit or relative/absolute check."""
     a, b = scalar(actual), scalar(expected)
     difference = abs(a - b)
@@ -302,85 +311,112 @@ def compare(f: Function, actual: object, expected: object, mode: str, types: dic
     return valid, difference, limit
 
 
-def failure(seed: int, f: Function, values: list, actual: object, expected: object,
-            difference: object, limit: object, types: dict) -> None:
-    """Print replay information with 17-digit decimals and exact input/result bits."""
-    inputs = ",".join(
-        f"{scalar(v):.17g}[{cell(v, p.type, types)}]"
-        for p, v in zip(f.inputs, values, strict=True)
-    )
-    print(f"FAIL seed {seed} {f.name} inputs {inputs} actual {actual!s} expected {expected!s} "
-          f"difference {difference} limit {limit}")
+class DrawRandom(random.Random):
+    """A seeded generator exclusively for reproducible test input, never for secrets."""
 
 
-def run(lib: object, functions: list[Function], types: dict, root: Path, seed: int,
-        count: int, table: TextIO) -> int:
-    """Run one seeded drawing session and return a nonzero status for any failure."""
-    print(f"random check: seed {seed}")
-    table.write(f"# seed {seed}\n")
-    rng = random.Random(seed)
-    directory = root / "tools/random_inputs.d"
-    ranges, lists = rows(directory / "ranges.tsv"), examples(root)
-    excluded = {r["function"]: r["reason"] for r in rows(directory / "not-drawn.tsv")}
-    findings = {r["function"] for r in rows(directory / "findings.tsv")}
-    print(f"open findings: {len(findings)}")
-    failures, cases, drawn = 0, 0, 0
-    missing = []
-    by_name = {f.name: f for f in functions}
-    for f in functions:
-        name = f.name.removeprefix(PREFIX)
-        if f.reason:
-            if excluded.get(name) != f.reason:
-                msg = f"not-drawn.tsv needs {name}\t{f.reason}"
-                raise ValueError(msg)
-            continue
-        if name in findings or f.name in findings:
-            continue
-        specs = source(f, root, ranges, lists)
-        if specs is None:
-            missing.append(name)
-            if excluded.get(name) != "no input source":
-                msg = f"not-drawn.tsv needs {name}\tno input source"
-                raise ValueError(msg)
-            continue
-        drawn += 1
-        for _ in range(count):
-            actual, expected = None, None
-            for _attempt in range(MAX_ATTEMPTS):
-                values = draw(f, specs, rng, types)
-                actual = invoke(lib, f, values, types)
-                if actual is None:
-                    continue
-                plain = by_name.get(PREFIX + base_name(f.name))
-                if plain is not None and plain.name != f.name:
-                    inputs = [scalar(v) for v in values]
-                    expected = invoke(lib, plain, inputs, types)
-                    if expected is None:
-                        continue
-                    table.write(table_row(plain, inputs, expected, types) + "\n")
-                break
-            else:
-                failures += 1
-                failure(seed, f, values, "no valid case", "success", "n/a", MAX_ATTEMPTS, types)
+@dataclass
+class Session:
+    """Own one run's inputs, counters and diagnostics."""
+
+    lib: object
+    functions: list[Function]
+    types: dict
+    root: Path
+    seed: int
+    count: int
+    table: TextIO
+    failures: int = 0
+    cases: int = 0
+    drawn: int = 0
+
+    def failure(self, f: Function, values: list, results: tuple, limits: tuple) -> None:
+        """Print a failed case with decimal values, bits, comparison and limit."""
+        inputs = ",".join(
+            f"{scalar(v):.17g}[{cell(v, p.type, self.types)}]"
+            for p, v in zip(f.inputs, values, strict=True)
+        )
+        actual, expected = results
+        difference, limit = limits
+        print(f"FAIL seed {self.seed} {f.name} inputs {inputs} actual {actual!s} "
+              f"expected {expected!s} difference {difference} limit {limit}")
+        self.failures += 1
+
+    def case(self, f: Function, specs: list, rng: DrawRandom, lists: dict) -> None:
+        """Retry rejected inputs at most twenty times, then check a valid form."""
+        by_name = {p.name: p for p in self.functions}
+        for _attempt in range(MAX_ATTEMPTS):
+            values = draw(f, specs, rng, self.types)
+            actual = invoke(self.lib, f, values, self.types)
+            if actual is None:
                 continue
-            table.write(table_row(f, values, actual, types) + "\n")
-            cases += 1
-            if expected is not None:
-                column = {"f32": "f32", "u": "uncertain", "ratio": "ratio", "i64": "integer"}
-                mode = lists.get(base_name(f.name), {}).get(column[f.name.rsplit("_", 1)[1]], "rounded")
-                valid, difference, limit = compare(f, actual, expected, mode, types)
-                if not valid:
-                    failures += 1
-                    failure(seed, f, values, scalar(actual), scalar(expected), difference, limit, types)
-    print(f"no inputs: {len(missing)}" + (": " + ", ".join(missing) if missing else ""))
-    if not cases:
-        failures += 1
-        print("FAIL table has no case")
-    if failures:
-        print(f"random check: {failures} failures; repeat with RICEMATH_RANDOM_SEED={seed}")
-        return 1
-    print(f"random check: {cases} cases, {drawn} functions, 0 failures")
-    return 0
+            plain = by_name.get(PREFIX + base_name(f.name))
+            expected = None
+            if plain is not None and plain.name != f.name:
+                inputs = [scalar(v) for v in values]
+                expected = invoke(self.lib, plain, inputs, self.types)
+                if expected is None:
+                    continue
+                self.table.write(table_row(plain, inputs, expected, self.types) + "\n")
+            break
+        else:
+            self.failure(f, values, ("no valid case", "success"), ("n/a", MAX_ATTEMPTS))
+            return
+        self.table.write(table_row(f, values, actual, self.types) + "\n")
+        self.cases += 1
+        if expected is not None:
+            column = {"f32": "f32", "u": "uncertain", "ratio": "ratio", "i64": "integer"}
+            mode = lists.get(base_name(f.name), {}).get(column[f.name.rsplit("_", 1)[1]], "rounded")
+            valid, difference, limit = compare(f, actual, expected, mode)
+            if not valid:
+                results = (cell(actual, f.result.type, self.types),
+                           cell(expected, plain.result.type, self.types))
+                self.failure(f, values, results, (difference, limit))
+
+    def run(self) -> int:
+        """Draw all eligible functions and require accounted-for exclusions."""
+        print(f"random check: seed {self.seed}")
+        self.table.write(f"# seed {self.seed}\n")
+        rng = DrawRandom(self.seed)
+        directory = self.root / "tools/random_inputs.d"
+        ranges, lists = rows(directory / "ranges.tsv"), examples(self.root)
+        excluded = {r["function"]: r["reason"] for r in rows(directory / "not-drawn.tsv")}
+        findings = {r["function"] for r in rows(directory / "findings.tsv")}
+        print(f"open findings: {len(findings)}")
+        missing = []
+        for f in self.functions:
+            name = f.name.removeprefix(PREFIX)
+            if name in findings or f.name in findings:
+                if name not in excluded:
+                    msg = f"not-drawn.tsv needs {name} with its open finding reason"
+                    raise ValueError(msg)
+                continue
+            specs = None if f.reason else source(f, self.root, ranges, lists)
+            reason = f.reason or ("no input source" if specs is None else "")
+            if reason:
+                if excluded.get(name) != reason:
+                    msg = f"not-drawn.tsv needs {name}\t{reason}"
+                    raise ValueError(msg)
+                if not f.reason:
+                    missing.append(name)
+                continue
+            self.drawn += 1
+            for _ in range(self.count):
+                self.case(f, specs, rng, lists)
+        print(f"no inputs: {len(missing)}" + (": " + ", ".join(missing) if missing else ""))
+        return self.finish()
+
+    def finish(self) -> int:
+        """Require a nonempty table and print the replay command on any failure."""
+        if not self.cases:
+            self.failures += 1
+            print("FAIL table has no case")
+        if self.failures:
+            print(f"random check: {self.failures} failures; "
+                  f"repeat with RICEMATH_RANDOM_SEED={self.seed}")
+            return 1
+        print(f"random check: {self.cases} cases, {self.drawn} functions, 0 failures")
+        return 0
 
 
 def library(path: Path) -> ctypes.CDLL:
@@ -409,8 +445,8 @@ def main(argv: list[str] | None = None) -> int:
     lib = library(args.library)
     if args.table:
         with args.table.open("w", encoding="utf-8", newline="\n") as table:
-            return run(lib, functions, types, ROOT, seed, args.count, table)
-    return run(lib, functions, types, ROOT, seed, args.count, io.StringIO())
+            return Session(lib, functions, types, ROOT, seed, args.count, table).run()
+    return Session(lib, functions, types, ROOT, seed, args.count, io.StringIO()).run()
 
 
 def self_test() -> None:
