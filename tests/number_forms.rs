@@ -3,6 +3,7 @@
 #[cfg(test)]
 mod common;
 
+#[path = "tool_present/mod.rs"]
 mod tool_present;
 
 use ricemath_padic::{ExactNumber, Fraction};
