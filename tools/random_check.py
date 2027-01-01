@@ -19,7 +19,7 @@ from contextlib import redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Protocol, TextIO, cast
+from typing import TextIO, cast
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,12 +48,6 @@ TYPES = {
     "int": ctypes.c_int,
     "unsigned int": ctypes.c_uint,
 }
-
-
-class IntegerValue(Protocol):
-    """The scalar value shared by the supported ctypes integer fields."""
-
-    value: int
 
 
 @dataclass
@@ -260,7 +254,7 @@ def draw(f: Function, specs: list, rng: random.Random, types: dict) -> list:
             if fields[0][0] == "value":
                 value = ctype(value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH))
             else:
-                low_num = -1000 if cast("IntegerValue", fields[0][1](-1)).value < 0 else 0
+                low_num = -1000 if cast("ctypes.c_int64", fields[0][1](-1)).value < 0 else 0
                 value = ctype(rng.randint(low_num, 1000), rng.randint(1, 1000))
         elif ctype not in (ctypes.c_double, ctypes.c_float):
             value = int(value)
