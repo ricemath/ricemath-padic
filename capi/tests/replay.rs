@@ -265,10 +265,32 @@ mod replay {
     #[test]
     fn replay_fresh_points() {
         const EXPORTED: [&str; 26] = [
-            "add", "sub", "mul", "div", "neg", "inverse", "sqrt", "log", "exp", "morita_gamma",
-            "pow", "is_square", "teichmuller", "from_integer", "from_rational", "valuation",
-            "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs",
-            "to_rational", "digits", "from_digits", "roots_mod_p", "hensel_lift", "simple_roots",
+            "add",
+            "sub",
+            "mul",
+            "div",
+            "neg",
+            "inverse",
+            "sqrt",
+            "log",
+            "exp",
+            "morita_gamma",
+            "pow",
+            "is_square",
+            "teichmuller",
+            "from_integer",
+            "from_rational",
+            "valuation",
+            "rational_valuation",
+            "factorial_valuation",
+            "binomial_valuation",
+            "padic_abs",
+            "to_rational",
+            "digits",
+            "from_digits",
+            "roots_mod_p",
+            "hensel_lift",
+            "simple_roots",
         ];
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),
@@ -293,8 +315,9 @@ mod replay {
             let f: Vec<_> = c[3].split(';').collect();
             let args = match c[0] {
                 "roots_mod_p" => format!("{};{}", f[1], f[0].replace(',', ";")),
-                "hensel_lift" => format!("{};{};{}", f[1], f[2], f[0].replace(',', ";")),
-                "simple_roots" => format!("{};{};{}", f[1], f[2], f[0].replace(',', ";")),
+                "hensel_lift" | "simple_roots" => {
+                    format!("{};{};{}", f[1], f[2], f[0].replace(',', ";"))
+                }
                 _ => c[3].to_string(),
             };
             let row = Row {
@@ -308,10 +331,16 @@ mod replay {
             n += 1;
             assert_eq!(result.error, row.error != "-", "{row:?}");
             if !result.good && failures.len() < 20 {
-                failures.push(format!("{} case={} args={}: {:?}", c[0], c[1], c[3], result.seen));
+                failures.push(format!(
+                    "{} case={} args={}: {:?}",
+                    c[0], c[1], c[3], result.seen
+                ));
             }
         }
-        let _ = writeln!(io::stderr(), "{n} fresh rows replayed; skipped functions: {skipped:?}");
+        let _ = writeln!(
+            io::stderr(),
+            "{n} fresh rows replayed; skipped functions: {skipped:?}"
+        );
         assert!(n > 0);
         assert!(failures.is_empty(), "{}", failures.join("\n"));
     }
