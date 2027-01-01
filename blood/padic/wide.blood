@@ -1,0 +1,75 @@
+namespace ricemath_padic
+
+// Two-word storage: signed inputs use two's complement, unsigned outputs use magnitude.
+@derive(Copy, Eq, Show)
+priv struct Wide { hi: u64, lo: u64 }
+pub type i128 = Wide
+pub type u128 = Wide
+
+priv fn wide(n: u64) -> Wide { Wide { hi: 0, lo: n } }
+priv fn wide_zero(n: Wide) -> bool { n.hi == 0 && n.lo == 0 }
+priv fn wide_negative(n: Wide) -> bool { n.hi >> 63 != 0 }
+@overflow(wrap)
+priv fn wide_add(a: Wide, b: Wide) -> Wide {
+    let lo = a.lo + b.lo
+    Wide { hi: a.hi + b.hi + if lo < a.lo { 1 } else { 0 }, lo }
+}
+@overflow(wrap)
+priv fn wide_sub(a: Wide, b: Wide) -> Wide {
+    Wide { hi: a.hi - b.hi - if a.lo < b.lo { 1 } else { 0 }, lo: a.lo - b.lo }
+}
+priv fn wide_abs(a: Wide) -> Wide {
+    if wide_negative(a) { wide_sub(wide(0), a) } else { a }
+}
+priv fn wide_signed(n: i64) -> Wide {
+    if n >= 0 { wide(n.to_u64()) }
+    else { wide_sub(wide(0), wide((-(n + 1)).to_u64() + 1)) }
+}
+priv fn wide_mul64(a: u64, b: u64) -> Wide {
+    let mask: u64 = 4294967295
+    let a0 = a & mask
+    let a1 = a >> 32
+    let b0 = b & mask
+    let b1 = b >> 32
+    let p = a0 * b0
+    let t = a1 * b0 + (p >> 32)
+    let u = a0 * b1 + (t & mask)
+    Wide { hi: a1 * b1 + (t >> 32) + (u >> 32), lo: (u << 32) | (p & mask) }
+}
+priv fn wide_checked_mul(a: Wide, b: u64) -> Option<Wide> {
+    let low = wide_mul64(a.lo, b)
+    let high = wide_mul64(a.hi, b)
+    if high.hi != 0 || high.lo > std.u64.MAX - low.hi { return .None }
+    .Some(Wide { hi: low.hi + high.lo, lo: low.lo })
+}
+priv fn wide_signed_mul(a: Wide, b: u64) -> Wide {
+    let magnitude = wide_abs(a)
+    let .Some(product) = wide_checked_mul(magnitude, b) else { panic("signed product overflow") }
+    if wide_negative(a) { wide_sub(wide(0), product) } else { product }
+}
+@overflow(wrap)
+priv fn wide_div(a: Wide, divisor: u64) -> (Wide, u64) {
+    assert(divisor != 0)
+    let q = wide(0)
+    let r: u64 = 0
+    for step in 0..128 {
+        let bit = 127 - step
+        let incoming = if bit >= 64 { (a.hi >> (bit - 64)) & 1 } else { (a.lo >> bit) & 1 }
+        let carry = r >> 63
+        r = (r << 1) | incoming
+        if carry != 0 || r >= divisor {
+            r = r - divisor
+            if bit >= 64 { q.hi = q.hi | (1 << (bit - 64)) }
+            else { q.lo = q.lo | (1 << bit) }
+        }
+    }
+    (q, r)
+}
+priv fn wide_power(p: u64, exponent: u32) -> Option<Wide> {
+    let acc = wide(1)
+    for _ in 0..exponent {
+        let .Some(next) = wide_checked_mul(acc, p) else { return .None }
+        acc = next
+    }
+    .Some(acc)
+}
