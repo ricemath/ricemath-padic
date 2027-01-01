@@ -1,0 +1,1 @@
+- Independently recheck the SVERIF repairs and retain grade B: confirm Python and Go cgo fresh replay, identify the remaining C and pure Go coverage gaps, retain mutation and upstream-source limits, and mark current-base full-gate evidence as pending factory validation.
