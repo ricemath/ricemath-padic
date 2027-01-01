@@ -29,7 +29,7 @@ pub fn Padic.zero(p: u64, absolute_precision: i32) -> Padic fails { Error } {
         _ => ?
     }
 }
-priv fn Padic.normalized(p: u64, valuation: i64, residue: u64, precision: u32) -> Padic fails { Error } {
+priv fn normalized(p: u64, valuation: i64, residue: u64, precision: u32) -> Padic fails { Error } {
     let .Some(m) = prime_power(p, precision) else { fail no_value("p^prec is above 2^62") }
     let val = valuation
     let unit = residue % m
