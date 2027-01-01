@@ -1,0 +1,1 @@
+- Document the existing COBOL constructor and version CALL forms; add Excel XLL NEW, ZERO and VERSION exports with registration and fixture replay checks.

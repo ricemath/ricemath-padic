@@ -29,6 +29,9 @@
 #define S26_META "QBBB$", "arg1,arg2,arg3"
 #define S27_META "QBBB$", "arg1,arg2,arg3"
 #define S28_META "QBBBB$", "arg1,arg2,arg3,arg4"
+#define S29_META "QBBBB$", "p,val,unit,prec"
+#define S30_META "QBB$", "p,absolute_precision"
+#define S31_META "Q$", ""
 #endif
 /* C export, Excel id, argument shape, help (dimensionless normal-form units). */
 UDF(add, ADD, BINARY, "add; dimensionless integers or normal-form rows [p, val, unit, prec].")
@@ -77,3 +80,6 @@ UDF(morita_gamma, MORITA_GAMMA, UNARY, "morita gamma; dimensionless integers or 
 UDF(factorial_unit, FACTORIAL_UNIT, S16, "factorial unit; dimensionless integers or normal-form rows [p, val, unit, prec].")
 UDF(factorial_padic, FACTORIAL_PADIC, S16, "factorial padic; dimensionless integers or normal-form rows [p, val, unit, prec].")
 UDF(binomial_padic, BINOMIAL_PADIC, S28, "binomial padic; dimensionless integers or normal-form rows [p, val, unit, prec].")
+UDF(new, NEW, S29, "Construct a dimensionless normal-form row from p, val, unit, prec.")
+UDF(zero, ZERO, S30, "Construct zero at dimensionless absolute precision for prime p.")
+UDF(version, VERSION, S31, "Return the C library version as text; no arguments.")
