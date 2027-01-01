@@ -10,6 +10,12 @@ test('fresh test summary requires matching nonzero execution counts', () => {
     'picked=2 executed=1 passed=1 failed=0 skipped=1 refused=0',
     'picked=2 executed=2 passed=2 failed=0 skipped=0',
     'picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0 cached=2',
+    'picked=1 executed=2 passed=2 failed=0 skipped=0 refused=0',
+    'picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0',
+    'picked=2 executed=2 passed=2 failed=0 skipped=0 refused=1',
+    'picked=2 executed=0 passed=0 failed=0 skipped=0 refused=0',
+    'picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0 refused=0',
+    'picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0\npicked=2 executed=2 passed=2 failed=0 skipped=0 refused=0',
   ]) assert.throws(() => validateSummary(text, 2));
   assert.throws(() => validateSummary('', 0));
 });
