@@ -1512,6 +1512,12 @@ fn module_cases(
         };
         line(name, &inputs, result);
     }
+    mahler_cases(line)
+}
+
+fn mahler_cases(
+    line: &mut impl FnMut(&'static str, &[String], String),
+) -> Result<(), &'static str> {
     for p in [2, 3, 5, 7, 101] {
         for n in [0, 1, 2, 5, 17, 40, 64, 65] {
             let values: Vec<_> = (0..n)
