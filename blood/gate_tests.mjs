@@ -27,8 +27,8 @@ const quiet = (fn) => {
 };
 
 test('native package enforcement names every offending file', () => {
-  mkdirSync(join(root, 'target'), { recursive: true });
-  const temp = mkdtempSync(join(root, 'target/blood-contract-'));
+  mkdirSync(join(root, 'target/blood'), { recursive: true });
+  const temp = mkdtempSync(join(root, 'target/blood/contracts-'));
   cpSync(join(root, 'blood'), join(temp, 'blood'), {
     recursive: true, filter: (path) => !path.split('/').includes('.blood'),
   });
