@@ -1,0 +1,1 @@
+- Run Blood from a fresh offline work copy, require complete native test execution, and verify exact replay counts and corrupt-table rejection.
