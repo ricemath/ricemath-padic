@@ -260,7 +260,7 @@ def draw(f: Function, specs: list, rng: random.Random, types: dict) -> list:
             if fields[0][0] == "value":
                 value = ctype(value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH))
             else:
-                low_num = -1000 if cast(IntegerValue, fields[0][1](-1)).value < 0 else 0
+                low_num = -1000 if cast("IntegerValue", fields[0][1](-1)).value < 0 else 0
                 value = ctype(rng.randint(low_num, 1000), rng.randint(1, 1000))
         elif ctype not in (ctypes.c_double, ctypes.c_float):
             value = int(value)
@@ -348,7 +348,9 @@ def compare(f: Function, actual: object, expected: object, mode: str) -> tuple:
         valid = struct.pack(">f", a) == struct.pack(">f", ctypes.c_float(b).value)
     else:
         valid = struct.pack(">d", a) == struct.pack(">d", b)
-    if f.name.endswith("_u") and isinstance(actual, ctypes.Structure):
+    if f.name.endswith("_u"):
+        if not isinstance(actual, ctypes.Structure):
+            return False, difference, limit
         uncertainty = getattr(actual, actual._fields_[1][0])
         valid = valid and math.isfinite(uncertainty) and uncertainty >= 0
     return valid, difference, limit
@@ -443,16 +445,13 @@ class Session:
                 continue
             specs = None if f.reason else source(f, self.root, ranges, lists)
             reason = f.reason or ("no input source" if specs is None else "")
-            if reason:
+            if reason or specs is None:
                 if excluded.get(name) != reason:
                     msg = f"not-drawn.tsv needs {name}\t{reason}"
                     raise ValueError(msg)
                 if not f.reason:
                     missing.append(name)
                 continue
-            if specs is None:
-                msg = f"missing input source for {f.name}"
-                raise ValueError(msg)
             self.drawn += 1
             for _ in range(self.count):
                 self.case(f, specs, rng, lists)
