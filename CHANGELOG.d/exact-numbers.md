@@ -1,0 +1,2 @@
+- Add the exact-number gate check and in-memory self-tests for Rust decimal literals and citation marks.
+- Cover all 13 hand-written Rust source files; no hand-written source file is out of the scope, and no library source is changed.
