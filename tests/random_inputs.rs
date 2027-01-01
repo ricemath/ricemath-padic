@@ -46,7 +46,7 @@ fn gate_rejects_an_empty_table() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("random check: table has no case"));
 }
 
-const EMPTY_TABLE: &str = r###"
+const EMPTY_TABLE: &str = r#"
 set -euo pipefail
 step() { :; }
 python3() {
@@ -59,7 +59,7 @@ python3() {
     command python3 "$@"
 }
 . tools/gate.d/40-random-inputs.sh
-"###;
+"#;
 
 #[test]
 fn cli_rejects_a_missing_library() {

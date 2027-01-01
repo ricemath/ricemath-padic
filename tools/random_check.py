@@ -241,7 +241,8 @@ def draw(f: Function, specs: list, rng: random.Random, types: dict) -> list:
             if fields[0][0] == "value":
                 value = ctype(value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH))
             else:
-                value = ctype(rng.randint(-1000, 1000), rng.randint(1, 1000))
+                low_num = -1000 if fields[0][1](-1).value < 0 else 0
+                value = ctype(rng.randint(low_num, 1000), rng.randint(1, 1000))
         elif ctype not in (ctypes.c_double, ctypes.c_float):
             value = int(value)
             if ctype(value).value != value:
@@ -322,7 +323,7 @@ def compare(f: Function, actual: object, expected: object, mode: str) -> tuple:
         limit = max(EXACT_ABSOLUTE_LIMIT, EXACT_RELATIVE_LIMIT * abs(b))
         valid = math.isfinite(a) and difference <= limit
     elif f.name.endswith("_f32"):
-        valid = struct.pack(">f", a) == struct.pack(">f", b)
+        valid = struct.pack(">f", a) == struct.pack(">f", ctypes.c_float(b).value)
     else:
         valid = struct.pack(">d", a) == struct.pack(">d", b)
     if f.name.endswith("_u"):
@@ -373,6 +374,9 @@ class Session:
             if actual is None:
                 continue
             plain = by_name.get(PREFIX + base_name(f.name))
+            if base_name(f.name) != f.name.removeprefix(PREFIX) and (plain is None or plain.reason):
+                msg = f"missing eligible plain function for {f.name}"
+                raise ValueError(msg)
             expected = None
             if plain is not None and plain.name != f.name:
                 inputs = [scalar(v) for v in values]
@@ -392,14 +396,13 @@ class Session:
             valid, difference, limit = compare(f, actual, expected, mode)
             if not valid:
                 results = (
-                    cell(actual, f.result.type, self.types),
-                    cell(expected, plain.result.type, self.types),
+                    f"{scalar(actual):.17g}[{cell(actual, f.result.type, self.types)}]",
+                    f"{scalar(expected):.17g}[{cell(expected, plain.result.type, self.types)}]",
                 )
                 self.failure(f, values, results, (difference, limit))
 
     def run(self) -> int:
         """Draw all eligible functions and require accounted-for exclusions."""
-        print(f"random check: seed {self.seed}")
         self.table.write(f"# seed {self.seed}\n")
         rng = DrawRandom(self.seed)
         directory = self.root / "tools/random_inputs.d"
@@ -473,6 +476,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     if args.count < 1:
         parser.error("--count must be positive")
+    print(f"random check: seed {seed}")
     functions, types = header((ROOT / "capi/include/ricemath_padic.h").read_text(encoding="utf-8"))
     lib = library(args.library)
     if args.table:
