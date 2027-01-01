@@ -4,9 +4,12 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
+	"testing"
 
 	"ricemath.com/padic/internal/fixture"
 )
@@ -169,4 +172,227 @@ func replayPadic(t replayTesting, name string, f any) replayReport {
 		}
 		return show(y), err
 	})
+}
+
+func intList(text string) []int64 {
+	var out []int64
+	for _, s := range strings.Split(text, ",") {
+		out = append(out, fixtureValue(strconv.ParseInt(s, 10, 64)))
+	}
+	return out
+}
+
+func padicList(p uint64, text string) []Padic {
+	var out []Padic
+	for _, s := range strings.Split(text, ",") {
+		out = append(out, parsePadic(p, s))
+	}
+	return out
+}
+
+func joined(rows []string) []string {
+	if len(rows) == 0 {
+		return []string{"-"}
+	}
+	return []string{strings.Join(rows, ";")}
+}
+
+func padicRows(xs []Padic) []string {
+	rows := []string{}
+	for i := range xs {
+		rows = append(rows, show(xs[i])...)
+	}
+	return rows
+}
+
+func unary(p uint64, a []string, f func(*Padic) (Padic, error)) (string, error) {
+	x := parsePadic(p, a[0])
+	y, err := f(&x)
+	return strings.Join(show(y), ""), err
+}
+
+// freshScalar runs the functions of the fresh draw that take integer arguments.
+func freshScalar(name string, p uint64, a []string) (string, error) {
+	switch name {
+	case "valuation":
+		v, err := Valuation(p, parseInt(a[0]))
+		return fmt.Sprint(v), err
+	case "rational_valuation":
+		v, err := RationalValuation(p, parseInt(a[0]), parseInt(a[1]))
+		return fmt.Sprint(v), err
+	case "factorial_valuation":
+		v, err := FactorialValuation(p, parseUint(a[0]))
+		return fmt.Sprint(v), err
+	case "binomial_valuation":
+		v, err := BinomialValuation(p, parseUint(a[0]), parseUint(a[1]))
+		return fmt.Sprint(v), err
+	case "nth_root_count":
+		v, err := NthRootCount(p, parseUint(a[0]))
+		return fmt.Sprint(v), err
+	case "from_integer":
+		y, err := FromInteger(p, parseInt(a[0]), uint32(parseUint(a[1])))
+		return strings.Join(show(y), ""), err
+	case "from_rational":
+		y, err := FromRational(p, parseInt(a[0]), parseInt(a[1]), uint32(parseUint(a[2])))
+		return strings.Join(show(y), ""), err
+	case "teichmuller":
+		y, err := Teichmuller(p, parseUint(a[0]), uint32(parseUint(a[1])))
+		return strings.Join(show(y), ""), err
+	case "factorial_unit":
+		y, err := FactorialUnit(p, parseUint(a[0]), uint32(parseUint(a[1])))
+		return strings.Join(show(y), ""), err
+	case "hensel_lift":
+		y, err := HenselLift(p, intList(a[0]), parseUint(a[1]), uint32(parseUint(a[2])))
+		return strings.Join(show(y), ""), err
+	case "hensel_lift_general":
+		y, err := HenselLiftGeneral(p, intList(a[0]), parseUint(a[1]), uint32(parseUint(a[2])), uint32(parseUint(a[3])))
+		return strings.Join(show(y), ""), err
+	case "padic_abs":
+		return "", errors.New("unsupported")
+	}
+	return "", errors.New("unsupported")
+}
+
+// freshCall runs one fresh row through the pure Go package; ok is false when it has no function.
+func freshCall(name string, p uint64, a []string) (got string, ok bool, err error) {
+	ok = true
+	switch name {
+	case "add", "sub", "mul", "div", "unit_power":
+		fs := map[string]func(*Padic, *Padic) (Padic, error){"add": Add, "sub": Sub, "mul": Mul, "div": Div, "unit_power": UnitPower}
+		x, y := parsePadic(p, a[0]), parsePadic(p, a[1])
+		r, e := fs[name](&x, &y)
+		return strings.Join(show(r), ""), ok, e
+	case "neg":
+		x := parsePadic(p, a[0])
+		return strings.Join(show(Neg(&x)), ""), ok, nil
+	case "inverse", "sqrt", "log", "exp", "morita_gamma":
+		fs := map[string]func(*Padic) (Padic, error){"inverse": Inverse, "sqrt": Sqrt, "log": Log, "exp": Exp, "morita_gamma": MoritaGamma}
+		got, err = unary(p, a, fs[name])
+		return got, ok, err
+	case "pow":
+		x := parsePadic(p, a[0])
+		r, e := Pow(&x, parseInt(a[1]).Int64())
+		return strings.Join(show(r), ""), ok, e
+	case "nth_root":
+		x := parsePadic(p, a[0])
+		r, e := NthRoot(&x, parseUint(a[1]))
+		return strings.Join(show(r), ""), ok, e
+	case "is_square":
+		x := parsePadic(p, a[0])
+		b, e := IsSquare(&x)
+		return one(b)[0], ok, e
+	case "is_nth_power":
+		x := parsePadic(p, a[0])
+		b, e := IsNthPower(&x, parseUint(a[1]))
+		return one(b)[0], ok, e
+	case "hilbert_symbol":
+		x, y := parsePadic(p, a[0]), parsePadic(p, a[1])
+		v, e := HilbertSymbol(&x, &y)
+		return fmt.Sprint(v), ok, e
+	case "hasse_invariant":
+		v, e := HasseInvariant(padicList(p, a[0]))
+		return fmt.Sprint(v), ok, e
+	case "is_isotropic":
+		b, e := IsIsotropic(padicList(p, a[0]))
+		return one(b)[0], ok, e
+	case "form_discriminant":
+		v, e := FormDiscriminant(padicList(p, a[0]))
+		return fmt.Sprint(v), ok, e
+	case "to_rational":
+		x := parsePadic(p, a[0])
+		n, d, e := ToRational(&x)
+		return fmt.Sprintf("%v;%v", n, d), ok, e
+	case "padic_abs":
+		return "", false, nil
+	case "digits":
+		x := parsePadic(p, a[0])
+		out := make([]uint64, parseUint(a[1]))
+		n, e := Digits(&x, out)
+		rows := []string{}
+		for _, d := range out[:max(n, 0)] {
+			rows = append(rows, fmt.Sprint(d))
+		}
+		return strings.Join(rows, ";"), ok, e
+	case "from_digits":
+		ds := []uint64{}
+		for _, s := range a[1:] {
+			ds = append(ds, parseUint(s))
+		}
+		r, e := FromDigits(p, int32(fixtureValue(strconv.ParseInt(a[0], 10, 32))), ds)
+		return strings.Join(show(r), ""), ok, e
+	case "roots_mod_p":
+		out := make([]uint64, parseUint(a[1]))
+		n, e := RootsModP(p, intList(a[0]), out)
+		rows := []string{}
+		for _, d := range out[:max(n, 0)] {
+			rows = append(rows, fmt.Sprint(d))
+		}
+		return strings.Join(rows, ";"), ok, e
+	case "simple_roots", "roots_in_zp":
+		out := make([]Padic, parseUint(a[2]))
+		var n int
+		var e error
+		if name == "simple_roots" {
+			n, e = SimpleRoots(p, intList(a[0]), uint32(parseUint(a[1])), out)
+		} else {
+			n, e = RootsInZp(p, intList(a[0]), uint32(parseUint(a[1])), out)
+		}
+		return strings.Join(joined(padicRows(out[:max(n, 0)])), ""), ok, e
+	case "newton_polygon":
+		out := make([]Vertex, parseUint(a[1]))
+		n, e := NewtonPolygon(p, intList(a[0]), out)
+		rows := []string{}
+		for _, v := range out[:max(n, 0)] {
+			rows = append(rows, fmt.Sprintf("%d:%d", v.Index, v.Valuation))
+		}
+		return strings.Join(rows, ";"), ok, e
+	case "mahler_coefficients", "mahler_values":
+		out := make([]Padic, parseUint(a[1]))
+		var n int
+		var e error
+		if name == "mahler_values" {
+			n, e = MahlerValues(padicList(p, a[0]), out)
+		} else {
+			n, e = MahlerCoefficients(padicList(p, a[0]), out)
+		}
+		return strings.Join(padicRows(out[:max(n, 0)]), ";"), ok, e
+	}
+	got, err = freshScalar(name, p, a)
+	return got, err == nil || err.Error() != "unsupported", err
+}
+
+// TestReplayFreshPoints replays tests/sverif/generated/fresh_points.tsv with exact equality.
+func TestReplayFreshPoints(t *testing.T) {
+	text, err := os.ReadFile(filepath.Join("..", "tests", "sverif", "generated", "fresh_points.tsv"))
+	if err != nil {
+		t.Log("fresh_points.tsv absent: replay skipped")
+		return
+	}
+	skipped, failures, rows := map[string]bool{}, []string{}, 0
+	for _, line := range strings.Split(string(text), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
+			continue
+		}
+		c := strings.Split(line, "\t")
+		got, ok, gotErr := freshCall(c[0], parseUint(c[2]), strings.Split(c[3], ";"))
+		if !ok {
+			skipped[c[0]] = true
+			continue
+		}
+		rows++
+		if c[4] != "-" {
+			if !errorOK(c[4], gotErr) {
+				failures = append(failures, fmt.Sprintf("%s %s %s: want %s, got %q (%v)", c[0], c[1], c[3], c[4], got, gotErr))
+			}
+			continue
+		}
+		if gotErr != nil || got != c[5] {
+			failures = append(failures, fmt.Sprintf("%s %s %s: want %s, got %q (%v)", c[0], c[1], c[3], c[5], got, gotErr))
+		}
+	}
+	t.Logf("%d fresh rows replayed; skipped functions: %v", rows, skipped)
+	if rows == 0 {
+		t.Error("no fresh row replayed")
+	}
+	finish(t, failures)
 }
