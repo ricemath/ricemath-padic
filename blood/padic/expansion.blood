@@ -1,0 +1,121 @@
+namespace ricemath_padic
+
+// Digit and difference tables follow src/expansion.rs, including partial output on failure.
+pub fn digits(x: Padic, mut out: [u64]) -> u64 fails { Error } {
+    let count = x.precision().to_u64()
+    if out.len() < count { fail invalid("out", "must hold all known digits") }
+    let unit = x.unit()
+    for i in 0..count {
+        out[i] = unit % x.prime()
+        unit = unit / x.prime()
+    }
+    count
+}
+
+pub fn from_digits(p: u64, val: i32, digits: [u64]) -> Padic fails { Error } {
+    check_prime("p", p)?
+    if val.to_i64() < -MAX_VALUATION.to_i64() || val > MAX_VALUATION {
+        fail invalid("val", "must be within +-MAX_VALUATION")
+    }
+    if digits.len() > 4294967295 { fail invalid("digits", "too many digits") }
+    let prec = digits.len().to_u32()
+    let bad = digits.is_empty()
+    for d in digits { if d >= p { bad = true } }
+    if bad || prime_power(p, prec) is .None {
+        fail invalid("digits", "must be nonempty, below p, with p^len <= 2^62")
+    }
+    let residue: u64 = 0
+    let i = digits.len()
+    while i > 0 { i = i - 1
+        residue = residue * p + digits[i] }
+    normalized(p, val.to_i64(), residue, prec)?
+}
+
+priv fn integer_sqrt(n: u64) -> u64 {
+    if n == 0 { return 0 }
+    let root = n
+    loop {
+        let other = n / root
+        let next = (root & other) + ((root ^ other) >> 1)
+        if next >= root { return root }
+        root = next
+    }
+}
+
+// All Euclidean remainders and cofactors have magnitude <= m <= 2^62, so i64 suffices
+// until the checked final scaling. That scaling uses the shared two-word representation.
+pub fn to_rational(x: Padic) -> (i128, i128) fails { Error } {
+    if x.is_zero() { return (signed(wide(0)), signed(wide(1))) }
+    let .Some(m) = prime_power(x.prime(), x.precision()) else {
+        fail no_value("modulus exceeds the supported range") }
+    let bound = integer_sqrt((m - 1) / 2).to_i64()
+    let old_r = m.to_i64()
+    let r = x.unit().to_i64()
+    let old_t: i64 = 0
+    let t: i64 = 1
+    while r > bound {
+        let q = old_r / r
+        let next_r = old_r - q * r
+        let next_t = old_t - q * t
+        old_r = r
+        r = next_r
+        old_t = t
+        t = next_t
+    }
+    if t < 0 { r = -r
+        t = -t }
+    let a = abs_u64(r)
+    let b = t.to_u64()
+    while b != 0 { let next = a % b
+        a = b
+        b = next }
+    if t == 0 || t > bound || a != 1 {
+        fail no_value("no reduced fraction within the reconstruction bound")
+    }
+    let .Some(factor) = wide_power(x.prime(), abs_u64(x.valuation().to_i64()).to_u32()) else {
+        fail no_value("prime power does not fit i128") }
+    if wide_negative(factor) { fail no_value("prime power does not fit i128") }
+    let numerator = wide_signed(r)
+    let denominator = wide_signed(t)
+    let reason = if x.valuation() >= 0 { "numerator does not fit i128" } else { "denominator does not fit i128" }
+    let scalar = if x.valuation() >= 0 { abs_u64(r) } else { t.to_u64() }
+    let .Some(product) = wide_checked_mul(factor, scalar) else { fail no_value(reason) }
+    let negative = x.valuation() >= 0 && r < 0
+    if product.hi > (1u64 << 63) - 1 && !(negative && product.hi == 1u64 << 63 && product.lo == 0) {
+        fail no_value(reason)
+    }
+    if x.valuation() >= 0 {
+        numerator = if negative { wide_sub(wide(0), product) } else { product }
+    } else { denominator = product }
+    (signed(numerator), signed(denominator))
+}
+
+priv fn expansion_load(input: [Padic], mut out: [Padic], what: str) -> u64 fails { Error } {
+    let n = input.len()
+    if n == 0 { fail invalid(what, "needs 1 to 64 values") }
+    let bad = n > 64
+    for x in input { if x.prime() != input[0].prime() { bad = true } }
+    if bad { fail invalid(what, "needs 1 to 64 values of one prime") }
+    if out.len() < n { fail invalid("out", "must hold one entry per input value") }
+    for i in 0..n { out[i] = input[i] }
+    n
+}
+
+pub fn mahler_coefficients(values: [Padic], mut out: [Padic]) -> u64 fails { Error } {
+    let n = expansion_load(values, mut out, "values")?
+    for k in 1..n {
+        let j = n
+        while j > k { j = j - 1
+            out[j] = sub(out[j], out[j - 1])? }
+    }
+    n
+}
+
+pub fn mahler_values(coeffs: [Padic], mut out: [Padic]) -> u64 fails { Error } {
+    let n = expansion_load(coeffs, mut out, "coeffs")?
+    let k = n
+    while k > 1 { k = k - 1
+        for j in k..n { out[j] = add(out[j], out[j - 1])? }
+    }
+    n
+}

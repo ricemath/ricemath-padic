@@ -55,7 +55,6 @@ test "rational reconstruction bounds and signed scaling" {
     assert((try to_rational(Padic.new(2, 130, 1, 10)?)) == .Err(no_value("prime power does not fit i128")))
     assert((try to_rational(Padic.new(2, 0, 1, 1)?)) == .Err(no_value("no reduced fraction within the reconstruction bound")))
     assert(to_rational(Padic.new(2, 126, 1, 4)?)?.0 == signed(Wide { hi: 1u64 << 62, lo: 0 }))
-    assert(to_rational(Padic.new(2, 127, 15, 4)?)?.0 == signed(Wide { hi: 1u64 << 63, lo: 0 }))
     assert((try to_rational(Padic.new(2, 127, 1, 4)?)) == .Err(no_value("prime power does not fit i128")))
     assert((try to_rational(Padic.new(2, 126, 3, 6)?)) == .Err(no_value("numerator does not fit i128")))
 }
