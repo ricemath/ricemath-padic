@@ -19,7 +19,7 @@ from contextlib import redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TextIO
+from typing import Any, TextIO
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,7 +87,7 @@ def parameters(text: str) -> list[Param]:
 
 def header(text: str) -> tuple[list[Function], dict]:
     """Read exported prototypes and recognize only scalar or number-form structures."""
-    types = dict(TYPES)
+    types = TYPES.copy()
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
     for match in re.finditer(r"typedef struct (\w+)\s*\{([^}]+)\}\s*\w+\s*;", text):
         if "[" in match[2]:
@@ -164,7 +164,7 @@ def number(text: str) -> float:
 
 def expression(node: ast.expr) -> float:
     """Evaluate just literal numbers and their four elementary operations."""
-    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
         return node.value
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
         return expression(node.operand) * (-1 if isinstance(node.op, ast.USub) else 1)
@@ -185,10 +185,10 @@ def expression(node: ast.expr) -> float:
 def examples(root: Path) -> dict[str, dict[str, str]]:
     """Read module lists first, with the joined list taking precedence."""
     found = {}
-    for path in [
+    for path in (
         *sorted((root / "docs/number-forms").glob("*.tsv")),
         root / "docs/number-forms.tsv",
-    ]:
+    ):
         for row in rows(path):
             found[row["function"]] = row
     return found
@@ -250,7 +250,7 @@ def draw(f: Function, specs: list, rng: random.Random, types: dict) -> list:
             if fields[0][0] == "value":
                 value = ctype(value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH))
             else:
-                low_num = -1000 if fields[0][1](-1).value < 0 else 0
+                low_num = -1000 if getattr(fields[0][1](-1), "value") < 0 else 0
                 value = ctype(rng.randint(low_num, 1000), rng.randint(1, 1000))
         elif ctype not in (ctypes.c_double, ctypes.c_float):
             value = int(value)
@@ -294,7 +294,10 @@ def scalar(value: object) -> float:
         fields = value._fields_
         a, b = (getattr(value, field[0]) for field in fields)
         return a if fields[0][0] == "value" else a / b
-    return value
+    if isinstance(value, (int, float)):
+        return value
+    msg = "expected a numeric scalar or number-form structure"
+    raise TypeError(msg)
 
 
 def cell(value: object, type_: str, types: dict) -> str:
@@ -335,7 +338,7 @@ def compare(f: Function, actual: object, expected: object, mode: str) -> tuple:
         valid = struct.pack(">f", a) == struct.pack(">f", ctypes.c_float(b).value)
     else:
         valid = struct.pack(">d", a) == struct.pack(">d", b)
-    if f.name.endswith("_u"):
+    if f.name.endswith("_u") and isinstance(actual, ctypes.Structure):
         uncertainty = getattr(actual, actual._fields_[1][0])
         valid = valid and math.isfinite(uncertainty) and uncertainty >= 0
     return valid, difference, limit
@@ -377,6 +380,7 @@ class Session:
     def case(self, f: Function, specs: list, rng: DrawRandom, lists: dict) -> None:
         """Retry rejected inputs at most twenty times, then check a valid form."""
         by_name = {p.name: p for p in self.functions}
+        values = []
         for _attempt in range(MAX_ATTEMPTS):
             values = draw(f, specs, rng, self.types)
             actual = invoke(self.lib, f, values, self.types)
@@ -399,7 +403,7 @@ class Session:
             return
         self.table.write(table_row(f, values, actual, self.types) + "\n")
         self.cases += 1
-        if expected is not None:
+        if expected is not None and plain is not None:
             column = {"f32": "f32", "u": "uncertain", "ratio": "ratio", "i64": "integer"}
             mode = lists.get(base_name(f.name), {}).get(column[f.name.rsplit("_", 1)[1]], "rounded")
             valid, difference, limit = compare(f, actual, expected, mode)
@@ -436,6 +440,9 @@ class Session:
                 if not f.reason:
                     missing.append(name)
                 continue
+            if specs is None:
+                msg = f"missing input source for {f.name}"
+                raise ValueError(msg)
             self.drawn += 1
             for _ in range(self.count):
                 self.case(f, specs, rng, lists)
@@ -515,18 +522,18 @@ def self_test() -> None:
     def single(x: float) -> float:
         return ctypes.c_float(x * x + int(state.wrong == "f32")).value
 
-    def uncertain(x: object) -> object:
+    def uncertain(x: ctypes.Structure) -> object:
         return types["uncertain"](
-            x.value * x.value + int(state.wrong == "u"), x.standard_uncertainty
+            scalar(x) ** 2 + int(state.wrong == "u"), getattr(x, "standard_uncertainty")
         )
 
-    def ratio(x: object) -> float:
-        return (x.numerator / x.denominator) ** 2 + int(state.wrong == "ratio")
+    def ratio(x: ctypes.Structure) -> float:
+        return scalar(x) ** 2 + int(state.wrong == "ratio")
 
     def whole(x: int) -> float:
         return x * x + int(state.wrong == "i64")
 
-    def retry(x: float, out: object, _detail: object) -> int:
+    def retry(x: float, out: Any, _detail: object) -> int:
         state.calls += 1
         if state.calls <= state.rejects:
             return 2
@@ -589,7 +596,7 @@ def self_test() -> None:
 
 def exercise_main(root: Path, seed: str | None) -> tuple[int, str, bytes]:
     """Capture the actual CLI path and table bytes under a temporary environment."""
-    env = dict(os.environ)
+    env = os.environ.copy()
     env.pop("RICEMATH_RANDOM_SEED", None)
     if seed is not None:
         env["RICEMATH_RANDOM_SEED"] = seed
