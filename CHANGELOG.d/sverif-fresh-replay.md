@@ -1,0 +1,1 @@
+- Replay tests/sverif/generated/fresh_points.tsv in the WASM, Python and pure Go tests with exact equality; the library code and its results do not change.
