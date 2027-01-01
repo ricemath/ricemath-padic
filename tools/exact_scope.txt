@@ -1,0 +1,13 @@
+src/arith.rs
+src/convert.rs
+src/error.rs
+src/expansion.rs
+src/gamma.rs
+src/hensel.rs
+src/lib.rs
+src/logexp.rs
+src/modular.rs
+src/number.rs
+src/padic.rs
+src/roots.rs
+src/valuation.rs

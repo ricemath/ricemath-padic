@@ -1,6 +1,6 @@
 /* Given the C API in scope, when loaded, then every operation has a UDF. */
 static void coverage(HMODULE dll) {
-    const char *names[] = {"div", "inverse", "pow", "from_integer", "from_rational", "digits", "from_digits", "to_rational", "mahler_coefficients", "mahler_values", "roots_mod_p", "hensel_lift", "hensel_lift_general", "simple_roots", "newton_polygon", "root_valuations", "roots_in_zp", "sqrt", "is_square", "teichmuller", "hilbert_symbol", "square_class", "form_discriminant", "hasse_invariant", "is_isotropic", "log", "exp", "principal_unit", "unit_power", "principal_root", "nth_root_count", "is_nth_power", "nth_root", "valuation", "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "morita_gamma", "factorial_unit", "factorial_padic", "binomial_padic"};
+    const char *names[] = {"new", "zero", "version", "div", "inverse", "pow", "from_integer", "from_rational", "digits", "from_digits", "to_rational", "mahler_coefficients", "mahler_values", "roots_mod_p", "hensel_lift", "hensel_lift_general", "simple_roots", "newton_polygon", "root_valuations", "roots_in_zp", "sqrt", "is_square", "teichmuller", "hilbert_symbol", "square_class", "form_discriminant", "hasse_invariant", "is_isotropic", "log", "exp", "principal_unit", "unit_power", "principal_root", "nth_root_count", "is_nth_power", "nth_root", "valuation", "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "morita_gamma", "factorial_unit", "factorial_padic", "binomial_padic"};
     for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
         char symbol[80]; (void)snprintf(symbol, sizeof(symbol), "xll_%s", names[i]); if (GetProcAddress(dll, symbol) == NULL) { (void)printf("missing C export UDF rm_padic_%s\n", names[i]); check(0); } } }
 static size_t slots(char *field, uint64_t *out) {
@@ -70,6 +70,12 @@ static void scalar_boundaries(HMODULE dll) {
     num_cell(&args[1], 9007199254740992.0); check(invoke_S3(address, args)->xltype == xltypeMulti);
     num_cell(&args[1], -9007199254740992.0); check(invoke_S3(address, args)->xltype == xltypeMulti);
     double n = 0; check(!scalar_bits('u', (uint64_t[]){UINT64_C(9007199254740993)}, &n)); check(!scalar_bits('i', (uint64_t[]){(uint64_t)-INT64_C(9007199254740993)}, &n)); }
+#define invoke_S29 invoke_S4
+#define invoke_S30 invoke_S22
+static XLOPER12 *invoke_S31(FARPROC address, XLOPER12 *args) {
+    typedef XLOPER12 *(WINAPI *Call)(void); Call call;
+    (void)args; memcpy((void *)&call, (const void *)&address, sizeof(call)); return call();
+}
 static const struct { const char *name; const char *layout; char output; } replay_functions[] = {
 {"add", "vv", 'v'}, {"sub", "vv", 'v'}, {"mul", "vv", 'v'}, {"div", "vv", 'v'},
 {"neg", "v", 'v'}, {"inverse", "v", 'v'}, {"log", "v", 'v'}, {"exp", "v", 'v'},
@@ -94,6 +100,31 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, XLOPER12 *args) {
         if (strcmp(name, invocations[i].name) == 0) { char symbol[80]; (void)snprintf(symbol, sizeof(symbol), "xll_%s", name); FARPROC address = GetProcAddress(dll, symbol); if (address != NULL) { return invocations[i].call(address, args); } }
     }
     return NULL; }
+/* Given invalid constructor fields, when called, then return #NUM! before narrowing. */
+static void constructor_boundaries(HMODULE dll) {
+    const double bad[] = {-9007199254740994.0, 9007199254740994.0, 1.5, (double)NAN, (double)INFINITY};
+    const double valid[] = {5, -1, 3, 4};
+    XLOPER12 args[4] = {0};
+    for (size_t field = 0; field < 4; ++field) {
+        for (size_t i = 0; i < sizeof(bad) / sizeof(*bad); ++i) {
+            for (size_t j = 0; j < 4; ++j) { num_cell(&args[j], valid[j]); }
+            num_cell(&args[field], bad[i]);
+            const XLOPER12 *got = invoke(dll, "new", args);
+            check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
+            if (field < 2) {
+                got = invoke(dll, "zero", args);
+                check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
+            }
+        }
+    }
+    const double invalid[][4] = {{4, 0, 1, 4}, {5, 0, 5, 4}, {5, 0, 625, 4},
+        {5, 0, 0, 4}, {5, 0, 1, 0}, {2, 0, 1, 63}, {2, -1073741825, 1, 2}, {2, 1073741825, 1, 2}};
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) {
+        for (size_t j = 0; j < 4; ++j) { num_cell(&args[j], invalid[i][j]); }
+        const XLOPER12 *got = invoke(dll, "new", args);
+        check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
+    }
+}
 static int equal_cell(const XLOPER12 *a, const XLOPER12 *b) {
     if (a->xltype != b->xltype) { return 0; }
     if (b->xltype == xltypeStr) { size_t n = b->val.str[0]; return a->val.str != NULL && memcmp(a->val.str, b->val.str, (n + 1) * sizeof(XCHAR)) == 0; }
@@ -117,6 +148,18 @@ static int compare_result(const XLOPER12 *got, char kind, const uint64_t *bits, 
     if (kind == 'b' || kind == 's' || kind == 'u' || kind == 'j') { return count == 1 && equal_cell(got, expected); }
     if (got->xltype != xltypeMulti || got->val.array.rows != 1 || got->val.array.columns != (int32_t)count || got->val.array.lparray == NULL) { return 0; }
     for (size_t i = 0; i < count; ++i) { if (!equal_cell(&got->val.array.lparray[i], &expected[i])) { return 0; } } return 1; }
+/* Given fixture output values, when reconstructed, then constructors preserve their fields. */
+static void replay_constructors(HMODULE dll, const uint64_t *bits, size_t n) {
+    if (n != 4 || bits[0] > UINT64_C(9007199254740992) || bits[1] > UINT64_C(9007199254740992)) { return; }
+    XLOPER12 args[4] = {0};
+    num_cell(&args[0], (double)bits[0]); num_cell(&args[1], floating(bits[2]));
+    num_cell(&args[2], (double)bits[1]); num_cell(&args[3], floating(bits[3]));
+    const XLOPER12 *got = invoke(dll, "new", args);
+    check(got != NULL && compare_result(got, 'v', bits, n));
+    rm_padic_value expected = {0};
+    check(rm_padic_zero(bits[0], (int32_t)floating(bits[2]), &expected, NULL) == RM_PADIC_OK);
+    got = invoke(dll, "zero", args); if (got != NULL) { same(got, &expected); } else { check(0); }
+}
 struct Replay { unsigned rows; unsigned skipped; unsigned unregistered; unsigned differences; unsigned valid[48]; };
 static int mapped_error(const XLOPER12 *got, int status) { int kind = status & 255; return got->xltype == xltypeErr && got->val.err == ((kind == 1 || kind == 2) ? xlerrNum : xlerrValue); }
 static void reorder_polynomial(const char *layout, XLOPER12 *args) {
@@ -130,7 +173,7 @@ static void replay_fields(HMODULE dll, char **fields, struct Replay *r) {
     reorder_polynomial(replay_functions[f].layout, args);
     const XLOPER12 *got = invoke(dll, name, args); int status = (int)strtol(fields[6], NULL, 10); int ok = 0;
     if (got != NULL) { ok = status == 0 ? compare_result(got, replay_functions[f].output, output, no) : mapped_error(got, status); }
-    if (ok && status == 0) { ++r->valid[f]; }
+    if (ok && status == 0) { ++r->valid[f]; if (replay_functions[f].output == 'v') { replay_constructors(dll, output, no); } }
     if (ok) { return; }
     if (r->differences < 10) { (void)printf("replay difference %s case %s status %d\n", name, fields[3], status); } ++r->differences; }
 static void replay_line(HMODULE dll, char *line, struct Replay *r) {

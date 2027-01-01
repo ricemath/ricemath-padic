@@ -48,11 +48,14 @@ polynomials have 1 to 33 coefficients, Mahler transforms at most 64 values,
 and diagonal forms 1 to 8 nonzero values. Precision inputs are 0 to 62 at the
 wrapper boundary; nonzero precision and modulus rules are checked by the core.
 
-The table lists all 46 registered UDFs in argument order. C output pointers and
+The table lists all 49 registered UDFs in argument order. C output pointers and
 optional error detail are added internally; see the [C API](c-api.md).
 
 | Excel name | Arguments (units and core ranges; XLL limits above apply) | C function |
 |---|---|---|
+| `PADIC.NEW` | `p`: Dimensionless prime; `val`: Whole valuation, &#124;val&#124; <= 2^30; `unit`: Unsigned whole unit; `prec`: Whole relative precision, 0 to 62. Nonzero: 0 < unit < p^prec, unit coprime to p, p^prec <= 2^62. Zero: unit=prec=0. | `rm_padic_new` |
+| `PADIC.ZERO` | `p`: Dimensionless prime; `absolute_precision`: Whole exponent, &#124;absolute_precision&#124; <= 2^30. Returns [p, absolute_precision, 0, 0]. | `rm_padic_zero` |
+| `PADIC.VERSION` | No arguments. Returns the linked C library version as text. | `rm_padic_version` |
 | `PADIC.ADD` | `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62; `b`: Dimensionless p-adic row with the same prime and bounds as a. | `rm_padic_add` |
 | `PADIC.SUB` | `a`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62; `b`: Dimensionless p-adic row with the same prime and bounds as a. | `rm_padic_sub` |
 | `PADIC.NEG` | `x`: Dimensionless p-adic row [p, val, unit, prec]; prime p, &#124;val&#124; <= 2^30, p^prec <= 2^62. | `rm_padic_neg` |
