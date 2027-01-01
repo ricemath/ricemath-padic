@@ -1,5 +1,8 @@
 namespace ricemath_padic
 
+// Rust conversion failures "precision is outside the supported range" and "valuation exceeds i64"
+// cannot occur after the precision cap and valuation bound, which also precede Blood conversions.
+
 // Morita gamma and factorial functions; the checks and their order follow src/gamma.rs.
 
 pub fn morita_gamma(x: Padic) -> Padic fails { Error } {

@@ -37,11 +37,18 @@ export function validateRepository(root) {
     'blood/check/package.blood');
   console.log('Workspace manifests: pass');
 
-  for (const module of ['error', 'padic', 'modular', 'convert', 'valuation']) {
+  const replay = read('blood/check/main.blood');
+  const known = replay.match(/pub const KNOWN:[\s\S]*?= \[([\s\S]*?)\]/)[1];
+  const knownNames = [...known.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+  for (const module of ['error', 'padic', 'modular', 'convert', 'valuation', 'gamma', 'arith', 'expansion']) {
     const rust = read(`src/${module}.rs`).split('#[cfg(test)]')[0];
     const blood = read(`blood/padic/${module}.blood`);
     assert(blood.startsWith('namespace ricemath_padic\n'));
     for (const [, name] of rust.matchAll(/pub (?:const )?fn (\w+)\(/g)) {
+      if (['gamma', 'arith', 'expansion'].includes(module)) {
+        assert(knownNames.includes(name), `blood/check/main.blood: missing ${name}`);
+        assert(replay.includes(`ricemath_padic.${name}(`), `blood/check/main.blood: no call for ${name}`);
+      }
       assert(new RegExp(`pub fn (?:Padic\\.)?${name}\\(`).test(blood), `${module}: ${name}`);
     }
     // Error reasons are part of the interface; each literal from a Rust error constructor survives.

@@ -1,0 +1,1 @@
+- Add the five native Blood expansion functions and complete gamma, arithmetic and expansion replay inputs and native coverage.

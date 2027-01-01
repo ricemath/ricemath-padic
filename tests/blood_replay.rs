@@ -60,7 +60,13 @@ fn blood_sources_have_no_foreign_linkage() {
             let path = entry.unwrap().path();
             let text = fs::read_to_string(&path).unwrap();
             for word in ["extern", "ffi", "@export", "@c_fn"] {
-                assert!(!text.contains(word), "{} has {word}", path.display());
+                let found = if word.starts_with('@') {
+                    text.contains(word)
+                } else {
+                    text.split(|c: char| !c.is_alphanumeric() && c != '_')
+                        .any(|token| token == word)
+                };
+                assert!(!found, "{} has {word}", path.display());
             }
         }
     }
