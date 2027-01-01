@@ -1,0 +1,41 @@
+namespace ricemath_padic
+
+test "wide carry borrow and largest product" {
+    let max = std.u64.MAX
+    assert(wide_add(Wide { hi: 0, lo: max }, wide(1)) == Wide { hi: 1, lo: 0 })
+    assert(wide_sub(Wide { hi: 1, lo: 0 }, wide(1)) == Wide { hi: 0, lo: max })
+    assert(wide_mul64(max, max) == Wide { hi: max - 1, lo: 1 })
+}
+
+test "wide division including largest operands" {
+    let max = std.u64.MAX
+    assert(wide_div(Wide { hi: max, lo: max }, max) == (Wide { hi: 1, lo: 1 }, 0))
+    assert(wide_div(Wide { hi: 1, lo: 0 }, 2) == (wide(9223372036854775808), 0))
+    assert(wide_div(wide(96), 5) == (wide(19), 1))
+}
+
+test "wide checked multiplication and signed minimum" {
+    let max = Wide { hi: std.u64.MAX, lo: std.u64.MAX }
+    assert(wide_checked_mul(max, 1) == .Some(max))
+    assert(wide_checked_mul(max, 2) == .None)
+    assert(wide_checked_mul(max, 0) == .Some(wide(0)))
+    let min = Wide { hi: 1u64 << 63, lo: 0 }
+    assert(wide_abs(min) == min)
+    assert(wide_abs(wide_signed(std.i64.MIN)) == wide(1u64 << 63))
+    assert(wide_div(max, 1) == (max, 0))
+    assert(wide_div(wide(0), std.u64.MAX) == (wide(0), 0))
+    assert(wide_div(max, 1u64 << 63) == (Wide { hi: 1, lo: std.u64.MAX }, (1u64 << 63) - 1))
+}
+
+test "wide signed product power and zero divisor input" {
+    let max = std.u64.MAX
+    assert(wide_signed_mul(wide_signed(-3), 5) == wide_signed(-15))
+    assert(wide_signed_mul(wide_signed(3), max) == Wide { hi: 2, lo: max - 2 })
+    assert(wide_power(2, 127) == .Some(Wide { hi: 1u64 << 63, lo: 0 }))
+    assert(wide_power(max, 2) == .Some(Wide { hi: max - 1, lo: 1 }))
+    assert(wide_power(7, 0) == .Some(wide(1)))
+    assert(wide_sub(wide(0), wide(1)) == Wide { hi: max, lo: max })
+    assert(wide_add(Wide { hi: max, lo: max }, wide(1)) == wide(0))
+    assert(wide_negative(wide_signed(-1)) && !wide_negative(wide_signed(std.i64.MAX)))
+    assert(wide_zero(wide(0)) && !wide_zero(Wide { hi: 1, lo: 0 }))
+}

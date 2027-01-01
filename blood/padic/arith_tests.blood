@@ -1,0 +1,77 @@
+namespace ricemath_padic
+
+test "add sub neg normal cases" {
+    let s = add(Padic.new(5, 0, 7, 4)?, Padic.new(5, 0, 18, 4)?)?
+    assert((s.valuation(), s.unit(), s.precision()) == (2, 1, 2))
+    let d = sub(Padic.new(5, 0, 7, 4)?, Padic.new(5, 0, 2, 4)?)?
+    assert((d.valuation(), d.unit(), d.precision()) == (1, 1, 3))
+    let n = neg(Padic.new(5, 0, 1, 4)?)
+    assert((n.valuation(), n.unit()) == (0, 624))
+    let z = Padic.zero(5, 3)?
+    assert(neg(z) == z)
+}
+test "add cancels to a zero" {
+    let a = Padic.new(5, 0, 3, 4)?
+    assert(add(a, neg(a))? == Padic.zero(5, 4)?)
+    assert(sub(a, a)? == Padic.zero(5, 4)?)
+}
+test "mul div inverse pow normal cases" {
+    let p = mul(Padic.new(5, 1, 2, 4)?, Padic.new(5, 0, 3, 4)?)?
+    assert((p.valuation(), p.unit(), p.precision()) == (1, 6, 4))
+    let q = div(p, Padic.new(5, 0, 3, 4)?)?
+    assert((q.valuation(), q.unit(), q.precision()) == (1, 2, 4))
+    let i = inverse(Padic.new(5, 1, 2, 4)?)?
+    assert((i.valuation(), i.unit(), i.precision()) == (-1, 313, 4))
+    assert(pow(Padic.new(5, 0, 2, 4)?, 3)? == Padic.new(5, 0, 8, 4)?)
+    assert(pow(Padic.new(5, 0, 2, 4)?, 0)? == Padic.new(5, 0, 1, 4)?)
+    assert(pow(Padic.new(5, 0, 2, 4)?, -1)? == inverse(Padic.new(5, 0, 2, 4)?)?)
+}
+test "zero operands" {
+    let z = Padic.zero(5, 2)?
+    let x = Padic.new(5, 1, 2, 4)?
+    assert(mul(z, x)? == Padic.zero(5, 3)?)
+    assert(div(z, x)? == Padic.zero(5, 1)?)
+    assert(pow(z, 2)? == Padic.zero(5, 4)?)
+    assert((try div(x, z)) == .Err(no_value("division by zero")))
+    assert((try inverse(z)) == .Err(no_value("inverse of zero")))
+    assert((try pow(z, 0)) == .Err(no_value("zero requires a positive exponent")))
+    assert((try pow(z, -3)) == .Err(no_value("zero requires a positive exponent")))
+}
+test "different primes" {
+    let a = Padic.new(5, 0, 1, 2)?
+    let b = Padic.new(7, 0, 1, 2)?
+    let e = invalid("b", "must have the same prime as a")
+    assert((try add(a, b)) == .Err(e.clone()))
+    assert((try sub(a, b)) == .Err(e.clone()))
+    assert((try mul(a, b)) == .Err(e.clone()))
+    assert((try div(a, b)) == .Err(e.clone()))
+}
+test "valuation bounds and extreme exponents" {
+    let big = Padic.new(5, 1 << 30, 1, 1)?
+    let out = no_value("the valuation is outside +-MAX_VALUATION")
+    assert((try mul(big, Padic.new(5, 1, 1, 1)?)) == .Err(out.clone()))
+    assert((try div(Padic.new(5, -(1 << 30), 1, 1)?, Padic.new(5, 1, 1, 1)?)) == .Err(out.clone()))
+    assert((try pow(Padic.new(5, 2, 1, 2)?, (1 << 29) + 1)) == .Err(out.clone()))
+    assert(pow(Padic.new(5, 2, 1, 2)?, 1 << 29)?.valuation() == 1 << 30)
+    assert((try pow(Padic.new(5, 1, 1, 2)?, -9223372036854775807 - 1)) == .Err(out.clone()))
+    let m = pow(Padic.new(5, 0, 2, 4)?, -9223372036854775807 - 1)?
+    assert(m.precision() == 4 && m.valuation() == 0)
+    assert(pow(Padic.new(5, 0, 1, 3)?, 9223372036854775807)? == Padic.new(5, 0, 1, 3)?)
+}
+
+
+test "Rust arithmetic precision and extreme power edges" {
+    let one = Padic.new(2, 0, 1, 62)?
+    assert(pow(one, std.i64.MIN)? == one)
+    assert(pow(one, 1000000000000)? == one)
+    let x = Padic.new(3, -2, 2, 4)?
+    let zero = Padic.zero(3, -1)?
+    assert(add(x, zero)? == Padic.new(3, -2, 2, 1)?)
+    assert(add(x, neg(x))? == Padic.zero(3, 2)?)
+    let a = Padic.new(3, (1 << 30) - 1, 1, 2)?
+    assert((try mul(a, a)) == .Err(no_value("the valuation is outside +-MAX_VALUATION")))
+    let max = Padic.new(2, 0, (1u64 << 62) - 1, 62)?
+    assert(mul(max, max)? == one)
+    assert(div(max, max)? == one)
+    assert(inverse(max)? == max)
+}

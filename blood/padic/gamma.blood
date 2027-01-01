@@ -1,0 +1,93 @@
+namespace ricemath_padic
+
+// Rust conversion failures "precision is outside the supported range" and "valuation exceeds i64"
+// cannot occur after the precision cap and valuation bound, which also precede Blood conversions.
+
+// Morita gamma and factorial functions; the checks and their order follow src/gamma.rs.
+
+pub fn morita_gamma(x: Padic) -> Padic fails { Error } {
+    let p = x.prime()
+    if p > 1 << 20 { fail invalid("x", "prime must be at most 2^20") }
+    let absolute = x.absolute_precision()
+    if x.valuation() < 0 || absolute < 1 {
+        fail no_value("x must be known in Z_p to at least one digit")
+    }
+    let cap: u32 = 0
+    let power: u64 = 1
+    while power <= (1 << 20) / p {
+        power = power * p
+        cap = cap + 1
+    }
+    let precision = if absolute < cap.to_i64() { absolute.to_u32() } else { cap }
+    if p == 2 && precision == 2 { precision = 1 }
+    let .Some(modulus) = prime_power(p, precision) else { fail no_value("modulus exceeds the supported range") }
+    let n: u64 = 0
+    if !(x.is_zero() || x.valuation().to_i64() >= precision.to_i64()) {
+        let .Some(scale) = prime_power(p, x.valuation().to_u32()) else {
+            fail no_value("valuation exceeds the supported range") }
+        n = mul_mod(scale, x.unit(), modulus)
+    }
+    let product: u64 = if n % 2 == 0 { 1 } else { modulus - 1 }
+    for j in 1..n {
+        if j % p != 0 { product = mul_mod(product, j, modulus) }
+    }
+    normalized(p, 0, product, precision)?
+}
+
+pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Padic fails { Error } {
+    check_prime("p", p)?
+    if p > 1 << 20 { fail invalid("p", "must be at most 2^20") }
+    let m = match prime_power(p, prec) {
+        .Some(m) if prec >= 1 && m <= 1 << 20 => m,
+        _ => { fail invalid("prec", "must be positive with p^prec <= 2^20") }
+    }
+    let rest = n
+    let block: u64 = if p != 2 || prec == 2 { m - 1 } else { 1 }
+    let unit: u64 = 1
+    // At most 64 quotients for a u64 input and p >= 2; sorted remainders share one sweep.
+    let remainders: [u64; 64] = [0; 64]
+    for i in 0..64 {
+        if rest == 0 { break }
+        remainders[i] = rest % m
+        unit = mul_mod(unit, pow_mod(block, rest / m, m), m)
+        rest = rest / p
+    }
+    for i in 1..64 {
+        let key = remainders[i]
+        let k = i
+        while k > 0 && remainders[k - 1] > key {
+            remainders[k] = remainders[k - 1]
+            k = k - 1
+        }
+        remainders[k] = key
+    }
+    let j: u64 = 0
+    let prefix: u64 = 1
+    for remainder in remainders {
+        while j < remainder {
+            j = j + 1
+            if j % p != 0 { prefix = mul_mod(prefix, j, m) }
+        }
+        unit = mul_mod(unit, prefix, m)
+    }
+    normalized(p, 0, unit, prec)?
+}
+
+pub fn factorial_padic(p: u64, n: u64, prec: u32) -> Padic fails { Error } {
+    let unit = factorial_unit(p, n, prec)?.unit()
+    let val = factorial_valuation(p, n)?
+    if val > 1 << 30 { fail no_value("factorial valuation exceeds 2^30") }
+    normalized(p, val.to_i64(), unit, prec)?
+}
+
+pub fn binomial_padic(p: u64, n: u64, k: u64, prec: u32) -> Padic fails { Error } {
+    let numerator = factorial_unit(p, n, prec)?.unit()
+    let m = match prime_power(p, prec) { .Some(m) => m, .None => 0 }
+    if k > n { fail invalid("k", "must be at most n") }
+    let val = binomial_valuation(p, n, k)?
+    if val > 1 << 30 { fail no_value("binomial valuation exceeds 2^30") }
+    let denominator = mul_mod(factorial_unit(p, k, prec)?.unit(), factorial_unit(p, n - k, prec)?.unit(), m)
+    let .Some(inverse) = inv_mod(denominator, m) else { fail no_value("factorial unit has no inverse") }
+    let unit = mul_mod(numerator, inverse, m)
+    normalized(p, val.to_i64(), unit, prec)?
+}

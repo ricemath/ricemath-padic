@@ -1,0 +1,26 @@
+namespace ricemath_padic
+
+priv fn modulus(p: u64, prec: u32) -> u64 fails { Error } {
+    match prime_power(p, prec) {
+        .Some(m) if prec >= 1 => m,
+        _ => { fail invalid("prec", "must be at least 1 with p^prec <= 2^62") }
+    }
+}
+priv fn split(p: u64, n: Wide, m: u64) -> (u32, u64) {
+    let parts = split_valuation(p, wide_abs(n))
+    let r = residue(wide(wide_div(parts.1, m).1), m)
+    (parts.0, if wide_negative(n) { (m - r) % m } else { r })
+}
+pub fn from_integer(p: u64, n: i128, prec: u32) -> Padic fails { Error } {
+    from_rational(p, n, signed(wide(1)), prec)?
+}
+pub fn from_rational(p: u64, num: i128, den: i128, prec: u32) -> Padic fails { Error } {
+    check_prime("p", p)?
+    if wide_zero(signed_bits(den)) { fail invalid("den", "must not be 0") }
+    let m = modulus(p, prec)?
+    if wide_zero(signed_bits(num)) { return normalized(p, 0, 0, prec)? }
+    let a = split(p, signed_bits(num), m)
+    let b = split(p, signed_bits(den), m)
+    let unit = mul_mod(a.1, inv_mod(b.1, m) ?? 0, m)
+    normalized(p, a.0.to_i64() - b.0.to_i64(), unit, prec)?
+}

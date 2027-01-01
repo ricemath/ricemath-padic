@@ -1,0 +1,105 @@
+namespace ricemath_padic
+
+// Rust reports "valuation does not fit" on i128-to-i64 conversion. The preceding
+// +-MAX_VALUATION check guarantees that conversion; Blood computes the bounded value in i64.
+
+// Field arithmetic with precision tracking; the checks and their order follow src/arith.rs.
+// Valuation sums need no 128-bit type: two i32 values fit i64, and a product e * v is bounded by
+// a division before it is formed.
+
+priv fn same_prime(a: Padic, b: Padic) fails { Error } {
+    if a.prime() != b.prime() { fail invalid("b", "must have the same prime as a") }
+}
+priv fn modulus_of(x: Padic) -> u64 fails { Error } {
+    let .Some(m) = prime_power(x.prime(), x.precision()) else { fail no_value("precision exceeds the modulus bound") }
+    m
+}
+priv fn checked_valuation(v: i64) -> i64 fails { Error } {
+    if v > MAX_VALUATION.to_i64() || v < -MAX_VALUATION.to_i64() {
+        fail no_value("the valuation is outside +-MAX_VALUATION")
+    }
+    v
+}
+// The magnitude of an i64 as u64 (i64::MIN works).
+priv fn abs_u64(e: i64) -> u64 {
+    if e >= 0 { e.to_u64() } else { (-(e + 1)).to_u64() + 1 }
+}
+// e * v checked against +-MAX_VALUATION without a wider type.
+priv fn scaled_valuation(e: i64, v: i32) -> i64 fails { Error } {
+    if v == 0 || e == 0 { return 0 }
+    let limit = MAX_VALUATION.to_u64()
+    if abs_u64(e) > limit / abs_u64(v.to_i64()) { fail no_value("the valuation is outside +-MAX_VALUATION") }
+    e * v.to_i64()
+}
+
+pub fn add(a: Padic, b: Padic) -> Padic fails { Error } {
+    same_prime(a, b)?
+    let absolute = if a.absolute_precision() < b.absolute_precision() { a.absolute_precision() } else { b.absolute_precision() }
+    let w = if a.valuation() < b.valuation() { a.valuation().to_i64() } else { b.valuation().to_i64() }
+    if w >= absolute { return normalized(a.prime(), absolute, 0, 0)? }
+    let diff = absolute - w
+    if diff > 4294967295 { fail no_value("precision does not fit") }
+    let r = diff.to_u32()
+    let .Some(m) = prime_power(a.prime(), r) else { fail no_value("precision exceeds the modulus bound") }
+    let sum: u64 = 0
+    for t in [a, b] {
+        if !t.is_zero() && t.valuation().to_i64() < absolute {
+            let shift = t.valuation().to_i64() - w
+            if shift < 0 { fail no_value("negative shift") }
+            sum = (sum + mul_mod(t.unit(), pow_mod(a.prime(), shift.to_u64(), m), m)) % m
+        }
+    }
+    normalized(a.prime(), w, sum, r)?
+}
+
+pub fn sub(a: Padic, b: Padic) -> Padic fails { Error } {
+    same_prime(a, b)?
+    add(a, neg(b))?
+}
+
+pub fn neg(x: Padic) -> Padic {
+    if x.is_zero() { return x }
+    let m = match prime_power(x.prime(), x.precision()) { .Some(m) => m, .None => 1 }
+    let r = try normalized(x.prime(), x.valuation().to_i64(), m - x.unit(), x.precision())
+    match r { .Ok(y) => y, .Err(_) => x }
+}
+
+pub fn mul(a: Padic, b: Padic) -> Padic fails { Error } {
+    same_prime(a, b)?
+    let v = checked_valuation(a.valuation().to_i64() + b.valuation().to_i64())?
+    if a.is_zero() || b.is_zero() { return normalized(a.prime(), v, 0, 0)? }
+    let r = if a.precision() < b.precision() { a.precision() } else { b.precision() }
+    let .Some(m) = prime_power(a.prime(), r) else { fail no_value("precision exceeds the modulus bound") }
+    normalized(a.prime(), v, mul_mod(a.unit(), b.unit(), m), r)?
+}
+
+pub fn div(a: Padic, b: Padic) -> Padic fails { Error } {
+    same_prime(a, b)?
+    if b.is_zero() { fail no_value("division by zero") }
+    let v = checked_valuation(a.valuation().to_i64() - b.valuation().to_i64())?
+    if a.is_zero() { return normalized(a.prime(), v, 0, 0)? }
+    let r = if a.precision() < b.precision() { a.precision() } else { b.precision() }
+    let .Some(m) = prime_power(a.prime(), r) else { fail no_value("precision exceeds the modulus bound") }
+    let .Some(unit) = inv_mod(b.unit(), m) else { fail no_value("unit has no inverse") }
+    normalized(a.prime(), v, mul_mod(a.unit(), unit, m), r)?
+}
+
+pub fn inverse(x: Padic) -> Padic fails { Error } {
+    if x.is_zero() { fail no_value("inverse of zero") }
+    let m = modulus_of(x)?
+    let .Some(unit) = inv_mod(x.unit(), m) else { fail no_value("unit has no inverse") }
+    normalized(x.prime(), -x.valuation().to_i64(), unit, x.precision())?
+}
+
+pub fn pow(x: Padic, e: i64) -> Padic fails { Error } {
+    if x.is_zero() && e <= 0 { fail no_value("zero requires a positive exponent") }
+    let v = scaled_valuation(e, x.valuation())?
+    if x.is_zero() { return normalized(x.prime(), v, 0, 0)? }
+    let m = modulus_of(x)?
+    let unit = x.unit()
+    if e < 0 {
+        let .Some(i) = inv_mod(x.unit(), m) else { fail no_value("unit has no inverse") }
+        unit = i
+    }
+    normalized(x.prime(), v, pow_mod(unit, abs_u64(e), m), x.precision())?
+}
