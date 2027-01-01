@@ -10,6 +10,8 @@
 
 use std::io::Write;
 
+use ricemath_padic::gamma::{binomial_padic, factorial_padic, factorial_unit};
+use ricemath_padic::morita_gamma;
 use ricemath_padic::{
     Error, MAX_VALUATION, Padic, binomial_valuation, factorial_valuation, from_integer,
     from_rational, padic_abs, rational_valuation, valuation,
@@ -168,6 +170,47 @@ const PADIC_ABS: &[(u64, i128, i128)] = &[
     (1, 3, 1),
 ];
 
+/// Inputs of `morita_gamma`: `(p, val, unit, prec)`; a zero has unit 0 and prec 0.
+const MORITA_GAMMA: &[(u64, i32, u64, u32)] = &[
+    (5, 0, 1, 4),
+    (5, 0, 2, 4),
+    (5, 0, 6, 4),
+    (3, 0, 2, 4),
+    (7, 1, 1, 3),
+    (2, 0, 3, 2),
+    (2, 0, 5, 3),
+    (2, 0, 1, 1),
+    (5, 2, 0, 0),
+    (5, 0, 0, 0),
+    (5, -1, 1, 4),
+    (1_048_583, -1, 1, 1),
+    (1_048_583, 0, 0, 0),
+    (5, 1 << 30, 1, 1),
+];
+/// Inputs of `factorial_unit` and `factorial_padic`: `(p, n, prec)`.
+const FACTORIAL: &[(u64, u64, u32)] = &[
+    (3, 6, 3),
+    (3, 0, 3),
+    (2, 1000, 2),
+    (2, 1000, 3),
+    (5, 123_456, 4),
+    (7, u64::MAX, 2),
+    (4, 1, 1),
+    (1_048_583, 1, 1),
+    (3, 1, 0),
+    (2, 1, 21),
+];
+/// Inputs of `binomial_padic`: `(p, n, k, prec)`.
+const BINOMIAL: &[(u64, u64, u64, u32)] = &[
+    (3, 6, 2, 3),
+    (5, 10, 0, 2),
+    (2, 1000, 500, 3),
+    (7, u64::MAX, 3, 2),
+    (3, 2, 6, 3),
+    (4, 2, 1, 1),
+    (3, 2, 1, 0),
+];
+
 /// The edge inputs of the unit tests of `Padic::new`: `(p, val, unit, prec)`.
 const PADIC_NEW: &[(u64, i32, u64, u32)] = &[
     (5, 0, 1, 1),
@@ -301,6 +344,34 @@ fn valuation_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
     }
 }
 
+fn gamma_cases(line: &mut impl FnMut(&'static str, &[String], String)) {
+    for &(p, v, u, k) in MORITA_GAMMA {
+        let r = Padic::new(p, v, u, k).map_or_else(err, |x| padic(morita_gamma(&x)));
+        line(
+            "morita_gamma",
+            &[p.to_string(), v.to_string(), u.to_string(), k.to_string()],
+            r,
+        );
+    }
+    for &(p, n, k) in FACTORIAL {
+        let inputs = [p.to_string(), n.to_string(), k.to_string()];
+        line("factorial_unit", &inputs, padic(factorial_unit(p, n, k)));
+        line("factorial_padic", &inputs, padic(factorial_padic(p, n, k)));
+    }
+    for &(p, n, k, prec) in BINOMIAL {
+        line(
+            "binomial_padic",
+            &[
+                p.to_string(),
+                n.to_string(),
+                k.to_string(),
+                prec.to_string(),
+            ],
+            padic(binomial_padic(p, n, k, prec)),
+        );
+    }
+}
+
 fn main() {
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
@@ -358,6 +429,7 @@ fn main() {
             r,
         );
     }
+    gamma_cases(&mut line);
     for &e in ERRORS {
         let text = error_text(e);
         line("Error_display", &[text], e.to_string());

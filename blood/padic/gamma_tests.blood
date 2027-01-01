@@ -1,0 +1,48 @@
+namespace ricemath_padic
+
+test "morita gamma normal cases" {
+    let g = morita_gamma(from_integer(5, signed(wide(6)), 4)?)?
+    assert((g.valuation(), g.unit(), g.precision()) == (0, 24, 4))
+    for p in [3u64, 5, 7] {
+        let m = if p == 3 { 81u64 } else if p == 5 { 625 } else { 2401 }
+        assert(morita_gamma(from_integer(p, signed(wide(0)), 4)?)? == Padic.new(p, 0, 1, 4)?)
+        assert(morita_gamma(from_integer(p, signed(wide(1)), 4)?)? == Padic.new(p, 0, m - 1, 4)?)
+    }
+    assert(morita_gamma(from_integer(2, signed(wide(3)), 2)?)?.precision() == 1)
+}
+test "morita gamma functional equation" {
+    for p in [3u64, 5, 7] {
+        let m = if p == 3 { 81u64 } else if p == 5 { 625 } else { 2401 }
+        for n in 1u64..120 {
+            let g = morita_gamma(from_integer(p, signed(wide(n)), 4)?)?
+            let h = morita_gamma(from_integer(p, signed(wide(n + 1)), 4)?)?
+            let factor = if n % p == 0 { 1 } else { n }
+            assert(h.unit() % m == (m - mul_mod(factor, g.unit(), m)) % m)
+            assert(h.valuation() == 0 && h.precision() >= 4)
+        }
+    }
+}
+test "morita gamma errors and boundaries" {
+    for x in [Padic.new(1048583, -1, 1, 1)?, Padic.zero(1048583, 0)?] {
+        assert((try morita_gamma(x)) == .Err(invalid("x", "prime must be at most 2^20")))
+    }
+    for x in [Padic.new(5, -1, 1, 4)?, Padic.zero(5, 0)?] {
+        assert((try morita_gamma(x)) == .Err(no_value("x must be known in Z_p to at least one digit")))
+    }
+    let g = morita_gamma(Padic.new(5, 1 << 30, 1, 1)?)?
+    assert((g.valuation(), g.unit(), g.precision()) == (0, 1, 8))
+}
+test "factorial unit padic and binomial" {
+    let u = factorial_unit(3, 6, 3)?
+    assert((u.valuation(), u.unit(), u.precision()) == (0, 26, 3))
+    let f = factorial_padic(3, 6, 3)?
+    assert((f.valuation(), f.unit(), f.precision()) == (2, 26, 3))
+    let b = binomial_padic(3, 6, 2, 3)?
+    assert((b.valuation(), b.unit(), b.precision()) == (1, 5, 3))
+    assert((try factorial_unit(4, 1, 1)) == .Err(invalid("p", "must be a prime")))
+    assert((try factorial_unit(1048583, 1, 1)) == .Err(invalid("p", "must be at most 2^20")))
+    assert((try factorial_unit(3, 1, 0)) == .Err(invalid("prec", "must be positive with p^prec <= 2^20")))
+    assert((try factorial_unit(2, 1, 21)) == .Err(invalid("prec", "must be positive with p^prec <= 2^20")))
+    assert((try binomial_padic(3, 2, 6, 3)) == .Err(invalid("k", "must be at most n")))
+    assert(factorial_unit(3, 0, 3)? == Padic.new(3, 0, 1, 3)?)
+}

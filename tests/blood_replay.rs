@@ -27,6 +27,10 @@ fn example_holds_no_file_read_and_no_result() {
         "Padic_new",
         "Padic_zero",
         "Error_display",
+        "morita_gamma",
+        "factorial_unit",
+        "factorial_padic",
+        "binomial_padic",
     ] {
         assert!(text.contains(name), "{name}");
     }
