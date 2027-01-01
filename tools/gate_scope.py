@@ -245,7 +245,7 @@ def self_test() -> int:
             (["README.md"], None),
             (["docs/other.md", "docs/perl.md"], {"perl"}),
             (["php/a.php", "unknown.xyz"], None),
-            (["excel/a.bas"], {"excel", "wasm"}),
+            (["excel/a.bas"], {"excel", "wasm", "xll"}),
         )
         if kept(files) != want
     ]
