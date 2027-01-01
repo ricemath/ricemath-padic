@@ -183,3 +183,5 @@ edit a generated file. When you change a public function, run `--write` for its 
 docs/number-forms.tsv exists.
 In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal.
 A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
+
+The gate runs `tools/random_check.py`; see `docs/random-input-check.md` for seed replay, number-form limits and the input lists in `tools/random_inputs.d/`.
