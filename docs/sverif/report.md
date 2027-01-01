@@ -117,7 +117,7 @@ Original audit base: fe9262c. Current independent recheck: 2027-01-01, supplied 
 | D7.3 | yes | Fixture/replay comparisons are exact text/integer equality, no tolerance |
 | D7.4 | yes | All ignored SVERIF proof tests have explicit finding/reason strings; lint standard checks prohibit allow attributes |
 | D7.5 | yes | All 17 specs name existing replay/property test files; gate executes them with error rows |
-| D7.6 | yes | Counted exact.tsv: 4313 data rows, 26 function names, matching PLAN.md |
+| D7.6 | yes | Recheck 4: capi replay_exact passed for 4315 canonical data rows, 968 error rows and 26 function names, matching PLAN.md |
 | D7.7 | yes | Checklist now excepts infallible functions; earlier finding: the literal every-function error-row claim failed for infallible neg (112 success, zero error rows); no erroneous runtime behavior implied; F7 |
 | D7.8 | no | Recheck 4: full_mutation_run_claim fails when explicitly run. docs/mutants/2-hensel-modular.md still records an unfinished 367-mutant run: 131 tested, 105 caught, 0 missed, 24 timed out, 2 unviable. No new mutation output was supplied; F6 |
 | D7.9 | no | Current-base full gate is not executed: the session rules reserve it for factory validation. Earlier green runs do not prove this base; F9 |
@@ -172,7 +172,7 @@ Historical recheck paragraphs above describe their own bases; this section gives
 | `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored` | Exit 101: 0 passed, 2 failed, specifically full_mutation_run_claim and upstream_inventory_claim. These claims stay open. |
 | `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-padic-capi --test replay -- --nocapture` | 32 passed, 0 failed, including all oracle_replay tests for F1 and replay_fresh_points. Fresh replay: 1085 checked, 365 skipped. Canonical replay: 4315 rows including 968 errors. |
 | `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" nice -n 10 python3 -m pytest -q -s -p no:cacheprovider python/tests/test_replay.py -k fresh` | 1 passed, 3 deselected; 1450 fresh rows, no skips. |
-| In go/: `nice -n 10 go test -p 2 -count=1 -v -run '^(TestReplayFreshPoints|TestDataReplay|TestFreshPointsReplay)$' -tags ricemath_capi ./...` | All selected tests passed. Pure Go: 1418 fresh rows, skipped padic_abs. Go cgo: 1450 fresh rows and all 9 tests/data files (2508 data rows) equal. |
+| In go/: `nice -n 10 go test -p 2 -count=1 -v -run '^(TestReplayFreshPoints\|TestDataReplay\|TestFreshPointsReplay)$' -tags ricemath_capi ./...` | All selected tests passed. Pure Go: 1418 fresh rows, skipped padic_abs. Go cgo: 1450 fresh rows and all 9 tests/data files (2508 data rows) equal. |
 | `python3 -I tools/check_fixtures.py` | 3 files match MANIFEST. |
 | `python3 -I tools/check_specs.py` | 17 specs, 46 functions, 46 implemented, all consistent. |
 | `python3 -I tools/bibliography.py --check` | 54 functions, 51 complete, 3 open citation gaps; no new citation claimed. |
