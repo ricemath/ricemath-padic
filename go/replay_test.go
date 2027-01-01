@@ -1,6 +1,7 @@
 package padic
 
 import (
+	"math"
 	"errors"
 	"fmt"
 	"math/big"
@@ -174,20 +175,46 @@ func replayPadic(t replayTesting, name string, f any) replayReport {
 	})
 }
 
+func parseU32(field string) uint32 {
+	n := fixtureValue(strconv.ParseUint(field, 10, 32))
+	if n > math.MaxUint32 {
+		panic("bad uint32: " + field)
+	}
+	return uint32(n)
+}
+
+func parseI32(field string) int32 {
+	n := fixtureValue(strconv.ParseInt(field, 10, 32))
+	if n > math.MaxInt32 || n < math.MinInt32 {
+		panic("bad int32: " + field)
+	}
+	return int32(n)
+}
+
 func intList(text string) []int64 {
-	var out []int64
-	for _, s := range strings.Split(text, ",") {
+	parts := strings.Split(text, ",")
+	out := make([]int64, 0, len(parts))
+	for _, s := range parts {
 		out = append(out, fixtureValue(strconv.ParseInt(s, 10, 64)))
 	}
 	return out
 }
 
 func padicList(p uint64, text string) []Padic {
-	var out []Padic
-	for _, s := range strings.Split(text, ",") {
+	parts := strings.Split(text, ",")
+	out := make([]Padic, 0, len(parts))
+	for _, s := range parts {
 		out = append(out, parsePadic(p, s))
 	}
 	return out
+}
+
+func uintRows(xs []uint64) []string {
+	rows := make([]string, 0, len(xs))
+	for _, d := range xs {
+		rows = append(rows, fmt.Sprint(d))
+	}
+	return rows
 }
 
 func joined(rows []string) []string {
@@ -198,7 +225,7 @@ func joined(rows []string) []string {
 }
 
 func padicRows(xs []Padic) []string {
-	rows := []string{}
+	rows := make([]string, 0, len(xs))
 	for i := range xs {
 		rows = append(rows, show(xs[i])...)
 	}
@@ -230,36 +257,136 @@ func freshScalar(name string, p uint64, a []string) (string, error) {
 		v, err := NthRootCount(p, parseUint(a[0]))
 		return fmt.Sprint(v), err
 	case "from_integer":
-		y, err := FromInteger(p, parseInt(a[0]), uint32(parseUint(a[1])))
+		y, err := FromInteger(p, parseInt(a[0]), parseU32(a[1]))
 		return strings.Join(show(y), ""), err
 	case "from_rational":
-		y, err := FromRational(p, parseInt(a[0]), parseInt(a[1]), uint32(parseUint(a[2])))
+		y, err := FromRational(p, parseInt(a[0]), parseInt(a[1]), parseU32(a[2]))
 		return strings.Join(show(y), ""), err
 	case "teichmuller":
-		y, err := Teichmuller(p, parseUint(a[0]), uint32(parseUint(a[1])))
+		y, err := Teichmuller(p, parseUint(a[0]), parseU32(a[1]))
 		return strings.Join(show(y), ""), err
 	case "factorial_unit":
-		y, err := FactorialUnit(p, parseUint(a[0]), uint32(parseUint(a[1])))
+		y, err := FactorialUnit(p, parseUint(a[0]), parseU32(a[1]))
 		return strings.Join(show(y), ""), err
 	case "hensel_lift":
-		y, err := HenselLift(p, intList(a[0]), parseUint(a[1]), uint32(parseUint(a[2])))
+		y, err := HenselLift(p, intList(a[0]), parseUint(a[1]), parseU32(a[2]))
 		return strings.Join(show(y), ""), err
 	case "hensel_lift_general":
-		y, err := HenselLiftGeneral(p, intList(a[0]), parseUint(a[1]), uint32(parseUint(a[2])), uint32(parseUint(a[3])))
+		y, err := HenselLiftGeneral(p, intList(a[0]), parseUint(a[1]), parseU32(a[2]), parseU32(a[3]))
 		return strings.Join(show(y), ""), err
 	}
 	return "", errors.New("unsupported")
 }
 
+// freshValues runs the functions of the fresh draw that fill a list of p-adic values.
+func freshValues(name string, p uint64, a []string) (got string, found bool, err error) {
+	switch name {
+	case "simple_roots", "roots_in_zp":
+		out := make([]Padic, parseUint(a[2]))
+		var n int
+		var e error
+		if name == "simple_roots" {
+			n, e = SimpleRoots(p, intList(a[0]), parseU32(a[1]), out)
+		} else {
+			n, e = RootsInZp(p, intList(a[0]), parseU32(a[1]), out)
+		}
+		if name == "simple_roots" {
+			return strings.Join(joined(padicRows(out[:max(n, 0)])), ""), true, e
+		}
+		rows := make([]string, 0, max(n, 0))
+		for i := range out[:max(n, 0)] {
+			// The file writes each root as its integer representative.
+			v := new(big.Int).Exp(new(big.Int).SetUint64(p), big.NewInt(int64(out[i].Valuation())), nil)
+			rows = append(rows, v.Mul(v, new(big.Int).SetUint64(out[i].Unit())).String())
+		}
+		return strings.Join(joined(rows), ""), true, e
+	case "mahler_coefficients", "mahler_values":
+		out := make([]Padic, parseUint(a[1]))
+		var n int
+		var e error
+		if name == "mahler_values" {
+			n, e = MahlerValues(padicList(p, a[0]), out)
+		} else {
+			n, e = MahlerCoefficients(padicList(p, a[0]), out)
+		}
+		return strings.Join(padicRows(out[:max(n, 0)]), ";"), true, e
+	}
+	return "", false, nil
+}
+
+// freshList runs the functions of the fresh draw that fill an output list.
+func freshList(name string, p uint64, a []string) (got string, found bool, err error) {
+	switch name {
+	case "digits":
+		x := parsePadic(p, a[0])
+		out := make([]uint64, parseUint(a[1]))
+		n, e := Digits(&x, out)
+		return strings.Join(joined(uintRows(out[:max(n, 0)])), ""), true, e
+	case "from_digits":
+		ds := []uint64{}
+		for _, s := range a[1:] {
+			ds = append(ds, parseUint(s))
+		}
+		r, e := FromDigits(p, parseI32(a[0]), ds)
+		return strings.Join(show(r), ""), true, e
+	case "roots_mod_p":
+		out := make([]uint64, parseUint(a[1]))
+		n, e := RootsModP(p, intList(a[0]), out)
+		return strings.Join(uintRows(out[:max(n, 0)]), ";"), true, e
+	case "newton_polygon":
+		out := make([]Vertex, parseUint(a[1]))
+		n, e := NewtonPolygon(p, intList(a[0]), out)
+		rows := []string{}
+		for _, v := range out[:max(n, 0)] {
+			rows = append(rows, fmt.Sprintf("%d:%d", v.Index, v.Valuation))
+		}
+		return strings.Join(rows, ";"), true, e
+	}
+	return "", false, nil
+}
+
+// freshForms runs the predicates, symbols and forms of the fresh draw.
+func freshForms(name string, p uint64, a []string) (got string, found bool, err error) {
+	switch name {
+	case "is_square":
+		x := parsePadic(p, a[0])
+		b, e := IsSquare(&x)
+		return one(b)[0], true, e
+	case "is_nth_power":
+		x := parsePadic(p, a[0])
+		b, e := IsNthPower(&x, parseUint(a[1]))
+		return one(b)[0], true, e
+	case "hilbert_symbol":
+		x, y := parsePadic(p, a[0]), parsePadic(p, a[1])
+		v, e := HilbertSymbol(&x, &y)
+		return fmt.Sprint(v), true, e
+	case "hasse_invariant":
+		v, e := HasseInvariant(padicList(p, a[0]))
+		return fmt.Sprint(v), true, e
+	case "is_isotropic":
+		b, e := IsIsotropic(padicList(p, a[0]))
+		return one(b)[0], true, e
+	case "form_discriminant":
+		v, e := FormDiscriminant(padicList(p, a[0]))
+		return fmt.Sprint(v), true, e
+	case "to_rational":
+		x := parsePadic(p, a[0])
+		n, d, e := ToRational(&x)
+		return fmt.Sprintf("%v;%v", n, d), true, e
+	}
+	return "", false, nil
+}
+
 // freshCall runs one fresh row through the pure Go package; ok is false when it has no function.
 func freshCall(name string, p uint64, a []string) (got string, ok bool, err error) {
 	ok = true
+	var found bool
 	switch name {
 	case "add", "sub", "mul", "div", "unit_power":
 		fs := map[string]func(*Padic, *Padic) (Padic, error){"add": Add, "sub": Sub, "mul": Mul, "div": Div, "unit_power": UnitPower}
 		x, y := parsePadic(p, a[0]), parsePadic(p, a[1])
 		r, e := fs[name](&x, &y)
-		return strings.Join(show(r), ""), ok, e
+		return strings.Join(show(r), ""), true, e
 	case "neg":
 		x := parsePadic(p, a[0])
 		return strings.Join(show(Neg(&x)), ""), ok, nil
@@ -270,99 +397,22 @@ func freshCall(name string, p uint64, a []string) (got string, ok bool, err erro
 	case "pow":
 		x := parsePadic(p, a[0])
 		r, e := Pow(&x, parseInt(a[1]).Int64())
-		return strings.Join(show(r), ""), ok, e
+		return strings.Join(show(r), ""), true, e
 	case "nth_root":
 		x := parsePadic(p, a[0])
 		r, e := NthRoot(&x, parseUint(a[1]))
-		return strings.Join(show(r), ""), ok, e
-	case "is_square":
-		x := parsePadic(p, a[0])
-		b, e := IsSquare(&x)
-		return one(b)[0], ok, e
-	case "is_nth_power":
-		x := parsePadic(p, a[0])
-		b, e := IsNthPower(&x, parseUint(a[1]))
-		return one(b)[0], ok, e
-	case "hilbert_symbol":
-		x, y := parsePadic(p, a[0]), parsePadic(p, a[1])
-		v, e := HilbertSymbol(&x, &y)
-		return fmt.Sprint(v), ok, e
-	case "hasse_invariant":
-		v, e := HasseInvariant(padicList(p, a[0]))
-		return fmt.Sprint(v), ok, e
-	case "is_isotropic":
-		b, e := IsIsotropic(padicList(p, a[0]))
-		return one(b)[0], ok, e
-	case "form_discriminant":
-		v, e := FormDiscriminant(padicList(p, a[0]))
-		return fmt.Sprint(v), ok, e
-	case "to_rational":
-		x := parsePadic(p, a[0])
-		n, d, e := ToRational(&x)
-		return fmt.Sprintf("%v;%v", n, d), ok, e
+		return strings.Join(show(r), ""), true, e
 	case "padic_abs":
 		return "", false, nil
-	case "digits":
-		x := parsePadic(p, a[0])
-		out := make([]uint64, parseUint(a[1]))
-		n, e := Digits(&x, out)
-		rows := []string{}
-		for _, d := range out[:max(n, 0)] {
-			rows = append(rows, fmt.Sprint(d))
-		}
-		return strings.Join(joined(rows), ""), ok, e
-	case "from_digits":
-		ds := []uint64{}
-		for _, s := range a[1:] {
-			ds = append(ds, parseUint(s))
-		}
-		r, e := FromDigits(p, int32(fixtureValue(strconv.ParseInt(a[0], 10, 32))), ds)
-		return strings.Join(show(r), ""), ok, e
-	case "roots_mod_p":
-		out := make([]uint64, parseUint(a[1]))
-		n, e := RootsModP(p, intList(a[0]), out)
-		rows := []string{}
-		for _, d := range out[:max(n, 0)] {
-			rows = append(rows, fmt.Sprint(d))
-		}
-		return strings.Join(rows, ";"), ok, e
-	case "simple_roots", "roots_in_zp":
-		out := make([]Padic, parseUint(a[2]))
-		var n int
-		var e error
-		if name == "simple_roots" {
-			n, e = SimpleRoots(p, intList(a[0]), uint32(parseUint(a[1])), out)
-		} else {
-			n, e = RootsInZp(p, intList(a[0]), uint32(parseUint(a[1])), out)
-		}
-		if name == "simple_roots" {
-			return strings.Join(joined(padicRows(out[:max(n, 0)])), ""), ok, e
-		}
-		rows := []string{}
-		for i := range out[:max(n, 0)] {
-			// The file writes each root as its integer representative.
-			v := new(big.Int).Exp(new(big.Int).SetUint64(p), big.NewInt(int64(out[i].Valuation())), nil)
-			rows = append(rows, v.Mul(v, new(big.Int).SetUint64(out[i].Unit())).String())
-		}
-		return strings.Join(joined(rows), ""), ok, e
-	case "newton_polygon":
-		out := make([]Vertex, parseUint(a[1]))
-		n, e := NewtonPolygon(p, intList(a[0]), out)
-		rows := []string{}
-		for _, v := range out[:max(n, 0)] {
-			rows = append(rows, fmt.Sprintf("%d:%d", v.Index, v.Valuation))
-		}
-		return strings.Join(rows, ";"), ok, e
-	case "mahler_coefficients", "mahler_values":
-		out := make([]Padic, parseUint(a[1]))
-		var n int
-		var e error
-		if name == "mahler_values" {
-			n, e = MahlerValues(padicList(p, a[0]), out)
-		} else {
-			n, e = MahlerCoefficients(padicList(p, a[0]), out)
-		}
-		return strings.Join(padicRows(out[:max(n, 0)]), ";"), ok, e
+	}
+	if got, found, err = freshList(name, p, a); found {
+		return got, ok, err
+	}
+	if got, found, err = freshValues(name, p, a); found {
+		return got, ok, err
+	}
+	if got, found, err = freshForms(name, p, a); found {
+		return got, ok, err
 	}
 	got, err = freshScalar(name, p, a)
 	return got, err == nil || err.Error() != "unsupported", err
