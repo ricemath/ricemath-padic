@@ -17,7 +17,7 @@ Original audit base: fe9262c. Current independent recheck: 2027-01-01, supplied 
 | D1.9 | yes | tests/logexp.rs, nth_root.rs and unit_power.rs call all eight signatures |
 | D1.10 | yes | tests/gamma.rs and factorial.rs call all four signatures |
 | D1.11 | yes | src/padic.rs accessors and constants; src/error.rs variants; constructor tests and VERSION unit test |
-| D1.12 | no | No approved local upstream API inventory/comparison input is available; overlap cannot be established; F6 |
+| D1.12 | no | Recheck 4: docs/sverif/upstream.md is absent; upstream_inventory_claim fails when explicitly run. No licence-checked upstream documentation inventory with read locators is available offline; F6 source limit |
 | D1.13 | yes | All 46 spec functions compile through public module paths in integration tests; the checklist count 49 is stale |
 | D1.14 | yes | Closed F3: src/lib.rs root re-export list names mahler_coefficients; root_export_claim passes without `#[ignore]` |
 | D1.15 | yes | Adjustment 6 lists Hilbert, square classes, Newton and Mahler as implemented, adjustment 5 names hensel_lift_general and roots_in_zp, and the Later paragraph keeps only factoring over Z_p, extensions and repeated roots in Z_p (plan_scope_claim and plan_later_list_claim pass); F8 closed by fix R3-1 |
@@ -101,7 +101,7 @@ Original audit base: fe9262c. Current independent recheck: 2027-01-01, supplied 
 | D5.9 | yes | python test_surface and test_error_detail cover exports/version/exception mapping |
 | D5.10 | yes | Recheck 3: fix R3-3 added go/cgo/padiccgo_test.go TestDataReplay (every file of tests/data) and TestFreshPointsReplay; go_cgo_data_replay_claim passes without `#[ignore]`, and the gate runs `go test -race ./...` in go |
 | D5.11 | yes | Closed with F4: PLAN.md rows PYTHON-1 to -4 and WASM-1 to -5 are done and no binding is called later; plan_scope_claim passes |
-| D5.12 | no | Recheck 3: tests/sverif/generated/fresh_points.tsv is replayed by Rust (tests/sverif.rs) and Go cgo only; the C, WASM, Python and pure Go surfaces do not read it; F6 |
+| D5.12 | no | Recheck 4: Python and Go cgo replay 1450 fresh rows; pure Go replays 1418 and explicitly skips 32 padic_abs rows. C checks 1085 rows against core, skips 365 rows for 14 exported functions, and never reads the oracle result column. fresh_draw_every_surface_claim passes by checking file text only; it does not prove coverage. WASM evidence and capacity exceptions are recorded below; F6 remains open |
 | D5.13 | yes | Existing surfaces and closed PLAN rows were used; no absent future surface was treated as missing |
 | D6.1 | yes | check_fn_docs: 54 public functions, all required sections present; rustdoc warning check in gate; specs and module docs state input bounds |
 | D6.2 | yes | Gate cargo doctests compile and execute public examples; check_fn_docs checks Examples sections |
@@ -119,7 +119,7 @@ Original audit base: fe9262c. Current independent recheck: 2027-01-01, supplied 
 | D7.5 | yes | All 17 specs name existing replay/property test files; gate executes them with error rows |
 | D7.6 | yes | Counted exact.tsv: 4313 data rows, 26 function names, matching PLAN.md |
 | D7.7 | yes | Checklist now excepts infallible functions; earlier finding: the literal every-function error-row claim failed for infallible neg (112 success, zero error rows); no erroneous runtime behavior implied; F7 |
-| D7.8 | no | Recheck 3: docs/mutants/2-hensel-modular.md records a second attempt (fix R3-4) that stopped at 131 of 367 mutants (105 caught, 0 missed, 24 timed out, 2 unviable) and still says "did not finish"; full_mutation_run_claim stays ignored and fails; F6 |
+| D7.8 | no | Recheck 4: full_mutation_run_claim fails when explicitly run. docs/mutants/2-hensel-modular.md still records an unfinished 367-mutant run: 131 tested, 105 caught, 0 missed, 24 timed out, 2 unviable. No new mutation output was supplied; F6 |
 | D7.9 | no | Current-base full gate is not executed: the session rules reserve it for factory validation. Earlier green runs do not prove this base; F9 |
 | D7.10 | yes | capi/tests/replay.rs directly replays all 20 mathematical exports named by F1 against generated oracle data, with separate constructor, helper and error tests; Go cgo coverage remains tracked under D5.10/F6 |
 
@@ -132,18 +132,20 @@ Grades distinguish verification/documentation gaps (B) from incorrect mathematic
 - F3 (closed by fix R2-1: yes; evidence: test root_export_claim passes without `#[ignore]`; statement D1.14; originally grade B): the root re-export list of src/lib.rs now names mahler_coefficients.
 - F4 (closed by fix R2-2: yes; evidence: test plan_scope_claim passes without `#[ignore]`; statement D5.11; originally grade B): PLAN.md adjustment 6 lists Hilbert, Newton and Mahler as implemented, and the binding rows are done. The remaining part of D1.15 is F8.
 - F5 (closed by fix R2-2: yes; evidence: test citation_inventory_claim passes without `#[ignore]`; statement D6.6; originally grade B): PROVENANCE.md lists Mahler and Granville.
-- F6 (grade B, open in part; still open after recheck 3: D1.12, D5.12, D7.8; closed: D3.1/2/3/5/6 by fix R3-2, D5.10 by fix R3-3): fix R2-3 closed the fresh-draw part: complete_fresh_function_coverage passes without `#[ignore]` and D2.6/7/12/13/15/19/21 are yes. Still open: no approved upstream API inventory (D1.12); Go cgo TestAgreement reads tests/fixtures/exact.tsv only and no shared fresh input is replayed by all six surfaces (D5.10/12); docs/mutants/2-hensel-modular.md says the full 367-mutant run did not finish (D7.8). The gate part (D7.9) is closed: GATE GREEN in recheck 2. Recheck 3: fix R3-2 closed D3.1/2/3/5/6 (boundary matrices pass) and fix R3-3 closed D5.10 (go_cgo_data_replay_claim passes without `#[ignore]`); still open: D1.12, D5.12 (fresh draw replayed by Rust and Go cgo only) and D7.8 (131 of 367 mutants run). Ignored failing proofs: full_mutation_run_claim (D7.8), and, added in recheck 3, fresh_draw_every_surface_claim (D5.12) and upstream_inventory_claim (D1.12). Fix R3-2 closed D3.1/2/3/5/6 with precision_matrix, composite_prime_matrix and the i128, unsigned, i64 and i32_u32 extrema matrices and zero_value_matrix in tests/sverif.rs. This is a coverage gap, not a numerical counterexample.
-- F7 (closed by fix R2-4: yes; evidence: test literal_relative_precision_claim passes without `#[ignore]`; statements D4.4, D7.7; originally grade B): two literal checklist claims overstate the API contract. Proof: exp at p=5, val=1, unit=1, prec=2 returns relative precision 3 because the output valuation is 0 and the input absolute precision is 3. Ignored failing proof: literal_relative_precision_claim. This obeys exp's documented absolute precision rule. Also neg is infallible, so an error fixture for it cannot exist (112 success rows, zero errors). Neither observation is an arithmetic defect.
+- F6 (grade B, open in part, independently rechecked 2027-01-01): D1.12 remains an offline source limit: no approved upstream documentation inventory or read locators, and upstream_inventory_claim fails. D7.8 remains open: the recorded mutation run is incomplete and full_mutation_run_claim fails. D5.12 remains a replay-coverage gap: C skips 365 fresh rows for 14 functions that are exported, and checks core agreement rather than the oracle result column even for its 1085 executed rows; pure Go skips all 32 padic_abs rows despite the public PadicAbs function. Python and Go cgo each replay all 1450 fresh rows successfully. The boundary matrices, completed fresh-family coverage, and Go cgo data replay remain closed with passing tests. No numerical counterexample was observed. See the current reproduction table for commands and counts.
+- F7 (closed, independently confirmed by literal_relative_precision_claim and report inspection in recheck 4; originally grade B): D4.4 states the absolute precision rule and D7.7 excepts infallible functions. exp at p=5, val=1, unit=1, prec=2 returns relative precision 3 with absolute precision still 3. neg is infallible, so no error fixture is required. Neither proof is ignored, and no arithmetic defect is implied.
 - F8 (closed by fix R3-1: yes, confirmed in recheck 3; evidence: test plan_later_list_claim passes without `#[ignore]`; statement D1.15; originally grade B, new in recheck 2): PLAN.md line 53 calls square classes later work and line 57 calls roots that are not simple later work, but roots::square_class, roots_in_zp and hensel_lift_general are public. Ignored failing proof: plan_later_list_claim. Documentation only, not a numerical defect.
+
+- F9 (grade B, current-base verification limit): D7.9 is unverified on this base. Session instructions prohibit running the full gate, so historical GATE GREEN results are retained as history only. The factory must run tools/gate.sh and confirm exit 0 and final line GATE GREEN. This is pending validation, not a demonstrated gate failure.
 
 ## Reproduction and limits
 
 - Given the old generated draw, fresh_extended_families failed with zero roots_mod_p rows before the generator/replay additions.
-- Run `nice -n 10 python3 -I tools/sverif/fresh_points.py`: v2 writes 1183 rows for 32 functions, with seed, date, Python, sympy and mpmath availability in the header. The draw excludes matching existing fixture/data inputs. It adds 16 rows each for the four Hensel APIs and each Mahler API, 14 each for nth_root/is_nth_power, 26 counts, and 32 each for the three form APIs. Lists use commas within a semicolon-separated argument field.
+- The current generated fresh draw has 1450 rows for 40 functions, seed 20261206. Its header records Python 3.14.4, mpmath 1.3.0, sympy none and upstream none. The draw was not rewritten in this recheck; tests consume the committed file.
 - Generation calls only existing Python oracles. General Hensel uses Newton plus independent digit refinement; Mahler uses exact-fraction binomial sums; nth roots use exhaustive modular roots; quadratic isotropy uses primitive lifts for dimensions 1..3 and hyperbolic witnesses for larger forms. The quadratic determinant and Hasse values use the independent integer formulas. Successes are exact; no tolerance is used.
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: active replay/boundary checks pass. Each fresh call is repeated for determinism. Each added family must have at least eight fresh points.
-- `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored`: after recheck 2 the three ignored proofs are plan_later_list_claim (F8), go_cgo_data_replay_claim and full_mutation_run_claim (F6); all three fail, as expected. The F1, F3, F4, F5, F7 and fresh-coverage proofs pass without `#[ignore]`. These are evidence tests, not production fixes.
-- The generator header of the current draw records mpmath 1.3.0 and sympy none. sympy is not installed. Existing exact route-X fixtures remain replayable; no fresh sympy route ran. The local integer/fraction routes need no external package. Upstream crates are not downloaded, executed or read.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored`: in this recheck, exactly two proofs run and fail, full_mutation_run_claim and upstream_inventory_claim. Their failures confirm open claims and are not treated as passing checks.
+- `python3 -I -c 'import mpmath; print(mpmath.__version__)'` succeeds with 1.3.0, so the fallback interpreter is unnecessary. An isolated importlib.util.find_spec check returns None for sympy. No fresh external route X ran; committed route-X fixtures remain replayable.
 - The checklist's 49 function count is stale: tools/check_specs.py reports 46 implemented spec functions in 17 specs; check_fn_docs counts 54 public functions including Padic methods.
 - Production code, specs, the canonical fixtures, their generators, and the task plan are unchanged. This audit records gaps instead of repairing out-of-scope library/documentation files.
 
@@ -157,8 +159,46 @@ Fix R3-1 (2026-12-07): PLAN.md adjustments 5 and 6 and the Later paragraph now n
 
 Recheck 3 (2026-12-07, base 3a2a4a2, after fix rows R3-1 to R3-4): tests/sverif.rs had one `#[ignore]` left, on full_mutation_run_claim. `cargo test --offline --locked -j 2 --test sverif` ran 26 tests: 26 passed, 0 failed, 1 ignored. With `-- --ignored`, full_mutation_run_claim fails because docs/mutants/2-hensel-modular.md still says "did not finish" (fix R3-4 tested 131 of 367 mutants: 105 caught, 0 missed, 24 timed out, 2 unviable). So D3.1, D3.2, D3.3, D3.5, D3.6 (fix R3-2) and D5.10 (fix R3-3) are yes, and F8 (fix R3-1) is closed. F6 stays open for D1.12 (no approved upstream API inventory), D5.12 (the fresh draw is replayed by Rust and Go cgo, not by C, WASM, Python and pure Go) and D7.8 (full mutation run). No statement is SKIPPED: the table has only yes and no; no check needed mpmath or a missing oracle module. No numerical defect was found. This row adds two ignored failing proofs for the open parts: fresh_draw_every_surface_claim (D5.12) and upstream_inventory_claim (D1.12); with `-- --ignored` all three ignored proofs fail, as expected. Follow-up rows R4-1 to R4-4 are in docs/sverif/followups.md.
 
-The lowest grade of the open findings (F6) is B.
+## Independent recheck 4 (2027-01-01)
+
+Audited supplied base: `95882bc60e58af442c7f48c6f33dc97cde8018e9`.
+The launcher checkout head before edits was `d1a77eeaff8685d3d4ebddcc0811ba9ebdf98f4f`.
+No implementation, task-plan, fixture, or generator change was made by this recheck.
+Historical recheck paragraphs above describe their own bases; this section gives current observations.
+
+| Check | Observed result |
+|---|---|
+| `nice -n 10 cargo test --offline --locked -j 2 --test sverif` | 28 passed, 0 failed, 2 ignored. Closed proofs F3/F4/F5/F7/F8, F6 boundary matrices and fresh-family checks passed. report_accounts_for_every_statement covers all 116 rows. |
+| `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored` | Exit 101: 0 passed, 2 failed, specifically full_mutation_run_claim and upstream_inventory_claim. These claims stay open. |
+| `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-padic-capi --test replay -- --nocapture` | 32 passed, 0 failed, including all oracle_replay tests for F1 and replay_fresh_points. Fresh replay: 1085 checked, 365 skipped. Canonical replay: 4315 rows including 968 errors. |
+| `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PADIC_LIB="$PWD/target/release/libricemath_padic_capi.so" RICEMATH_PADIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" nice -n 10 python3 -m pytest -q -s -p no:cacheprovider python/tests/test_replay.py -k fresh` | 1 passed, 3 deselected; 1450 fresh rows, no skips. |
+| In go/: `nice -n 10 go test -p 2 -count=1 -v -run '^(TestReplayFreshPoints|TestDataReplay|TestFreshPointsReplay)$' -tags ricemath_capi ./...` | All selected tests passed. Pure Go: 1418 fresh rows, skipped padic_abs. Go cgo: 1450 fresh rows and all 9 tests/data files (2508 data rows) equal. |
+| `python3 -I tools/check_fixtures.py` | 3 files match MANIFEST. |
+| `python3 -I tools/check_specs.py` | 17 specs, 46 functions, 46 implemented, all consistent. |
+| `python3 -I tools/bibliography.py --check` | 54 functions, 51 complete, 3 open citation gaps; no new citation claimed. |
+
+C fresh replay source evidence: capi/tests/replay.rs::replay_fresh_points defines an
+EXPORTED list of only 26 functions. Every one of its 14 skipped names has an export
+in capi/include/ricemath_padic.h: factorial_unit (48 rows), form_discriminant (32),
+hasse_invariant (32), hensel_lift_general (16), hilbert_symbol (20), is_isotropic (32),
+is_nth_power (14), mahler_coefficients (16), mahler_values (16), newton_polygon (40),
+nth_root (14), nth_root_count (26), roots_in_zp (39), unit_power (20).
+The fresh Row retains function/case/p/args/error only; run/compare derives the expected
+value from core and does not read the oracle result in column 5. This is binding/core
+agreement, not independent fresh-oracle equality. F1's separate oracle_replay tests
+remain valid and passed; they do not close this fresh-draw gap.
+
+Pure Go source evidence: go/replay_test.go::freshCall explicitly returns false for
+padic_abs, while go/valuation.go exposes PadicAbs. The 32 skipped rows therefore
+cannot be justified by a missing export. The source-presence SVERIF proof
+fresh_draw_every_surface_claim passes but cannot close either of these coverage gaps.
+
+The `mw-test` wrapper was attempted first. It constructed unsupported Cargo arguments
+(`test` or `--collect-only`); focused commands above were run directly instead.
+No logfile was used as evidence. No upstream documentation or source was fetched.
+
+The lowest grade of the open findings (F6 and the current-base gate evidence limit F9) is B.
 
 Current-base gate validation is pending at the factory. The session explicitly forbids a whole-gate run; focused checks below do not establish D7.9.
 
-SVERIF: B 2026-12-07 3a2a4a2
+SVERIF: B 2027-01-01 95882bc60e58af442c7f48c6f33dc97cde8018e9
