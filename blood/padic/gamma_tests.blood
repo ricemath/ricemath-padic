@@ -17,8 +17,8 @@ test "morita gamma functional equation" {
             let g = morita_gamma(from_integer(p, signed(wide(n)), 4)?)?
             let h = morita_gamma(from_integer(p, signed(wide(n + 1)), 4)?)?
             let factor = if n % p == 0 { 1 } else { n }
-            assert((p, n, h.unit()) == (p, n, (m - mul_mod(factor, g.unit(), m)) % m))
-            assert(h.valuation() == 0)
+            assert(h.unit() % m == (m - mul_mod(factor, g.unit(), m)) % m)
+            assert(h.valuation() == 0 && h.precision() >= 4)
         }
     }
 }
