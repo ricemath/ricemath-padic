@@ -16,9 +16,18 @@ fn blood_folder() -> bool {
 fn example_holds_no_file_read_and_no_result() {
     let text = fs::read_to_string("examples/blood_table.rs").unwrap();
     assert!(!text.contains("std::fs") && !text.contains("include_str"));
-    for name in ["from_integer", "from_rational", "valuation", "rational_valuation",
-        "factorial_valuation", "binomial_valuation", "padic_abs", "Padic_new", "Padic_zero",
-        "Error_display"] {
+    for name in [
+        "from_integer",
+        "from_rational",
+        "valuation",
+        "rational_valuation",
+        "factorial_valuation",
+        "binomial_valuation",
+        "padic_abs",
+        "Padic_new",
+        "Padic_zero",
+        "Error_display",
+    ] {
         assert!(text.contains(name), "{name}");
     }
     assert!(text.contains("#count") && text.contains("#total"));
