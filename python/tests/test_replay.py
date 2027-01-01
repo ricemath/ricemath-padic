@@ -285,3 +285,99 @@ def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_PADIC_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_PADIC_RESULTS"):
         read_results()
+
+
+FRESH_SKIPPED = {"root_valuations", "principal_unit", "principal_root", "square_class"}
+
+
+def fresh_value(p: int, text: str) -> object:
+    """Parse `val:unit:prec` (optionally `@prime`) into a public Padic."""
+    body, _, prime = text.partition("@")
+    val, unit, prec = (int(s) for s in body.split(":"))
+    return padic.Padic(int(prime or p), unit, val, prec)
+
+
+def fresh_text(value: object) -> str:
+    """Render a public result in the notation of fresh_points.tsv."""
+    if isinstance(value, bool):
+        return str(int(value))
+    if isinstance(value, padic.Padic):
+        return f"{value.val}:{value.unit}:{value.prec}"
+    if isinstance(value, padic.Vertex):
+        return f"{value.degree}:{value.valuation}"
+    if isinstance(value, tuple):
+        return ";".join(fresh_text(v) for v in value)
+    if isinstance(value, list):
+        return ";".join(fresh_text(v) for v in value) or "-"
+    return str(value)
+
+
+def fresh_call(name: str, p: int, args: str) -> str:
+    """Run one fresh row through the public package and render its result."""
+    a = args.split(";")
+    v = lambda i: fresh_value(p, a[i])  # noqa: E731
+    ints = lambda s: [int(c) for c in s.split(",")]  # noqa: E731
+    vals = lambda s: [fresh_value(p, c) for c in s.split(",")]  # noqa: E731
+    fn = getattr(padic, name)
+    lists = {
+        "digits": lambda: (v(0), int(a[1])),
+        "roots_mod_p": lambda: (p, ints(a[0]), int(a[1])),
+        "simple_roots": lambda: (p, ints(a[0]), int(a[1]), int(a[2])),
+        "roots_in_zp": lambda: (p, ints(a[0]), int(a[1]), int(a[2])),
+        "newton_polygon": lambda: (p, ints(a[0]), int(a[1])),
+        "mahler_coefficients": lambda: (vals(a[0]), int(a[1])),
+        "mahler_values": lambda: (vals(a[0]), int(a[1])),
+    }
+    if name in lists:
+        *front, size = lists[name]()
+        out: list = [None] * size
+        count = fn(*front, out)
+        return fresh_text(out[:count])
+    plain = {
+        "hensel_lift": lambda: (p, ints(a[0]), int(a[1]), int(a[2])),
+        "hensel_lift_general": lambda: (p, ints(a[0]), *(int(s) for s in a[1:4])),
+        "from_digits": lambda: (p, int(a[0]), [int(s) for s in a[1:]]),
+        "form_discriminant": lambda: (vals(a[0]),),
+        "hasse_invariant": lambda: (vals(a[0]),),
+        "is_isotropic": lambda: (vals(a[0]),),
+        "nth_root_count": lambda: (p, int(a[0])),
+        "is_nth_power": lambda: (v(0), int(a[1])),
+        "nth_root": lambda: (v(0), int(a[1])),
+        "pow": lambda: (v(0), int(a[1])),
+        "unit_power": lambda: (v(0), v(1)),
+        "hilbert_symbol": lambda: (v(0), v(1)),
+        "teichmuller": lambda: (p, *(int(s) for s in a)),
+        "factorial_unit": lambda: (p, *(int(s) for s in a)),
+    }
+    if name in plain:
+        return fresh_text(fn(*plain[name]()))
+    first = a[0].split("@")[0]
+    if ":" in first:
+        return fresh_text(fn(*(v(i) for i in range(len(a)))))
+    return fresh_text(fn(p, *(int(s) for s in a)))
+
+
+def test_fresh_points_replay() -> None:
+    """Given fresh_points.tsv, when replayed, then results and errors equal the file."""
+    path = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+    if not path.is_file():
+        print("fresh_points.tsv absent: replay skipped")  # noqa: T201
+        return
+    lines = [x for x in path.read_text().splitlines() if not x.startswith("#")]
+    require(lines[0].startswith("function\t"), "fresh_points.tsv header")
+    skipped, replayed, differences = set(), 0, []
+    for line in lines[1:]:
+        name, case, p, args, error, want, _ = line.split("\t")
+        if name in FRESH_SKIPPED or not hasattr(padic, name):
+            skipped.add(name)
+            continue
+        replayed += 1
+        try:
+            got, fault = fresh_call(name, int(p), args), "-"
+        except padic.PadicError as e:
+            got, fault = "-", e.kind_name + (f":{e.name}" if e.name else "")
+        if (got, fault) != (want, error):
+            differences.append(f"{name} {case} {args}: {(got, fault)} != {(want, error)}")
+    print(f"{replayed} fresh rows replayed; skipped functions: {sorted(skipped)}")  # noqa: T201
+    require(replayed > 0, "no fresh row replayed")
+    require(not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10]))
