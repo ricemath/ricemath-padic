@@ -218,6 +218,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, Failure } {
         }
         if bad > 0 {
             std.sys.Stdio.eprintln("ERROR: the Blood functions and the table differ ($bad problems): $first")
+            provide { std.os.Libc } { std.os.exit(1) }
             fail .Mismatch { count: bad }
         }
         std.sys.Stdio.write_out(std.bytes.of_str("compared $compared lines\n"))?
