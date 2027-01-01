@@ -36,7 +36,7 @@ def evaluate(p: int, v: int, u: int, r: int, n: int) -> tuple[str, str]:
 
 
 def nth_root_count_reference(p: int, n: int) -> int:
-    """Number of n-th roots of unity in Z_p: gcd(n, p - 1) (p odd, p not dividing n)."""
+    """Count the n-th roots of unity in Z_p: gcd(n, p - 1) (p odd, p not dividing n)."""
     return math.gcd(n, p - 1)
 
 

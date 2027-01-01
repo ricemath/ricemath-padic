@@ -6,6 +6,7 @@ import argparse
 import ast
 import csv
 import ctypes
+import importlib
 import importlib.util
 import io
 import math
@@ -132,7 +133,9 @@ def header(text: str) -> tuple[list[Function], dict]:
     return functions, types
 
 
-def exclusion(inputs: list, result: Param, args: list, types: dict, *, status: bool) -> str:
+def exclusion(
+    inputs: list, result: Param, args: list, types: dict, *, status: bool
+) -> str:
     """Give each ineligible ABI an explicit reason."""
     outputs = [p for p in args if p.name == "out" or p.name.startswith("out_")]
     if status and (len(outputs) != 1 or not result.pointer):
@@ -141,9 +144,13 @@ def exclusion(inputs: list, result: Param, args: list, types: dict, *, status: b
         return f"result is text or other structure: {result.type}"
     if any(p.type not in types for p in inputs):
         return "input is text or other structure"
-    if any(p.pointer and not issubclass(types[p.type], ctypes.Structure) for p in inputs):
+    if any(
+        p.pointer and not issubclass(types[p.type], ctypes.Structure) for p in inputs
+    ):
         return "array or scalar pointer input"
-    if any(p.name in ("out_len", "count", "len") or p.name.endswith("_len") for p in args):
+    if any(
+        p.name in ("out_len", "count", "len") or p.name.endswith("_len") for p in args
+    ):
         return "array or batch call"
     return ""
 
@@ -154,7 +161,9 @@ def rows(path: Path) -> list[dict[str, str]]:
         return []
     with path.open(encoding="utf-8", newline="") as stream:
         return list(
-            csv.DictReader((line for line in stream if not line.startswith("#")), delimiter="\t")
+            csv.DictReader(
+                (line for line in stream if not line.startswith("#")), delimiter="\t"
+            )
         )
 
 
@@ -214,7 +223,9 @@ def source(f: Function, root: Path, ranges: list[dict], lists: dict) -> list | N
     if not text:
         path = root / "spec/functions" / f"{base_name(f.name)}.yaml"
         if path.exists():
-            match = re.search(r"(?m)^example:\s*(.+)$", path.read_text(encoding="utf-8"))
+            match = re.search(
+                r"(?m)^example:\s*(.+)$", path.read_text(encoding="utf-8")
+            )
             text = match[1].strip().strip("\"'") if match else ""
     values = text.strip().removeprefix("(").removesuffix(")").split(",") if text else []
     result = []
@@ -248,16 +259,22 @@ def draw(f: Function, specs: list, rng: random.Random, types: dict) -> list:
                 low
                 if ctype not in (ctypes.c_double, ctypes.c_float)
                 else low
-                * math.exp(rng.uniform(math.log(REAL_FACTOR_LOW), math.log(REAL_FACTOR_HIGH)))
+                * math.exp(
+                    rng.uniform(math.log(REAL_FACTOR_LOW), math.log(REAL_FACTOR_HIGH))
+                )
             )
         else:
             value = rng.uniform(low, high)
         if issubclass(ctype, ctypes.Structure):
             fields = ctype._fields_
             if fields[0][0] == "value":
-                value = ctype(value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH))
+                value = ctype(
+                    value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH)
+                )
             else:
-                low_num = -1000 if cast("ctypes.c_int64", fields[0][1](-1)).value < 0 else 0
+                low_num = (
+                    -1000 if cast("ctypes.c_int64", fields[0][1](-1)).value < 0 else 0
+                )
                 value = ctype(rng.randint(low_num, 1000), rng.randint(1, 1000))
         elif ctype not in (ctypes.c_double, ctypes.c_float):
             value = int(value)
@@ -277,7 +294,10 @@ def invoke(lib: object, f: Function, values: list, types: dict) -> object | None
         ctypes.POINTER(types[p.type]) if p.pointer else types[p.type] for p in f.inputs
     ]
     call.restype = ctypes.c_int32 if f.status else types[f.result.type]
-    args = [ctypes.byref(v) if p.pointer else v for p, v in zip(f.inputs, values, strict=True)]
+    args = [
+        ctypes.byref(v) if p.pointer else v
+        for p, v in zip(f.inputs, values, strict=True)
+    ]
     if not f.status:
         result = call(*args)
         return (
@@ -327,7 +347,9 @@ def cell(value: object, type_: str, types: dict) -> str:
 def table_row(f: Function, values: list, result: object, types: dict) -> str:
     """Encode a complete table row, with one input per cell."""
     cells = [cell(v, p.type, types) for p, v in zip(f.inputs, values, strict=True)]
-    return "\t".join([f.name.removeprefix(PREFIX), *cells, cell(result, f.result.type, types)])
+    return "\t".join(
+        [f.name.removeprefix(PREFIX), *cells, cell(result, f.result.type, types)]
+    )
 
 
 def compare(f: Function, actual: object, expected: object, mode: str) -> tuple:
@@ -396,7 +418,9 @@ class Session:
             if actual is None:
                 continue
             plain = by_name.get(PREFIX + base_name(f.name))
-            if base_name(f.name) != f.name.removeprefix(PREFIX) and (plain is None or plain.reason):
+            if base_name(f.name) != f.name.removeprefix(PREFIX) and (
+                plain is None or plain.reason
+            ):
                 msg = f"missing eligible plain function for {f.name}"
                 raise ValueError(msg)
             expected = None
@@ -413,8 +437,15 @@ class Session:
         self.table.write(table_row(f, values, actual, self.types) + "\n")
         self.cases += 1
         if expected is not None and plain is not None:
-            column = {"f32": "f32", "u": "uncertain", "ratio": "ratio", "i64": "integer"}
-            mode = lists.get(base_name(f.name), {}).get(column[f.name.rsplit("_", 1)[1]], "rounded")
+            column = {
+                "f32": "f32",
+                "u": "uncertain",
+                "ratio": "ratio",
+                "i64": "integer",
+            }
+            mode = lists.get(base_name(f.name), {}).get(
+                column[f.name.rsplit("_", 1)[1]], "rounded"
+            )
             valid, difference, limit = compare(f, actual, expected, mode)
             if not valid:
                 results = (
@@ -429,7 +460,9 @@ class Session:
         rng = DrawRandom(self.seed)
         directory = self.root / "tools/random_inputs.d"
         ranges, lists = rows(directory / "ranges.tsv"), examples(self.root)
-        excluded = {r["function"]: r["reason"] for r in rows(directory / "not-drawn.tsv")}
+        excluded = {
+            r["function"]: r["reason"] for r in rows(directory / "not-drawn.tsv")
+        }
         findings = {r["function"] for r in rows(directory / "findings.tsv")}
         print(f"open findings: {len(findings)}")
         missing = []
@@ -452,7 +485,10 @@ class Session:
             self.drawn += 1
             for _ in range(self.count):
                 self.case(f, specs, rng, lists)
-        print(f"no inputs: {len(missing)}" + (": " + ", ".join(missing) if missing else ""))
+        print(
+            f"no inputs: {len(missing)}"
+            + (": " + ", ".join(missing) if missing else "")
+        )
         return self.finish()
 
     def finish(self) -> int:
@@ -473,7 +509,7 @@ class Session:
 def load_mpmath() -> object:
     """Return mpmath at the pinned version; a missing or other version is an error, never a skip."""
     try:
-        import mpmath  # noqa: PLC0415
+        mpmath = importlib.import_module("mpmath")
     except ImportError:
         mpmath = None
     if mpmath is None or mpmath.__version__ != MPMATH_VERSION:
@@ -524,7 +560,9 @@ def references(root: Path) -> dict[str, Reference]:
     for path in sorted((root / "tools/random_reference.d").glob("*.tsv")):
         for r in rows(path):
             if r["callable"] == "none":
-                found[r["function"]] = Reference(r["function"], r["program"], "none", [], 0, 0, r["source"])
+                found[r["function"]] = Reference(
+                    r["function"], r["program"], "none", [], 0, 0, r["source"]
+                )
             else:
                 found[r["function"]] = Reference(
                     r["function"],
@@ -552,7 +590,9 @@ class ReferenceSession:
     failures: int = 0
     cases: int = 0
 
-    def check(self, f: Function, ref: Reference, func: object, specs: list, rng: DrawRandom) -> None:
+    def check(
+        self, f: Function, ref: Reference, func: object, specs: list, rng: DrawRandom
+    ) -> None:
         """Draw retry-bounded inputs, calculate again at 50 digits and compare within the limit."""
         for _attempt in range(MAX_ATTEMPTS):
             values = draw(f, specs, rng, self.types)
@@ -571,7 +611,9 @@ class ReferenceSession:
         if not difference <= limit:
             self.fail(f, values, actual, expected, difference, limit)
 
-    def fail(self, f: Function, values: list, actual: object, expected: object, *rest: object) -> None:
+    def fail(
+        self, f: Function, values: list, actual: object, expected: object, *rest: object
+    ) -> None:
         """Print the seed, function, inputs, both results, difference and limit."""
         inputs = ",".join(
             f"{scalar(v):.17g}[{cell(v, p.type, self.types)}]"
@@ -583,14 +625,19 @@ class ReferenceSession:
         )
         self.failures += 1
 
+    def inputs(self) -> tuple[list, dict, set]:
+        """Read every ranges file, the number-form examples and the open findings."""
+        directory = self.root / "tools/random_inputs.d"
+        ranges = [
+            r for path in sorted(directory.glob("ranges*.tsv")) for r in rows(path)
+        ]
+        findings = {r["function"] for r in rows(directory / "findings.tsv")}
+        return ranges, examples(self.root), findings
+
     def run(self) -> int:
         """Run every function that has a reference line and count the others."""
         rng = DrawRandom(self.seed)
-        directory = self.root / "tools/random_inputs.d"
-        ranges, lists = [], examples(self.root)
-        for path in sorted(directory.glob("ranges*.tsv")):
-            ranges.extend(rows(path))
-        findings = {r["function"] for r in rows(directory / "findings.tsv")}
+        ranges, lists, findings = self.inputs()
         lines = references(self.root)
         modules: dict[str, object] = {}
         compared = none = missing = 0
@@ -628,7 +675,9 @@ class ReferenceSession:
                 f"repeat with RICEMATH_RANDOM_SEED={self.seed}"
             )
             return 1
-        print(f"random check: {self.cases} reference cases, {compared} functions, 0 failures")
+        print(
+            f"random check: {self.cases} reference cases, {compared} functions, 0 failures"
+        )
         return 0
 
 
@@ -646,7 +695,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--count", type=int, default=DEFAULT_COUNT)
     parser.add_argument("--table", type=Path)
     parser.add_argument(
-        "--library", type=Path, default=ROOT / "target/release/libricemath_padic_capi.so"
+        "--library",
+        type=Path,
+        default=ROOT / "target/release/libricemath_padic_capi.so",
     )
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--reference", action="store_true")
@@ -663,10 +714,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.count < 1:
         parser.error("--count must be positive")
     print(f"random check: seed {seed}")
-    functions, types = header((ROOT / "capi/include/ricemath_padic.h").read_text(encoding="utf-8"))
+    functions, types = header(
+        (ROOT / "capi/include/ricemath_padic.h").read_text(encoding="utf-8")
+    )
     lib = library(args.library)
     if args.reference:
-        return ReferenceSession(lib, functions, types, ROOT, seed, args.count, load_mpmath()).run()
+        return ReferenceSession(
+            lib, functions, types, ROOT, seed, args.count, load_mpmath()
+        ).run()
     if args.table:
         with args.table.open("w", encoding="utf-8", newline="\n") as table:
             return Session(lib, functions, types, ROOT, seed, args.count, table).run()
@@ -725,10 +780,14 @@ def self_test() -> None:
         directory = root / "tools/random_inputs.d"
         directory.mkdir(parents=True)
         (root / "capi/include").mkdir(parents=True)
-        (root / "capi/include/ricemath_padic.h").write_text(fake_header, encoding="utf-8")
+        (root / "capi/include/ricemath_padic.h").write_text(
+            fake_header, encoding="utf-8"
+        )
         (directory / "ranges.tsv").write_text(
             "function\tinput\tlow\thigh\tkind\n"
-            + "".join(f"{f.name.removeprefix(PREFIX)}\tx\t1\t10\treal\n" for f in functions),
+            + "".join(
+                f"{f.name.removeprefix(PREFIX)}\tx\t1\t10\treal\n" for f in functions
+            ),
             encoding="utf-8",
         )
         with patch.dict(globals(), {"ROOT": root, "library": lambda _path: lib}):
@@ -767,7 +826,7 @@ def self_test() -> None:
 
 
 def self_test_reference() -> None:
-    """Prove the reference mode: replay, a wrong reference, an import that writes, a missing tool."""
+    """Prove replay, a wrong reference, an import that writes and a missing tool."""
     fake_header = "double rm_padic_square(double x);\n"
     functions, types = header(fake_header)
     lib = SimpleNamespace(rm_padic_square=lambda x: x * x)
@@ -776,18 +835,23 @@ def self_test_reference() -> None:
         (root / "tools/random_inputs.d").mkdir(parents=True)
         (root / "tools/random_reference.d").mkdir(parents=True)
         (root / "tools/random_inputs.d/ranges.tsv").write_text(
-            "function\tinput\tlow\thigh\tkind\nsquare\tx\t1\t10\treal\n", encoding="utf-8"
+            "function\tinput\tlow\thigh\tkind\nsquare\tx\t1\t10\treal\n",
+            encoding="utf-8",
         )
         columns = "function\tprogram\tcallable\targuments\trelative_limit\tabsolute_limit\tsource\n"
         line = "square\tprog.py\tsquare\tx\t1e-9\t0\tself-test\n"
-        (root / "tools/random_reference.d/prog.tsv").write_text(columns + line, encoding="utf-8")
+        (root / "tools/random_reference.d/prog.tsv").write_text(
+            columns + line, encoding="utf-8"
+        )
         mpmath = load_mpmath()
 
         def run(program: str, seed: int) -> tuple[int, str]:
             (root / "prog.py").write_text(program, encoding="utf-8")
             output = io.StringIO()
             with redirect_stdout(output):
-                status = ReferenceSession(lib, functions, types, root, seed, 3, mpmath).run()
+                status = ReferenceSession(
+                    lib, functions, types, root, seed, 3, mpmath
+                ).run()
             return status, output.getvalue()
 
         good = "def square(x):\n    return x * x\n"
@@ -795,11 +859,23 @@ def self_test_reference() -> None:
         assert run(good, 5) == run(good, 5), "fixed seed must replay bytes"
         status, output = run("def square(x):\n    return x * x + 1\n", 5)
         assert status == 1
-        for text in ("seed 5", "square", "inputs", "rust", "reference", "difference", "limit"):
+        for text in (
+            "seed 5",
+            "square",
+            "inputs",
+            "rust",
+            "reference",
+            "difference",
+            "limit",
+        ):
             assert text in output, text
         assert output.splitlines()[-1].endswith("repeat with RICEMATH_RANDOM_SEED=5")
         (root / "tests/data").mkdir(parents=True)
-        writer = good + "from pathlib import Path\nPath(__file__).with_name('tests').joinpath('data/x').write_text('x')\n"
+        writer = (
+            good
+            + "from pathlib import Path\n"
+            + "Path(__file__).with_name('tests').joinpath('data/x').write_text('x')\n"
+        )
         assert "wrote a file" in str(_error(lambda: run(writer, 5)))
     with patch.dict(sys.modules, {"mpmath": None}), redirect_stderr(io.StringIO()):
         assert _error(load_mpmath, SystemExit) is not None
@@ -835,9 +911,12 @@ def self_test_coverage(root: Path, functions: list, types: dict, lib: object) ->
     assert any(f.name == "rm_padic_version" for f in real)
     assert any(f.name == "rm_padic_error_kind_name" for f in real)
     excluded = {
-        r["function"]: r["reason"] for r in rows(ROOT / "tools/random_inputs.d/not-drawn.tsv")
+        r["function"]: r["reason"]
+        for r in rows(ROOT / "tools/random_inputs.d/not-drawn.tsv")
     }
-    assert all(excluded.get(f.name.removeprefix(PREFIX)) == f.reason for f in real if f.reason)
+    assert all(
+        excluded.get(f.name.removeprefix(PREFIX)) == f.reason for f in real if f.reason
+    )
     output = io.StringIO()
     with redirect_stdout(output):
         assert Session(lib, [], types, root, 17, 1, io.StringIO()).run() == 1
