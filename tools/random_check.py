@@ -18,8 +18,8 @@ import tempfile
 from contextlib import redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TextIO
 from types import SimpleNamespace
+from typing import TextIO
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "rm_padic_"
@@ -87,20 +87,21 @@ def parameters(text: str) -> list[Param]:
 def header(text: str) -> tuple[list[Function], dict]:
     """Read exported prototypes and recognize only scalar or number-form structures."""
     types = dict(TYPES)
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
     for match in re.finditer(r"typedef struct (\w+)\s*\{([^}]+)\}\s*\w+\s*;", text):
         if "[" in match[2]:
             continue
         fields = parameters(match[2].strip().rstrip(";").replace(";", ","))
         names = [p.name for p in fields]
-        if names in (["numerator", "denominator"], ["num", "den"]) or names in (
-            ["value", "standard_uncertainty"], ["value", "uncertainty"]
-        ):
-            if all(p.type in TYPES and not p.pointer for p in fields):
-                types[match[1]] = type(
-                    match[1], (ctypes.Structure,),
-                    {"_fields_": [(p.name, TYPES[p.type]) for p in fields]},
-                )
+        if (
+            names in (["numerator", "denominator"], ["num", "den"])
+            or names in (["value", "standard_uncertainty"], ["value", "uncertainty"])
+        ) and all(p.type in TYPES and not p.pointer for p in fields):
+            types[match[1]] = type(
+                match[1],
+                (ctypes.Structure,),
+                {"_fields_": [(p.name, TYPES[p.type]) for p in fields]},
+            )
     functions = []
     pattern = r"(?m)^\s*([\w \t*]+?)\s+(rm_padic_\w+)\s*\(([^;{}]*)\)\s*;"
     for match in re.finditer(pattern, text):
@@ -110,7 +111,7 @@ def header(text: str) -> tuple[list[Function], dict]:
         outputs = [p for p in args if p.name == "out" or p.name.startswith("out_")]
         result = outputs[0] if status and len(outputs) == 1 else Param("return", match[1])
         inputs = [p for p in args if p not in outputs]
-        reason = exclusion(inputs, result, args, status, types, outputs=outputs)
+        reason = exclusion(inputs, result, args, types, status=status, outputs=outputs)
         functions.append(Function(match[2], inputs, result, status, reason))
     if not functions:
         msg = "C header has no exported prototypes"
@@ -118,8 +119,9 @@ def header(text: str) -> tuple[list[Function], dict]:
     return functions, types
 
 
-def exclusion(inputs: list, result: Param, args: list, status: bool, types: dict,
-              *, outputs: list) -> str:
+def exclusion(
+    inputs: list, result: Param, args: list, types: dict, *, status: bool, outputs: list
+) -> str:
     """Give each ineligible ABI an explicit reason."""
     if status and (len(outputs) != 1 or not result.pointer):
         return "multiple outputs or array output"
@@ -139,7 +141,9 @@ def rows(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         return []
     with path.open(encoding="utf-8", newline="") as stream:
-        return list(csv.DictReader((line for line in stream if not line.startswith("#")), delimiter="\t"))
+        return list(
+            csv.DictReader((line for line in stream if not line.startswith("#")), delimiter="\t")
+        )
 
 
 def number(text: str) -> float:
@@ -172,7 +176,10 @@ def expression(node: ast.expr) -> float:
 def examples(root: Path) -> dict[str, dict[str, str]]:
     """Read module lists first, with the joined list taking precedence."""
     found = {}
-    for path in [*sorted((root / "docs/number-forms").glob("*.tsv")), root / "docs/number-forms.tsv"]:
+    for path in [
+        *sorted((root / "docs/number-forms").glob("*.tsv")),
+        root / "docs/number-forms.tsv",
+    ]:
         for row in rows(path):
             found[row["function"]] = row
     return found
@@ -221,8 +228,11 @@ def draw(f: Function, specs: list, rng: random.Random, types: dict) -> list:
         elif kind == "log":
             value = math.exp(rng.uniform(math.log(low), math.log(high)))
         elif kind == "example":
-            value = low if ctype not in (ctypes.c_double, ctypes.c_float) else low * math.exp(
-                rng.uniform(math.log(REAL_FACTOR_LOW), math.log(REAL_FACTOR_HIGH))
+            value = (
+                low
+                if ctype not in (ctypes.c_double, ctypes.c_float)
+                else low
+                * math.exp(rng.uniform(math.log(REAL_FACTOR_LOW), math.log(REAL_FACTOR_HIGH)))
             )
         else:
             value = rng.uniform(low, high)
@@ -246,7 +256,9 @@ def draw(f: Function, specs: list, rng: random.Random, types: dict) -> list:
 def invoke(lib: object, f: Function, values: list, types: dict) -> object | None:
     """Call an export with declared ctypes types and caller-owned output storage."""
     call = getattr(lib, f.name)
-    call.argtypes = [ctypes.POINTER(types[p.type]) if p.pointer else types[p.type] for p in f.inputs]
+    call.argtypes = [
+        ctypes.POINTER(types[p.type]) if p.pointer else types[p.type] for p in f.inputs
+    ]
     call.restype = ctypes.c_int32 if f.status else types[f.result.type]
     args = [ctypes.byref(v) if p.pointer else v for p, v in zip(f.inputs, values, strict=True)]
     if not f.status:
@@ -278,8 +290,10 @@ def cell(value: object, type_: str, types: dict) -> str:
             return f"u:{cell(a, 'double', types)},{cell(b, 'double', types)}"
         return f"r:{a}/{b}"
     if types[type_] in (ctypes.c_double, ctypes.c_float):
-        return ("f:" + struct.pack(">f", value).hex()) if type_ == "float" else (
-            "d:" + struct.pack(">d", value).hex()
+        return (
+            ("f:" + struct.pack(">f", value).hex())
+            if type_ == "float"
+            else ("d:" + struct.pack(">d", value).hex())
         )
     return f"i:{value}"
 
@@ -338,8 +352,10 @@ class Session:
         )
         actual, expected = results
         difference, limit = limits
-        print(f"FAIL seed {self.seed} {f.name} inputs {inputs} actual {actual!s} "
-              f"expected {expected!s} difference {difference} limit {limit}")
+        print(
+            f"FAIL seed {self.seed} {f.name} inputs {inputs} actual {actual!s} "
+            f"expected {expected!s} difference {difference} limit {limit}"
+        )
         self.failures += 1
 
     def case(self, f: Function, specs: list, rng: DrawRandom, lists: dict) -> None:
@@ -369,8 +385,10 @@ class Session:
             mode = lists.get(base_name(f.name), {}).get(column[f.name.rsplit("_", 1)[1]], "rounded")
             valid, difference, limit = compare(f, actual, expected, mode)
             if not valid:
-                results = (cell(actual, f.result.type, self.types),
-                           cell(expected, plain.result.type, self.types))
+                results = (
+                    cell(actual, f.result.type, self.types),
+                    cell(expected, plain.result.type, self.types),
+                )
                 self.failure(f, values, results, (difference, limit))
 
     def run(self) -> int:
@@ -412,8 +430,10 @@ class Session:
             self.failures += 1
             print("FAIL table has no case")
         if self.failures:
-            print(f"random check: {self.failures} failures; "
-                  f"repeat with RICEMATH_RANDOM_SEED={self.seed}")
+            print(
+                f"random check: {self.failures} failures; "
+                f"repeat with RICEMATH_RANDOM_SEED={self.seed}"
+            )
             return 1
         print(f"random check: {self.cases} cases, {self.drawn} functions, 0 failures")
         return 0
@@ -432,13 +452,19 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--count", type=int, default=DEFAULT_COUNT)
     parser.add_argument("--table", type=Path)
-    parser.add_argument("--library", type=Path, default=ROOT / "target/release/libricemath_padic_capi.so")
+    parser.add_argument(
+        "--library", type=Path, default=ROOT / "target/release/libricemath_padic_capi.so"
+    )
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args(argv)
     if args.self_test:
         self_test()
         return 0
-    seed = int(os.environ["RICEMATH_RANDOM_SEED"]) if "RICEMATH_RANDOM_SEED" in os.environ else secrets.randbits(63)
+    seed = (
+        int(os.environ["RICEMATH_RANDOM_SEED"])
+        if "RICEMATH_RANDOM_SEED" in os.environ
+        else secrets.randbits(63)
+    )
     if args.count < 1:
         parser.error("--count must be positive")
     functions, types = header((ROOT / "capi/include/ricemath_padic.h").read_text(encoding="utf-8"))
@@ -450,10 +476,135 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def self_test() -> None:
-    """Prove seed replay, retries, failure diagnostics and closed coverage with a stand-in."""
-    print("random check: self-test pending")
-    msg = "self-test not implemented"
-    raise ValueError(msg)
+    """Prove replay, fresh seeds, retry bounds, failures and all form rules."""
+    from unittest.mock import patch
+
+    fake_header = """
+    typedef struct ratio { int64_t numerator; int64_t denominator; } ratio;
+    typedef struct uncertain { double value; double standard_uncertainty; } uncertain;
+    double rm_padic_square(double x);
+    float rm_padic_square_f32(float x);
+    uncertain rm_padic_square_u(uncertain x);
+    double rm_padic_square_ratio(ratio x);
+    double rm_padic_square_i64(int64_t x);
+    int32_t rm_padic_retry(double x, double *out, rm_padic_error_detail *detail);
+    """
+    functions, types = header(fake_header)
+    state = SimpleNamespace(wrong=False, calls=0, rejects=0)
+
+    def square(x: float) -> float:
+        return x * x
+
+    def single(x: float) -> float:
+        return ctypes.c_float(x * x + int(state.wrong)).value
+
+    def uncertain(x: object) -> object:
+        return types["uncertain"](x.value * x.value, x.standard_uncertainty)
+
+    def ratio(x: object) -> float:
+        return (x.numerator / x.denominator) ** 2
+
+    def retry(x: float, out: object, _detail: object) -> int:
+        state.calls += 1
+        if state.calls <= state.rejects:
+            return 2
+        ctypes.cast(out, ctypes.POINTER(ctypes.c_double))[0] = x
+        return 0
+
+    lib = SimpleNamespace(
+        rm_padic_square=square,
+        rm_padic_square_f32=single,
+        rm_padic_square_u=uncertain,
+        rm_padic_square_ratio=ratio,
+        rm_padic_square_i64=square,
+        rm_padic_retry=retry,
+    )
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        directory = root / "tools/random_inputs.d"
+        directory.mkdir(parents=True)
+        (root / "capi/include").mkdir(parents=True)
+        (root / "capi/include/ricemath_padic.h").write_text(fake_header, encoding="utf-8")
+        (directory / "ranges.tsv").write_text(
+            "function\tinput\tlow\thigh\tkind\n"
+            + "".join(f"{f.name.removeprefix(PREFIX)}\tx\t1\t10\treal\n" for f in functions),
+            encoding="utf-8",
+        )
+        with patch.dict(globals(), {"ROOT": root, "library": lambda _path: lib}):
+            a = exercise_main(root, "17")
+            assert a == exercise_main(root, "17"), "fixed seed must replay bytes"
+            with patch.object(secrets, "randbits", side_effect=[101, 102]) as entropy:
+                b, c = exercise_main(root, None), exercise_main(root, None)
+                assert b[1].splitlines()[0] == "random check: seed 101"
+                assert c[1].splitlines()[0] == "random check: seed 102"
+                assert b[2] != c[2]
+                assert entropy.call_args_list[0].args == (63,)
+            state.wrong = True
+            status, output, _ = exercise_main(root, "17")
+            assert status == 1
+            for text in (
+                "seed 17",
+                "square_f32",
+                "inputs",
+                "actual",
+                "expected",
+                "difference",
+                "limit",
+                "repeat with RICEMATH_RANDOM_SEED=17",
+            ):
+                assert text in output, text
+            state.wrong = False
+            state.calls, state.rejects = 0, MAX_ATTEMPTS - 1
+            assert exercise_main(root, "17")[0] == 0
+            assert state.calls == MAX_ATTEMPTS + 1  # two requested cases
+            state.calls, state.rejects = 0, 1000
+            assert exercise_main(root, "17")[0] == 1
+            assert state.calls == 2 * MAX_ATTEMPTS
+        self_test_coverage(root, functions, types, lib)
+    print("random check: self-test passed")
+
+
+def exercise_main(root: Path, seed: str | None) -> tuple[int, str, bytes]:
+    """Capture the actual CLI path and table bytes under a temporary environment."""
+    from unittest.mock import patch
+
+    env = dict(os.environ)
+    env.pop("RICEMATH_RANDOM_SEED", None)
+    if seed is not None:
+        env["RICEMATH_RANDOM_SEED"] = seed
+    output = io.StringIO()
+    path = root / "cases.tsv"
+    with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+        status = main(["--count", "2", "--table", str(path)])
+    return status, output.getvalue(), path.read_bytes()
+
+
+def self_test_coverage(root: Path, functions: list, types: dict, lib: object) -> None:
+    """Require explicit exclusions, finite uncertainty and a nonempty table."""
+    text = (ROOT / "capi/include/ricemath_padic.h").read_text(encoding="utf-8")
+    real, _ = header(text)
+    excluded = {
+        r["function"]: r["reason"] for r in rows(ROOT / "tools/random_inputs.d/not-drawn.tsv")
+    }
+    assert all(excluded.get(f.name.removeprefix(PREFIX)) == f.reason for f in real if f.reason)
+    output = io.StringIO()
+    with redirect_stdout(output):
+        assert Session(lib, [], types, root, 17, 1, io.StringIO()).run() == 1
+    assert "table has no case" in output.getvalue()
+    f = functions[2]
+    assert not compare(f, types["uncertain"](4, -1), 4, "rounded")[0]
+    assert not compare(f, types["uncertain"](4, float("nan")), 4, "rounded")[0]
+    assert compare(functions[1], 4 + 1e-5, 4, "native")[0]
+    assert not compare(functions[1], 5, 4, "native")[0]
+    assert compare(functions[3], 4 + 1e-10, 4, "exact")[0]
+    assert not compare(functions[3], 5, 4, "exact")[0]
+    try:
+        library(root / "absent-library")
+    except ValueError as error:
+        assert "missing C library" in str(error)
+    else:
+        msg = "missing C library must fail"
+        raise AssertionError(msg)
 
 
 if __name__ == "__main__":
