@@ -14,7 +14,7 @@ test('fresh test summary requires matching nonzero execution counts', () => {
   assert.throws(() => validateSummary('', 0));
 });
 
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { validateRepository, uncomment } from './check_modules.mjs';
@@ -65,9 +65,12 @@ test('native package enforcement names every offending file', () => {
 });
 
 test('missing compiler fails before a Blood build or pass', () => {
+  const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+  const requireTools = gate.match(/^require_tools\(\) \{[\s\S]*?^\}/m)[0];
   const result = spawnSync('/bin/bash', ['-euc', `
+${requireTools}
+JS_TOOLS=/nonexistent
 step() { printf '%s\\n' "$*"; }
-require_tools() { printf 'MISSING TOOL: %s\\n' "$1" >&2; return 1; }
 . tools/gate.d/26-step-3.sh
 `], { cwd: root, encoding: 'utf8', timeout: 1000, env: { PATH: '/nonexistent' } });
   assert.equal(result.status, 1);
@@ -77,4 +80,18 @@ require_tools() { printf 'MISSING TOOL: %s\\n' "$1" >&2; return 1; }
 
 test('comments and strings cannot create forbidden source tokens', () => {
   assert.equal(uncomment('// extern\n/* ffi: [] */\n"extern"', false).trim(), '');
+});
+
+
+test('Blood scope and gate ordering retain the native step and cache ignores', () => {
+  const scope = readFileSync(join(root, 'tools/gate_scope.py'), 'utf8');
+  assert(scope.includes('"blood": (r"Blood", ("blood/",), ("blood",)),'));
+  const parts = readdirSync(join(root, 'tools/gate.d')).sort();
+  const blood = parts.filter((name) => /^step "Blood/.test(
+    readFileSync(join(root, 'tools/gate.d', name), 'utf8')));
+  assert.deepEqual(blood, ['26-step-3.sh']);
+  assert(parts.indexOf(blood[0]) > parts.indexOf('20-language-functions.sh'));
+  assert(parts.indexOf(blood[0]) < parts.indexOf('30-lint-script.sh'));
+  const ignores = readFileSync(join(root, '.gitignore'), 'utf8');
+  for (const pattern of ['blood/.blood/', 'blood/*/.blood/']) assert(ignores.includes(pattern));
 });

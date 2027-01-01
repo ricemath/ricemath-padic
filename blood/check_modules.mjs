@@ -67,7 +67,7 @@ for (const path of files('blood').filter((path) => path.endsWith('.blood'))) {
   const code = uncomment(read(path), false);
   assert(!/\bextern\b|\bffi\s*:/.test(code), path);
   if (path.startsWith('blood/padic/') && !path.endsWith('_tests.blood')) {
-    assert(!/std\.sys\./.test(code), path);
+    assert(!/\bstd\s*\.\s*sys\s*\./.test(code), path);
   }
   if (path.startsWith('blood/padic/')) assert(!forbidden.test(code), path);
 }
