@@ -247,8 +247,6 @@ func freshScalar(name string, p uint64, a []string) (string, error) {
 	case "hensel_lift_general":
 		y, err := HenselLiftGeneral(p, intList(a[0]), parseUint(a[1]), uint32(parseUint(a[2])), uint32(parseUint(a[3])))
 		return strings.Join(show(y), ""), err
-	case "padic_abs":
-		return "", errors.New("unsupported")
 	}
 	return "", errors.New("unsupported")
 }
@@ -312,7 +310,7 @@ func freshCall(name string, p uint64, a []string) (got string, ok bool, err erro
 		for _, d := range out[:max(n, 0)] {
 			rows = append(rows, fmt.Sprint(d))
 		}
-		return strings.Join(rows, ";"), ok, e
+		return strings.Join(joined(rows), ""), ok, e
 	case "from_digits":
 		ds := []uint64{}
 		for _, s := range a[1:] {
@@ -337,7 +335,16 @@ func freshCall(name string, p uint64, a []string) (got string, ok bool, err erro
 		} else {
 			n, e = RootsInZp(p, intList(a[0]), uint32(parseUint(a[1])), out)
 		}
-		return strings.Join(joined(padicRows(out[:max(n, 0)])), ""), ok, e
+		if name == "simple_roots" {
+			return strings.Join(joined(padicRows(out[:max(n, 0)])), ""), ok, e
+		}
+		rows := []string{}
+		for i := range out[:max(n, 0)] {
+			// The file writes each root as its integer representative.
+			v := new(big.Int).Exp(new(big.Int).SetUint64(p), big.NewInt(int64(out[i].Valuation())), nil)
+			rows = append(rows, v.Mul(v, new(big.Int).SetUint64(out[i].Unit())).String())
+		}
+		return strings.Join(joined(rows), ""), ok, e
 	case "newton_polygon":
 		out := make([]Vertex, parseUint(a[1]))
 		n, e := NewtonPolygon(p, intList(a[0]), out)
