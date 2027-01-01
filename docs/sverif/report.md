@@ -1,6 +1,6 @@
 # SVERIF report: release 0.1 against docs/sverif/dod.md
 
-Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no float: every value is exact, so every comparison is equality and the f32 rule (D45) has no function to apply to.
+Original audit base: fe9262c. Current independent recheck: 2027-01-01, supplied base 95882bc60e58af442c7f48c6f33dc97cde8018e9. The crate has no float: every value is exact, so every comparison is equality and the f32 rule (D45) has no function to apply to.
 
 ## Statements
 
@@ -120,7 +120,7 @@ Original audit base: fe9262c. Follow-up audit: 2026-12-06. The crate has no floa
 | D7.6 | yes | Counted exact.tsv: 4313 data rows, 26 function names, matching PLAN.md |
 | D7.7 | yes | Checklist now excepts infallible functions; earlier finding: the literal every-function error-row claim failed for infallible neg (112 success, zero error rows); no erroneous runtime behavior implied; F7 |
 | D7.8 | no | Recheck 3: docs/mutants/2-hensel-modular.md records a second attempt (fix R3-4) that stopped at 131 of 367 mutants (105 caught, 0 missed, 24 timed out, 2 unviable) and still says "did not finish"; full_mutation_run_claim stays ignored and fails; F6 |
-| D7.9 | yes | Recheck 2: `tools/gate.sh` exits 0 with last line GATE GREEN on this run, Wine XLL harness included |
+| D7.9 | no | Current-base full gate is not executed: the session rules reserve it for factory validation. Earlier green runs do not prove this base; F9 |
 | D7.10 | yes | capi/tests/replay.rs directly replays all 20 mathematical exports named by F1 against generated oracle data, with separate constructor, helper and error tests; Go cgo coverage remains tracked under D5.10/F6 |
 
 ## Findings
@@ -159,6 +159,6 @@ Recheck 3 (2026-12-07, base 3a2a4a2, after fix rows R3-1 to R3-4): tests/sverif.
 
 The lowest grade of the open findings (F6) is B.
 
-Gate validation: `bash tools/gate.sh` exits 0 and its last line is GATE GREEN, so D7.9 is yes.
+Current-base gate validation is pending at the factory. The session explicitly forbids a whole-gate run; focused checks below do not establish D7.9.
 
 SVERIF: B 2026-12-07 3a2a4a2
