@@ -44,8 +44,14 @@ assert match, 'Blood: first result has no numeric bit to flip'
 fields[-1] = fields[-1][:match.start()] + str(int(match[0]) ^ 1) + fields[-1][match.end():]
 changed[first] = '\t'.join(fields) + '\n'
 (root / 'changed.tsv').write_text(''.join(changed))
+unknown = lines.copy()
+unknown[first] = 'Padic_unknown' + unknown[first][unknown[first].index('\t'):]
+(root / 'unknown.tsv').write_text(''.join(unknown))
+function = lines[first].split('\t')[0]
+(root / 'missing.tsv').write_text(''.join(line for line in lines
+    if not line.startswith(function + '\t') and not line.startswith('#count\t' + function + '\t')))
 PY
-for variant in removed repeated changed; do
+for variant in removed repeated changed unknown missing; do
     if blood_output=$("$blood_target/check-bin" "$blood_target/$variant.tsv" 2>&1); then
         printf 'Blood replay accepted a corrupt table: %s\n' "$variant" >&2
         exit 1
