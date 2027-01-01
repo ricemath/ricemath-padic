@@ -111,11 +111,13 @@ priv fn join_from(parts: Vec<str>, from: u64) -> str {
     out
 }
 
-pub const KNOWN: [str; 10] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
-    "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "Error_display"]
+pub const KNOWN: [str; 14] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
+    "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "Error_display",
+    "morita_gamma", "factorial_unit", "factorial_padic", "binomial_padic"]
 priv fn arity(name: str) -> u64 {
     match name {
-        "Padic_new" => 4, "from_rational" => 4, "Error_display" => 1,
+        "Padic_new" => 4, "from_rational" => 4, "Error_display" => 1, "morita_gamma" => 4, "binomial_padic" => 4,
+        "factorial_unit" => 3, "factorial_padic" => 3,
         "from_integer" => 3, "rational_valuation" => 3, "binomial_valuation" => 3, "padic_abs" => 3,
         _ => 2
     }
@@ -137,6 +139,16 @@ priv fn replay(name: str, a: Vec<str>, want: str) -> str fails { std.Malformed }
         "factorial_valuation" => u64_text(try ricemath_padic.factorial_valuation(p, u64_of(a[1])?)),
         "binomial_valuation" => u64_text(try ricemath_padic.binomial_valuation(p, u64_of(a[1])?, u64_of(a[2])?)),
         "padic_abs" => abs_text(try ricemath_padic.padic_abs(p, signed_words(a[1])?, signed_words(a[2])?), want)?,
+        "morita_gamma" => {
+            let x = try ricemath_padic.Padic.new(p, i32_of(a[1])?, u64_of(a[2])?, u32_of(a[3])?)
+            match x {
+                .Ok(v) => padic_text(try ricemath_padic.morita_gamma(v)),
+                .Err(e) => error_text(e)
+            }
+        },
+        "factorial_unit" => padic_text(try ricemath_padic.factorial_unit(p, u64_of(a[1])?, u32_of(a[2])?)),
+        "factorial_padic" => padic_text(try ricemath_padic.factorial_padic(p, u64_of(a[1])?, u32_of(a[2])?)),
+        "binomial_padic" => padic_text(try ricemath_padic.binomial_padic(p, u64_of(a[1])?, u64_of(a[2])?, u32_of(a[3])?)),
         _ => "?"
     }
 }
