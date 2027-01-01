@@ -136,3 +136,6 @@ assert faults == ['MISSING TOOL: ruff'], faults
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[path = "random_inputs/mod.rs"]
+mod random_inputs;

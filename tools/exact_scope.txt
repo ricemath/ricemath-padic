@@ -11,3 +11,5 @@ src/number.rs
 src/padic.rs
 src/roots.rs
 src/valuation.rs
+tools/random_check.py
+tests/random_inputs/mod.rs
