@@ -99,6 +99,8 @@ function fillBin(dir, { missing = null, rustupBody = null } = {}) {
     let body = '#!/bin/sh\nexit 0\n';
     if (tool === 'cargo') {
       body = '#!/bin/sh\nif [ "$2" = --version ]; then exit 0; fi\necho "unexpected cargo invocation"\nexit 73\n';
+    } else if (tool === 'python3') {
+      body = '#!/bin/sh\ncase "$*" in *mpmath*) echo 1.3.0;; esac\nexit 0\n';
     } else if (tool === 'rustup') {
       body = rustupBody ?? `#!/bin/sh\n${targets}\n`;
     }
