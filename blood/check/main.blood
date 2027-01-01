@@ -1,7 +1,212 @@
 namespace check
 
-// Importer smoke check; table replay is added by the subsequent module row.
-pub fn main() fails { ricemath_padic.Error } {
-    let value = ricemath_padic.from_integer(5, ricemath_padic.i128 { hi: 0, lo: 2 }, 3)?
-    assert(value.unit() == 2 && value.precision() == 3)
+// Replay of the Rust reference table (target/blood/table.tsv): each line names a function, its inputs
+// and the text of its result. The table holds the only expected values; none is stored here.
+pub enum Failure { Mismatch { count: u64 } }
+
+priv const SPLIT: u64 = 4294967296
+
+priv fn digit(s: str, i: u64) -> u64 fails { std.Malformed } {
+    let c = s.byte(i).to_u64()
+    if c < 48 || c > 57 { fail std.Malformed }
+    c - 48
+}
+// Decimal text to two 64-bit words (magnitude), without native 128-bit integers.
+priv fn parse_words(s: str) -> (u64, u64) fails { std.Malformed } {
+    let hi: u64 = 0
+    let lo: u64 = 0
+    let i: u64 = 0
+    if s.is_empty() { fail std.Malformed }
+    while i < s.len() {
+        let d = digit(s, i)?
+        let low = (lo % SPLIT) * 10 + d
+        let high = (lo / SPLIT) * 10 + low / SPLIT
+        lo = (high % SPLIT) * SPLIT + low % SPLIT
+        hi = hi * 10 + high / SPLIT
+        i = i + 1
+    }
+    (hi, lo)
+}
+priv fn signed_words(s: str) -> ricemath_padic.i128 fails { std.Malformed } {
+    if s.starts_with("-") {
+        let w = parse_words(s[1..s.len()])?
+        if w.0 == 0 && w.1 == 0 { return ricemath_padic.i128 { hi: 0, lo: 0 } }
+        if w.1 == 0 { return ricemath_padic.i128 { hi: std.u64.MAX - w.0 + 1, lo: 0 } }
+        return ricemath_padic.i128 { hi: std.u64.MAX - w.0, lo: std.u64.MAX - w.1 + 1 }
+    }
+    let w = parse_words(s)?
+    ricemath_padic.i128 { hi: w.0, lo: w.1 }
+}
+priv fn u64_of(s: str) -> u64 fails { std.Malformed, std.Overflow } { std.num.parse_u64(s)? }
+priv fn u32_of(s: str) -> u32 fails { std.Malformed, std.Overflow } { u64_of(s)?.to_u32() }
+priv fn i32_of(s: str) -> i32 fails { std.Malformed, std.Overflow } { std.num.parse_i64(s)?.to_i32() }
+
+priv fn error_text(e: ricemath_padic.Error) -> str {
+    match e {
+        .InvalidInput { name, reason } => "InvalidInput:$name:$reason",
+        .NoValue(reason) => "NoValue:$reason"
+    }
+}
+priv fn padic_text(r: Result<ricemath_padic.Padic, ricemath_padic.Error>) -> str {
+    match r {
+        .Ok(x) => {
+            let p = x.prime()
+            let v = x.valuation()
+            let u = x.unit()
+            let k = x.precision()
+            "$p,$v,$u,$k"
+        },
+        .Err(e) => error_text(e)
+    }
+}
+priv fn u32_text(r: Result<u32, ricemath_padic.Error>) -> str {
+    match r { .Ok(x) => "$x", .Err(e) => error_text(e) }
+}
+priv fn i32_text(r: Result<i32, ricemath_padic.Error>) -> str {
+    match r { .Ok(x) => "$x", .Err(e) => error_text(e) }
+}
+priv fn u64_text(r: Result<u64, ricemath_padic.Error>) -> str {
+    match r { .Ok(x) => "$x", .Err(e) => error_text(e) }
+}
+// The two result words of padic_abs are compared with the decimal text of the table.
+priv fn abs_text(r: Result<(ricemath_padic.u128, ricemath_padic.u128), ricemath_padic.Error>, want: str) -> str fails { std.Malformed } {
+    match r {
+        .Ok(x) => {
+            let parts = want.split(",")
+            if parts.len() != 2 { return "?" }
+            let a = parse_words(parts[0])?
+            let b = parse_words(parts[1])?
+            if a.0 == x.0.hi && a.1 == x.0.lo && b.0 == x.1.hi && b.1 == x.1.lo { want.clone() } else { "different" }
+        },
+        .Err(e) => error_text(e)
+    }
+}
+priv fn display_text(s: str) -> str {
+    let parts = s.split(":")
+    if parts[0] == "NoValue" {
+        return ricemath_padic.Error.NoValue { reason: join_from(parts, 1) }.display()
+    }
+    ricemath_padic.Error.InvalidInput { name: parts[1].clone(), reason: join_from(parts, 2) }.display()
+}
+priv fn join_from(parts: Vec<str>, from: u64) -> str {
+    let out = ""
+    let i = from
+    while i < parts.len() {
+        if i > from { out.push(":") }
+        out.push(parts[i])
+        i = i + 1
+    }
+    out
+}
+
+pub const KNOWN: [str; 10] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
+    "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "Error_display"]
+priv fn arity(name: str) -> u64 {
+    match name {
+        "Padic_new" => 4, "from_rational" => 4,
+        "from_integer" => 3, "rational_valuation" => 3, "binomial_valuation" => 3, "padic_abs" => 3,
+        _ => 2
+    }
+}
+priv fn known(name: str) -> bool {
+    for k in KNOWN { if k == name { return true } }
+    false
+}
+// The result text that the Blood function gives for the inputs a (the table fields between name and result).
+priv fn replay(name: str, a: Vec<str>, want: str) -> str fails { std.Malformed, std.Overflow } {
+    let p = u64_of(a[0])?
+    match name {
+        "Padic_new" => padic_text(try ricemath_padic.Padic.new(p, i32_of(a[1])?, u64_of(a[2])?, u32_of(a[3])?)),
+        "Padic_zero" => padic_text(try ricemath_padic.Padic.zero(p, i32_of(a[1])?)),
+        "from_integer" => padic_text(try ricemath_padic.from_integer(p, signed_words(a[1])?, u32_of(a[2])?)),
+        "from_rational" => padic_text(try ricemath_padic.from_rational(p, signed_words(a[1])?, signed_words(a[2])?, u32_of(a[3])?)),
+        "valuation" => u32_text(try ricemath_padic.valuation(p, signed_words(a[1])?)),
+        "rational_valuation" => i32_text(try ricemath_padic.rational_valuation(p, signed_words(a[1])?, signed_words(a[2])?)),
+        "factorial_valuation" => u64_text(try ricemath_padic.factorial_valuation(p, u64_of(a[1])?)),
+        "binomial_valuation" => u64_text(try ricemath_padic.binomial_valuation(p, u64_of(a[1])?, u64_of(a[2])?)),
+        "padic_abs" => abs_text(try ricemath_padic.padic_abs(p, signed_words(a[1])?, signed_words(a[2])?), want)?,
+        _ => "?"
+    }
+}
+priv fn find(names: Vec<str>, name: str) -> Option<u64> {
+    for i in 0..names.len() { if names[i] == name { return .Some(i) } }
+    .None
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, Failure } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let path = if args.len() > 0 { args[0].clone() } else { "../table.tsv" }
+        let text = std.sys.Fs.read_text(path)?
+        let seen: Vec<str> = []
+        let names: Vec<str> = []
+        let counts: Vec<u64> = []
+        let declared: Vec<str> = []
+        let declared_n: Vec<u64> = []
+        let total: u64 = 0
+        let compared: u64 = 0
+        let bad: u64 = 0
+        let first = ""
+        for line in text.lines() {
+            if line.is_empty() { continue }
+            let f = line.split("\t")
+            if f[0] == "#total" {
+                total = std.num.parse_u64(f[1]) ?? 0
+                continue
+            }
+            if f[0] == "#count" {
+                declared.push(f[1].clone())
+                declared_n.push(std.num.parse_u64(f[2]) ?? 0)
+                continue
+            }
+            if find(seen, line) is .Some(_) {
+                bad = bad + 1
+                if first.is_empty() { first = "duplicate line: $line" }
+                continue
+            }
+            seen.push(line.clone())
+            let name = f[0].clone()
+            if !known(name) || f.len() != arity(name) + 2 {
+                bad = bad + 1
+                if first.is_empty() { first = "unknown function or wrong field count: $line" }
+                continue
+            }
+            match find(names, name) {
+                .Some(i) => { counts[i] = counts[i] + 1 },
+                .None => {
+                    names.push(name.clone())
+                    counts.push(1)
+                }
+            }
+            let want = f[f.len() - 1].clone()
+            let inputs = f.slice(1, f.len() - 1)
+            let got = if name == "Error_display" { display_text(inputs[0]) } else {
+                let r = try replay(name, inputs, want)
+                match r { .Ok(t) => t, .Err(_) => "malformed input" }
+            }
+            compared = compared + 1
+            if got != want {
+                bad = bad + 1
+                if first.is_empty() { first = "$name: table has $want, Blood gives $got" }
+            }
+        }
+        for k in KNOWN {
+            let n = if find(names, k) is .Some(i) { counts[i] } else { 0 }
+            let d = if find(declared, k) is .Some(i) { declared_n[i] } else { 0 }
+            if n < 3 || n != d {
+                bad = bad + 1
+                if first.is_empty() { first = "function $k: $n lines, the table counts $d" }
+            }
+        }
+        for d in declared { if !known(d) { bad = bad + 1 } }
+        if total != compared {
+            bad = bad + 1
+            if first.is_empty() { first = "the table counts $total lines, $compared were compared" }
+        }
+        if bad > 0 {
+            std.sys.Stdio.eprintln("ERROR: the Blood functions and the table differ ($bad problems): $first")?
+            fail .Mismatch { count: bad }
+        }
+        std.sys.Stdio.write_out(std.bytes.of_str("compared $compared lines\n"))?
+    }
 }
