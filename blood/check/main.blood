@@ -115,7 +115,7 @@ pub const KNOWN: [str; 10] = ["Padic_new", "Padic_zero", "from_integer", "from_r
     "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "Error_display"]
 priv fn arity(name: str) -> u64 {
     match name {
-        "Padic_new" => 4, "from_rational" => 4,
+        "Padic_new" => 4, "from_rational" => 4, "Error_display" => 1,
         "from_integer" => 3, "rational_valuation" => 3, "binomial_valuation" => 3, "padic_abs" => 3,
         _ => 2
     }

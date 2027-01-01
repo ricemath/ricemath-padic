@@ -1,0 +1,21 @@
+namespace check
+
+test "decimal text becomes two words" {
+    assert(parse_words("0")? == (0, 0))
+    assert(parse_words("18446744073709551616")? == (1, 0))
+    assert(parse_words("340282366920938463463374607431768211455")? == (std.u64.MAX, std.u64.MAX))
+    assert((try parse_words("12a")) == .Err(std.Malformed { at: 0 }))
+}
+test "signed text uses two's complement" {
+    let min = signed_words("-170141183460469231731687303715884105728")?
+    assert(min.hi == 1u64 << 63 && min.lo == 0)
+    let minus_one = signed_words("-1")?
+    assert(minus_one.hi == std.u64.MAX && minus_one.lo == std.u64.MAX)
+    let max = signed_words("170141183460469231731687303715884105727")?
+    assert(max.hi == (1u64 << 63) - 1 && max.lo == std.u64.MAX)
+}
+test "error display and join keep the reason text" {
+    assert(display_text("NoValue:C(n, k) = 0 for k > n") == "no value: C(n, k) = 0 for k > n")
+    assert(display_text("InvalidInput:p:must be a prime") == "invalid input p: must be a prime")
+    assert(arity("Padic_new") == 4 && arity("Error_display") == 1 && !known("nope"))
+}
