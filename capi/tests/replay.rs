@@ -289,11 +289,19 @@ mod replay {
                 skipped.insert(c[0].to_string());
                 continue;
             }
+            // The fresh file writes a coefficient list as `c0,c1` before the scalars.
+            let f: Vec<_> = c[3].split(';').collect();
+            let args = match c[0] {
+                "roots_mod_p" => format!("{};{}", f[1], f[0].replace(',', ";")),
+                "hensel_lift" => format!("{};{};{}", f[1], f[2], f[0].replace(',', ";")),
+                "simple_roots" => format!("{};{};{}", f[1], f[2], f[0].replace(',', ";")),
+                _ => c[3].to_string(),
+            };
             let row = Row {
                 function: c[0],
                 case: c[1],
                 p: parse(c[2]),
-                args: c[3],
+                args: &args,
                 error: c[4],
             };
             let result = run(&row);

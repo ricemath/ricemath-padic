@@ -1,3 +1,6 @@
-PADIC-SVERIF-FIX-R3-3: fix clippy case-sensitive extension check in go_cgo_data_replay_claim
+PADIC-SVERIF-FIX-OPEN-FINDINGS: replay the fresh draw in the C API tests
+
+Adds replay_fresh_points to capi/tests/replay.rs and records the status of
+each open finding in docs/sverif/followups.md.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
