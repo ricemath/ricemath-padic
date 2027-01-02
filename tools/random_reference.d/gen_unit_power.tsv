@@ -1,0 +1,4 @@
+function	program	callable	arguments	relative_limit	absolute_limit	source
+unit_power	tools/oracle/gen_unit_power.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the program gives exact integer rows checked by equality, with no scalar mpmath reference; the stored table is its own check
+principal_root	tools/oracle/gen_unit_power.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the program gives exact integer rows checked by equality, with no scalar mpmath reference; the stored table is its own check
+principal_unit	tools/oracle/gen_unit_power.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the program gives exact integer rows checked by equality, with no scalar mpmath reference; the stored table is its own check

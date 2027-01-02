@@ -590,6 +590,7 @@ class ReferenceSession:
     count: int
     mpmath: Any
     failures: int = 0
+    complete: bool = False
     cases: int = 0
 
     def check(
@@ -674,6 +675,11 @@ class ReferenceSession:
             f"reference: {compared} functions, none: {none}, no line: {missing}, "
             f"open findings: {len(findings)}"
         )
+        if self.complete and missing:
+            self.failures += 1
+            print(
+                f"FAIL {missing} drawn functions have no line in tools/random_reference.d/"
+            )
         if not self.cases:
             self.failures += 1
             print("FAIL reference run has no case")
@@ -709,6 +715,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--reference", action="store_true")
+    parser.add_argument("--complete", action="store_true")
     args = parser.parse_args(argv)
     if args.self_test:
         self_test()
@@ -728,7 +735,14 @@ def main(argv: list[str] | None = None) -> int:
     lib = library(args.library)
     if args.reference:
         return ReferenceSession(
-            lib, functions, types, ROOT, seed, args.count, load_mpmath()
+            lib,
+            functions,
+            types,
+            ROOT,
+            seed,
+            args.count,
+            load_mpmath(),
+            complete=args.complete,
         ).run()
     if args.table:
         with args.table.open("w", encoding="utf-8", newline="\n") as table:
@@ -864,6 +878,15 @@ def self_test_reference() -> None:
 
         good = "def square(x):\n    return x * x\n"
         assert run(good, 5)[0] == 0
+        listing = root / "tools/random_reference.d/prog.tsv"
+        listing.write_text(columns, encoding="utf-8")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            strict = ReferenceSession(
+                lib, functions, types, root, 5, 3, mpmath, complete=True
+            ).run()
+        assert strict == 1 and "have no line" in output.getvalue()
+        listing.write_text(columns + line, encoding="utf-8")
         assert run(good, 5) == run(good, 5), "fixed seed must replay bytes"
         status, output = run("def square(x):\n    return x * x + 1\n", 5)
         assert status == 1
