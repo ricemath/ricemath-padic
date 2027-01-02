@@ -31,6 +31,14 @@ fn example_holds_no_file_read_and_no_result() {
         "factorial_unit",
         "factorial_padic",
         "binomial_padic",
+        "sqrt",
+        "is_square",
+        "teichmuller",
+        "hilbert_symbol",
+        "square_class",
+        "form_discriminant",
+        "hasse_invariant",
+        "is_isotropic",
     ] {
         assert!(text.contains(name), "{name}");
     }

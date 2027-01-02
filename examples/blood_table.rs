@@ -16,6 +16,10 @@ use ricemath_padic::expansion::{
 };
 use ricemath_padic::gamma::{binomial_padic, factorial_padic, factorial_unit};
 use ricemath_padic::morita_gamma;
+use ricemath_padic::roots::{
+    form_discriminant, hasse_invariant, hilbert_symbol, is_isotropic, is_square, sqrt,
+    square_class, teichmuller,
+};
 use ricemath_padic::{
     Error, MAX_VALUATION, Padic, binomial_valuation, factorial_valuation, from_integer,
     from_rational, padic_abs, rational_valuation, valuation,
@@ -1276,6 +1280,181 @@ from_digits|5|2;0;0 from_digits|5|1073741824;0
 to_rational|2|126:1:4 to_rational|2|127:1:4
 to_rational|2|126:3:6 to_rational|2|-126:43:6";
 
+// Inputs of the roots lines of exact.tsv (inputs only): `sqrt`, `is_square` with `val:unit:prec`,
+// `teichmuller` with `a;prec`. Taken from the fixture by a script, not typed by hand.
+const ROOTS_INPUTS: &str = "\
+sqrt|2|0:1:1 is_square|2|0:1:1 sqrt|2|2:1:1 is_square|2|2:1:1 sqrt|2|-4:1:1 is_square|2|-4:1:1
+sqrt|2|1:1:1 is_square|2|1:1:1 sqrt|2|0:3:2 is_square|2|0:3:2 sqrt|2|2:1:2 is_square|2|2:1:2
+sqrt|2|-4:1:2 is_square|2|-4:1:2 sqrt|2|1:1:2 is_square|2|1:1:2 sqrt|2|0:1:3 is_square|2|0:1:3
+sqrt|2|2:1:3 is_square|2|2:1:3 sqrt|2|-4:1:3 is_square|2|-4:1:3 sqrt|2|1:1:3 is_square|2|1:1:3
+sqrt|2|0:876370505:31 is_square|2|0:876370505:31 sqrt|2|2:1416431545:31
+is_square|2|2:1416431545:31 sqrt|2|-4:1525291553:31 is_square|2|-4:1525291553:31
+sqrt|2|1:777322089:31 is_square|2|1:777322089:31 sqrt|2|0:2074387807456644841:62
+is_square|2|0:2074387807456644841:62 sqrt|2|2:608379388597738801:62
+is_square|2|2:608379388597738801:62 sqrt|2|-4:2061881899530631759:62
+is_square|2|-4:2061881899530631759:62 sqrt|2|1:3645824157255223083:62
+is_square|2|1:3645824157255223083:62 sqrt|2|6:0:0 is_square|2|6:0:0 sqrt|2|-3:0:0
+is_square|2|-3:0:0 sqrt|2|7:0:0 is_square|2|7:0:0 sqrt|2|0:1:62 is_square|2|0:1:62
+sqrt|2|0:4611686018427387903:62 is_square|2|0:4611686018427387903:62 sqrt|2|0:17:5
+is_square|2|0:17:5 sqrt|2|0:9:4 is_square|2|0:9:4 sqrt|2|0:5:3 is_square|2|0:5:3 sqrt|2|0:33:62
+is_square|2|0:33:62 teichmuller|2|0;1 teichmuller|2|0;2 teichmuller|2|0;62 teichmuller|2|1;1
+teichmuller|2|1;2 teichmuller|2|1;62 teichmuller|2|2;2 teichmuller|2|1;63 sqrt|3|0:1:1
+is_square|3|0:1:1 sqrt|3|2:1:1 is_square|3|2:1:1 sqrt|3|-4:1:1 is_square|3|-4:1:1 sqrt|3|1:1:1
+is_square|3|1:1:1 sqrt|3|0:1:2 is_square|3|0:1:2 sqrt|3|2:1:2 is_square|3|2:1:2 sqrt|3|-4:1:2
+is_square|3|-4:1:2 sqrt|3|1:2:2 is_square|3|1:2:2 sqrt|3|0:16:3 is_square|3|0:16:3 sqrt|3|2:13:3
+is_square|3|2:13:3 sqrt|3|-4:22:3 is_square|3|-4:22:3 sqrt|3|1:19:3 is_square|3|1:19:3
+sqrt|3|0:340727686:19 is_square|3|0:340727686:19 sqrt|3|2:360667526:19
+is_square|3|2:360667526:19 sqrt|3|-4:996928813:19 is_square|3|-4:996928813:19
+sqrt|3|1:32292839:19 is_square|3|1:32292839:19 sqrt|3|0:1775968000032205207:39
+is_square|3|0:1775968000032205207:39 sqrt|3|2:2650724215832355964:39
+is_square|3|2:2650724215832355964:39 sqrt|3|-4:2122062282078676177:39
+is_square|3|-4:2122062282078676177:39 sqrt|3|1:634993618540628251:39
+is_square|3|1:634993618540628251:39 sqrt|3|6:0:0 is_square|3|6:0:0 sqrt|3|-3:0:0
+is_square|3|-3:0:0 sqrt|3|7:0:0 is_square|3|7:0:0 sqrt|3|0:1:39 is_square|3|0:1:39
+sqrt|3|0:4052555153018976266:39 is_square|3|0:4052555153018976266:39 teichmuller|3|0;1
+teichmuller|3|0;2 teichmuller|3|0;39 teichmuller|3|1;1 teichmuller|3|1;2 teichmuller|3|1;39
+teichmuller|3|2;1 teichmuller|3|2;2 teichmuller|3|2;39 teichmuller|3|3;2 teichmuller|3|1;40
+sqrt|5|0:1:1 is_square|5|0:1:1 sqrt|5|2:1:1 is_square|5|2:1:1 sqrt|5|-4:1:1 is_square|5|-4:1:1
+sqrt|5|1:1:1 is_square|5|1:1:1 sqrt|5|0:18:2 is_square|5|0:18:2 sqrt|5|2:17:2 is_square|5|2:17:2
+sqrt|5|-4:16:2 is_square|5|-4:16:2 sqrt|5|1:4:2 is_square|5|1:4:2 sqrt|5|0:16:3
+is_square|5|0:16:3 sqrt|5|2:27:3 is_square|5|2:27:3 sqrt|5|-4:69:3 is_square|5|-4:69:3
+sqrt|5|1:51:3 is_square|5|1:51:3 sqrt|5|0:58798666:13 is_square|5|0:58798666:13
+sqrt|5|2:813918094:13 is_square|5|2:813918094:13 sqrt|5|-4:212044224:13
+is_square|5|-4:212044224:13 sqrt|5|1:554404931:13 is_square|5|1:554404931:13
+sqrt|5|0:928589179237141131:26 is_square|5|0:928589179237141131:26
+sqrt|5|2:1245715327233650714:26 is_square|5|2:1245715327233650714:26
+sqrt|5|-4:723217787278161624:26 is_square|5|-4:723217787278161624:26
+sqrt|5|1:297216574153816261:26 is_square|5|1:297216574153816261:26 sqrt|5|6:0:0
+is_square|5|6:0:0 sqrt|5|-3:0:0 is_square|5|-3:0:0 sqrt|5|7:0:0 is_square|5|7:0:0 sqrt|5|0:1:26
+is_square|5|0:1:26 sqrt|5|0:1490116119384765624:26 is_square|5|0:1490116119384765624:26
+teichmuller|5|0;1 teichmuller|5|0;2 teichmuller|5|0;26 teichmuller|5|1;1 teichmuller|5|1;2
+teichmuller|5|1;26 teichmuller|5|2;1 teichmuller|5|2;2 teichmuller|5|2;26 teichmuller|5|4;1
+teichmuller|5|4;2 teichmuller|5|4;26 teichmuller|5|5;2 teichmuller|5|1;27 sqrt|7|0:1:1
+is_square|7|0:1:1 sqrt|7|2:1:1 is_square|7|2:1:1 sqrt|7|-4:1:1 is_square|7|-4:1:1 sqrt|7|1:4:1
+is_square|7|1:4:1 sqrt|7|0:15:2 is_square|7|0:15:2 sqrt|7|2:43:2 is_square|7|2:43:2
+sqrt|7|-4:15:2 is_square|7|-4:15:2 sqrt|7|1:32:2 is_square|7|1:32:2 sqrt|7|0:281:3
+is_square|7|0:281:3 sqrt|7|2:60:3 is_square|7|2:60:3 sqrt|7|-4:324:3 is_square|7|-4:324:3
+sqrt|7|1:16:3 is_square|7|1:16:3 sqrt|7|0:399728512:11 is_square|7|0:399728512:11
+sqrt|7|2:976039672:11 is_square|7|2:976039672:11 sqrt|7|-4:580378600:11
+is_square|7|-4:580378600:11 sqrt|7|1:1856430480:11 is_square|7|1:1856430480:11
+sqrt|7|0:1193314409275022322:22 is_square|7|0:1193314409275022322:22
+sqrt|7|2:3754837285070177433:22 is_square|7|2:3754837285070177433:22
+sqrt|7|-4:270240308247797847:22 is_square|7|-4:270240308247797847:22
+sqrt|7|1:26110598946755754:22 is_square|7|1:26110598946755754:22 sqrt|7|6:0:0 is_square|7|6:0:0
+sqrt|7|-3:0:0 is_square|7|-3:0:0 sqrt|7|7:0:0 is_square|7|7:0:0 sqrt|7|0:1:22 is_square|7|0:1:22
+sqrt|7|0:3909821048582988048:22 is_square|7|0:3909821048582988048:22 teichmuller|7|0;1
+teichmuller|7|0;2 teichmuller|7|0;22 teichmuller|7|1;1 teichmuller|7|1;2 teichmuller|7|1;22
+teichmuller|7|2;1 teichmuller|7|2;2 teichmuller|7|2;22 teichmuller|7|3;1 teichmuller|7|3;2
+teichmuller|7|3;22 teichmuller|7|6;1 teichmuller|7|6;2 teichmuller|7|6;22 teichmuller|7|7;2
+teichmuller|7|1;23 sqrt|13|0:9:1 is_square|13|0:9:1 sqrt|13|2:12:1 is_square|13|2:12:1
+sqrt|13|-4:4:1 is_square|13|-4:4:1 sqrt|13|1:12:1 is_square|13|1:12:1 sqrt|13|0:10:2
+is_square|13|0:10:2 sqrt|13|2:21:2 is_square|13|2:21:2 sqrt|13|-4:10:2 is_square|13|-4:10:2
+sqrt|13|1:4:2 is_square|13|1:4:2 sqrt|13|0:1512:3 is_square|13|0:1512:3 sqrt|13|2:1383:3
+is_square|13|2:1383:3 sqrt|13|-4:277:3 is_square|13|-4:277:3 sqrt|13|1:556:3
+is_square|13|1:556:3 sqrt|13|0:728314181:8 is_square|13|0:728314181:8 sqrt|13|2:221715932:8
+is_square|13|2:221715932:8 sqrt|13|-4:671288627:8 is_square|13|-4:671288627:8
+sqrt|13|1:692022971:8 is_square|13|1:692022971:8 sqrt|13|0:652564887853175624:16
+is_square|13|0:652564887853175624:16 sqrt|13|2:139089132339099244:16
+is_square|13|2:139089132339099244:16 sqrt|13|-4:651309124839207032:16
+is_square|13|-4:651309124839207032:16 sqrt|13|1:496484959316928604:16
+is_square|13|1:496484959316928604:16 sqrt|13|6:0:0 is_square|13|6:0:0 sqrt|13|-3:0:0
+is_square|13|-3:0:0 sqrt|13|7:0:0 is_square|13|7:0:0 sqrt|13|0:1:16 is_square|13|0:1:16
+sqrt|13|0:665416609183179840:16 is_square|13|0:665416609183179840:16 teichmuller|13|0;1
+teichmuller|13|0;2 teichmuller|13|0;16 teichmuller|13|1;1 teichmuller|13|1;2 teichmuller|13|1;16
+teichmuller|13|2;1 teichmuller|13|2;2 teichmuller|13|2;16 teichmuller|13|6;1 teichmuller|13|6;2
+teichmuller|13|6;16 teichmuller|13|12;1 teichmuller|13|12;2 teichmuller|13|12;16
+teichmuller|13|13;2 teichmuller|13|1;17 sqrt|101|0:95:1 is_square|101|0:95:1 sqrt|101|2:21:1
+is_square|101|2:21:1 sqrt|101|-4:4:1 is_square|101|-4:4:1 sqrt|101|1:4:1 is_square|101|1:4:1
+sqrt|101|0:4969:2 is_square|101|0:4969:2 sqrt|101|2:5402:2 is_square|101|2:5402:2
+sqrt|101|-4:3411:2 is_square|101|-4:3411:2 sqrt|101|1:5400:2 is_square|101|1:5400:2
+sqrt|101|0:270977:3 is_square|101|0:270977:3 sqrt|101|2:1017932:3 is_square|101|2:1017932:3
+sqrt|101|-4:566043:3 is_square|101|-4:566043:3 sqrt|101|1:644385:3 is_square|101|1:644385:3
+sqrt|101|0:98505016:4 is_square|101|0:98505016:4 sqrt|101|2:52500578:4
+is_square|101|2:52500578:4 sqrt|101|-4:8412358:4 is_square|101|-4:8412358:4
+sqrt|101|1:73572345:4 is_square|101|1:73572345:4 sqrt|101|0:968675086764785290:9
+is_square|101|0:968675086764785290:9 sqrt|101|2:195550806678984931:9
+is_square|101|2:195550806678984931:9 sqrt|101|-4:896554425333068366:9
+is_square|101|-4:896554425333068366:9 sqrt|101|1:36117179844533384:9
+is_square|101|1:36117179844533384:9 sqrt|101|6:0:0 is_square|101|6:0:0 sqrt|101|-3:0:0
+is_square|101|-3:0:0 sqrt|101|7:0:0 is_square|101|7:0:0 sqrt|101|0:1:9 is_square|101|0:1:9
+sqrt|101|0:1093685272684360900:9 is_square|101|0:1093685272684360900:9 teichmuller|101|0;1
+teichmuller|101|0;2 teichmuller|101|0;9 teichmuller|101|1;1 teichmuller|101|1;2
+teichmuller|101|1;9 teichmuller|101|2;1 teichmuller|101|2;2 teichmuller|101|2;9
+teichmuller|101|50;1 teichmuller|101|50;2 teichmuller|101|50;9 teichmuller|101|100;1
+teichmuller|101|100;2 teichmuller|101|100;9 teichmuller|101|101;2 teichmuller|101|1;10
+sqrt|65537|0:39968:1 is_square|65537|0:39968:1 sqrt|65537|2:61929:1 is_square|65537|2:61929:1
+sqrt|65537|-4:43472:1 is_square|65537|-4:43472:1 sqrt|65537|1:22454:1 is_square|65537|1:22454:1
+sqrt|65537|0:321310178:2 is_square|65537|0:321310178:2 sqrt|65537|2:149828986:2
+is_square|65537|2:149828986:2 sqrt|65537|-4:2471685864:2 is_square|65537|-4:2471685864:2
+sqrt|65537|1:2312223571:2 is_square|65537|1:2312223571:2 sqrt|65537|0:52776007629808:3
+is_square|65537|0:52776007629808:3 sqrt|65537|2:90633330912355:3
+is_square|65537|2:90633330912355:3 sqrt|65537|-4:227259571073068:3
+is_square|65537|-4:227259571073068:3 sqrt|65537|1:232139795002556:3
+is_square|65537|1:232139795002556:3 sqrt|65537|6:0:0 is_square|65537|6:0:0 sqrt|65537|-3:0:0
+is_square|65537|-3:0:0 sqrt|65537|7:0:0 is_square|65537|7:0:0 sqrt|65537|0:1:3
+is_square|65537|0:1:3 sqrt|65537|0:281487861809152:3 is_square|65537|0:281487861809152:3
+teichmuller|65537|0;1 teichmuller|65537|0;2 teichmuller|65537|0;3 teichmuller|65537|1;1
+teichmuller|65537|1;2 teichmuller|65537|1;3 teichmuller|65537|2;1 teichmuller|65537|2;2
+teichmuller|65537|2;3 teichmuller|65537|32768;1 teichmuller|65537|32768;2
+teichmuller|65537|32768;3 teichmuller|65537|65536;1 teichmuller|65537|65536;2
+teichmuller|65537|65536;3 teichmuller|65537|65537;2 teichmuller|65537|1;4
+sqrt|998244353|0:168893669:1 is_square|998244353|0:168893669:1 sqrt|998244353|2:715663719:1
+is_square|998244353|2:715663719:1 sqrt|998244353|-4:623277184:1
+is_square|998244353|-4:623277184:1 sqrt|998244353|1:301905136:1
+is_square|998244353|1:301905136:1 sqrt|998244353|0:932243523839804563:2
+is_square|998244353|0:932243523839804563:2 sqrt|998244353|2:427735288098470872:2
+is_square|998244353|2:427735288098470872:2 sqrt|998244353|-4:979391152832543914:2
+is_square|998244353|-4:979391152832543914:2 sqrt|998244353|1:645986433677818028:2
+is_square|998244353|1:645986433677818028:2 sqrt|998244353|6:0:0 is_square|998244353|6:0:0
+sqrt|998244353|-3:0:0 is_square|998244353|-3:0:0 sqrt|998244353|7:0:0 is_square|998244353|7:0:0
+sqrt|998244353|0:1:2 is_square|998244353|0:1:2 sqrt|998244353|0:996491788296388608:2
+is_square|998244353|0:996491788296388608:2 teichmuller|998244353|0;1 teichmuller|998244353|0;2
+teichmuller|998244353|1;1 teichmuller|998244353|1;2 teichmuller|998244353|2;1
+teichmuller|998244353|2;2 teichmuller|998244353|499122176;1 teichmuller|998244353|499122176;2
+teichmuller|998244353|998244352;1 teichmuller|998244353|998244352;2
+teichmuller|998244353|998244353;2 teichmuller|998244353|1;3
+sqrt|2305843009213693951|0:898361941912689272:1
+is_square|2305843009213693951|0:898361941912689272:1
+sqrt|2305843009213693951|2:1169030418888219126:1
+is_square|2305843009213693951|2:1169030418888219126:1
+sqrt|2305843009213693951|-4:2053075352722913391:1
+is_square|2305843009213693951|-4:2053075352722913391:1
+sqrt|2305843009213693951|1:759808751290162675:1
+is_square|2305843009213693951|1:759808751290162675:1 sqrt|2305843009213693951|6:0:0
+is_square|2305843009213693951|6:0:0 sqrt|2305843009213693951|-3:0:0
+is_square|2305843009213693951|-3:0:0 sqrt|2305843009213693951|7:0:0
+is_square|2305843009213693951|7:0:0 sqrt|2305843009213693951|0:1:1
+is_square|2305843009213693951|0:1:1 sqrt|2305843009213693951|0:2305843009213693950:1
+is_square|2305843009213693951|0:2305843009213693950:1 teichmuller|2305843009213693951|0;1
+teichmuller|2305843009213693951|0;2 teichmuller|2305843009213693951|1;1
+teichmuller|2305843009213693951|1;2 teichmuller|2305843009213693951|2;1
+teichmuller|2305843009213693951|2;2 teichmuller|2305843009213693951|1152921504606846975;1
+teichmuller|2305843009213693951|1152921504606846975;2
+teichmuller|2305843009213693951|2305843009213693950;1
+teichmuller|2305843009213693951|2305843009213693950;2
+teichmuller|2305843009213693951|2305843009213693951;2
+sqrt|4611686018427387847|0:1568662969299797043:1
+is_square|4611686018427387847|0:1568662969299797043:1
+sqrt|4611686018427387847|2:4102595828584621665:1
+is_square|4611686018427387847|2:4102595828584621665:1
+sqrt|4611686018427387847|-4:3993922860650348665:1
+is_square|4611686018427387847|-4:3993922860650348665:1
+sqrt|4611686018427387847|1:984291353049505490:1
+is_square|4611686018427387847|1:984291353049505490:1 sqrt|4611686018427387847|6:0:0
+is_square|4611686018427387847|6:0:0 sqrt|4611686018427387847|-3:0:0
+is_square|4611686018427387847|-3:0:0 sqrt|4611686018427387847|7:0:0
+is_square|4611686018427387847|7:0:0 sqrt|4611686018427387847|0:1:1
+is_square|4611686018427387847|0:1:1 sqrt|4611686018427387847|0:4611686018427387846:1
+is_square|4611686018427387847|0:4611686018427387846:1 teichmuller|4611686018427387847|0;1
+teichmuller|4611686018427387847|0;2 teichmuller|4611686018427387847|1;1
+teichmuller|4611686018427387847|1;2 teichmuller|4611686018427387847|2;1
+teichmuller|4611686018427387847|2;2 teichmuller|4611686018427387847|2305843009213693923;1
+teichmuller|4611686018427387847|2305843009213693923;2
+teichmuller|4611686018427387847|4611686018427387846;1
+teichmuller|4611686018427387847|4611686018427387846;2
+teichmuller|4611686018427387847|4611686018427387847;2 teichmuller|21|1;2 sqrt|2|-3:1:3
+is_square|2|-3:1:3";
+
 fn err(e: Error) -> String {
     match e {
         Error::InvalidInput { name, reason } => format!("InvalidInput:{name}:{reason}"),
@@ -1515,6 +1694,142 @@ fn module_cases(
     mahler_cases(line)
 }
 
+/// Edge values of the unit tests of `src/roots.rs` and of its error cases, as `(p, v, u, k)`.
+const ROOT_EDGES: &[(u64, i32, u64, u32)] = &[
+    (5, 0, 4, 3),
+    (5, 0, 1, 1),
+    (5, 0, 4, 1),
+    (5, 1, 1, 1),
+    (5, 0, 2, 3),
+    (3, 1, 1, 4),
+    (3, 0, 0, 0),
+    (3, -3, 0, 0),
+    (3, 3, 0, 0),
+    (2, 2, 17, 5),
+    (2, 0, 17, 5),
+    (2, 0, 5, 5),
+    (2, 0, 1, 2),
+    (2, 0, 1, 3),
+    (13, 0, 3, 6),
+    (1_048_573, 0, 4, 2),
+];
+
+fn value_text(x: &Padic) -> String {
+    padic(Ok(*x))
+}
+
+fn roots_cases(line: &mut impl FnMut(&'static str, &[String], String)) -> Result<(), &'static str> {
+    for row in ROOTS_INPUTS.split_whitespace() {
+        let fields: Vec<&str> = row.split('|').collect();
+        let p: u64 = number(field(&fields, 1)?)?;
+        let arg = field(&fields, 2)?;
+        if field(&fields, 0)? == "teichmuller" {
+            let (a, k) = arg.split_once(';').ok_or("invalid constant input")?;
+            let inputs = [p.to_string(), a.to_string(), k.to_string()];
+            line(
+                "teichmuller",
+                &inputs,
+                padic(teichmuller(p, number(a)?, number(k)?)),
+            );
+            continue;
+        }
+        let v: Vec<&str> = arg.split(':').collect();
+        let (v, u, k) = (
+            number(field(&v, 0)?)?,
+            number(field(&v, 1)?)?,
+            number(field(&v, 2)?)?,
+        );
+        root_pair(line, (p, v, u, k));
+    }
+    for &x in ROOT_EDGES {
+        root_pair(line, x);
+    }
+    for (p, a, k) in [
+        (5, 4, 3),
+        (7, 0, 4),
+        (3, 1, 5),
+        (4, 1, 2),
+        (5, 5, 2),
+        (5, 1, 0),
+        (5, 1, 40),
+    ] {
+        line(
+            "teichmuller",
+            &[p.to_string(), a.to_string(), k.to_string()],
+            padic(teichmuller(p, a, k)),
+        );
+    }
+    form_cases(line)
+}
+
+fn root_pair(line: &mut impl FnMut(&'static str, &[String], String), x: (u64, i32, u64, u32)) {
+    let inputs = value_inputs(x);
+    let value = Padic::new(x.0, x.1, x.2, x.3);
+    let sqrt_text = value.map_or_else(err, |y| padic(sqrt(&y)));
+    let square_text = value.map_or_else(err, |y| plain(is_square(&y)));
+    line("sqrt", &inputs, sqrt_text);
+    line("is_square", &inputs, square_text);
+}
+
+fn form_cases(line: &mut impl FnMut(&'static str, &[String], String)) -> Result<(), &'static str> {
+    let make = |p: u64, v: i32, u: u64, k: u32| Padic::new(p, v, u, k).map_err(|_| "invalid value");
+    let values = [
+        make(3, 0, 2, 1)?,
+        make(3, 1, 1, 1)?,
+        make(3, 0, 1, 1)?,
+        make(7, 1, 3, 2)?,
+        make(7, 0, 4, 2)?,
+        make(2, 0, 3, 3)?,
+        make(2, 0, 5, 3)?,
+        make(2, 1, 7, 3)?,
+        make(2, 1, 5, 3)?,
+        make(2, 0, 1, 2)?,
+        make(5, 0, 1, 1)?,
+        make(5, 0, 4, 1)?,
+        Padic::zero(3, 0).map_err(|_| "invalid zero")?,
+    ];
+    for x in &values {
+        line("square_class", &value_inputs_of(x), plain(square_class(x)));
+    }
+    for a in &values {
+        for b in &values {
+            let mut inputs = value_inputs_of(a).to_vec();
+            inputs.extend(value_inputs_of(b));
+            line("hilbert_symbol", &inputs, plain(hilbert_symbol(a, b)));
+        }
+    }
+    let one = |p: u64, u: u64, k: u32| make(p, 0, u, k);
+    let forms: Vec<Vec<Padic>> = vec![
+        vec![make(3, 0, 2, 1)?],
+        vec![make(3, 0, 1, 1)?],
+        vec![one(3, 1, 1)?, one(3, 1, 1)?],
+        vec![one(5, 1, 1)?, one(5, 4, 1)?],
+        vec![one(5, 1, 1)?; 3],
+        vec![one(3, 1, 1)?; 4],
+        vec![one(3, 1, 1)?; 5],
+        vec![one(3, 1, 1)?; 8],
+        vec![one(3, 1, 1)?; 9],
+        vec![],
+        vec![one(3, 1, 1)?, one(5, 1, 1)?],
+        vec![Padic::zero(3, 0).map_err(|_| "invalid zero")?],
+        vec![one(2, 1, 3)?, one(2, 3, 3)?],
+        vec![one(2, 1, 3)?, one(2, 3, 3)?, one(2, 5, 3)?],
+        vec![one(2, 1, 3)?, one(2, 3, 3)?, one(2, 5, 3)?, one(2, 7, 3)?],
+        vec![one(7, 3, 2)?, one(7, 4, 2)?, one(7, 5, 2)?],
+    ];
+    for diag in &forms {
+        let input = vec![diag.iter().map(value_text).collect::<Vec<_>>().join(",")];
+        line("form_discriminant", &input, plain(form_discriminant(diag)));
+        line("hasse_invariant", &input, plain(hasse_invariant(diag)));
+        line("is_isotropic", &input, plain(is_isotropic(diag)));
+    }
+    Ok(())
+}
+
+fn value_inputs_of(x: &Padic) -> [String; 4] {
+    value_inputs((x.prime(), x.valuation(), x.unit(), x.precision()))
+}
+
 fn mahler_cases(
     line: &mut impl FnMut(&'static str, &[String], String),
 ) -> Result<(), &'static str> {
@@ -1634,6 +1949,7 @@ fn main() -> Result<(), &'static str> {
     gamma_cases(&mut line);
     arith_cases(&mut line);
     module_cases(&mut line)?;
+    roots_cases(&mut line)?;
     for &e in ERRORS {
         let text = error_text(e);
         line("Error_display", &[text], e.to_string());

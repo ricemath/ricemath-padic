@@ -111,16 +111,18 @@ priv fn join_from(parts: Vec<str>, from: u64) -> str {
     out
 }
 
-pub const KNOWN: [str; 26] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
+pub const KNOWN: [str; 34] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
     "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "Error_display",
     "morita_gamma", "factorial_unit", "factorial_padic", "binomial_padic",
-    "add", "sub", "neg", "mul", "div", "inverse", "pow", "digits", "from_digits", "to_rational", "mahler_coefficients", "mahler_values"]
+    "add", "sub", "neg", "mul", "div", "inverse", "pow", "digits", "from_digits", "to_rational", "mahler_coefficients", "mahler_values",
+    "sqrt", "is_square", "teichmuller", "hilbert_symbol", "square_class", "form_discriminant", "hasse_invariant", "is_isotropic"]
 priv fn arity(name: str) -> u64 {
     match name {
         "Padic_new" => 4, "from_rational" => 4, "Error_display" => 1, "morita_gamma" => 4, "neg" => 4, "inverse" => 4, "pow" => 5,
         "add" => 8, "sub" => 8, "mul" => 8, "div" => 8, "binomial_padic" => 4,
         "digits" => 5, "to_rational" => 4, "from_digits" => 3,
-        "factorial_unit" => 3, "factorial_padic" => 3,
+        "factorial_unit" => 3, "factorial_padic" => 3, "sqrt" => 4, "is_square" => 4, "teichmuller" => 3,
+        "hilbert_symbol" => 8, "square_class" => 4, "form_discriminant" => 1, "hasse_invariant" => 1, "is_isotropic" => 1,
         "from_integer" => 3, "rational_valuation" => 3, "binomial_valuation" => 3, "padic_abs" => 3,
         _ => 2
     }
@@ -215,11 +217,70 @@ priv fn mahler_text(name: str, a: Vec<str>) -> str fails { std.Malformed } {
     }
 }
 
+priv fn bool_text(r: Result<bool, ricemath_padic.Error>) -> str {
+    match r { .Ok(x) => "$x", .Err(e) => error_text(e) }
+}
+priv fn symbol_text(r: Result<i8, ricemath_padic.Error>) -> str {
+    match r { .Ok(x) => "$x", .Err(e) => error_text(e) }
+}
+// A list of values of the table: comma-separated groups of four fields (empty for no value).
+priv fn form_values(s: str) -> Result<Vec<ricemath_padic.Padic>, ricemath_padic.Error> fails { std.Malformed } {
+    let values: Vec<ricemath_padic.Padic> = []
+    if !s.is_empty() {
+        let fields = s.split(",")
+        if fields.len() % 4 != 0 { fail std.Malformed { at: 0 } }
+        let i: u64 = 0
+        while i < fields.len() {
+            match value_at(fields, i)? {
+                .Ok(x) => values.push(x),
+                .Err(e) => { return .Err(e) }
+            }
+            i = i + 4
+        }
+    }
+    .Ok(values)
+}
+priv fn form_text(name: str, a: Vec<str>, want: str) -> str fails { std.Malformed } {
+    match form_values(a[0])? {
+        .Err(e) => error_text(e),
+        .Ok(values) => match name {
+            "form_discriminant" => rational_one(try ricemath_padic.form_discriminant(values), want)?,
+            "hasse_invariant" => symbol_text(try ricemath_padic.hasse_invariant(values)),
+            _ => bool_text(try ricemath_padic.is_isotropic(values))
+        }
+    }
+}
+priv fn rational_one(r: Result<ricemath_padic.i128, ricemath_padic.Error>, want: str) -> str fails { std.Malformed } {
+    match r {
+        .Ok(x) => if x == signed_words(want)? { want.clone() } else { "different" },
+        .Err(e) => error_text(e)
+    }
+}
+
 // The result text that the Blood function gives for the inputs a (the table fields between name and result).
 priv fn replay(name: str, a: Vec<str>, want: str) -> str fails { std.Malformed } {
     if name == "mahler_coefficients" || name == "mahler_values" { return mahler_text(name, a)? }
+    if name == "form_discriminant" || name == "hasse_invariant" || name == "is_isotropic" { return form_text(name, a, want)? }
     let p = u64_of(a[0])?
     match name {
+        "sqrt" => match value_at(a, 0)? {
+            .Ok(x) => padic_text(try ricemath_padic.sqrt(x)),
+            .Err(e) => error_text(e)
+        },
+        "is_square" => match value_at(a, 0)? {
+            .Ok(x) => bool_text(try ricemath_padic.is_square(x)),
+            .Err(e) => error_text(e)
+        },
+        "square_class" => match value_at(a, 0)? {
+            .Ok(x) => rational_one(try ricemath_padic.square_class(x), want)?,
+            .Err(e) => error_text(e)
+        },
+        "hilbert_symbol" => match (value_at(a, 0)?, value_at(a, 4)?) {
+            (.Ok(x), .Ok(y)) => symbol_text(try ricemath_padic.hilbert_symbol(x, y)),
+            (.Err(e), _) => error_text(e),
+            (_, .Err(e)) => error_text(e)
+        },
+        "teichmuller" => padic_text(try ricemath_padic.teichmuller(p, u64_of(a[1])?, u32_of(a[2])?)),
         "from_digits" => padic_text(try ricemath_padic.from_digits(p, i32_of(a[1])?, digit_list(a[2])?)),
         "digits" => match value_at(a, 0)? {
             .Ok(x) => digits_text(x, u64_of(a[4])?),

@@ -1,0 +1,199 @@
+namespace ricemath_padic
+
+// Square roots in Q_p, Teichmuller representatives and quadratic forms; the checks and their
+// order follow src/roots.rs. Integers of the result type i128 are built from two words.
+
+pub fn sqrt(x: Padic) -> Padic fails { Error } {
+    let p = x.prime()
+    if x.is_zero() {
+        let a = x.valuation().to_i64()
+        let rem = ((a % 2) + 2) % 2
+        return normalized(p, (a - rem) / 2 + rem, 0, 0)?
+    }
+    if !is_square(x)? { fail no_value("the value is not a square") }
+    let r = x.precision()
+    let u = x.unit()
+    let v = (x.valuation() / 2).to_i64()
+    if p == 2 {
+        let y: u64 = 1
+        for k in 3..r {
+            let m: u64 = 1 << (k + 1).to_u64()
+            if mul_mod(y, y, m) != u % m { y = y + (1 << (k - 1).to_u64()) }
+        }
+        return normalized(p, v, y, r - 1)?
+    }
+    let y = tonelli(u % p, p)
+    // Each Newton step doubles the known digits; all iterates stay units.
+    let .Some(m) = prime_power(p, r) else { fail no_value("modulus exceeds the limit") }
+    let digits: u32 = 1
+    while digits < r {
+        let .Some(inverse) = inv_mod(y, m) else { fail no_value("root is not a unit") }
+        y = mul_mod((y + mul_mod(u, inverse, m)) % m, (m + 1) / 2, m)
+        digits = digits * 2
+    }
+    if y % p > (p - 1) / 2 { y = m - y }
+    normalized(p, v, y, r)?
+}
+
+priv fn tonelli(u: u64, p: u64) -> u64 {
+    let s: u32 = 0
+    let q = p - 1
+    while q % 2 == 0 {
+        q = q / 2
+        s = s + 1
+    }
+    let z: u64 = 2
+    while pow_mod(z, (p - 1) / 2, p) != p - 1 { z = z + 1 }
+    let c = pow_mod(z, q, p)
+    let y = pow_mod(u, (q + 1) / 2, p)
+    let t = pow_mod(u, q, p)
+    while t != 1 {
+        let i: u32 = 0
+        let power = t
+        while power != 1 {
+            power = mul_mod(power, power, p)
+            i = i + 1
+        }
+        let b = pow_mod(c, 1 << (s - i - 1).to_u64(), p)
+        y = mul_mod(y, b, p)
+        c = mul_mod(b, b, p)
+        t = mul_mod(t, c, p)
+        s = i
+    }
+    y
+}
+
+pub fn is_square(x: Padic) -> bool fails { Error } {
+    if x.is_zero() { return true }
+    if x.valuation() % 2 != 0 { return false }
+    if x.prime() == 2 {
+        if x.precision() < 3 { fail no_value("binary precision must be at least 3") }
+        return x.unit() % 8 == 1
+    }
+    pow_mod(x.unit() % x.prime(), (x.prime() - 1) / 2, x.prime()) == 1
+}
+
+pub fn teichmuller(p: u64, a: u64, prec: u32) -> Padic fails { Error } {
+    check_prime("p", p)?
+    if a >= p { fail invalid("a", "must be below p") }
+    let m = match prime_power(p, prec) {
+        .Some(m) if prec >= 1 => m,
+        _ => { fail invalid("prec", "must be at least 1 with p^prec <= 2^62") }
+    }
+    let t = a
+    for _ in 1..prec { t = pow_mod(t, p, m) }
+    normalized(p, 0, t, prec)?
+}
+
+priv fn least_non_residue(p: u64) -> u64 {
+    let n: u64 = 2
+    while pow_mod(n, (p - 1) / 2, p) != p - 1 { n = n + 1 }
+    n
+}
+
+priv fn is_non_residue(t: u64, p: u64) -> bool {
+    pow_mod(t % p, (p - 1) / 2, p) != 1
+}
+
+// The parity of a valuation as 0 or 1.
+priv fn parity(v: i32) -> u32 { if v % 2 != 0 { 1 } else { 0 } }
+priv fn flag(b: bool) -> u32 { if b { 1 } else { 0 } }
+
+pub fn hilbert_symbol(a: Padic, b: Padic) -> i8 fails { Error } {
+    let p = a.prime()
+    if b.prime() != p { fail invalid("b", "must have the same prime as a") }
+    if a.is_zero() || b.is_zero() { fail no_value("the Hilbert symbol of a zero is undefined") }
+    let al = parity(a.valuation())
+    let be = parity(b.valuation())
+    let u = a.unit()
+    let v = b.unit()
+    let negative = false
+    if p == 2 {
+        if a.precision() < 3 || b.precision() < 3 { fail no_value("binary precision must be at least 3") }
+        let eps_u = (u % 4) / 2
+        let eps_v = (v % 4) / 2
+        let om_u = flag(u % 8 == 3 || u % 8 == 5)
+        let om_v = flag(v % 8 == 3 || v % 8 == 5)
+        let sum = (eps_u * eps_v).to_u32() + al * om_v + be * om_u
+        negative = sum % 2 == 1
+    } else {
+        let eps = (((p - 1) / 2) % 2).to_u32()
+        let sum = al * be * eps + be * flag(is_non_residue(u, p)) + al * flag(is_non_residue(v, p))
+        negative = sum % 2 == 1
+    }
+    if negative { -1 } else { 1 }
+}
+
+priv fn small(n: u64, negative: bool) -> i128 {
+    let w = wide(n)
+    signed(if negative { wide_sub(wide(0), w) } else { w })
+}
+
+pub fn square_class(x: Padic) -> i128 fails { Error } {
+    if x.is_zero() { fail no_value("a zero has no square class") }
+    let p = x.prime()
+    let odd_valuation = x.valuation() % 2 != 0
+    let u = x.unit()
+    let class: u64 = 1
+    let negative = false
+    let factor: u64 = p
+    if p == 2 {
+        if x.precision() < 3 { fail no_value("binary precision must be at least 3") }
+        factor = 2
+        match u % 8 {
+            1 => { class = 1 },
+            3 => { class = 5
+                negative = true },
+            5 => { class = 5 },
+            _ => { class = 1
+                negative = true }
+        }
+    } else if is_non_residue(u, p) {
+        class = least_non_residue(p)
+    }
+    if odd_valuation {
+        let product = wide_mul64(class, factor)
+        return signed(if negative { wide_sub(wide(0), product) } else { product })
+    }
+    small(class, negative)
+}
+
+priv fn check_form(diag: [Padic]) -> Padic fails { Error } {
+    if diag.len() == 0 || diag.len() > 8 { fail invalid("diag", "must contain 1 to 8 entries") }
+    let first = diag[0]
+    for a in diag {
+        if a.prime() != first.prime() { fail invalid("diag", "entries must have one prime") }
+    }
+    for a in diag { square_class(a)? }
+    first
+}
+
+pub fn form_discriminant(diag: [Padic]) -> i128 fails { Error } {
+    let determinant = check_form(diag)?
+    for i in 1..diag.len() { determinant = mul(determinant, diag[i])? }
+    square_class(determinant)?
+}
+
+pub fn hasse_invariant(diag: [Padic]) -> i8 fails { Error } {
+    check_form(diag)?
+    let invariant: i8 = 1
+    for i in 0..diag.len() {
+        for j in (i + 1)..diag.len() { invariant = invariant * hilbert_symbol(diag[i], diag[j])? }
+    }
+    invariant
+}
+
+pub fn is_isotropic(diag: [Padic]) -> bool fails { Error } {
+    let first = check_form(diag)?
+    if diag.len() == 1 || diag.len() >= 5 { return diag.len() >= 5 }
+    let p = first.prime()
+    let minus_one = neg(Padic.new(p, 0, 1, first.precision())?)
+    let d = form_discriminant(diag)?
+    let eps = hasse_invariant(diag)?
+    if diag.len() == 2 { return d == square_class(minus_one)? }
+    if diag.len() == 3 {
+        let minus_d = from_rational(p, signed(wide_sub(wide(0), signed_bits(d))), signed(wide(1)), first.precision())?
+        return hilbert_symbol(minus_one, minus_d)? == eps
+    }
+    d != signed(wide(1)) || eps == hilbert_symbol(minus_one, minus_one)?
+}
