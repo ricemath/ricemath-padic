@@ -1,7 +1,8 @@
 namespace ricemath_padic
 
 // Roots modulo p and Hensel lifting; the checks and their order follow src/hensel.rs
-// (public functions 1 to 3: roots_mod_p, hensel_lift, hensel_lift_general).
+// (public functions 1 to 7: roots_mod_p, hensel_lift, hensel_lift_general, simple_roots, newton_polygon,
+// root_valuations, roots_in_zp).
 
 priv const MAX_TRIAL_PRIME: u64 = 1 << 20
 priv const MAX_COEFFICIENTS: u64 = 33
@@ -138,4 +139,143 @@ pub fn hensel_lift_general(p: u64, coeffs: [i64], a0: u64, k: u32, prec: u32) ->
         digits = 2 * digits - d.to_u64()
     }
     normalized(p, 0, root % output_modulus, prec)?
+}
+
+pub fn simple_roots(p: u64, coeffs: [i64], prec: u32, mut out: [Padic]) -> u64 fails { Error } {
+    check_trial(p)?
+    check_coeffs(coeffs)?
+    let m = check_precision(p, prec)?
+    check_out(coeffs, out.len())?
+    let reduced = reduce(coeffs, m)
+    nonzero(reduced, p)?
+    let count: u64 = 0
+    for t in 0..p {
+        let start = evaluate(reduced, t, p)
+        if start.0 == 0 && start.1 != 0 {
+            let root = lift(p, reduced, t, prec, m)?
+            if count >= out.len() { fail invalid("out", "too short") }
+            out[count] = root
+            count = count + 1
+        }
+    }
+    count
+}
+
+// Twice the signed area of the turn a, b, c.
+priv fn turn(a: (u32, u32), b: (u32, u32), c: (u32, u32)) -> i64 {
+    (b.0.to_i64() - a.0.to_i64()) * (c.1.to_i64() - a.1.to_i64())
+        - (b.1.to_i64() - a.1.to_i64()) * (c.0.to_i64() - a.0.to_i64())
+}
+
+pub fn newton_polygon(p: u64, coeffs: [i64], mut out: [(u32, u32)]) -> u64 fails { Error } {
+    check_prime("p", p)?
+    check_coeffs(coeffs)?
+    let zero = true
+    for c in coeffs { if c != 0 { zero = false } }
+    if zero { fail invalid("coeffs", "must not be identically zero") }
+    if out.len() < coeffs.len() { fail invalid("out", "must have room for every coefficient") }
+    let count: u64 = 0
+    for index in 0..coeffs.len() {
+        if coeffs[index] == 0 { continue }
+        let point = (index.to_u32(), split_valuation(p, wide_abs(wide_signed(coeffs[index]))).0)
+        while count >= 2 {
+            if turn(out[count - 2], out[count - 1], point) > 0 { break }
+            count = count - 1
+        }
+        out[count] = point
+        count = count + 1
+    }
+    count
+}
+
+pub fn root_valuations(p: u64, coeffs: [i64], mut out: [(i64, u64, u32)]) -> u64 fails { Error } {
+    // A bounded prefix propagates the caller's capacity check in argument order.
+    let capacity = if out.len() < MAX_COEFFICIENTS { out.len() } else { MAX_COEFFICIENTS }
+    let hull: Vec<(u32, u32)> = []
+    for _ in 0..capacity { hull.push((0, 0)) }
+    let size = newton_polygon(p, coeffs, mut hull)?
+    let count: u64 = 0
+    let i = size
+    while i >= 2 {
+        let a = hull[i - 2]
+        let b = hull[i - 1]
+        let numerator = a.1.to_i64() - b.1.to_i64()
+        let width = b.0 - a.0
+        let divisor: u64 = if numerator < 0 { (0 - numerator).to_u64() } else { numerator.to_u64() }
+        let remainder = width.to_u64()
+        while remainder != 0 {
+            let next = divisor % remainder
+            divisor = remainder
+            remainder = next
+        }
+        if count >= out.len() { fail invalid("out", "too short") }
+        out[count] = (numerator / divisor.to_i64(), width.to_u64() / divisor, width)
+        count = count + 1
+        i = i - 1
+    }
+    count
+}
+
+pub fn roots_in_zp(p: u64, coeffs: [i64], prec: u32, mut out: [Padic]) -> u64 fails { Error } {
+    check_trial(p)?
+    check_coeffs(coeffs)?
+    check_precision(p, prec)?
+    check_out(coeffs, out.len())?
+    nonzero(reduce(coeffs, p), p)?
+    let modulus = p
+    loop {
+        if modulus > std.u64.MAX / p { break }
+        let next = modulus * p
+        if next > MAX_MODULUS { break }
+        modulus = next
+    }
+    let reduced = reduce(coeffs, modulus)
+    // At most 188 levels: each frame stores a parent, a step and its next child digit.
+    let parents: Vec<u64> = []
+    let steps: Vec<u64> = []
+    let digits: Vec<u64> = []
+    for _ in 0..189 {
+        parents.push(0)
+        steps.push(1)
+        digits.push(0)
+    }
+    let depth: u64 = 0
+    let count: u64 = 0
+    loop {
+        if depth >= 189 { fail no_value("depth limit") }
+        if digits[depth] == p {
+            if depth == 0 { return count }
+            depth = depth - 1
+            continue
+        }
+        let parent = parents[depth]
+        let step = steps[depth]
+        let digit = digits[depth]
+        digits[depth] = digit + 1
+        if step > std.u64.MAX / p { fail no_value("unresolved class exceeds arithmetic capacity") }
+        let next = step * p
+        if next > modulus { fail no_value("unresolved class exceeds arithmetic capacity") }
+        let a = parent + digit * step
+        let found = evaluate(reduced, a, modulus)
+        if found.0 % next != 0 { continue }
+        let j = (depth + 1).to_u32()
+        let d: u32 = if found.1 == 0 && found.0 != 0 { 64 } else { general_derivative(p, coeffs, a)? }
+        if j > d {
+            let .Some(divisor) = prime_power(p, d) else { fail no_value("valuation overflow") }
+            // With d < j the derivative valuation is constant on the class.
+            // A root belongs to this class exactly when e >= j+d.
+            if wide_rem_u64(found.0, wide_mul64(next, divisor)) != 0 { continue }
+            let root = hensel_lift_general(p, coeffs, a, j, prec)?
+            if count >= out.len() { fail invalid("out", "too short") }
+            out[count] = root
+            count = count + 1
+        } else {
+            if j >= 2 * prec + 64 { fail no_value("class unresolved at depth limit") }
+            depth = depth + 1
+            if depth >= 189 { fail no_value("depth limit") }
+            parents[depth] = a
+            steps[depth] = next
+            digits[depth] = 0
+        }
+    }
 }
