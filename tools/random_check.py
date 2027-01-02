@@ -675,6 +675,10 @@ class ReferenceSession:
             f"reference: {compared} functions, none: {none}, no line: {missing}, "
             f"open findings: {len(findings)}"
         )
+        return self.finish(compared, missing)
+
+    def finish(self, compared: int, missing: int) -> int:
+        """Report the failures of the run and return the exit status."""
         if self.complete and missing:
             self.failures += 1
             print(
