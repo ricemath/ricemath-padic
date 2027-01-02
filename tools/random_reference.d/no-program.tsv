@@ -1,0 +1,4 @@
+function	program	callable	arguments	relative_limit	absolute_limit	source
+error_kind	-	none	-	-	-	a table lookup of error codes with no closed form and no free source for a second calculation
+error_kind_name	-	none	-	-	-	a table lookup of names (result is text: const char *)
+version	-	none	-	-	-	a constant text of the package (result is text: const char *)
