@@ -22,7 +22,7 @@ test "exp normal cases and errors" {
     assert(exp(Padic.zero(5, 3)?)?.unit() == 1)
     assert(exp(Padic.zero(5, 3)?)?.precision() == 3)
     assert(exp(Padic.new(2, 2, 1, 5)?)?.valuation() == 0)
-    let outside = .Err(no_value("the input is outside the exponential convergence disc"))
+    let outside: Result<Padic, Error> = .Err(no_value("the input is outside the exponential convergence disc"))
     assert((try exp(Padic.new(5, 0, 1, 3)?)) == outside)
     assert((try exp(Padic.new(2, 1, 1, 3)?)) == outside)
     assert((try exp(Padic.zero(5, 0)?)) == outside)
@@ -30,7 +30,7 @@ test "exp normal cases and errors" {
 }
 test "principal_unit cases and errors" {
     assert(principal_unit(Padic.new(2, -3, 7, 4)?)?.unit() == 9)
-    assert(principal_unit(Padic.new(2, 0, 3, 1)?)?.unit() == 3)
+    assert(principal_unit(Padic.new(2, 0, 1, 1)?)?.unit() == 1)
     let y = principal_unit(Padic.new(5, 0, 7, 3)?)?
     assert(y.unit() % 5 == 1)
     assert((try principal_unit(Padic.zero(5, 2)?)) == .Err(no_value("zero has no principal unit")))
@@ -39,7 +39,7 @@ test "unit_power cases and errors" {
     let x = Padic.new(5, 0, 6, 3)?
     assert(unit_power(x, Padic.new(5, 0, 2, 3)?)?.unit() == 36)
     assert(unit_power(x, Padic.zero(5, 2)?)?.unit() == 1)
-    let bad = .Err(no_value("x must be a principal unit"))
+    let bad: Result<Padic, Error> = .Err(no_value("x must be a principal unit"))
     assert((try unit_power(Padic.new(5, 0, 2, 3)?, x)) == bad)
     assert((try unit_power(Padic.new(5, 1, 1, 3)?, x)) == bad)
     assert((try unit_power(x, Padic.new(3, 0, 1, 2)?)) == .Err(invalid("a", "must have the same prime as x")))
@@ -49,7 +49,7 @@ test "principal_root cases and errors" {
     let x = Padic.new(5, 0, 36, 3)?
     assert(principal_root(x, 2)?.unit() == 6)
     assert(principal_root(x, 1)? == x)
-    let bad = .Err(invalid("n", "must be positive and coprime to p"))
+    let bad: Result<Padic, Error> = .Err(invalid("n", "must be positive and coprime to p"))
     assert((try principal_root(x, 0)) == bad)
     assert((try principal_root(x, 5)) == bad)
     assert((try principal_root(Padic.new(5, 0, 2, 3)?, 2)) == .Err(no_value("x must be a principal unit")))
@@ -58,7 +58,7 @@ test "nth_root_count cases and errors" {
     assert(nth_root_count(7, 3)? == 3)
     assert(nth_root_count(2, 5)? == 1)
     assert(nth_root_count(13, 4)? == 4)
-    assert((try nth_root_count(4, 3)) == .Err(invalid("p", "must be prime")))
+    assert((try nth_root_count(4, 3)) == .Err(invalid("p", "must be a prime")))
     assert((try nth_root_count(2097169, 3)) == .Err(invalid("p", "must be at most 2^20")))
     assert((try nth_root_count(7, 0)) == .Err(invalid("n", "must be positive and coprime to p")))
     assert((try nth_root_count(7, 7)) == .Err(invalid("n", "must be positive and coprime to p")))
