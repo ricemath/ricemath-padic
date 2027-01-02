@@ -35,6 +35,11 @@ def evaluate(p: int, v: int, u: int, r: int, n: int) -> tuple[str, str]:
     return "-", f"{v // n}:{root}:{r}"
 
 
+def nth_root_count_reference(p: int, n: int) -> int:
+    """Count the n-th roots of unity in Z_p: gcd(n, p - 1) (p odd, p not dividing n)."""
+    return math.gcd(n, p - 1)
+
+
 def main() -> None:
     """Write exact rows only after the independent routes agree."""
     parser = argparse.ArgumentParser()
@@ -62,7 +67,7 @@ def main() -> None:
         if name == "is_nth_power" and error in ("-", "NoValue"):
             error, result = "-", str(int(error == "-"))
         if name == "nth_root_count" and error == "-":
-            result = str(math.gcd(n, p - 1))
+            result = str(nth_root_count_reference(p, n))
             assert int(result) == sum(pow(y, n, p**r) == 1 for y in range(p**r))
         lines.append(f"{name}\t{i}\t{p}\t{v}:{u}:{r}\t{n}\t{error}\t{result}")
     output = pathlib.Path(__file__).resolve().parents[2] / "tests/data/nth_root.tsv"

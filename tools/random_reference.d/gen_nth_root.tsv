@@ -1,0 +1,4 @@
+function	program	callable	arguments	relative_limit	absolute_limit	source
+nth_root_count	tools/oracle/gen_nth_root.py	nth_root_count_reference	p,n	0	0	tests/nth_root.rs: stored-table rows are compared for equality; gcd(n, p-1) roots of unity
+is_nth_power	tools/oracle/gen_nth_root.py	none	-	-	-	not drawn by the C table (input is text or other structure); the stored table of the program is its own check with no scalar reference
+nth_root	tools/oracle/gen_nth_root.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference

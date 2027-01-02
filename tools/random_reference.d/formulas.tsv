@@ -1,0 +1,5 @@
+# Lines: function, program file, callable, order of the C input names, limits, origin of the limit.
+# A callable of "none" gives the reason in the last column. Lists of tools/oracle/ programs only.
+function	program	callable	arguments	relative_limit	absolute_limit	source
+factorial_valuation	tools/oracle/formulas.py	factorial_valuation_s	p,n	0	0	tests/factorial.rs: stored-table rows are compared for equality; Kummer digit-sum route (docs/methods/)
+binomial_valuation	tools/oracle/formulas.py	binomial_valuation_s	p,n,k	0	0	tests/factorial.rs: stored-table rows are compared for equality; Kummer carry count

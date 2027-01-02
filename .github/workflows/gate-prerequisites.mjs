@@ -99,6 +99,8 @@ function fillBin(dir, { missing = null, rustupBody = null } = {}) {
     let body = '#!/bin/sh\nexit 0\n';
     if (tool === 'cargo') {
       body = '#!/bin/sh\nif [ "$2" = --version ]; then exit 0; fi\necho "unexpected cargo invocation"\nexit 73\n';
+    } else if (tool === 'python3') {
+      body = '#!/bin/sh\ncase "$*" in *mpmath*) echo 1.3.0;; esac\nexit 0\n';
     } else if (tool === 'rustup') {
       body = rustupBody ?? `#!/bin/sh\n${targets}\n`;
     }
@@ -588,7 +590,7 @@ test('complete prerequisite set passes startup', async () => {
 
 for (const [tool, body, expected] of [
   ['cargo', 'exit 1', ['rustfmt', 'clippy']],
-  ['python3', 'exit 1', ['Python module pytest', 'Python module pip', 'Python module venv']],
+  ['python3', 'exit 1', ['Python module pytest', 'Python module pip', 'Python module venv', 'mpmath (version 1.3.0)']],
   ['perl', 'exit 1', ['Perl module Test2::V0']],
   ['Rscript', 'exit 1', ['R package testthat', 'R package codetools']],
   ['php', 'exit 1', ['PHP extension ffi']],

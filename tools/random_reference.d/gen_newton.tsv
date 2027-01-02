@@ -1,0 +1,3 @@
+function	program	callable	arguments	relative_limit	absolute_limit	source
+newton_polygon	tools/oracle/gen_newton.py	none	-	-	-	not drawn by the C table (multiple outputs or array output); the stored table of the program is its own check with no scalar reference
+root_valuations	tools/oracle/gen_newton.py	none	-	-	-	not drawn by the C table (multiple outputs or array output); the stored table of the program is its own check with no scalar reference

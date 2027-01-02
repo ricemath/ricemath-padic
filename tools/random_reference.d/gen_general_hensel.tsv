@@ -1,0 +1,2 @@
+function	program	callable	arguments	relative_limit	absolute_limit	source
+hensel_lift_general	tools/oracle/gen_general_hensel.py	none	-	-	-	not drawn by the C table (result is text or other structure: rm_padic_value); the stored table of the program is its own check with no scalar reference

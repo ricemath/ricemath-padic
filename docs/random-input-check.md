@@ -78,3 +78,16 @@ The self-test checks deterministic replay, fresh entropy, bounded retries,
 intentional wrong results, form tolerances, exclusion coverage, missing library
 and empty-table behavior. `tests/lint_standard.rs::random_inputs::random_input_contract` runs
 this contract without third-party Python modules.
+
+## Independent reference mode
+
+`python3 -I tools/random_check.py --reference` draws new inputs (same seed rule as the other
+modes) and compares the Rust result with a second calculation at 50 digits of mpmath 1.3.0. The
+lists are in `tools/random_reference.d/`, one `PROGRAM.tsv` for each program of `tools/oracle/`
+with the columns function, program file, callable, order of the arguments, relative limit,
+absolute limit and where the limit comes from. The limit is the limit of the stored-table test.
+A line whose callable is `none` gives the reason in the last column. Without mpmath the tool prints
+`MISSING TOOL: mpmath (version 1.3.0)` and exits 1. The run prints
+`reference: A functions, none: B, no line: C, open findings: D`. A proven fault goes into
+`tools/random_inputs.d/findings.tsv`, never into a larger limit. Gate step:
+`tools/gate.d/41-random-reference.sh`.
