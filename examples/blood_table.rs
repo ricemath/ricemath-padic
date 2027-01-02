@@ -15,7 +15,10 @@ use ricemath_padic::expansion::{
     digits, from_digits, mahler_coefficients, mahler_values, to_rational,
 };
 use ricemath_padic::gamma::{binomial_padic, factorial_padic, factorial_unit};
-use ricemath_padic::hensel::{hensel_lift, hensel_lift_general, roots_mod_p};
+use ricemath_padic::hensel::{
+    hensel_lift, hensel_lift_general, newton_polygon, root_valuations, roots_in_zp, roots_mod_p,
+    simple_roots,
+};
 use ricemath_padic::logexp::{
     exp, is_nth_power, log, nth_root, nth_root_count, principal_root, principal_unit, unit_power,
 };
@@ -2250,6 +2253,167 @@ fn hensel_cases(
     Ok(())
 }
 
+// Inputs of the simple_roots lines of exact.tsv (inputs only, a sample): `simple|p|prec;size;coeffs`,
+// coefficients from x^0 up. Taken from the fixture by a script, not typed by hand.
+const SIMPLE_INPUTS: &str = "\
+simple|2|1;2;-2;0;1 simple|2|1;2;0;-1;1 
+simple|2|1;3;-9223372036854775808;9223372036854775807;3;-4611686018427387904 simple|2|1;1;-1;1 
+simple|3|39;2;1;0;1 simple|3|39;2;1;-2;1 
+simple|3|39;32;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;-1 simple|5|3;2;-2;0;1 
+simple|5|3;2;0;-1;1 simple|5|3;3;-9223372036854775808;9223372036854775807;3;-4611686018427387904 
+simple|5|3;4;-1;0;0;0;1 simple|7|1;3;-1;-1;0;1 simple|7|1;5;-3;0;0;0;0;1 simple|7|1;0;5 simple|13|16;2;-2;0;1 
+simple|13|16;2;0;-1;1 simple|13|16;3;-9223372036854775808;9223372036854775807;3;-4611686018427387904 
+simple|13|16;12;-1;0;0;0;0;0;0;0;0;0;0;0;1 simple|17|3;3;-1;-1;0;1 simple|17|3;5;-3;0;0;0;0;1 simple|17|3;0;5 
+simple|101|1;2;1;0;1 simple|101|1;2;1;-2;1 
+simple|101|1;32;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;-1 simple|1048573|1;2;1;0;1
+";
+
+/// Inputs of `newton_polygon` and `root_valuations`: `(p, coeffs, size)`; the edge values and the
+/// errors of the unit tests and of the doc examples.
+const POLYGON_CASES: &[(u64, &[i64], usize)] = &[
+    (2, &[4, 0, 1], 3),
+    (5, &[5, 0, 1], 3),
+    (7, &[7, -8, 1], 3),
+    (2, &[0, 0, 8], 3),
+    (3, &[9, 3, 0, 1], 4),
+    (2, &[1], 1),
+    (2, &[0, 4, 0, 0, 1], 5),
+    (4, &[1], 1),
+    (7, &[], 1),
+    (7, &[1; 34], 40),
+    (7, &[0, 0], 2),
+    (7, &[1, 2, 3], 2),
+    (2, &[4, 0, 1], 2),
+];
+
+/// Inputs of `roots_in_zp`: `(p, coeffs, prec, size)`.
+const ZP_CASES: &[(u64, &[i64], u32, usize)] = &[
+    (2, &[-17, 0, 1], 8, 2),
+    (7, &[-2, 0, 1], 3, 2),
+    (3, &[-7, 0, 1], 5, 2),
+    (5, &[-6, 0, 1], 4, 2),
+    (2, &[1, 0, 1], 4, 2),
+    (3, &[9, 0, 1], 3, 2),
+    (5, &[0, 1], 3, 1),
+    (2, &[-1, 0, 1], 4, 2),
+    (4, &[1], 1, 1),
+    (7, &[], 1, 1),
+    (7, &[1, 2, 3], 0, 2),
+    (7, &[1, 2, 3], 23, 2),
+    (7, &[1, 2, 3, 4], 2, 2),
+    (7, &[7, -14, 0], 2, 2),
+    (1_048_583, &[-2, 0, 1], 1, 2),
+];
+
+fn simple_line(
+    line: &mut impl FnMut(&'static str, &[String], String),
+    p: u64,
+    coeffs: &[i64],
+    prec: u32,
+    size: usize,
+    name: &'static str,
+) {
+    let Ok(zero) = Padic::zero(2, 0) else {
+        return;
+    };
+    let mut out = vec![zero; size];
+    let r = if name == "simple_roots" {
+        simple_roots(p, coeffs, prec, &mut out)
+    } else {
+        roots_in_zp(p, coeffs, prec, &mut out)
+    };
+    let text = match r {
+        Ok(n) => format!(
+            "{n}:{}",
+            out.get(..n)
+                .unwrap_or(&[])
+                .iter()
+                .map(|x| padic(Ok(*x)))
+                .collect::<Vec<_>>()
+                .join(";")
+        ),
+        Err(e) => err(e),
+    };
+    line(
+        name,
+        &[
+            p.to_string(),
+            list(coeffs),
+            prec.to_string(),
+            size.to_string(),
+        ],
+        text,
+    );
+}
+
+fn hensel_more_cases(
+    line: &mut impl FnMut(&'static str, &[String], String),
+) -> Result<(), &'static str> {
+    for row in SIMPLE_INPUTS.split_whitespace() {
+        let fields: Vec<&str> = row.split('|').collect();
+        let p: u64 = number(field(&fields, 1)?)?;
+        let args: Vec<&str> = field(&fields, 2)?.split(';').collect();
+        let prec: u32 = number(field(&args, 0)?)?;
+        let size: usize = number(field(&args, 1)?)?;
+        let coeffs: Vec<i64> = args
+            .get(2..)
+            .ok_or("missing input field")?
+            .iter()
+            .map(|c| number(c))
+            .collect::<Result<_, _>>()?;
+        simple_line(line, p, &coeffs, prec, size, "simple_roots");
+    }
+    for (p, coeffs, prec, size) in [
+        (4, vec![1], 1, 1),
+        (7, vec![], 1, 1),
+        (7, vec![-2, 0, 1], 0, 2),
+        (7, vec![-2, 0, 1], 23, 2),
+        (7, vec![1, 2, 3, 4], 2, 2),
+        (7, vec![7, -14, 0], 2, 2),
+        (1_048_583, vec![-2, 0, 1], 1, 2),
+        (7, vec![-2, 0, 1], 2, 2),
+        (7, vec![1, -2, 1], 5, 2),
+        (7, vec![-1, 0, 0, 0, 0, 0, 1], 5, 6),
+    ] {
+        simple_line(line, p, &coeffs, prec, size, "simple_roots");
+    }
+    for &(p, coeffs, size) in POLYGON_CASES {
+        let inputs = [p.to_string(), list(coeffs), size.to_string()];
+        let mut pts = vec![(0_u32, 0_u32); size];
+        let text = match newton_polygon(p, coeffs, &mut pts) {
+            Ok(n) => format!(
+                "{n}:{}",
+                pts.get(..n)
+                    .unwrap_or(&[])
+                    .iter()
+                    .map(|v| format!("{},{}", v.0, v.1))
+                    .collect::<Vec<_>>()
+                    .join(";")
+            ),
+            Err(e) => err(e),
+        };
+        line("newton_polygon", &inputs, text);
+        let mut vals = vec![(0_i64, 0_u64, 0_u32); size];
+        let text = match root_valuations(p, coeffs, &mut vals) {
+            Ok(n) => format!(
+                "{n}:{}",
+                vals.get(..n)
+                    .unwrap_or(&[])
+                    .iter()
+                    .map(|v| format!("{},{},{}", v.0, v.1, v.2))
+                    .collect::<Vec<_>>()
+                    .join(";")
+            ),
+            Err(e) => err(e),
+        };
+        line("root_valuations", &inputs, text);
+    }
+    for &(p, coeffs, prec, size) in ZP_CASES {
+        simple_line(line, p, coeffs, prec, size, "roots_in_zp");
+    }
+    Ok(())
+}
+
 fn roots_line(
     line: &mut impl FnMut(&'static str, &[String], String),
     p: u64,
@@ -2351,6 +2515,7 @@ fn main() -> Result<(), &'static str> {
     roots_cases(&mut line)?;
     logexp_cases(&mut line)?;
     hensel_cases(&mut line)?;
+    hensel_more_cases(&mut line)?;
     for &e in ERRORS {
         let text = error_text(e);
         line("Error_display", &[text], e.to_string());
