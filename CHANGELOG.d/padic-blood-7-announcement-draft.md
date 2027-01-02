@@ -1,0 +1,1 @@
+- Adds blood/ANNOUNCEMENT.md, a draft announcement of the Blood port for the owner, with the venues read in this run and the texts; nothing is posted.
