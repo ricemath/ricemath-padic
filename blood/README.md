@@ -10,7 +10,7 @@ The Blood package `ricemath_padic` is written in Blood only. It calls no C libra
 
 ## Install
 
-Blood has no package registry. Add the package from the Git address of this repository with `blood pkg add`. Name a tag or a full commit, and give the folder of the package with `--path`:
+Blood installs a package from a Git address, with `blood pkg add`. Name a tag or a full commit, and give the folder of the package with `--path`:
 
 ```sh
 blood pkg add github:ricemath/ricemath-padic@<full commit id> --path blood/padic
@@ -746,7 +746,7 @@ The source is in the folder [blood/](https://github.com/ricemath/ricemath-padic/
 
 ## Release notes
 
-No release yet. The package has version 0.1.2 in its manifest and is not published.
+No release yet. The package has version 0.1.2 in its manifest and no Blood release has been made.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

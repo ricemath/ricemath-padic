@@ -1,0 +1,1 @@
+- Adds the Blood user page blood/README.md, the tested example blood/example/, and the Blood name check of the gate.
