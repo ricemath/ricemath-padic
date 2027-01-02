@@ -1,0 +1,84 @@
+namespace ricemath_padic
+
+test "sqrt normal cases" {
+    let r = sqrt(Padic.new(5, 0, 4, 3)?)?
+    assert((r.valuation(), r.unit(), r.precision()) == (0, 2, 3))
+    let z = sqrt(Padic.zero(3, -3)?)?
+    assert(z == Padic.zero(3, -1)?)
+    assert(sqrt(Padic.zero(3, 3)?)? == Padic.zero(3, 2)?)
+    assert(sqrt(Padic.zero(3, 4)?)? == Padic.zero(3, 2)?)
+    let b = sqrt(Padic.new(2, 2, 17, 5)?)?
+    assert(b.valuation() == 1 && b.precision() == 4)
+    for p in [3u64, 5, 7, 13, 17] {
+        let x = Padic.new(p, 0, 4, 4)?
+        let y = sqrt(x)?
+        assert(mul(y, y)? == x)
+        assert(y.unit() % p <= (p - 1) / 2)
+    }
+}
+test "sqrt and is_square errors" {
+    assert((try sqrt(Padic.new(5, 1, 1, 3)?)) == .Err(no_value("the value is not a square")))
+    assert((try sqrt(Padic.new(5, 0, 2, 3)?)) == .Err(no_value("the value is not a square")))
+    assert((try sqrt(Padic.new(2, 0, 3, 3)?)) == .Err(no_value("the value is not a square")))
+    assert((try sqrt(Padic.new(2, 0, 1, 2)?)) == .Err(no_value("binary precision must be at least 3")))
+    assert((try is_square(Padic.new(2, 0, 1, 2)?)) == .Err(no_value("binary precision must be at least 3")))
+}
+test "is_square cases" {
+    assert(is_square(Padic.new(3, 1, 1, 4)?)? == false)
+    assert(is_square(Padic.zero(3, -5)?)? == true)
+    assert(is_square(Padic.new(5, 0, 4, 2)?)? == true)
+    assert(is_square(Padic.new(5, 0, 2, 2)?)? == false)
+    assert(is_square(Padic.new(2, 0, 17, 5)?)? == true)
+    assert(is_square(Padic.new(2, 0, 5, 5)?)? == false)
+    assert(is_square(Padic.new(2, 1, 1, 1)?)? == false)
+}
+test "teichmuller cases and errors" {
+    let o = teichmuller(5, 4, 3)?
+    assert((o.valuation(), o.unit(), o.precision()) == (0, 124, 3))
+    assert(teichmuller(7, 0, 4)? == Padic.zero(7, 4)?)
+    assert(teichmuller(3, 1, 5)? == Padic.new(3, 0, 1, 5)?)
+    assert((try teichmuller(4, 1, 2)) == .Err(invalid("p", "must be a prime")))
+    assert((try teichmuller(5, 5, 2)) == .Err(invalid("a", "must be below p")))
+    assert((try teichmuller(5, 1, 0)) == .Err(invalid("prec", "must be at least 1 with p^prec <= 2^62")))
+    assert((try teichmuller(5, 1, 40)) == .Err(invalid("prec", "must be at least 1 with p^prec <= 2^62")))
+}
+test "hilbert symbol" {
+    assert(hilbert_symbol(Padic.new(3, 0, 2, 1)?, Padic.new(3, 1, 1, 1)?)? == -1)
+    assert(hilbert_symbol(Padic.new(3, 0, 1, 1)?, Padic.new(3, 1, 1, 1)?)? == 1)
+    assert(hilbert_symbol(Padic.new(2, 0, 3, 3)?, Padic.new(2, 0, 3, 3)?)? == -1)
+    assert(hilbert_symbol(Padic.new(2, 0, 5, 3)?, Padic.new(2, 1, 1, 3)?)? == -1)
+    assert((try hilbert_symbol(Padic.new(3, 0, 1, 1)?, Padic.new(5, 0, 1, 1)?)) == .Err(invalid("b", "must have the same prime as a")))
+    assert((try hilbert_symbol(Padic.zero(3, 1)?, Padic.new(3, 0, 1, 1)?)) == .Err(no_value("the Hilbert symbol of a zero is undefined")))
+    assert((try hilbert_symbol(Padic.new(2, 0, 1, 2)?, Padic.new(2, 0, 1, 3)?)) == .Err(no_value("binary precision must be at least 3")))
+}
+test "square class" {
+    assert(square_class(Padic.new(7, 1, 3, 2)?)? == signed(wide(21)))
+    assert(square_class(Padic.new(7, 0, 4, 2)?)? == signed(wide(1)))
+    assert(square_class(Padic.new(3, 0, 2, 1)?)? == signed(wide(2)))
+    assert(square_class(Padic.new(2, 0, 3, 3)?)? == signed(wide_sub(wide(0), wide(5))))
+    assert(square_class(Padic.new(2, 1, 7, 3)?)? == signed(wide_sub(wide(0), wide(2))))
+    assert(square_class(Padic.new(2, 1, 5, 3)?)? == signed(wide(10)))
+    assert((try square_class(Padic.zero(3, 0)?)) == .Err(no_value("a zero has no square class")))
+    assert((try square_class(Padic.new(2, 0, 1, 2)?)) == .Err(no_value("binary precision must be at least 3")))
+}
+test "quadratic forms" {
+    assert(form_discriminant([Padic.new(3, 0, 2, 1)?])? == signed(wide(2)))
+    assert(hasse_invariant([Padic.new(3, 0, 2, 1)?])? == 1)
+    assert(is_isotropic([Padic.new(3, 0, 1, 1)?])? == false)
+    let two = [Padic.new(3, 0, 1, 1)?, Padic.new(3, 0, 1, 1)?]
+    assert(is_isotropic(two)? == false)
+    assert(is_isotropic([Padic.new(5, 0, 1, 1)?, Padic.new(5, 0, 4, 1)?])? == true)
+    let three = [Padic.new(5, 0, 1, 1)?, Padic.new(5, 0, 1, 1)?, Padic.new(5, 0, 1, 1)?]
+    assert(is_isotropic(three)? == true)
+    let four = [Padic.new(3, 0, 1, 1)?, Padic.new(3, 0, 1, 1)?, Padic.new(3, 0, 1, 1)?, Padic.new(3, 0, 1, 1)?]
+    assert(is_isotropic(four)? == true)
+    assert(hasse_invariant(three)? == 1)
+    let five = [Padic.new(3, 0, 1, 1)?; 5]
+    assert(is_isotropic(five)? == true)
+    let empty: [Padic; 0] = []
+    let bad = invalid("diag", "must contain 1 to 8 entries")
+    assert((try form_discriminant(empty)) == .Err(bad.clone()))
+    assert((try hasse_invariant([Padic.new(3, 0, 1, 1)?; 9])) == .Err(bad.clone()))
+    assert((try is_isotropic([Padic.new(3, 0, 1, 1)?, Padic.new(5, 0, 1, 1)?])) == .Err(invalid("diag", "entries must have one prime")))
+    assert((try hasse_invariant([Padic.zero(3, 0)?])) == .Err(no_value("a zero has no square class")))
+}
