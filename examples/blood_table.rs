@@ -15,6 +15,9 @@ use ricemath_padic::expansion::{
     digits, from_digits, mahler_coefficients, mahler_values, to_rational,
 };
 use ricemath_padic::gamma::{binomial_padic, factorial_padic, factorial_unit};
+use ricemath_padic::logexp::{
+    exp, is_nth_power, log, nth_root, nth_root_count, principal_root, principal_unit, unit_power,
+};
 use ricemath_padic::morita_gamma;
 use ricemath_padic::roots::{
     form_discriminant, hasse_invariant, hilbert_symbol, is_isotropic, is_square, sqrt,
@@ -1455,6 +1458,130 @@ teichmuller|4611686018427387847|4611686018427387846;2
 teichmuller|4611686018427387847|4611686018427387847;2 teichmuller|21|1;2 sqrt|2|-3:1:3
 is_square|2|-3:1:3";
 
+// Inputs of the `log` and `exp` lines of exact.tsv (inputs only), as `name|p|val:unit:prec`.
+// Taken from the fixture by a script, not typed by hand.
+const LOGEXP_INPUTS: &str = "\
+log|2|0:1:5 log|2|0:4611686018427387903:62 log|2|0:3:62 log|2|3:3:62
+log|2|-2:2740682668945024569:62 log|2|0:1:1 log|2|-3:5:4 log|2|-3:190069702238575877:58
+log|2|2:408395:20 log|2|1:9625766122254349:55 log|2|-1:68330319051:36 log|2|0:3:2 log|2|0:5:3
+log|2|0:4611686018427387903:62 log|2|3:0:0 exp|2|1:1:61 exp|2|1:1043680517386232531:61
+exp|2|2:1:60 exp|2|5:5:3 exp|2|1:1:1 exp|2|0:1:3 exp|2|-1:1:3 exp|2|5:0:0 exp|2|0:0:0
+exp|2|1:0:0 exp|2|2:0:0 exp|2|61:1:10 exp|2|40:1:3 exp|2|1:1574703063:31 exp|2|2:644755149:31
+exp|2|4:1027999261:31 log|3|0:1:5 log|3|0:4052555153018976266:39 log|3|0:4:39 log|3|3:4:39
+log|3|-2:1199117488373664154:39 log|3|0:1:1 log|3|-1:19056526091467528:37 log|3|0:1249:7
+log|3|2:635003:13 log|3|0:1350557200156:26 log|3|-2:25309:11 log|3|3:0:0 exp|3|1:1:38
+exp|3|1:1161240696538638338:38 exp|3|2:1:37 exp|3|5:14:3 exp|3|1:1:1 exp|3|0:1:3 exp|3|-1:1:3
+exp|3|5:0:0 exp|3|0:0:0 exp|3|1:0:0 exp|3|2:0:0 exp|3|38:1:10 exp|3|40:1:3 exp|3|1:10277470:19
+exp|3|1:711473677:19 exp|3|4:103005446:19 log|5|0:1:5 log|5|0:1490116119384765624:26
+log|5|0:6:26 log|5|3:6:26 log|5|-2:102239767441481669:26 log|5|0:1:1 log|5|3:2660733257:14
+log|5|2:829418199:16 log|5|-2:91939776906347:20 log|5|3:2491171:10 log|5|-2:2096994451:14
+log|5|3:0:0 exp|5|1:1:25 exp|5|1:90311955625097591:25 exp|5|2:1:24 exp|5|5:26:3 exp|5|1:1:1
+exp|5|0:1:3 exp|5|-1:1:3 exp|5|5:0:0 exp|5|0:0:0 exp|5|1:0:0 exp|5|2:0:0 exp|5|25:1:10
+exp|5|40:1:3 exp|5|4:809060172:13 exp|5|4:929456633:13 exp|5|4:1067816291:13 log|7|0:1:5
+log|7|0:3909821048582988048:22 log|7|0:8:22 log|7|3:8:22 log|7|-2:185910435206910454:22
+log|7|0:1:1 log|7|0:33:2 log|7|-3:5343412821:12 log|7|1:386849141472:14
+log|7|2:69375021914033:17 log|7|-2:5414761:8 log|7|3:0:0 exp|7|1:1:21
+exp|7|1:50173390050415787:21 exp|7|2:1:20 exp|7|5:118:3 exp|7|1:1:1 exp|7|0:1:3 exp|7|-1:1:3
+exp|7|5:0:0 exp|7|0:0:0 exp|7|1:0:0 exp|7|2:0:0 exp|7|21:1:10 exp|7|40:1:3 exp|7|3:1663799731:11
+exp|7|2:1946328362:11 exp|7|1:1435197388:11 log|101|0:1:5 log|101|0:1093685272684360900:9
+log|101|0:102:9 log|101|3:102:9 log|101|-2:713297270010780446:9 log|101|0:1:1
+log|101|3:8415936990:5 log|101|-2:347502035953:6 log|101|-1:53:1 log|101|-1:2280592621816913:8
+log|101|-1:10185:2 log|101|3:0:0 exp|101|1:1:8 exp|101|1:30078194374054:8 exp|101|2:1:7
+exp|101|5:101160:3 exp|101|1:1:1 exp|101|0:1:3 exp|101|-1:1:3 exp|101|5:0:0 exp|101|0:0:0
+exp|101|1:0:0 exp|101|2:0:0 exp|101|40:1:3 exp|101|3:28678656:4 exp|101|4:79827296:4
+exp|101|1:87377714:4 log|998244353|0:1:2 log|998244353|0:996491788296388608:2
+log|998244353|0:998244354:2 log|998244353|3:998244354:2 log|998244353|-2:666764580841657768:2
+log|998244353|0:1:1 log|998244353|1:814196866:1 log|998244353|-3:486606736:1
+log|998244353|2:543170014:1 log|998244353|1:856232389199737502:2
+log|998244353|3:793929251786513015:2 log|998244353|3:0:0 exp|998244353|1:1:1
+exp|998244353|1:396221995:1 exp|998244353|2:1:1 exp|998244353|1:1:1 exp|998244353|5:0:0
+exp|998244353|0:0:0 exp|998244353|1:0:0 exp|998244353|2:0:0 exp|998244353|1:370254641:1
+exp|998244353|4:794999046:1 exp|998244353|1:134826382:1 log|2305843009213693951|0:1:1
+log|2305843009213693951|0:2305843009213693950:1 log|2305843009213693951|0:1:1
+log|2305843009213693951|3:1:1 log|2305843009213693951|-2:539256788000501299:1
+log|2305843009213693951|0:1:1 log|2305843009213693951|0:655856978677011260:1
+log|2305843009213693951|0:1494478053522278253:1 log|2305843009213693951|3:564012815369217213:1
+log|2305843009213693951|1:352577553534927321:1 log|2305843009213693951|-2:387293835107847618:1
+log|2305843009213693951|3:0:0 exp|2305843009213693951|1:1:1
+exp|2305843009213693951|1:2281597057272025031:1 exp|2305843009213693951|2:1:1
+exp|2305843009213693951|1:1:1 exp|2305843009213693951|5:0:0 exp|2305843009213693951|0:0:0
+exp|2305843009213693951|1:0:0 exp|2305843009213693951|2:0:0
+exp|2305843009213693951|4:155252378828155888:1 exp|2305843009213693951|4:438321444614093399:1
+exp|2305843009213693951|3:1942606028397450861:1 log|4611686018427387847|0:1:1
+log|4611686018427387847|0:4611686018427387846:1 log|4611686018427387847|0:1:1
+log|4611686018427387847|3:1:1 log|4611686018427387847|-2:4480472461088952036:1
+log|4611686018427387847|0:1:1 log|4611686018427387847|0:2010022800680042416:1
+log|4611686018427387847|2:3910023575942008790:1 log|4611686018427387847|2:716139027631224801:1
+log|4611686018427387847|1:1570311396414862752:1 log|4611686018427387847|-3:1420658525136115959:1
+log|4611686018427387847|3:0:0 exp|4611686018427387847|1:1:1
+exp|4611686018427387847|1:4285255027081011334:1 exp|4611686018427387847|2:1:1
+exp|4611686018427387847|1:1:1 exp|4611686018427387847|5:0:0 exp|4611686018427387847|0:0:0
+exp|4611686018427387847|1:0:0 exp|4611686018427387847|2:0:0
+exp|4611686018427387847|2:1111110005635002070:1 exp|4611686018427387847|2:2301394221156532747:1
+exp|4611686018427387847|4:1382070614332288485:1";
+
+/// Edge values of the unit tests of `src/logexp.rs` and its error cases, as `(p, v, u, k)`.
+const LOGEXP_EDGES: &[(u64, i32, u64, u32)] = &[
+    (2, 0, 1, 1),
+    (2, 0, 1, 5),
+    (2, 0, 3, 4),
+    (2, 0, 5, 4),
+    (2, 0, 7, 3),
+    (2, -3, 7, 4),
+    (2, 2, 1, 5),
+    (2, 1, 1, 3),
+    (2, 0, 0, 0),
+    (2, 1, 0, 0),
+    (2, 2, 0, 0),
+    (3, 0, 1, 5),
+    (3, 0, 4, 3),
+    (3, 1, 1, 4),
+    (5, 0, 6, 4),
+    (5, 0, 6, 3),
+    (5, 0, 36, 3),
+    (5, 0, 2, 3),
+    (5, 0, 4, 3),
+    (5, 1, 1, 3),
+    (5, 3, 6, 4),
+    (5, -2, 4, 3),
+    (5, -1, 4, 3),
+    (5, 0, 7, 3),
+    (5, 0, 0, 0),
+    (5, 3, 0, 0),
+    (7, 3, 6, 4),
+    (7, 0, 1, 3),
+    (13, 0, 3, 6),
+    (11, 1, 1, 17),
+];
+const NTH_INDEXES: &[u64] = &[0, 1, 2, 3, 4, 5, 7];
+const UNIT_POWER_EXPONENTS: &[(u64, i32, u64, u32)] = &[
+    (5, 0, 2, 3),
+    (5, 2, 0, 0),
+    (5, 0, 0, 0),
+    (5, -1, 1, 2),
+    (5, 1, 1, 2),
+    (5, 0, 1, 1),
+    (3, 0, 1, 2),
+    (2, 0, 1, 3),
+    (2, 0, 3, 3),
+    (7, 0, 5, 4),
+];
+const NTH_ROOT_COUNTS: &[(u64, u64)] = &[
+    (7, 3),
+    (2, 5),
+    (13, 4),
+    (13, 6),
+    (5, 2),
+    (3, 2),
+    (4, 3),
+    (1, 3),
+    (2_097_169, 3),
+    (1_048_573, 2),
+    (7, 0),
+    (7, 7),
+    (5, 10),
+];
+
 fn err(e: Error) -> String {
     match e {
         Error::InvalidInput { name, reason } => format!("InvalidInput:{name}:{reason}"),
@@ -1889,6 +2016,60 @@ fn mahler_case(
     Ok(())
 }
 
+fn logexp_cases(
+    line: &mut impl FnMut(&'static str, &[String], String),
+) -> Result<(), &'static str> {
+    for row in LOGEXP_INPUTS.split_whitespace() {
+        let fields: Vec<&str> = row.split('|').collect();
+        let p: u64 = number(field(&fields, 1)?)?;
+        let v: Vec<&str> = field(&fields, 2)?.split(':').collect();
+        let x = (
+            p,
+            number(field(&v, 0)?)?,
+            number(field(&v, 1)?)?,
+            number(field(&v, 2)?)?,
+        );
+        let value = Padic::new(x.0, x.1, x.2, x.3).map_err(|_| "invalid constant value")?;
+        if field(&fields, 0)? == "log" {
+            line("log", &value_inputs(x), padic(log(&value)));
+        } else {
+            line("exp", &value_inputs(x), padic(exp(&value)));
+        }
+    }
+    for &x in LOGEXP_EDGES {
+        let inputs = value_inputs(x);
+        let Ok(value) = Padic::new(x.0, x.1, x.2, x.3) else {
+            continue;
+        };
+        line("log", &inputs, padic(log(&value)));
+        line("exp", &inputs, padic(exp(&value)));
+        line("principal_unit", &inputs, padic(principal_unit(&value)));
+        for &n in NTH_INDEXES {
+            let mut with_n = inputs.to_vec();
+            with_n.push(n.to_string());
+            line("principal_root", &with_n, padic(principal_root(&value, n)));
+            line("is_nth_power", &with_n, plain(is_nth_power(&value, n)));
+            line("nth_root", &with_n, padic(nth_root(&value, n)));
+        }
+        for &y in UNIT_POWER_EXPONENTS {
+            let Ok(exponent) = Padic::new(y.0, y.1, y.2, y.3) else {
+                continue;
+            };
+            let mut both = inputs.to_vec();
+            both.extend(value_inputs(y));
+            line("unit_power", &both, padic(unit_power(&value, &exponent)));
+        }
+    }
+    for &(p, n) in NTH_ROOT_COUNTS {
+        line(
+            "nth_root_count",
+            &[p.to_string(), n.to_string()],
+            plain(nth_root_count(p, n)),
+        );
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), &'static str> {
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
@@ -1950,6 +2131,7 @@ fn main() -> Result<(), &'static str> {
     arith_cases(&mut line);
     module_cases(&mut line)?;
     roots_cases(&mut line)?;
+    logexp_cases(&mut line)?;
     for &e in ERRORS {
         let text = error_text(e);
         line("Error_display", &[text], e.to_string());
