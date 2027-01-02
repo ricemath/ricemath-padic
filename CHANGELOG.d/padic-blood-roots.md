@@ -1,0 +1,1 @@
+- Ports the eight functions of src/roots.rs to Blood (blood/padic/roots.blood) with native tests, table lines in examples/blood_table.rs and replay in blood/check.
