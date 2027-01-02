@@ -29,7 +29,7 @@ export function validateRepository(root) {
   const compact = (text) => uncomment(text).replace(/\s+/g, '');
   const version = read('Cargo.toml').match(/^version\s*=\s*"([^"]+)"/m)[1];
   assert.equal(compact(read('blood/workspace.blood')),
-    'Workspace{members:["padic","check","example"],toolchain:"0.0.25"}', 'blood/workspace.blood');
+    'Workspace{members:["padic","check","example","bench"],toolchain:"0.0.25"}', 'blood/workspace.blood');
   assert.equal(compact(read('blood/padic/package.blood')),
     `Package{name:"ricemath_padic",version:"${version}",caps:[]}`, 'blood/padic/package.blood');
   assert.equal(compact(read('blood/check/package.blood')),
@@ -38,6 +38,9 @@ export function validateRepository(root) {
   assert.equal(compact(read('blood/example/package.blood')),
     'Package{name:"example"entry:"example.main"deps:[Dep{name:"ricemath_padic"}]caps:[.Stdio]}',
     'blood/example/package.blood');
+  // The benchmark member is compiled by `blood check` only; it has no entry, no capability and no ffi.
+  assert.equal(compact(read('blood/bench/package.blood')),
+    'Package{name:"bench"deps:[Dep{name:"ricemath_padic"}]caps:[]}', 'blood/bench/package.blood');
   console.log('Workspace manifests: pass');
 
   const replay = read('blood/check/main.blood');
