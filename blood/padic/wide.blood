@@ -71,6 +71,32 @@ priv fn wide_div(a: Wide, divisor: u64) -> (Wide, u64) {
     }
     (q, r)
 }
+// Checked two-word operations for the derivative loop of hensel.rs (i128 checked_add, checked_mul).
+priv fn wide_checked_add(a: Wide, b: Wide) -> Option<Wide> {
+    let sum = wide_add(a, b)
+    if sum.hi < a.hi || (sum.hi == a.hi && sum.lo < a.lo) { return .None }
+    .Some(sum)
+}
+priv fn wide_checked_signed_add(a: Wide, b: Wide) -> Option<Wide> {
+    let sum = wide_add(a, b)
+    if wide_negative(a) == wide_negative(b) && wide_negative(sum) != wide_negative(a) { return .None }
+    .Some(sum)
+}
+priv fn wide_checked_signed_mul(a: Wide, b: u64) -> Option<Wide> {
+    let .Some(product) = wide_checked_mul(wide_abs(a), b) else { return .None }
+    if wide_negative(a) {
+        if product.hi > (1u64 << 63) || (product.hi == (1u64 << 63) && product.lo != 0) { return .None }
+        return .Some(wide_sub(wide(0), product))
+    }
+    if wide_negative(product) { return .None }
+    .Some(product)
+}
+// u128::from(value) % divisor, where divisor is a nonzero two-word product.
+priv fn wide_rem_u64(value: u64, divisor: Wide) -> u64 {
+    assert(!wide_zero(divisor))
+    if divisor.hi != 0 { return value }
+    value % divisor.lo
+}
 priv fn wide_power(p: u64, exponent: u32) -> Option<Wide> {
     let acc = wide(1)
     for _ in 0..exponent {
