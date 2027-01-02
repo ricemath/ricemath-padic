@@ -1,0 +1,142 @@
+namespace ricemath_padic
+
+// Roots modulo p and Hensel lifting; the checks and their order follow src/hensel.rs
+// (public functions 1 to 3: roots_mod_p, hensel_lift, hensel_lift_general).
+// Not ported: simple_roots, newton_polygon, root_valuations, roots_in_zp: they belong to a later group of this port.
+
+priv const MAX_TRIAL_PRIME: u64 = 1 << 20
+priv const MAX_COEFFICIENTS: u64 = 33
+
+priv fn check_trial(p: u64) fails { Error } {
+    check_prime("p", p)?
+    if p > MAX_TRIAL_PRIME { fail invalid("p", "must be at most 2^20") }
+}
+priv fn check_coeffs(coeffs: [i64]) fails { Error } {
+    if coeffs.is_empty() || coeffs.len() > MAX_COEFFICIENTS {
+        fail invalid("coeffs", "must contain 1 to 33 coefficients")
+    }
+}
+priv fn check_precision(p: u64, prec: u32) -> u64 fails { Error } {
+    match prime_power(p, prec) {
+        .Some(m) if prec > 0 => m,
+        _ => { fail invalid("prec", "must be at least 1 with p^prec <= 2^62") }
+    }
+}
+priv fn check_out(coeffs: [i64], size: u64) fails { Error } {
+    if size < coeffs.len() - 1 { fail invalid("out", "must have room for the degree") }
+}
+// Rust keeps 33 slots padded with zeros; the padding never changes a Horner result, so only the given slots are kept.
+priv fn reduce(coeffs: [i64], m: u64) -> Vec<u64> {
+    let reduced: Vec<u64> = []
+    for c in coeffs { reduced.push(residue(wide_signed(c), m)) }
+    reduced
+}
+// Simultaneous Horner recurrences give the value and the derivative.
+priv fn evaluate(coeffs: Vec<u64>, x: u64, m: u64) -> (u64, u64) {
+    let value: u64 = 0
+    let derivative: u64 = 0
+    let i = coeffs.len()
+    while i > 0 {
+        i = i - 1
+        derivative = (mul_mod(derivative, x, m) + value) % m
+        value = (mul_mod(value, x, m) + coeffs[i]) % m
+    }
+    (value, derivative)
+}
+priv fn nonzero(coeffs: Vec<u64>, p: u64) fails { Error } {
+    let all = true
+    for c in coeffs { if c % p != 0 { all = false } }
+    if all { fail no_value("every residue is a root") }
+}
+priv fn lift(p: u64, coeffs: Vec<u64>, a0: u64, prec: u32, m: u64) -> Padic fails { Error } {
+    let start = evaluate(coeffs.clone(), a0, p)
+    if start.0 != 0 || start.1 == 0 { fail no_value("a0 must be a simple root modulo p") }
+    let root = a0
+    let digits: u64 = 1
+    while digits < prec.to_u64() {
+        let step = evaluate(coeffs.clone(), root, m)
+        let .Some(inverse) = inv_mod(step.1, m) else { fail no_value("derivative is not invertible") }
+        let correction = mul_mod(step.0, inverse, m)
+        root = (root + m - correction) % m
+        digits = digits * 2
+    }
+    normalized(p, 0, root, prec)?
+}
+
+pub fn roots_mod_p(p: u64, coeffs: [i64], mut out: [u64]) -> u64 fails { Error } {
+    check_trial(p)?
+    check_coeffs(coeffs)?
+    check_out(coeffs, out.len())?
+    let reduced = reduce(coeffs, p)
+    nonzero(reduced.clone(), p)?
+    let count: u64 = 0
+    for t in 0..p {
+        if evaluate(reduced.clone(), t, p).0 == 0 {
+            if count >= out.len() { fail invalid("out", "too short") }
+            out[count] = t
+            count = count + 1
+        }
+    }
+    count
+}
+
+pub fn hensel_lift(p: u64, coeffs: [i64], a0: u64, prec: u32) -> Padic fails { Error } {
+    check_prime("p", p)?
+    check_coeffs(coeffs)?
+    if a0 >= p { fail invalid("a0", "must be below p") }
+    let m = check_precision(p, prec)?
+    lift(p, reduce(coeffs, m), a0, prec, m)?
+}
+
+// Probe at the largest supported modulus; only a vanishing residue needs exact checked two-word arithmetic.
+priv fn general_derivative(p: u64, coeffs: [i64], a0: u64) -> u32 fails { Error } {
+    let modulus: u64 = 1
+    loop {
+        if modulus > std.u64.MAX / p { break }
+        let next = modulus * p
+        if next > MAX_MODULUS { break }
+        modulus = next
+    }
+    let derivative = evaluate(reduce(coeffs, modulus), a0 % modulus, modulus).1
+    if derivative != 0 { return split_valuation(p, wide(derivative)).0 }
+    let value = wide(0)
+    let deriv = wide(0)
+    let i = coeffs.len()
+    while i > 0 {
+        i = i - 1
+        let .Some(scaled) = wide_checked_signed_mul(deriv, a0) else { fail no_value("derivative valuation exceeds arithmetic capacity") }
+        let .Some(next_deriv) = wide_checked_signed_add(scaled, value) else { fail no_value("derivative valuation exceeds arithmetic capacity") }
+        deriv = next_deriv
+        let .Some(vscaled) = wide_checked_signed_mul(value, a0) else { fail no_value("derivative valuation exceeds arithmetic capacity") }
+        let .Some(next_value) = wide_checked_signed_add(vscaled, wide_signed(coeffs[i])) else { fail no_value("derivative valuation exceeds arithmetic capacity") }
+        value = next_value
+    }
+    if wide_zero(deriv) { fail no_value("derivative is zero at a0") }
+    split_valuation(p, wide_abs(deriv)).0
+}
+
+pub fn hensel_lift_general(p: u64, coeffs: [i64], a0: u64, k: u32, prec: u32) -> Padic fails { Error } {
+    check_prime("p", p)?
+    check_coeffs(coeffs)?
+    let .Some(bound) = prime_power(p, k) else { fail invalid("k", "p^k must be at most 2^62") }
+    if a0 >= bound { fail invalid("a0", "must be below p^k") }
+    let output_modulus = check_precision(p, prec)?
+    let d = general_derivative(p, coeffs, a0)?
+    let modulus = check_precision(p, prec + 2 * d)?
+    let .Some(divisor) = prime_power(p, d) else { fail no_value("valuation overflow") }
+    let reduced = reduce(coeffs, modulus)
+    if evaluate(reduced.clone(), a0 % modulus, modulus).0 % (divisor * divisor * p) != 0 {
+        fail no_value("general Hensel condition e > 2d is not satisfied")
+    }
+    let quotient_modulus = modulus / divisor
+    let root = a0 % quotient_modulus
+    let digits = d.to_u64() + 1
+    while digits < prec.to_u64() + d.to_u64() {
+        let step = evaluate(reduced.clone(), root, modulus)
+        let .Some(inverse) = inv_mod(step.1 / divisor, quotient_modulus) else { fail no_value("divided derivative is not invertible") }
+        let correction = mul_mod(step.0 / divisor, inverse, quotient_modulus)
+        root = (root + quotient_modulus - correction) % quotient_modulus
+        digits = 2 * digits - d.to_u64()
+    }
+    normalized(p, 0, root % output_modulus, prec)?
+}
