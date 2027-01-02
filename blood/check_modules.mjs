@@ -40,12 +40,12 @@ export function validateRepository(root) {
   const replay = read('blood/check/main.blood');
   const known = replay.match(/pub const KNOWN:[\s\S]*?= \[([\s\S]*?)\]/)[1];
   const knownNames = [...known.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-  for (const module of ['error', 'padic', 'modular', 'convert', 'valuation', 'gamma', 'arith', 'expansion']) {
+  for (const module of ['error', 'padic', 'modular', 'convert', 'valuation', 'gamma', 'arith', 'expansion', 'roots']) {
     const rust = read(`src/${module}.rs`).split('#[cfg(test)]')[0];
     const blood = read(`blood/padic/${module}.blood`);
     assert(blood.startsWith('namespace ricemath_padic\n'));
     for (const [, name] of rust.matchAll(/pub (?:const )?fn (\w+)\(/g)) {
-      if (['gamma', 'arith', 'expansion'].includes(module)) {
+      if (['gamma', 'arith', 'expansion', 'roots'].includes(module)) {
         assert(knownNames.includes(name), `blood/check/main.blood: missing ${name}`);
         assert(replay.includes(`ricemath_padic.${name}(`), `blood/check/main.blood: no call for ${name}`);
       }
