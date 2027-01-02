@@ -889,7 +889,8 @@ def self_test_reference() -> None:
             strict = ReferenceSession(
                 lib, functions, types, root, 5, 3, mpmath, complete=True
             ).run()
-        assert strict == 1 and "have no line" in output.getvalue()
+        assert strict == 1
+        assert "have no line" in output.getvalue()
         listing.write_text(columns + line, encoding="utf-8")
         assert run(good, 5) == run(good, 5), "fixed seed must replay bytes"
         status, output = run("def square(x):\n    return x * x + 1\n", 5)
