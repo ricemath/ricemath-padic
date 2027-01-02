@@ -24,7 +24,7 @@ priv fn inverse_of(unit: u64, m: u64) -> u64 fails { Error } {
     i
 }
 
-priv fn log1p(p: u64, t: u64, r: u32) -> u64 fails { Error } {
+priv fn unit_log1p(p: u64, t: u64, r: u32) -> u64 fails { Error } {
     if t == 0 { return 0 }
     let m = series_modulus(p, r)?
     let (s, unit) = series_split(p, t)
@@ -51,10 +51,10 @@ pub fn log(x: Padic) -> Padic fails { Error } {
     let value: u64 = 0
     if p == 2 {
         let w: u64 = if r == 1 { 1 } else if unit % 4 == 1 { unit } else { m - unit }
-        value = log1p(p, w - 1, r)?
+        value = unit_log1p(p, w - 1, r)?
     } else {
         let w = pow_mod(unit, p - 1, m)
-        value = mul_mod(log1p(p, w - 1, r)?, inverse_of(p - 1, m)?, m)
+        value = mul_mod(unit_log1p(p, w - 1, r)?, inverse_of(p - 1, m)?, m)
     }
     normalized(p, 0, value, r)?
 }
@@ -190,5 +190,9 @@ pub fn nth_root(x: Padic, n: u64) -> Padic fails { Error } {
     }
     let unit = mul_mod(torsion, principal_root(principal, n)?.unit(), m)
     let v: i64 = if n > 4611686018427387904 { 0 } else { x.valuation().to_i64() / n.to_i64() }
+    // The quotient of an i32 valuation always fits; the check mirrors the Rust conversion.
+    if v < -MAX_VALUATION.to_i64() - 1 || v > MAX_VALUATION.to_i64() * 2 {
+        fail no_value("the root valuation is out of range")
+    }
     normalized(p, v, unit, r)?
 }

@@ -2,9 +2,9 @@ namespace ricemath_padic
 
 test "log1p series residues" {
     // Modulo 16, log(1 + 4) = 4 - 8 = 12; modulo 9, log(1 + 3) = 3.
-    assert(log1p(2, 4, 4)? == 12)
-    assert(log1p(3, 3, 2)? == 3)
-    assert(log1p(5, 0, 3)? == 0)
+    assert(unit_log1p(2, 4, 4)? == 12)
+    assert(unit_log1p(3, 3, 2)? == 3)
+    assert(unit_log1p(5, 0, 3)? == 0)
 }
 test "log normal cases and errors" {
     let a = Padic.new(5, 0, 6, 4)?
