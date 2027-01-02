@@ -2,6 +2,7 @@ step "Blood: fresh native check, test, lint and bit-for-bit replay"
 require_tools blood || { printf 'MISSING TOOL: blood\n' >&2; exit 1; }
 node --test blood/gate_tests.mjs
 node blood/check_modules.mjs
+node blood/check_names.mjs
 python3 -I - <<'PY'
 from pathlib import Path
 import shutil
@@ -27,7 +28,24 @@ blood_checker="$PWD/blood/check_modules.mjs"
     printf '%s\n' "$blood_test_output" | node "$blood_checker" --summary
     nice -n 10 blood lint
     nice -n 10 blood build check.main -o "$blood_target/check-bin"
+    nice -n 10 blood build example.main -o "$blood_target/example-bin"
 )
+# The example of the page: its code must equal blood/example/main.blood and its output must equal the page.
+python3 -I - blood/README.md blood/example/main.blood "$blood_target/example-expected.txt" <<'PY'
+import re, sys
+page, source, expected = sys.argv[1:4]
+text = open(page, encoding='utf-8').read()
+m = re.search(r"```blood\n(.*?)```\s*\nOutput:\s*\n\n```text\n(.*?)```", text, re.DOTALL)
+if not m:
+    sys.exit('Blood: the page has no example with output')
+if m.group(1) != open(source, encoding='utf-8').read():
+    sys.exit('Blood: the example of the page differs from blood/example/main.blood')
+open(expected, 'w', encoding='utf-8').write(m.group(2))
+PY
+"$blood_target/example-bin" > "$blood_target/example-actual.txt"
+cmp "$blood_target/example-actual.txt" "$blood_target/example-expected.txt" \
+    || { printf 'Blood: the output of the example differs from the page\n' >&2; exit 1; }
+printf 'Blood example: same as the page\n'
 if ! blood_replay_output=$("$blood_target/check-bin" "$blood_target/table.tsv"); then
     printf '%s\n' "$blood_replay_output" >&2
     exit 1

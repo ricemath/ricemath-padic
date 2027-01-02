@@ -15,7 +15,8 @@ LANGS = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/READM
          ("C# and .NET", "csharp/README.md"),
          ("Excel", "docs/excel.md"), ("PHP", "php/README.md"),
          ("Swift", "swift/README.md"),
-         ("Visual Basic", "vb/README.md")]
+         ("Visual Basic", "vb/README.md"),
+         ("Blood", "blood/README.md")]
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{n}]({u if u.startswith('http') else BASE + u})" for n, u in LANGS)
 FOOTER = (
@@ -156,7 +157,8 @@ def main() -> int:
     pages = ["java/README.md", "csharp/README.md", "README.md", "python/README.md", "r/README.md",
              "wasm/js/README.md", "go/README.md",
              "fortran/README.md", "cobol/README.md",
-             "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
+             "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
+             "blood/README.md"]
     pages += sorted(str(q) for q in (*Path("docs").glob("*.md"), *Path("docs/pages").glob("*.md")))
     for p in pages:
         if Path(p).exists():

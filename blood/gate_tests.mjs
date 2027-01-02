@@ -103,3 +103,14 @@ test('Blood scope and gate ordering retain the native step and cache ignores', (
   const ignores = readFileSync(join(root, '.gitignore'), 'utf8');
   for (const pattern of ['blood/.blood/', 'blood/*/.blood/']) assert(ignores.includes(pattern));
 });
+
+test('a public name of src/ with no twin and no entry on the page is named', async () => {
+  const { missingNames } = await import('./check_names.mjs');
+  assert.deepEqual(missingNames(root), []);
+  const temp = mkdtempSync(join(root, 'target/blood/names-'));
+  cpSync(join(root, 'blood'), join(temp, 'blood'), { recursive: true, filter: (path) => !path.split('/').includes('.blood') });
+  cpSync(join(root, 'src'), join(temp, 'src'), { recursive: true });
+  const module = join(temp, 'src/arith.rs');
+  writeFileSync(module, `${readFileSync(module, 'utf8')}\npub fn brand_new_name(x: u8) -> u8 { x }\n`);
+  assert.deepEqual(missingNames(temp), ['brand_new_name']);
+});

@@ -1,0 +1,38 @@
+namespace example
+
+priv fn show(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(std.bytes.of_str("$text\n"))?
+}
+priv fn run() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError, ricemath_padic.Error } {
+    let n = ricemath_padic.i128 { hi: 0, lo: 250 }
+    let v = ricemath_padic.valuation(5, n)?
+    show("valuation: $v")?
+    let x = ricemath_padic.from_rational(5, ricemath_padic.i128 { hi: 0, lo: 1 }, ricemath_padic.i128 { hi: 0, lo: 3 }, 4)?
+    let out = [0u64; 4]
+    let count = ricemath_padic.digits(x, mut out)?
+    let first = out[0]
+    let last = out[3]
+    show("digits: $count, first $first, last $last")?
+    let r = ricemath_padic.to_rational(x)?
+    let num = r.0.lo
+    let den = r.1.lo
+    show("fraction: $num/$den")?
+    let zero = ricemath_padic.i128 { hi: 0, lo: 0 }
+    match try ricemath_padic.valuation(5, zero) {
+        .Ok(_) => show("no error")?,
+        .Err(e) => {
+            let text = e.display()
+            show("error: $text")?
+        }
+    }
+    0
+}
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let r: Option<u8> = try run()
+        match r {
+            .Some(code) => code,
+            .None => 1
+        }
+    }
+}
