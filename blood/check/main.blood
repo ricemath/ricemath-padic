@@ -111,11 +111,12 @@ priv fn join_from(parts: Vec<str>, from: u64) -> str {
     out
 }
 
-pub const KNOWN: [str; 34] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
+pub const KNOWN: [str; 42] = ["Padic_new", "Padic_zero", "from_integer", "from_rational", "valuation",
     "rational_valuation", "factorial_valuation", "binomial_valuation", "padic_abs", "Error_display",
     "morita_gamma", "factorial_unit", "factorial_padic", "binomial_padic",
     "add", "sub", "neg", "mul", "div", "inverse", "pow", "digits", "from_digits", "to_rational", "mahler_coefficients", "mahler_values",
-    "sqrt", "is_square", "teichmuller", "hilbert_symbol", "square_class", "form_discriminant", "hasse_invariant", "is_isotropic"]
+    "sqrt", "is_square", "teichmuller", "hilbert_symbol", "square_class", "form_discriminant", "hasse_invariant", "is_isotropic",
+    "log", "exp", "principal_unit", "unit_power", "principal_root", "nth_root_count", "is_nth_power", "nth_root"]
 priv fn arity(name: str) -> u64 {
     match name {
         "Padic_new" => 4, "from_rational" => 4, "Error_display" => 1, "morita_gamma" => 4, "neg" => 4, "inverse" => 4, "pow" => 5,
@@ -123,6 +124,7 @@ priv fn arity(name: str) -> u64 {
         "digits" => 5, "to_rational" => 4, "from_digits" => 3,
         "factorial_unit" => 3, "factorial_padic" => 3, "sqrt" => 4, "is_square" => 4, "teichmuller" => 3,
         "hilbert_symbol" => 8, "square_class" => 4, "form_discriminant" => 1, "hasse_invariant" => 1, "is_isotropic" => 1,
+        "log" => 4, "exp" => 4, "principal_unit" => 4, "unit_power" => 8, "principal_root" => 5, "is_nth_power" => 5, "nth_root" => 5,
         "from_integer" => 3, "rational_valuation" => 3, "binomial_valuation" => 3, "padic_abs" => 3,
         _ => 2
     }
@@ -280,6 +282,36 @@ priv fn replay(name: str, a: Vec<str>, want: str) -> str fails { std.Malformed }
             (.Err(e), _) => error_text(e),
             (_, .Err(e)) => error_text(e)
         },
+        "log" => match value_at(a, 0)? {
+            .Ok(x) => padic_text(try ricemath_padic.log(x)),
+            .Err(e) => error_text(e)
+        },
+        "exp" => match value_at(a, 0)? {
+            .Ok(x) => padic_text(try ricemath_padic.exp(x)),
+            .Err(e) => error_text(e)
+        },
+        "principal_unit" => match value_at(a, 0)? {
+            .Ok(x) => padic_text(try ricemath_padic.principal_unit(x)),
+            .Err(e) => error_text(e)
+        },
+        "unit_power" => match (value_at(a, 0)?, value_at(a, 4)?) {
+            (.Ok(x), .Ok(y)) => padic_text(try ricemath_padic.unit_power(x, y)),
+            (.Err(e), _) => error_text(e),
+            (_, .Err(e)) => error_text(e)
+        },
+        "principal_root" => match value_at(a, 0)? {
+            .Ok(x) => padic_text(try ricemath_padic.principal_root(x, u64_of(a[4])?)),
+            .Err(e) => error_text(e)
+        },
+        "is_nth_power" => match value_at(a, 0)? {
+            .Ok(x) => bool_text(try ricemath_padic.is_nth_power(x, u64_of(a[4])?)),
+            .Err(e) => error_text(e)
+        },
+        "nth_root" => match value_at(a, 0)? {
+            .Ok(x) => padic_text(try ricemath_padic.nth_root(x, u64_of(a[4])?)),
+            .Err(e) => error_text(e)
+        },
+        "nth_root_count" => u64_text(try ricemath_padic.nth_root_count(p, u64_of(a[1])?)),
         "teichmuller" => padic_text(try ricemath_padic.teichmuller(p, u64_of(a[1])?, u32_of(a[2])?)),
         "from_digits" => padic_text(try ricemath_padic.from_digits(p, i32_of(a[1])?, digit_list(a[2])?)),
         "digits" => match value_at(a, 0)? {
