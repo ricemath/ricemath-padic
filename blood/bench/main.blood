@@ -206,9 +206,10 @@ pub fn bench_pow(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_mahler_coefficients(mut b: std.perf.Bencher) -> u64 {
     let .Some(x) = px(5, 7, 8) else { return 0u64 }
     let pa = [x; 4]
+    let po = [x; 4]
     let acc: u64 = 0u64
     while b.step() {
-        let r: Option<u64> = try ricemath_padic.mahler_coefficients(pa, mut pa)
+        let r: Option<u64> = try ricemath_padic.mahler_coefficients(pa, mut po)
         acc = acc.wrapping_add(nm(r))
     }
     acc
@@ -217,9 +218,10 @@ pub fn bench_mahler_coefficients(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_mahler_values(mut b: std.perf.Bencher) -> u64 {
     let .Some(x) = px(5, 7, 8) else { return 0u64 }
     let pa = [x; 4]
+    let po = [x; 4]
     let acc: u64 = 0u64
     while b.step() {
-        let r: Option<u64> = try ricemath_padic.mahler_values(pa, mut pa)
+        let r: Option<u64> = try ricemath_padic.mahler_values(pa, mut po)
         acc = acc.wrapping_add(nm(r))
     }
     acc
@@ -294,6 +296,7 @@ pub fn bench_hensel_lift_general(mut b: std.perf.Bencher) -> u64 {
 }
 
 pub fn bench_simple_roots(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
     let c = [-2i64, 0i64, 1i64]
     let pa = [x; 4]
     let acc: u64 = 0u64
@@ -327,6 +330,7 @@ pub fn bench_root_valuations(mut b: std.perf.Bencher) -> u64 {
 }
 
 pub fn bench_roots_in_zp(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
     let c = [-2i64, 0i64, 1i64]
     let pa = [x; 4]
     let acc: u64 = 0u64
