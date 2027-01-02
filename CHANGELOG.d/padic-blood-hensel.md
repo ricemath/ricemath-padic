@@ -1,0 +1,1 @@
+- Add the Hensel functions simple_roots, newton_polygon, root_valuations and roots_in_zp in Blood, with native tests and replay lines.

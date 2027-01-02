@@ -115,7 +115,7 @@ test "newton_polygon errors in check order" {
     assert((try newton_polygon(7, [1i64, 2, 3], mut out)) == .Err(invalid("out", "must have room for every coefficient")))
 }
 test "root_valuations normal and error cases" {
-    let out: [(i64, u64, u32); 3] = [(0i64, 0u64, 0u32); 3]
+    let out: [(i64, u64, u32); 5] = [(0i64, 0u64, 0u32); 5]
     assert(root_valuations(2, [4i64, 0, 1], mut out)? == 1)
     assert(out[0] == (1, 1, 2))
     assert(root_valuations(7, [7i64, -8, 1], mut out)? == 2)
