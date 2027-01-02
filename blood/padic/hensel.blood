@@ -2,7 +2,6 @@ namespace ricemath_padic
 
 // Roots modulo p and Hensel lifting; the checks and their order follow src/hensel.rs
 // (public functions 1 to 3: roots_mod_p, hensel_lift, hensel_lift_general).
-// Not ported: simple_roots, newton_polygon, root_valuations, roots_in_zp: they belong to a later group of this port.
 
 priv const MAX_TRIAL_PRIME: u64 = 1 << 20
 priv const MAX_COEFFICIENTS: u64 = 33
