@@ -27,6 +27,40 @@ test "wide checked multiplication and signed minimum" {
     assert(wide_div(max, 1u64 << 63) == (Wide { hi: 1, lo: std.u64.MAX }, (1u64 << 63) - 1))
 }
 
+test "wide checked add and signed add at the limits" {
+    let max = Wide { hi: std.u64.MAX, lo: std.u64.MAX }
+    assert(wide_checked_add(Wide { hi: 0, lo: std.u64.MAX }, wide(1)) == .Some(Wide { hi: 1, lo: 0 }))
+    assert(wide_checked_add(max, wide(1)) == .None)
+    assert(wide_checked_add(max, wide(0)) == .Some(max))
+    let top = Wide { hi: (1u64 << 63) - 1, lo: std.u64.MAX }
+    let bottom = Wide { hi: 1u64 << 63, lo: 0 }
+    assert(wide_checked_signed_add(top, wide(1)) == .None)
+    assert(wide_checked_signed_add(bottom, wide_signed(-1)) == .None)
+    assert(wide_checked_signed_add(top, bottom) == .Some(max))
+    assert(wide_checked_signed_add(wide_signed(-5), wide(5)) == .Some(wide(0)))
+}
+
+test "wide checked signed multiplication at the limits" {
+    let top = Wide { hi: (1u64 << 63) - 1, lo: std.u64.MAX }
+    let bottom = Wide { hi: 1u64 << 63, lo: 0 }
+    assert(wide_checked_signed_mul(top, 1) == .Some(top))
+    assert(wide_checked_signed_mul(top, 2) == .None)
+    assert(wide_checked_signed_mul(bottom, 1) == .Some(bottom))
+    assert(wide_checked_signed_mul(bottom, 2) == .None)
+    assert(wide_checked_signed_mul(wide_signed(-3), 5) == .Some(wide_signed(-15)))
+    assert(wide_checked_signed_mul(wide(1u64 << 63), 2) == .Some(Wide { hi: 1, lo: 0 }))
+    assert(wide_checked_signed_mul(wide_signed(-7), 0) == .Some(wide(0)))
+}
+
+test "wide remainder of a 64-bit value by a two-word product" {
+    let max = std.u64.MAX
+    assert(wide_rem_u64(100, wide_mul64(3, 4)) == 4)
+    assert(wide_rem_u64(max, wide_mul64(max, max)) == max)
+    assert(wide_rem_u64(max, wide_mul64(2, 3)) == max % 6)
+    assert(wide_rem_u64(0, wide(7)) == 0)
+    assert(wide_rem_u64(max, wide(max)) == 0)
+}
+
 test "wide signed product power and zero divisor input" {
     let max = std.u64.MAX
     assert(wide_signed_mul(wide_signed(-3), 5) == wide_signed(-15))
