@@ -91,3 +91,10 @@ A line whose callable is `none` gives the reason in the last column. Without mpm
 `reference: A functions, none: B, no line: C, open findings: D`. A proven fault goes into
 `tools/random_inputs.d/findings.tsv`, never into a larger limit. Gate step:
 `tools/gate.d/41-random-reference.sh`.
+
+With `--complete` (used by the gate step) a drawn function with no line in
+`tools/random_reference.d/` is a failure. Counts of the last part: 3 functions with a reference,
+48 lines with `none` and a reason (each has its reason in the last column), 0 drawn functions
+with no line, 0 open findings. The functions `unit_power`, `principal_root` and `principal_unit`
+have `none` because the C table does not draw `rm_padic_value` results; `gen_unit_power.py`
+has a `__main__` guard and its stored table is byte for byte the same when it runs again.
