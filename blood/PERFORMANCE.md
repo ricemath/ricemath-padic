@@ -119,3 +119,16 @@ these numbers as evidence of a speed change.
 - The replay `check.main` compares every function that the Rust table `examples/blood_table.rs` writes, with
   the bits of Rust. Later changes must keep every compared function, must not lower the compared-line count
   and the test count, and must add no `Not ported` line.
+
+## Refactoring trials
+
+Machine and build as above. Line samples were not available (`perf_event_paranoid` is 4), so `blood profile --lines` was not used.
+
+| Candidate | Target | Result | Kept |
+|---|---|---|---|
+| `factorial_unit`: sort and sweep only the used remainders, not all 64 slots | `factorial_unit`, `factorial_padic`, `binomial_padic` | 3 runs of `factorial_unit`: 30.7, 39.6, 42.4 us (baseline 28.0 us); `binomial_padic`: 85.7 to 128 us (baseline 64 us). The range is above 10 %, and no run was faster than the baseline. `blood test`: 71 of 71 passed. | No, reverted |
+
+Gain: none. The other hotspots (`log`, `roots_in_zp`, `roots_mod_p`, `exp`) were not changed in this task.
+Their code already uses `fails`, borrowed parameters and no allocation, so no measured gain was found. Every module
+other than `gamma` is untouched; the limit of 3000 changed lines and 30 files was not reached (this change: about 20 lines, 1 file).
+No compiler or tool fault was found, so `blood/COMPILER-BUGS.md` is unchanged. No public signature changed, so no change-log fragment is needed.
