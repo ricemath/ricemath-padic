@@ -1,0 +1,442 @@
+namespace bench
+
+// Benchmarks of the public computing functions. Inputs are fixed here; each result feeds the returned sum.
+// Run with `blood bench`; the gate only compiles this package (see blood/PERFORMANCE.md).
+
+priv fn w(n: u64) -> ricemath_padic.i128 { ricemath_padic.i128 { hi: 0, lo: n } }
+priv fn pd(p: u64, n: u64, prec: u32) -> ricemath_padic.Padic fails { ricemath_padic.Error } {
+    ricemath_padic.from_integer(p, w(n), prec)?
+}
+priv fn px(p: u64, n: u64, prec: u32) -> Option<ricemath_padic.Padic> {
+    let r: Option<ricemath_padic.Padic> = try pd(p, n, prec)
+    r
+}
+priv fn dg(o: Option<ricemath_padic.Padic>) -> u64 {
+    match o {
+        .Some(v) => v.unit().wrapping_add(v.valuation().to_i64().to_u64()),
+        .None => 0u64
+    }
+}
+priv fn nm(o: Option<u64>) -> u64 {
+    match o {
+        .Some(v) => v,
+        .None => 0u64
+    }
+}
+
+pub fn bench_valuation(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<u32> = try ricemath_padic.valuation(5, w(250))
+        match r {
+            .Some(v) => { acc = acc.wrapping_add(v.to_u64()) },
+            .None => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_rational_valuation(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<i32> = try ricemath_padic.rational_valuation(5, w(250), w(3))
+        match r {
+            .Some(v) => { acc = acc.wrapping_add(v.to_i64().to_u64()) },
+            .None => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_factorial_valuation(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<u64> = try ricemath_padic.factorial_valuation(5, 1000)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_binomial_valuation(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<u64> = try ricemath_padic.binomial_valuation(5, 1000, 400)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_padic_abs(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<(ricemath_padic.u128, ricemath_padic.u128)> = try ricemath_padic.padic_abs(5, w(250), w(3))
+        match r {
+            .Some(v) => { acc = acc.wrapping_add(v.0.lo.wrapping_add(v.1.lo)) },
+            .None => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_from_integer(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.from_integer(5, w(1234567), 10)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_from_rational(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.from_rational(5, w(1), w(3), 10)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_to_rational(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<(ricemath_padic.i128, ricemath_padic.i128)> = try ricemath_padic.to_rational(x)
+        match r {
+            .Some(v) => { acc = acc.wrapping_add(v.0.lo.wrapping_add(v.1.lo)) },
+            .None => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_digits(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let o4 = [0u64; 4]
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<u64> = try ricemath_padic.digits(x, mut o4)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_from_digits(mut b: std.perf.Bencher) -> u64 {
+    let o4 = [0u64; 4]
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.from_digits(5, 0, o4)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_add(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let .Some(y) = px(5, 3, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.add(x, y)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_sub(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let .Some(y) = px(5, 3, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.sub(x, y)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_neg(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(dg(.Some(ricemath_padic.neg(x))))
+    }
+    acc
+}
+
+pub fn bench_mul(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let .Some(y) = px(5, 3, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.mul(x, y)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_div(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let .Some(y) = px(5, 3, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.div(x, y)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_inverse(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.inverse(x)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_pow(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.pow(x, 20)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_mahler_coefficients(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let pa = [x; 4]
+    let po = [x; 4]
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<u64> = try ricemath_padic.mahler_coefficients(pa, mut po)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_mahler_values(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let pa = [x; 4]
+    let po = [x; 4]
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<u64> = try ricemath_padic.mahler_values(pa, mut po)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_morita_gamma(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.morita_gamma(x)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_factorial_unit(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.factorial_unit(5, 200, 8)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_factorial_padic(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.factorial_padic(5, 200, 8)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_binomial_padic(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.binomial_padic(5, 200, 60, 8)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_roots_mod_p(mut b: std.perf.Bencher) -> u64 {
+    let c = [-2i64, 0i64, 1i64]
+    let o4 = [0u64; 4]
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<u64> = try ricemath_padic.roots_mod_p(11, c, mut o4)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_hensel_lift(mut b: std.perf.Bencher) -> u64 {
+    let c = [-2i64, 0i64, 1i64]
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.hensel_lift(11, c, 4, 8)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_hensel_lift_general(mut b: std.perf.Bencher) -> u64 {
+    let c2 = [-4i64, 0i64, 1i64]
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.hensel_lift_general(5, c2, 2, 1, 8)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_simple_roots(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let c = [-2i64, 0i64, 1i64]
+    let pa = [x; 4]
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<u64> = try ricemath_padic.simple_roots(11, c, 8, mut pa)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_newton_polygon(mut b: std.perf.Bencher) -> u64 {
+    let c = [-2i64, 0i64, 1i64]
+    let acc: u64 = 0u64
+    while b.step() {
+        let t = [(0u32, 0u32); 4]
+        let r: Option<u64> = try ricemath_padic.newton_polygon(5, c, mut t)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_root_valuations(mut b: std.perf.Bencher) -> u64 {
+    let c = [-2i64, 0i64, 1i64]
+    let acc: u64 = 0u64
+    while b.step() {
+        let t = [(0i64, 0u64, 0u32); 4]
+        let r: Option<u64> = try ricemath_padic.root_valuations(5, c, mut t)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_roots_in_zp(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let c = [-2i64, 0i64, 1i64]
+    let pa = [x; 4]
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<u64> = try ricemath_padic.roots_in_zp(11, c, 8, mut pa)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_log(mut b: std.perf.Bencher) -> u64 {
+    let .Some(u) = px(5, 6, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.log(u)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_exp(mut b: std.perf.Bencher) -> u64 {
+    let .Some(f) = px(5, 25, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.exp(f)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_principal_unit(mut b: std.perf.Bencher) -> u64 {
+    let .Some(u) = px(5, 6, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.principal_unit(u)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_unit_power(mut b: std.perf.Bencher) -> u64 {
+    let .Some(u) = px(5, 6, 8) else { return 0u64 }
+    let .Some(y) = px(5, 3, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.unit_power(u, y)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_principal_root(mut b: std.perf.Bencher) -> u64 {
+    let .Some(u) = px(5, 6, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.principal_root(u, 5)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_nth_root_count(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<u64> = try ricemath_padic.nth_root_count(5, 4)
+        acc = acc.wrapping_add(nm(r))
+    }
+    acc
+}
+
+pub fn bench_is_nth_power(mut b: std.perf.Bencher) -> u64 {
+    let .Some(x) = px(5, 7, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<bool> = try ricemath_padic.is_nth_power(x, 3)
+        acc = acc.wrapping_add(if r == .Some(true) { 1u64 } else { 0u64 })
+    }
+    acc
+}
+
+pub fn bench_nth_root(mut b: std.perf.Bencher) -> u64 {
+    let .Some(u) = px(5, 6, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.nth_root(u, 3)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_sqrt(mut b: std.perf.Bencher) -> u64 {
+    let .Some(u) = px(5, 6, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<ricemath_padic.Padic> = try ricemath_padic.sqrt(u)
+        acc = acc.wrapping_add(dg(r))
+    }
+    acc
+}
+
+pub fn bench_is_square(mut b: std.perf.Bencher) -> u64 {
+    let .Some(u) = px(5, 6, 8) else { return 0u64 }
+    let acc: u64 = 0u64
+    while b.step() {
+        let r: Option<bool> = try ricemath_padic.is_square(u)
+        acc = acc.wrapping_add(if r == .Some(true) { 1u64 } else { 0u64 })
+    }
+    acc
+}

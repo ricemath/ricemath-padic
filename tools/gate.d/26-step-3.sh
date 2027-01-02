@@ -19,6 +19,7 @@ blood_checker="$PWD/blood/check_modules.mjs"
     cd target/blood/work
     ulimit -v 8388608
     export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+    # `blood check` compiles every workspace member, including bench; no benchmark runs and no time limit applies.
     nice -n 10 blood check
     if ! blood_test_output=$(nice -n 10 blood test --timeout 45); then
         printf '%s\n' "$blood_test_output" >&2
