@@ -1,0 +1,194 @@
+namespace ricemath_padic
+
+// The p-adic logarithm and exponential and the principal-unit functions; the checks and their
+// order follow src/logexp.rs. The series use only integer arithmetic of this package.
+
+// Split a small positive series index into its valuation and unit part.
+priv fn series_split(p: u64, k: u64) -> (u32, u64) {
+    let rest = k
+    let valuation: u32 = 0
+    while rest % p == 0 {
+        rest = rest / p
+        valuation = valuation + 1
+    }
+    (valuation, rest)
+}
+
+priv fn series_modulus(p: u64, r: u32) -> u64 fails { Error } {
+    let .Some(m) = prime_power(p, r) else { fail no_value("the modulus exceeds 2^62") }
+    m
+}
+
+priv fn inverse_of(unit: u64, m: u64) -> u64 fails { Error } {
+    let .Some(i) = inv_mod(unit, m) else { fail no_value("the series denominator is not a unit") }
+    i
+}
+
+priv fn log1p(p: u64, t: u64, r: u32) -> u64 fails { Error } {
+    if t == 0 { return 0 }
+    let m = series_modulus(p, r)?
+    let (s, unit) = series_split(p, t)
+    let power: u64 = 1
+    let sum: u64 = 0
+    for k in 1..(2 * r + 71) {
+        power = mul_mod(power, unit, m)
+        let (v, denominator) = series_split(p, k.to_u64())
+        let exponent = k * s - v
+        if exponent < r {
+            let term = mul_mod(mul_mod(power, inverse_of(denominator, m)?, m), series_modulus(p, exponent)?, m)
+            sum = if k % 2 == 1 { (sum + term) % m } else { (sum + m - term) % m }
+        }
+    }
+    sum
+}
+
+pub fn log(x: Padic) -> Padic fails { Error } {
+    if x.is_zero() { fail no_value("the logarithm of zero is not defined") }
+    let p = x.prime()
+    let r = x.precision()
+    let m = series_modulus(p, r)?
+    let unit = x.unit()
+    let value: u64 = 0
+    if p == 2 {
+        let w: u64 = if r == 1 { 1 } else if unit % 4 == 1 { unit } else { m - unit }
+        value = log1p(p, w - 1, r)?
+    } else {
+        let w = pow_mod(unit, p - 1, m)
+        value = mul_mod(log1p(p, w - 1, r)?, inverse_of(p - 1, m)?, m)
+    }
+    normalized(p, 0, value, r)?
+}
+
+pub fn exp(x: Padic) -> Padic fails { Error } {
+    let p = x.prime()
+    let lowest: i32 = if p == 2 { 2 } else { 1 }
+    if x.valuation() < lowest {
+        fail no_value("the input is outside the exponential convergence disc")
+    }
+    let top: u32 = 0
+    while prime_power(p, top + 1) is .Some(_) { top = top + 1 }
+    let a = x.absolute_precision()
+    let bound = if a < top.to_i64() { a } else { top.to_i64() }
+    if bound < 0 { fail no_value("the absolute precision is negative") }
+    let b = bound.to_u32()
+    let m = series_modulus(p, b)?
+    if x.is_zero() { return normalized(p, 0, 1, b)? }
+    let power: u64 = 1
+    let factorial_unit: u64 = 1
+    let factorial_valuation: u32 = 0
+    let sum: u64 = 1
+    for k in 1..(2 * b + 2) {
+        power = mul_mod(power, x.unit(), m)
+        let (v, unit) = series_split(p, k.to_u64())
+        factorial_unit = mul_mod(factorial_unit, unit, m)
+        factorial_valuation = factorial_valuation + v
+        let exponent = k.to_i64() * x.valuation().to_i64() - factorial_valuation.to_i64()
+        if exponent < b.to_i64() {
+            if exponent < 0 { fail no_value("the series term has negative valuation") }
+            let term = mul_mod(mul_mod(power, inverse_of(factorial_unit, m)?, m), series_modulus(p, exponent.to_u32())?, m)
+            sum = (sum + term) % m
+        }
+    }
+    normalized(p, 0, sum, b)?
+}
+
+pub fn principal_unit(x: Padic) -> Padic fails { Error } {
+    if x.is_zero() { fail no_value("zero has no principal unit") }
+    let p = x.prime()
+    let r = x.precision()
+    let u = x.unit()
+    let m = series_modulus(p, r)?
+    let value: u64 = 0
+    if p == 2 {
+        value = if r == 1 || u % 4 == 1 { u } else { m - u }
+    } else {
+        let w = teichmuller(p, u % p, r)?
+        value = mul_mod(u, inverse_of(w.unit(), m)?, m)
+    }
+    normalized(p, 0, value, r)?
+}
+
+priv fn check_principal(x: Padic) fails { Error } {
+    let divisor = if x.prime() == 2 { 4 } else { x.prime() }
+    if x.is_zero() || x.valuation() != 0 || x.unit() % divisor != 1 {
+        fail no_value("x must be a principal unit")
+    }
+}
+
+pub fn unit_power(x: Padic, a: Padic) -> Padic fails { Error } {
+    check_principal(x)?
+    if a.prime() != x.prime() { fail invalid("a", "must have the same prime as x") }
+    if a.valuation() < 0 { fail no_value("a must be integral") }
+    let p = x.prime()
+    let s: u32 = if x.unit() == 1 { x.precision() } else { series_split(p, x.unit() - 1).0 }
+    let reach = a.absolute_precision() + s.to_i64()
+    let bound = if x.precision().to_i64() < reach { x.precision().to_i64() } else { reach }
+    if bound < 0 { fail no_value("the result precision is negative") }
+    let b = bound.to_u32()
+    let m = series_modulus(p, b)?
+    // Only the exponent modulo p^B is needed.
+    let exponent: u64 = 0
+    if !(a.is_zero() || a.valuation().to_i64() >= b.to_i64()) {
+        exponent = mul_mod(a.unit(), series_modulus(p, a.valuation().to_u32())?, m)
+    }
+    normalized(p, 0, pow_mod(x.unit(), exponent, m), b)?
+}
+
+pub fn principal_root(x: Padic, n: u64) -> Padic fails { Error } {
+    check_principal(x)?
+    if n == 0 || n % x.prime() == 0 { fail invalid("n", "must be positive and coprime to p") }
+    let m = series_modulus(x.prime(), x.precision())?
+    normalized(x.prime(), 0, pow_mod(x.unit(), inverse_of(n, m)?, m), x.precision())?
+}
+
+pub fn nth_root_count(p: u64, n: u64) -> u64 fails { Error } {
+    check_prime("p", p)?
+    let limit: u64 = 1048576
+    if p > limit { fail invalid("p", "must be at most 2^20") }
+    if n == 0 || n % p == 0 { fail invalid("n", "must be positive and coprime to p") }
+    let a = n
+    let b = p - 1
+    while b != 0 {
+        let t = a % b
+        a = b
+        b = t
+    }
+    a
+}
+
+// The valuation is below 2^31 in magnitude, so a larger index divides it only for zero.
+priv fn valuation_divisible(v: i32, n: u64) -> bool {
+    if n > 4611686018427387904 { return v == 0 }
+    v.to_i64() % n.to_i64() == 0
+}
+
+pub fn is_nth_power(x: Padic, n: u64) -> bool fails { Error } {
+    if x.is_zero() { fail no_value("zero has no nonzero root") }
+    let g = nth_root_count(x.prime(), n)?
+    valuation_divisible(x.valuation(), n)
+        && pow_mod(x.unit() % x.prime(), (x.prime() - 1) / g, x.prime()) == 1
+}
+
+pub fn nth_root(x: Padic, n: u64) -> Padic fails { Error } {
+    if !is_nth_power(x, n)? { fail no_value("x is not an n-th power") }
+    let p = x.prime()
+    let r = x.precision()
+    let m = series_modulus(p, r)?
+    let principal = principal_unit(x)?
+    let torsion: u64 = 1
+    if p == 2 {
+        torsion = if r == 1 || x.unit() % 4 == 1 { 1 } else { m - 1 }
+    } else {
+        let found: Option<u64> = .None
+        let b: u64 = 1
+        while b < p && found is .None {
+            if pow_mod(b, n, p) == x.unit() % p { found = .Some(b) }
+            b = b + 1
+        }
+        let .Some(root_residue) = found else { fail no_value("no root residue exists") }
+        torsion = teichmuller(p, root_residue, r)?.unit()
+    }
+    let unit = mul_mod(torsion, principal_root(principal, n)?.unit(), m)
+    let v: i64 = if n > 4611686018427387904 { 0 } else { x.valuation().to_i64() / n.to_i64() }
+    normalized(p, v, unit, r)?
+}
