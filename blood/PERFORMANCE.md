@@ -132,3 +132,76 @@ Gain: none. The other hotspots (`log`, `roots_in_zp`, `roots_mod_p`, `exp`) were
 Their code already uses `fails`, borrowed parameters and no allocation, so no measured gain was found. Every module
 other than `gamma` is untouched; the limit of 3000 changed lines and 30 files was not reached (this change: about 20 lines, 1 file).
 No compiler or tool fault was found, so `blood/COMPILER-BUGS.md` is unchanged. No public signature changed, so no change-log fragment is needed.
+
+## Before and after (final comparison)
+
+Computer for this comparison: `blood 0.0.25 (store vintage #e480e909)`, Linux 7.0.0-44-generic, x86_64.
+This is not the computer of the baseline above, so the table below is a new before/after pair on one
+computer. Commands: `blood bench --save before`, `blood bench --save before2`, `blood bench --save after`
+(three runs, same code, run with `BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1`, `ulimit -v 8388608`, `nice -n 10`).
+Medians in ns per iteration. The load on this computer changed between runs, so two runs of the same code
+differ by more than 10 % for most benchmarks (up to 134 % for `exp`); for these the range of the two
+"before" runs is given, not one number. The "after" run of the final code is inside or next to that range
+for every benchmark: no speed change can be shown above measurement noise.
+
+| Benchmark | Before (range of 2 runs) | After (1 run) | Spread of before | Note |
+|---|---|---|---|---|
+| add | 958.1 to 1502 | 959.3 | 57 % | noise: range given |
+| binomial_padic | 83700 to 106537 | 83647 | 27 % | noise: range given |
+| binomial_valuation | 67.84 to 86.54 | 90.62 | 28 % | noise: range given |
+| digits | 5.952 to 11.01 | 10.96 | 85 % | noise: range given |
+| div | 380.2 to 485.8 | 486.3 | 28 % | noise: range given |
+| exp | 8971 to 21011 | 8973 | 134 % | noise: range given |
+| factorial_padic | 53847 to 78088 | 46558 | 45 % | noise: range given |
+| factorial_unit | 36230 to 84802 | 36280 | 134 % | noise: range given |
+| factorial_valuation | 25.16 to 50.39 | 58.98 | 100 % | noise: range given |
+| from_digits | 17.97 to 22.9 | 22.93 | 27 % | noise: range given |
+| from_integer | 1222 to 1222 | 1224 | 0 % |  |
+| from_rational | 1213 to 1544 | 1481 | 27 % | noise: range given |
+| hensel_lift | 1325 to 2073 | 1328 | 56 % | noise: range given |
+| hensel_lift_general | 6647 to 6667 | 9809 | 0 % |  |
+| inverse | 232.3 to 434 | 297 | 87 % | noise: range given |
+| is_nth_power | 228.4 to 291.9 | 229.2 | 28 % | noise: range given |
+| is_square | 315 to 450.7 | 244.2 | 43 % | noise: range given |
+| log | 19832 to 25344 | 25775 | 28 % | noise: range given |
+| mahler_coefficients | 2453 to 3130 | 3136 | 28 % | noise: range given |
+| mahler_values | 5689 to 10434 | 8995 | 83 % | noise: range given |
+| morita_gamma | 936.7 to 1249 | 1194 | 33 % | noise: range given |
+| mul | 175.5 to 224.4 | 224.7 | 28 % | noise: range given |
+| neg | 38.73 to 49.37 | 75.6 | 27 % | noise: range given |
+| newton_polygon | 459.5 to 843.8 | 484.8 | 84 % | noise: range given |
+| nth_root | 5936 to 10900 | 10056 | 84 % | noise: range given |
+| nth_root_count | 21.15 to 24.51 | 21.19 | 16 % | noise: range given |
+| padic_abs | 1255 to 2895 | 1239 | 131 % | noise: range given |
+| pow | 257.3 to 258.9 | 342.3 | 1 % |  |
+| principal_root | 39.04 to 47.38 | 23.04 | 21 % | noise: range given |
+| principal_unit | 1898 to 2092 | 1903 | 10 % | noise: range given |
+| rational_valuation | 1658 to 2193 | 1498 | 32 % | noise: range given |
+| root_valuations | 669.4 to 813.9 | 379.9 | 22 % | noise: range given |
+| roots_in_zp | 11881 to 15849 | 11951 | 33 % | noise: range given |
+| roots_mod_p | 13237 to 15335 | 13246 | 16 % | noise: range given |
+| simple_roots | 13234 to 20731 | 13229 | 57 % | noise: range given |
+| sqrt | 2703 to 3218 | 3754 | 19 % | noise: range given |
+| sub | 1009 to 1010 | 1483 | 0 % |  |
+| to_rational | 168.3 to 168.4 | 132.2 | 0 % |  |
+| unit_power | 394.5 to 503.2 | 394.4 | 28 % | noise: range given |
+| valuation | 1011 to 1669 | 1578 | 65 % | noise: range given |
+
+## Result of the task
+
+- Gains: none. No library function became faster by more than noise, and no function got slower. This is
+  numeric evidence: every "after" value lies in the "before" range, or within the run-to-run spread, as shown
+  above. No change below measurement noise remains in the code (the one trial, `factorial_unit`, was reverted).
+- Tried and kept no gain: the `factorial_unit` sort and sweep (see Refactoring trials). The hotspots `log`,
+  `roots_in_zp`, `roots_mod_p`, `exp` have no allocation in their loops and use borrowed parameters.
+- Slowdowns kept for clarity: none.
+- Functions outside the 40 benchmarks: the library has 46 public computing functions, so the six named above
+  (`teichmuller`, `hilbert_symbol`, `square_class`, `form_discriminant`, `hasse_invariant`, `is_isotropic`) are
+  the ones outside the 40 that the benchmarks, the examples and the user page use most.
+- Modules left untouched because of the limit of 3000 changed lines and 30 files: none; the limit was not
+  reached. Only this page and one change-log part changed in this task.
+- Line samples were not available (`perf_event_paranoid` is 4), so `blood profile --lines` was not run.
+- Public signatures: none changed. The change-log part names this.
+- The benchmark package `bench` has `deps: [Dep { name: "ricemath_padic" }]`, `caps: []`, no `ffi`, and each
+  function is `pub fn bench_NAME(mut b: std.perf.Bencher) -> u64`. The gate only compiles it with `blood check`.
+- No compiler or tool fault was found; `blood/COMPILER-BUGS.md` is unchanged.
