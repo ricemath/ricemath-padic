@@ -2187,14 +2187,18 @@ fn hensel_cases(
         let args: Vec<&str> = field(&fields, 2)?.split(';').collect();
         if field(&fields, 0)? == "roots" {
             let size: usize = number(field(&args, 0)?)?;
-            let coeffs: Vec<i64> = args[1..]
+            let coeffs: Vec<i64> = args
+                .get(1..)
+                .ok_or("missing input field")?
                 .iter()
                 .map(|c| number(c))
                 .collect::<Result<_, _>>()?;
             roots_line(line, p, &coeffs, size);
         } else {
             let (a0, prec): (u64, u32) = (number(field(&args, 0)?)?, number(field(&args, 1)?)?);
-            let coeffs: Vec<i64> = args[2..]
+            let coeffs: Vec<i64> = args
+                .get(2..)
+                .ok_or("missing input field")?
                 .iter()
                 .map(|c| number(c))
                 .collect::<Result<_, _>>()?;
@@ -2254,7 +2258,7 @@ fn roots_line(
 ) {
     let mut out = vec![0_u64; size];
     let text = match roots_mod_p(p, coeffs, &mut out) {
-        Ok(n) => format!("{n}:{}", list(&out[..n])),
+        Ok(n) => format!("{n}:{}", list(out.get(..n).unwrap_or(&[]))),
         Err(e) => err(e),
     };
     line(
