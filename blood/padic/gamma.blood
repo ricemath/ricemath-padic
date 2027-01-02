@@ -46,15 +46,13 @@ pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Padic fails { Error } {
     let unit: u64 = 1
     // At most 64 quotients for a u64 input and p >= 2; sorted remainders share one sweep.
     let remainders: [u64; 64] = [0; 64]
-    let used: u64 = 0
     for i in 0..64 {
         if rest == 0 { break }
-        used = used + 1
         remainders[i] = rest % m
         unit = mul_mod(unit, pow_mod(block, rest / m, m), m)
         rest = rest / p
     }
-    for i in 1..used {
+    for i in 1..64 {
         let key = remainders[i]
         let k = i
         while k > 0 && remainders[k - 1] > key {
@@ -65,8 +63,7 @@ pub fn factorial_unit(p: u64, n: u64, prec: u32) -> Padic fails { Error } {
     }
     let j: u64 = 0
     let prefix: u64 = 1
-    for i in 0..used {
-        let remainder = remainders[i]
+    for remainder in remainders {
         while j < remainder {
             j = j + 1
             if j % p != 0 { prefix = mul_mod(prefix, j, m) }
